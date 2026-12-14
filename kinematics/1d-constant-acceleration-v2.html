@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1D Motion: Constant Acceleration (v2)</title>
+  <meta name="description" content="Interactive 1D kinematics: constant acceleration with x-t, v-t and a-t graphs, plus distance and displacement." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;}
+.container {max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px;}
+h1 {margin: 0;
+      font-size: 1.1rem;}
+.panel {background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      padding: 8px;
+      margin-bottom: 8px;}
+.controls {display: grid;
+      grid-template-columns: 2fr 0.9fr 0.9fr 0.9fr 1.4fr;
+      gap: 10px;
+      align-items: start;}
+.controls.no-a {grid-template-columns: 2fr 0.9fr 0.9fr 1.4fr;}
+.controls.walk-controls {grid-template-columns: 2fr 1.4fr;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input, .controls select, .controls button {height: 34px;}
+.graph-options {display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.78rem; margin: 0 0 4px;}
+.graph-options label {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
+.graph-extra {font-size: 0.78rem; color: #334155; margin-top: 4px;}
+.graph-extra:empty {display: none;}
+.graph-extra div {margin: 1px 0;}
+.control-group {display: flex;
+      flex-direction: column;
+      gap: 4px;}
+.control-group.compact-input input {max-width: 110px;}
+.control-group.button-group {justify-content: flex-end;}
+label {font-size: 0.82rem;
+      font-weight: 600;}
+input, select, button {font-size: 0.95rem;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;}
+.buttons {display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;}
+button {cursor: pointer;
+      background: #2563eb;
+      color: white;
+      border: none;
+      min-width: 0;
+      flex: 1;}
+button:hover {background: #1d4ed8;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.readout {display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 6px;
+      margin-top: 8px;}
+.readout-card {background: #eef4ff;
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;}
+.readout-card .title {font-size: 0.78rem;
+      color: #475569;
+      margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem;
+      font-weight: bold;}
+.animation-wrap {margin-top: 8px;}
+canvas {display: block;
+      width: 100%;
+      border-radius: 10px;
+      background: white;}
+#motionCanvas, #walkCanvas, .graph-canvas {touch-action: pan-y;}
+.control-group {min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.hint {font-size: 0.8rem; color: #1d4ed8; font-weight: 600; margin: 4px 0;}
+#motionCanvas {height: 180px;
+      border: 1px solid #dbeafe;
+      background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+#walkCanvas {height: 250px;
+      border: 1px solid #dbeafe;}
+.graphs {display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;}
+.graph-box {background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 6px;}
+.graph-title {font-weight: 700;
+      margin: 0 0 4px;
+      font-size: 0.88rem;}
+.graph-canvas {height: 145px;}
+.graphs.n1 .graph-canvas {height: 190px;}
+.note {margin-top: 4px;
+      font-size: 0.8rem;
+      color: #475569;}
+.box {background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;}
+.box-title {font-weight: 700; font-size: 0.86rem; margin-bottom: 6px;}
+.moments {display: flex; gap: 6px; margin-top: 8px;}
+.moments button {flex: none; padding: 6px 12px;}
+.walk-sum ul {margin: 4px 0 0; padding-left: 18px; font-size: 0.84rem;}
+.walk-sum li {margin: 2px 0;}
+.walk-sum {margin-top: 8px;}
+.walk-sum:empty {display: none;}
+@media (min-width: 700px) {
+.graphs {grid-template-columns: repeat(3, 1fr);}
+.graphs.n1 {grid-template-columns: 1fr;}
+.graphs.n2 {grid-template-columns: repeat(2, 1fr);}
+}
+@media (min-width: 701px) and (max-width: 900px) {
+.controls:not(.walk-controls) {grid-template-columns: 2fr 1fr 1fr 1fr;}
+.controls.no-a:not(.walk-controls) {grid-template-columns: 2fr 1fr 1fr;}
+.controls:not(.walk-controls) .button-group {grid-column: 1 / -1;}
+}
+@media (max-width: 700px) {
+.controls, .controls.no-a, .readout {grid-template-columns: repeat(2, minmax(140px, 1fr));}
+h1 {font-size: 1rem;}
+#motionCanvas {height: 150px;}
+#walkCanvas {height: 240px;}
+.graph-canvas, .graphs.n1 .graph-canvas {height: 130px;}
+.panel {display: flex;
+        flex-direction: column;}
+.animation-wrap {order: -1;
+        margin-top: 0;
+        margin-bottom: 8px;}
+.controls.walk-controls {grid-template-columns: 1fr;}
+}
+@media (max-width: 420px) {
+.controls, .controls.no-a, .readout {grid-template-columns: 1fr;}
+button {flex: 1 1 auto;}
+}
+@media (pointer: coarse) {
+input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+button {min-height: 36px;}
+input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
+.controls input, .controls select, .controls button {height: 36px;}
+}
+
+    .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .topbar h1 { flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; }
+    .modes { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .modes button { flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px; }
+    .modes button:hover { background: #cbd5e1; }
+    .modes button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+    .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+    .gbtns { display: flex; gap: 4px; flex-wrap: wrap; }
+    .gbtns button { flex: none; height: 28px !important; padding: 2px 8px; font-size: 0.8rem; background: #e2e8f0; color: #1e293b; }
+    .gbtns button:hover { background: #cbd5e1; }
+    .gbtns button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .sim-note { font-size: 0.8rem; color: #475569; margin-top: 6px; }
+    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    canvas:focus-visible { outline-offset: -3px; }
+    input, select { color: #111827; background: #fff; }
+    .note, .graph-extra { color: #334155; }
+
+    .scen-note { font-size: 0.82rem; color: #7c2d12; font-weight: 600; margin-top: 6px; }
+    .scen-note:empty { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>1D Motion: Position, Velocity and Acceleration</h1>
+      <div class="modes" role="group" aria-label="Mode">
+        <button id="modeMotion" type="button" aria-pressed="true">Constant acceleration</button>
+        <button id="modeWalk" type="button" aria-pressed="false">Distance and displacement</button>
+      </div>
+    </div>
+    <p class="howto">Choose a scenario or type values, then press <kbd>Start</kbd> (or the space bar). Drag the cart, and its green arrow, before you start; drag across a graph to replay a moment. <kbd>R</kbd> resets. Right is positive.</p>
+
+    <!-- Distance and displacement -->
+    <section class="tab-page" id="pageWalk" hidden aria-label="Distance and displacement">
+      <div class="panel">
+        <div class="controls walk-controls">
+          <div class="control-group">
+            <label for="walkSel">Scenario</label>
+            <select id="walkSel">
+              <option value="w1">2 m right, 3 m left, 1 m left</option>
+              <option value="w2">3 m left, rest, 5 m right</option>
+              <option value="free">Drag the cart yourself</option>
+            </select>
+          </div>
+          <div class="control-group button-group">
+            <label>Controls</label>
+            <div class="buttons">
+              <button id="wStart" type="button">Start</button>
+              <button id="wPause" class="secondary" type="button">Pause</button>
+              <button id="wReset" class="danger" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="moments">
+          <button id="wPrev" class="secondary" type="button">&lsaquo; Previous leg</button>
+          <button id="wNext" class="secondary" type="button">Next leg &rsaquo;</button>
+        </div>
+        <div class="scen-note" id="walkNote"></div>
+
+        <div class="readout">
+          <div class="readout-card"><div class="title">Time <i>t</i></div><div class="value" id="wT">0.0 s</div></div>
+          <div class="readout-card"><div class="title">Position <i>x</i></div><div class="value" id="wX">0.0 m</div></div>
+          <div class="readout-card"><div class="title">Distance travelled</div><div class="value" id="wD">0.0 m</div></div>
+          <div class="readout-card"><div class="title">Displacement</div><div class="value" id="wS">0.0 m</div></div>
+        </div>
+
+        <div class="animation-wrap">
+          <div class="hint" id="walkHint">Orange arrows: the path travelled. Purple arrow: the displacement, from the start to where the cart is now.</div>
+          <canvas id="walkCanvas" role="img" aria-label="A cart on a track"></canvas>
+          <div class="note">Right is positive. Distance adds up every move and is never negative; displacement = final position &minus; initial position.</div>
+        </div>
+        <div class="walk-sum box" id="walkSum"></div>
+      </div>
+    </section>
+
+    <!-- Constant acceleration -->
+    <section class="tab-page" id="pageSim" aria-label="Constant acceleration">
+      <div class="panel">
+        <div class="controls" id="simControls">
+          <div class="control-group">
+            <label for="preset">Scenario</label>
+            <select id="preset"></select>
+          </div>
+          <div class="control-group compact-input">
+            <label for="x0">Initial position <i>x</i><sub>0</sub> (m)</label>
+            <input id="x0" type="number" value="0" step="0.1" />
+          </div>
+          <div class="control-group compact-input">
+            <label for="v0">Initial velocity <i>v</i><sub>0</sub> (m/s)</label>
+            <input id="v0" type="number" value="2" step="0.1" />
+          </div>
+          <div class="control-group compact-input" id="aGroup">
+            <label for="a">Acceleration <i>a</i> (m/s²)</label>
+            <input id="a" type="number" value="0" step="0.1" />
+          </div>
+          <div class="control-group button-group">
+            <label>Controls</label>
+            <div class="buttons">
+              <button id="startBtn" type="button">Start</button>
+              <button id="pauseBtn" class="secondary" type="button">Pause</button>
+              <button id="resetBtn" class="danger" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="moments">
+          <button id="prevMoment" class="secondary" type="button" title="Back to the previous 2 s mark, or the moment v = 0">&lsaquo; Previous moment</button>
+          <button id="nextMoment" class="secondary" type="button" title="On to the next 2 s mark, or the moment v = 0">Next moment &rsaquo;</button>
+        </div>
+
+        <div class="readout">
+          <div class="readout-card"><div class="title">Time <i>t</i></div><div class="value" id="timeValue">0.00 s</div></div>
+          <div class="readout-card"><div class="title">Position <i>x</i></div><div class="value" id="xValue">0.00 m</div></div>
+          <div class="readout-card"><div class="title">Velocity <i>v</i></div><div class="value" id="vValue">2.00 m/s</div></div>
+          <div class="readout-card"><div class="title">Acceleration <i>a</i></div><div class="value" id="aValue">0.00 m/s²</div></div>
+        </div>
+
+        <div class="animation-wrap">
+          <canvas id="motionCanvas" role="img" aria-label="A cart on a track"></canvas>
+          <div class="note">The track's scale grows to fit the motion. Faint carts show where it was at each whole second. The run lasts 10 s.</div>
+        </div>
+      </div>
+
+      <div class="graphs" id="graphs">
+        <div class="graph-box" id="xBox">
+          <div class="graph-title">Position&ndash;time graph, <i>x</i>&ndash;<i>t</i></div>
+          <div class="graph-options"><label><input type="checkbox" id="xGradBox" /> Show the gradient</label></div>
+          <canvas id="xGraph" class="graph-canvas"></canvas>
+          <div class="graph-extra" id="xExtra"></div>
+        </div>
+        <div class="graph-box" id="vBox">
+          <div class="graph-title">Velocity&ndash;time graph, <i>v</i>&ndash;<i>t</i></div>
+          <div class="graph-options" id="vOptions">
+            <label><input type="checkbox" id="showGradient" /> Show the gradient</label>
+            <label><input type="checkbox" id="showArea" /> Show the area under the graph</label>
+            <label><input type="checkbox" id="vzeroBox" /> Mark where <i>v</i> = 0</label>
+          </div>
+          <canvas id="vGraph" class="graph-canvas"></canvas>
+          <div class="graph-extra" id="vExtra"></div>
+        </div>
+        <div class="graph-box" id="aBox">
+          <div class="graph-title">Acceleration&ndash;time graph, <i>a</i>&ndash;<i>t</i></div>
+          <canvas id="aGraph" class="graph-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SIM_DURATION = 10;
+    const DT = 0.02;
+    const PLAYBACK_SPEED = 1.5;
+
+    const presetEl = document.getElementById('preset');
+    const x0El = document.getElementById('x0');
+    const v0El = document.getElementById('v0');
+    const aEl = document.getElementById('a');
+
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const timeValue = document.getElementById('timeValue');
+    const xValue = document.getElementById('xValue');
+    const vValue = document.getElementById('vValue');
+    const aValue = document.getElementById('aValue');
+
+    const motionCanvas = document.getElementById('motionCanvas');
+    const xGraphCanvas = document.getElementById('xGraph');
+    const vGraphCanvas = document.getElementById('vGraph');
+    const aGraphCanvas = document.getElementById('aGraph');
+    const walkCanvas = document.getElementById('walkCanvas');
+
+    let sim = {
+      running: false,
+      lastFrameTime: null,
+      accumulator: 0,
+      t: 0,
+      x0: 0,
+      v0: 2,
+      a: 0,
+      preset: 'right_constant_v',
+      points: []
+    };
+
+    // which mode is open, and which extra graph marks are switched on
+    let mode = 'motion';
+    const feat = { xGrad: false, vzero: false };
+
+    function resizeCanvasToDisplaySize(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.round(rect.width * ratio);
+      const height = Math.round(rect.height * ratio);
+
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+    }
+
+    function resizeAllCanvases() {
+      [motionCanvas, xGraphCanvas, vGraphCanvas, aGraphCanvas, walkCanvas].forEach(resizeCanvasToDisplaySize);
+      redrawAll();
+      drawWalk();
+    }
+
+    // [initial position x0 (m), initial velocity v0 (m/s), acceleration a (m/s²)]
+    const PRESETS = {
+      right_constant_v: { x0: 0, v0: 2, a: 0 },
+      right_faster: { x0: 0, v0: 4, a: 0 },
+      left_constant_v: { x0: 8, v0: -2, a: 0 },
+      stationary: { x0: 5, v0: 0, a: 0 },
+      speed_up_right_from_rest: { x0: 0, v0: 0, a: 1 },
+      slow_down_right: { x0: 0, v0: 4, a: -0.8 },
+      speed_up_left_from_rest: { x0: 8, v0: 0, a: -1 },
+      slow_down_left: { x0: 0, v0: -4, a: 0.8 },
+      braking_car: { x0: 0, v0: 20, a: -3 }
+    };
+    const PRESET_NAMES = {
+      custom: 'Custom (your own values)',
+      right_constant_v: 'Right at constant velocity (2 m/s)',
+      right_faster: 'Right at constant velocity (4 m/s)',
+      left_constant_v: 'Left at constant velocity (−2 m/s)',
+      stationary: 'Stationary',
+      speed_up_right_from_rest: 'Right, speeding up from rest',
+      slow_down_right: 'Right, slowing down, then turning round',
+      speed_up_left_from_rest: 'Left, speeding up from rest',
+      slow_down_left: 'Left, slowing down, then turning round',
+      braking_car: 'Braking car: 20 m/s, a = −3.0 m/s²'
+    };
+
+    function applyPreset() {
+      const preset = PRESETS[presetEl.value];
+      if (!preset) return;
+
+      x0El.value = preset.x0;
+      v0El.value = preset.v0;
+      aEl.value = preset.a;
+
+      updateReadoutFromState();
+    }
+
+    function resetSimulation() {
+      sim.running = false;
+      sim.lastFrameTime = null;
+      pauseBtn.textContent = 'Pause';
+      sim.accumulator = 0;
+      sim.t = 0;
+      sim.preset = presetEl.value;
+      sim.x0 = parseFloat(x0El.value) || 0;
+      sim.v0 = parseFloat(v0El.value) || 0;
+      sim.a = parseFloat(aEl.value) || 0;
+      sim.points = [sampleState(0)];
+      updateReadoutFromState();
+      redrawAll();
+    }
+
+    function sampleState(t) {
+      const a = sim.a;
+      const x = sim.x0 + sim.v0 * t + 0.5 * a * t * t;
+      const v = sim.v0 + a * t;
+      return { t, x, v, a };
+    }
+
+    function updatePhysicsStep() {
+      sim.t += DT;
+      if (sim.t > SIM_DURATION) sim.t = SIM_DURATION;
+      sim.points.push(sampleState(sim.t));
+      if (sim.t >= SIM_DURATION) {
+        sim.running = false;
+      }
+    }
+
+    // numbers with a true minus sign, and never "−0.00"
+    const n2 = n => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2).replace('-', '−');
+    function updateReadoutFromState() {
+      const current = sampleState(sim.t);
+      timeValue.textContent = `${n2(current.t)} s`;
+      xValue.textContent = `${n2(current.x)} m`;
+      vValue.textContent = `${n2(current.v)} m/s`;
+      aValue.textContent = `${n2(current.a)} m/s²`;
+      updateAria();
+    }
+
+    function animationLoop(timestamp) {
+      if (!sim.running) return;
+
+      if (sim.lastFrameTime == null) {
+        sim.lastFrameTime = timestamp;
+      }
+
+      let frameSeconds = (timestamp - sim.lastFrameTime) / 1000;
+      sim.lastFrameTime = timestamp;
+
+      frameSeconds = Math.min(Math.max(frameSeconds, 0), 0.05);
+      sim.accumulator += frameSeconds * PLAYBACK_SPEED;
+
+      while (sim.accumulator >= DT && sim.running) {
+        updatePhysicsStep();
+        sim.accumulator -= DT;
+      }
+
+      updateReadoutFromState();
+      redrawAll();
+
+      if (sim.running) {
+        requestAnimationFrame(animationLoop);
+      } else {
+        pauseBtn.textContent = 'Pause';
+      }
+    }
+
+    function drawMotionScene() {
+      const ctx = motionCanvas.getContext('2d');
+      const w = motionCanvas.width;
+      const h = motionCanvas.height;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const marginLeft = 50;
+      const marginRight = 30;
+      const trackY = h * 0.68;
+      const trackStart = marginLeft;
+      const trackEnd = w - marginRight;
+      const trackWidth = trackEnd - trackStart;
+
+      let xs = sim.points.map(p => p.x);
+      let minX = Math.min(0, ...xs);
+      let maxX = Math.max(10, ...xs);
+
+      if (Math.abs(maxX - minX) < 1e-6) {
+        maxX = minX + 10;
+      }
+
+      const pad = 0.1 * (maxX - minX);
+      minX -= pad;
+      maxX += pad;
+
+      const xTickInfo = getNiceStepAndTicks(minX, maxX);
+
+      function xToPx(x) {
+        return trackStart + ((x - xTickInfo.min) / (xTickInfo.max - xTickInfo.min)) * trackWidth;
+      }
+
+      ctx.fillStyle = '#f8fbff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(trackStart, trackY);
+      ctx.lineTo(trackEnd, trackY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.fillStyle = '#334155';
+      ctx.font = `${Math.max(12, h * 0.06)}px Arial`;
+
+      // Draw ticks with nice step size
+      xTickInfo.ticks.forEach(tickVal => {
+        if (tickVal >= xTickInfo.min && tickVal <= xTickInfo.max) {
+          const px = xToPx(tickVal);
+          ctx.beginPath();
+          ctx.moveTo(px, trackY - 10);
+          ctx.lineTo(px, trackY + 10);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          // 24 css px below the track (scaled by the device pixel ratio), above the velocity arrow and its label
+          const kt = motionCanvas.width / (motionCanvas.getBoundingClientRect().width || 1);
+          ctx.fillText(tickVal.toFixed(1), px, trackY + 24 * kt);
+        }
+      });
+
+      ctx.textAlign = 'left';
+      ctx.fillText('Position (m)', 12, 24);
+
+      // Draw cart trail (positions at each second)
+      const drawnTimes = new Set();
+      const labelStacks = new Map();
+
+      sim.points.forEach(point => {
+        const roundedTime = Math.round(point.t);
+
+        if (
+          Math.abs(point.t - roundedTime) < 0.01 &&
+          point.t >= 0 &&
+          !drawnTimes.has(roundedTime)
+        ) {
+          drawnTimes.add(roundedTime);
+
+          const trailX = xToPx(point.x);
+          const trailY = trackY - 24;
+          const cartW = 56;
+          const cartH = 26;
+
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.15)';
+          roundRect(ctx, trailX - cartW / 2, trailY - cartH / 2, cartW, cartH, 8);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(30, 64, 175, 0.15)';
+          ctx.beginPath();
+          ctx.arc(trailX - 16, trailY + 16, 7, 0, Math.PI * 2);
+          ctx.arc(trailX + 16, trailY + 16, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          const stackKey = Math.round(trailX / 12);
+          const stackIndex = labelStacks.get(stackKey) || 0;
+          labelStacks.set(stackKey, stackIndex + 1);
+
+          ctx.fillStyle = 'rgba(52, 73, 94, 0.4)';
+          ctx.font = `${Math.max(11, h * 0.05)}px Arial`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`${roundedTime} s`, trailX, trailY - 40 - stackIndex * 18);
+        }
+      });
+
+      const current = sampleState(sim.t);
+      const cartX = xToPx(current.x);
+      const cartY = trackY - 24;
+      const cartW = 56;
+      const cartH = 26;
+
+      ctx.fillStyle = '#2563eb';
+      roundRect(ctx, cartX - cartW / 2, cartY - cartH / 2, cartW, cartH, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e40af';
+      ctx.beginPath();
+      ctx.arc(cartX - 16, cartY + 16, 7, 0, Math.PI * 2);
+      ctx.arc(cartX + 16, cartY + 16, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.fillText('Cart', cartX, cartY - 18);
+
+      // velocity arrow (green) from the cart, drawn to scale; its tip is a drag handle before the run starts
+      const k = motionCanvas.width / (motionCanvas.getBoundingClientRect().width || 1);
+      // 16 px per m/s up to 10 m/s; a faster run (the braking worked example starts at 20 m/s) is drawn at a smaller
+      // scale, the same for the whole run, so the arrow stays on the canvas
+      const vMax = Math.max(Math.abs(sim.v0), Math.abs(sim.v0 + sim.a * SIM_DURATION));
+      const pxPerMs = 16 * k * Math.min(1, 10 / Math.max(vMax, 1e-9));
+      const vy = Math.min(trackY + 40 * k, h - 10 * k); // below the position scale, clear of the time markers above
+      const vTip = cartX + current.v * pxPerMs;
+      if (Math.abs(current.v) > 0.01) {
+        ctx.strokeStyle = '#16a34a'; ctx.fillStyle = '#16a34a'; ctx.lineWidth = 3 * k;
+        ctx.beginPath(); ctx.moveTo(cartX, vy); ctx.lineTo(vTip, vy); ctx.stroke();
+        const dir = Math.sign(current.v);
+        ctx.beginPath(); ctx.moveTo(vTip + dir * 2 * k, vy); ctx.lineTo(vTip - dir * 10 * k, vy - 6 * k); ctx.lineTo(vTip - dir * 10 * k, vy + 6 * k); ctx.closePath(); ctx.fill();
+      }
+      if (sim.t === 0 && !sim.running) {
+        ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(vTip, vy, 7 * k, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'white'; ctx.lineWidth = 2 * k; ctx.stroke();
+      }
+      // the label goes past the arrow's tip; if that runs off the canvas (a long arrow on a phone), it goes on the
+      // other side of the cart instead, where there is no arrow
+      ctx.fillStyle = '#15803d'; ctx.font = `bold ${12 * k}px Arial`;
+      const vText = `v = ${current.v.toFixed(1)} m/s`, vW = ctx.measureText(vText).width, fwd = current.v >= 0;
+      let vAtTip = fwd ? vTip + 12 * k + vW <= w - 4 * k : vTip - 12 * k - vW >= 4 * k;
+      ctx.textAlign = fwd === vAtTip ? 'left' : 'right';
+      ctx.fillText(vText, vAtTip ? vTip + (fwd ? 12 : -12) * k : cartX + (fwd ? -12 : 12) * k, vy + 4 * k);
+      sceneMap = { xToPx, k, cartX, cartY, vTip, vy, pxPerMs, trackStart, trackEnd, min: xTickInfo.min, max: xTickInfo.max };
+    }
+    let sceneMap = null;
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function getNiceStepAndTicks(min, max) {
+      // Generate nice tick marks with step sizes of 1, 2, 5, 0.1, 0.2, 0.5, 0.02, 0.05, etc.
+      const range = Math.abs(max - min);
+      if (range < 1e-9) {
+        return { step: 1, min: min - 1, max: max + 1, ticks: [min - 1, min, max, max + 1] };
+      }
+
+      const magnitude = Math.pow(10, Math.floor(Math.log10(range)));
+      const normalized = range / magnitude;
+
+      let step;
+      if (normalized <= 1.5) step = 0.2;
+      else if (normalized <= 3) step = 0.5;
+      else if (normalized <= 7) step = 1;
+      else step = 2;
+
+      step *= magnitude;
+
+      const tickMin = Math.floor(min / step) * step;
+      const tickMax = Math.ceil(max / step) * step;
+      const ticks = [];
+      for (let tick = tickMin; tick <= tickMax + step * 0.1; tick += step) {
+        ticks.push(Math.round(tick * 1e10) / 1e10); // Remove floating-point errors
+      }
+
+      return { step, min: tickMin, max: tickMax, ticks };
+    }
+
+    function getGraphRange(key) {
+      const vals = sim.points.map(p => p[key]);
+      let min = Math.min(...vals);
+      let max = Math.max(...vals);
+
+      // Always include 0 in the range
+      min = Math.min(min, 0);
+      max = Math.max(max, 0);
+
+      if (Math.abs(max - min) < 1e-9) {
+        min -= 1;
+        max += 1;
+      }
+
+      const pad = 0.12 * (max - min);
+      return { min: min - pad, max: max + pad };
+    }
+
+    function drawMixedStyleLabel(ctx, text, x, y, fontSize, rotation = 0) {
+      const variable = text.charAt(0);
+      const rest = text.slice(1);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.font = `italic ${fontSize}px Arial`;
+      const variableWidth = ctx.measureText(variable).width;
+
+      ctx.font = `${fontSize}px Arial`;
+      const restWidth = ctx.measureText(rest).width;
+
+      const startX = -(variableWidth + restWidth) / 2;
+
+      ctx.font = `italic ${fontSize}px Arial`;
+      ctx.fillText(variable, startX, 0);
+
+      ctx.font = `${fontSize}px Arial`;
+      ctx.fillText(rest, startX + variableWidth, 0);
+
+      ctx.restore();
+    }
+
+    // when the velocity passes through zero during the 10 s run, or null
+    function turnTime() {
+      if (Math.abs(sim.a) < 1e-12) return null;
+      const t = -sim.v0 / sim.a;
+      return t > 1e-9 && t <= SIM_DURATION + 1e-9 ? t : null;
+    }
+
+    function drawGraph(canvas, key, color, yLabel) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const margin = { left: 70, right: 16, top: 18, bottom: 50 };
+      const plotW = w - margin.left - margin.right;
+      const plotH = h - margin.top - margin.bottom;
+
+      const range = getGraphRange(key);
+      const yTickInfo = getNiceStepAndTicks(range.min, range.max);
+
+      function tx(t) {
+        return margin.left + (t / SIM_DURATION) * plotW;
+      }
+
+      function ty(v) {
+        return margin.top + ((yTickInfo.max - v) / (yTickInfo.max - yTickInfo.min || 1)) * plotH;
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+
+      // Horizontal grid lines for y-axis
+      yTickInfo.ticks.forEach(tickVal => {
+        if (tickVal >= yTickInfo.min && tickVal <= yTickInfo.max) {
+          const y = ty(tickVal);
+          ctx.beginPath();
+          ctx.moveTo(margin.left, y);
+          ctx.lineTo(w - margin.right, y);
+          ctx.stroke();
+        }
+      });
+
+      // Vertical grid lines for x-axis (time)
+      for (let i = 0; i <= 10; i++) {
+        const x = margin.left + (i / 10) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, margin.top);
+        ctx.lineTo(x, h - margin.bottom);
+        ctx.stroke();
+      }
+
+      // Find where the horizontal axis should be: at y = 0 if visible
+      let timeAxisY;
+      if (yTickInfo.min <= 0 && yTickInfo.max >= 0) {
+        timeAxisY = ty(0);
+      } else if (yTickInfo.max < 0) {
+        timeAxisY = margin.top; // all values negative
+      } else {
+        timeAxisY = h - margin.bottom; // all values positive
+      }
+
+      // Axes
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+
+      // Vertical axis at t = 0
+      ctx.beginPath();
+      ctx.moveTo(margin.left, margin.top);
+      ctx.lineTo(margin.left, h - margin.bottom);
+      ctx.stroke();
+
+      // Horizontal time axis at value = 0
+      ctx.beginPath();
+      ctx.moveTo(margin.left, timeAxisY);
+      ctx.lineTo(w - margin.right, timeAxisY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = `${Math.max(11, h * 0.075)}px Arial`;
+
+      // Time labels (x-axis)
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i <= 10; i++) {
+        const t = i;
+        const x = tx(t);
+        if (i === 0) { ctx.textAlign = 'left'; ctx.fillText('0', x + 4, timeAxisY + 6); ctx.textAlign = 'center'; }
+        else ctx.fillText(`${t}`, x, timeAxisY + 6);
+      }
+
+      // Y-axis labels
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      yTickInfo.ticks.forEach(tickVal => {
+        if (tickVal >= yTickInfo.min && tickVal <= yTickInfo.max) {
+          const y = ty(tickVal);
+          ctx.fillText(tickVal.toFixed(1).replace('-', '−'), margin.left - 6, y);
+        }
+      });
+
+      const axisFontSize = Math.max(11, h * 0.075);
+
+      drawMixedStyleLabel(
+        ctx,
+        't (s)',
+        margin.left + plotW / 2,
+        h - 8,
+        axisFontSize
+      );
+
+      drawMixedStyleLabel(
+        ctx,
+        yLabel,
+        14,
+        margin.top + plotH / 2,
+        axisFontSize,
+        -Math.PI / 2
+      );
+
+      const kk = canvas.width / (canvas.getBoundingClientRect().width || 1);
+      const last = sim.points[sim.points.length - 1];
+      // v-t graph only: the area under the graph (= displacement), when ticked
+      if (key === 'v' && last && last.t > 1e-9 && document.getElementById('showArea').checked) {
+        const y0 = ty(0);
+        const poly = () => { ctx.beginPath(); ctx.moveTo(tx(0), y0); sim.points.forEach(p => ctx.lineTo(tx(p.t), ty(p.v))); ctx.lineTo(tx(last.t), y0); ctx.closePath(); };
+        [[0, y0, 'rgba(22,163,74,0.22)'], [y0, h, 'rgba(220,38,38,0.18)']].forEach(([top, bottom, fill]) => {
+          ctx.save(); ctx.beginPath(); ctx.rect(margin.left, top, plotW, bottom - top); ctx.clip();
+          poly(); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
+        });
+      }
+      // the gradient triangle: v-t (= acceleration) when ticked, x-t (= velocity) when ticked
+      const wantGrad = (key === 'v' && document.getElementById('showGradient').checked) || (key === 'x' && feat.xGrad);
+      if (wantGrad && last && last.t > 0.05) {
+        const first = sim.points[0];
+        const ax = tx(first.t), ay = ty(first[key]), bx = tx(last.t), by = ty(last[key]);
+        ctx.save();
+        ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.5 * kk; ctx.setLineDash([5 * kk, 3 * kk]);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, ay); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.setLineDash([]);
+        const fs = Math.max(11, h * 0.075);
+        const rich = (parts, x, y, align) => {
+          const widths = parts.map(([s, it]) => { ctx.font = `${it ? 'italic ' : ''}bold ${fs}px Arial`; return ctx.measureText(s).width; });
+          let cx = align === 'center' ? x - widths.reduce((a, b) => a + b, 0) / 2 : x;
+          parts.forEach(([s, it], i) => { ctx.font = `${it ? 'italic ' : ''}bold ${fs}px Arial`; ctx.fillText(s, cx, y); cx += widths[i]; });
+        };
+        ctx.fillStyle = '#7c2d12'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        // the horizontal leg's label goes on the side away from the vertical leg, unless that side is the time axis
+        // and its numbers (the leg lies on the axis when the line starts at 0)
+        const up = by < ay, onAxis = Math.abs(ay - ty(0)) < fs * 0.5;
+        rich([['Δ', false], ['t', true]], (ax + bx) / 2, ay + (up && !onAxis ? 1 : -1) * fs * 0.9, 'center');
+        // the vertical leg's label beside it: outside the triangle, unless that runs past the graph's right edge
+        if (Math.abs(by - ay) > fs * 0.8) {
+          ctx.font = `bold ${fs}px Arial`; const lw = ctx.measureText('Δ' + key).width;
+          const right = bx + 5 * kk + lw <= w - 2 * kk;
+          // up or down the leg, whichever spot is furthest from the time axis and its numbers (just under the axis)
+          const ax0 = ty(0) + fs * 0.7;
+          const ly = [0.5, 0.25, 0.75].map(f => ay + (by - ay) * f).sort((p, q) => Math.abs(q - ax0) - Math.abs(p - ax0))[0];
+          rich([['Δ', false], [key, true]], right ? bx + 5 * kk : bx - 5 * kk - lw, ly, 'left');
+        }
+        ctx.restore();
+      }
+
+      // where v = 0 (when ticked): a dot on the time axis and a dashed line up the other graphs
+      const tt = turnTime();
+      if (feat.vzero && tt !== null && last && last.t >= tt - 1e-9) {
+        ctx.save();
+        ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.5 * kk; ctx.setLineDash([4 * kk, 3 * kk]);
+        ctx.beginPath(); ctx.moveTo(tx(tt), margin.top); ctx.lineTo(tx(tt), h - margin.bottom); ctx.stroke();
+        ctx.setLineDash([]);
+        if (key === 'v') {
+          ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(tx(tt), ty(0), 5 * kk, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (sim.points.length > 0) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        sim.points.forEach((p, i) => {
+          const x = tx(p.t);
+          const y = ty(p[key]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(tx(last.t), ty(last[key]), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // the numbers for the gradient and the area, written under the graphs (not on them, so the graphs stay clear)
+    function updateGraphExtra() {
+      const f = n2;
+      const t = sim.t, s0 = sampleState(0), s = sampleState(t);
+      const box = document.getElementById('vExtra'), lines = [];
+      const wantG = document.getElementById('showGradient').checked, wantA = document.getElementById('showArea').checked;
+      if ((wantG || wantA) && t < 0.05) lines.push('Press Start, or drag across a graph, to see the motion so far.');
+      else {
+        if (wantG) lines.push(`<b>Gradient</b> = Δ<i>v</i> ÷ Δ<i>t</i> = (${f(s.v)} − ${f(s0.v)}) m/s ÷ ${f(t)} s = <b>${f((s.v - s0.v) / t)} m/s²</b>, the acceleration <i>a</i>.`);
+        if (wantA) {
+          const turned = s0.v * s.v < 0;
+          lines.push(`<b>Area under the graph</b> from 0 to ${f(t)} s = <b>${f(s.x - s0.x)} m</b>, the displacement <i>x</i> − <i>x</i><sub>0</sub> = ${f(s.x)} − ${f(s0.x)} m.` +
+            (turned ? ' Area below the time axis (red) counts as negative.' : ''));
+        }
+      }
+      box.innerHTML = lines.map(l => `<div>${l}</div>`).join('');
+
+      const xBox = document.getElementById('xExtra'), xl = [];
+      if (feat.xGrad) {
+        if (t < 0.05) xl.push('Press Start, or drag across a graph, to see the gradient.');
+        else xl.push(`<b>Gradient</b> = Δ<i>x</i> ÷ Δ<i>t</i> = (${f(s.x)} − ${f(s0.x)}) m ÷ ${f(t)} s = <b>${f((s.x - s0.x) / t)} m/s</b>, ` +
+          (Math.abs(sim.a) < 1e-9 ? 'the velocity <i>v</i>.' : `the average velocity from 0 to ${f(t)} s (the line is curved, because <i>v</i> is changing).`));
+      }
+      xBox.innerHTML = xl.map(l => `<div>${l}</div>`).join('');
+    }
+
+    function redrawAll() {
+      drawMotionScene();
+      drawGraph(xGraphCanvas, 'x', '#2563eb', 'x (m)');
+      drawGraph(vGraphCanvas, 'v', '#16a34a', 'v (m/s)');
+      drawGraph(aGraphCanvas, 'a', '#dc2626', 'a (m/s²)');
+      updateGraphExtra();
+    }
+
+    function startSimulation() {
+      if (sim.t >= SIM_DURATION) return;
+      sim.preset = presetEl.value;
+      sim.x0 = parseFloat(x0El.value) || 0;
+      sim.v0 = parseFloat(v0El.value) || 0;
+      sim.a = parseFloat(aEl.value) || 0;
+
+      if (sim.points.length === 0) {
+        sim.points.push(sampleState(sim.t));
+      }
+
+      sim.running = true;
+      sim.lastFrameTime = null;
+      requestAnimationFrame(animationLoop);
+    }
+
+    // jump the whole simulation to time t (graph scrubbing and the key-moment buttons), paused there
+    function setTime(t) {
+      t = Math.max(0, Math.min(SIM_DURATION, t));
+      sim.running = false; sim.lastFrameTime = null;
+      sim.x0 = parseFloat(x0El.value) || 0; sim.v0 = parseFloat(v0El.value) || 0; sim.a = parseFloat(aEl.value) || 0;
+      sim.points = [];
+      for (let i = 0; i * DT < t - 1e-9; i++) sim.points.push(sampleState(i * DT));
+      sim.t = t; sim.points.push(sampleState(t));
+      pauseBtn.textContent = t > 0 && t < SIM_DURATION ? 'Play' : 'Pause';
+      updateReadoutFromState(); redrawAll();
+    }
+
+    // the moments to jump to: every 2 s, and the instant v = 0
+    function keyMoments() {
+      const m = [0, 2, 4, 6, 8, 10];
+      const tt = turnTime();
+      if (tt !== null && !m.some(x => Math.abs(x - tt) < 1e-6)) m.push(tt);
+      return m.sort((p, q) => p - q);
+    }
+    document.getElementById('nextMoment').addEventListener('click', () => {
+      sim.x0 = parseFloat(x0El.value) || 0; sim.v0 = parseFloat(v0El.value) || 0; sim.a = parseFloat(aEl.value) || 0;
+      const n = keyMoments().find(m => m > sim.t + 1e-6);
+      if (n !== undefined) setTime(n);
+    });
+    document.getElementById('prevMoment').addEventListener('click', () => {
+      sim.x0 = parseFloat(x0El.value) || 0; sim.v0 = parseFloat(v0El.value) || 0; sim.a = parseFloat(aEl.value) || 0;
+      const p = keyMoments().filter(m => m < sim.t - 1e-6).pop();
+      if (p !== undefined) setTime(p);
+    });
+
+    function toDevice(canvas, e) { const r = canvas.getBoundingClientRect(); const k = canvas.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
+    let dragMode = null;
+    motionCanvas.addEventListener('pointerdown', e => {
+      if (!sceneMap || sim.running) return;
+      const p = toDevice(motionCanvas, e), m = sceneMap;
+      if (sim.t === 0 && Math.hypot(p.x - m.vTip, p.y - m.vy) < 18 * m.k) dragMode = 'v';
+      else if (Math.abs(p.x - m.cartX) < 34 * m.k && Math.abs(p.y - m.cartY) < 30 * m.k) dragMode = 'x';
+      else return;
+      if (sim.t !== 0) resetSimulation();
+      motionCanvas.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    motionCanvas.addEventListener('pointermove', e => {
+      const p = toDevice(motionCanvas, e), m = sceneMap;
+      if (!dragMode) {
+        if (m && !sim.running) motionCanvas.style.cursor = (sim.t === 0 && Math.hypot(p.x - m.vTip, p.y - m.vy) < 18 * m.k) || (Math.abs(p.x - m.cartX) < 34 * m.k && Math.abs(p.y - m.cartY) < 30 * m.k) ? 'grab' : 'default';
+        return;
+      }
+      if (dragMode === 'x') {
+        const x = m.min + (p.x - m.trackStart) / (m.trackEnd - m.trackStart) * (m.max - m.min);
+        x0El.value = (Math.round(x * 10) / 10).toFixed(1);
+      } else {
+        v0El.value = (Math.round((p.x - m.cartX) / m.pxPerMs * 10) / 10).toFixed(1);
+      }
+      toCustom();
+      resetSimulation();
+    });
+    const endDrag = () => { dragMode = null; };
+    motionCanvas.addEventListener('pointerup', endDrag);
+    motionCanvas.addEventListener('pointercancel', endDrag);
+
+    // scrub: drag along a graph to jump the whole simulation to that moment
+    [xGraphCanvas, vGraphCanvas, aGraphCanvas].forEach(c => {
+      let scrubbing = false;
+      const scrub = e => {
+        const p = toDevice(c, e), left = 70, right = 16;
+        setTime((p.x - left) / (c.width - left - right) * SIM_DURATION);
+      };
+      c.addEventListener('pointerdown', e => { scrubbing = true; c.setPointerCapture(e.pointerId); scrub(e); e.preventDefault(); });
+      c.addEventListener('pointermove', e => { c.style.cursor = 'ew-resize'; if (scrubbing) scrub(e); });
+      c.addEventListener('pointerup', () => { scrubbing = false; });
+      c.addEventListener('pointercancel', () => { scrubbing = false; });
+    });
+
+    function toCustom() { presetEl.value = 'custom'; }
+    [x0El, v0El, aEl].forEach(inp => inp.addEventListener('input', () => { toCustom(); resetSimulation(); }));
+    ['showGradient', 'showArea'].forEach(id => document.getElementById(id).addEventListener('change', redrawAll));
+    document.getElementById('xGradBox').addEventListener('change', e => { feat.xGrad = e.target.checked; redrawAll(); });
+    document.getElementById('vzeroBox').addEventListener('change', e => { feat.vzero = e.target.checked; redrawAll(); });
+
+    presetEl.addEventListener('change', () => {
+      applyPreset();
+      resetSimulation();
+    });
+
+    startBtn.addEventListener('click', () => { startSimulation(); pauseBtn.textContent = 'Pause'; });
+
+    // Pause toggles to Play, which carries on from where the run was paused
+    pauseBtn.addEventListener('click', () => {
+      if (sim.running) {
+        sim.running = false;
+        sim.lastFrameTime = null;
+        pauseBtn.textContent = 'Play';
+      } else if (sim.t > 0 && sim.t < SIM_DURATION) {
+        startSimulation();
+        pauseBtn.textContent = 'Pause';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resetSimulation();
+      pauseBtn.textContent = 'Pause';
+    });
+
+    /* ---------------- Walk mode: position, distance and displacement ---------------- */
+    // scripted walks: each leg is a displacement dx (m) done in dt (s), at a steady speed
+    const WALKS = {
+      w1: { legs: [{ dx: 2, dt: 2 }, { dx: -3, dt: 3 }, { dx: -1, dt: 1 }], min: -4, max: 4,
+        note: '2 m right, then 3 m left, then 1 m left, at a steady 1 m/s.' },
+      w2: { legs: [{ dx: -3, dt: 2 }, { dx: 0, dt: 4 }, { dx: 5, dt: 6 }], min: -4, max: 4,
+        note: '3.0 m left in 2.0 s, a rest of 4.0 s, then 5.0 m right in 6.0 s.' },
+      free: { legs: [], min: -10, max: 10, note: 'Drag the cart along the track, back and forth. The distance adds up every metre it moves.' }
+    };
+    const walkSel = document.getElementById('walkSel');
+    let walk = { key: 'w1', t: 0, running: false, last: null, x: 0, dist: 0, path: [] };
+    const walkTotal = w => w.legs.reduce((s, l) => s + l.dt, 0);
+
+    // position, distance and the legs travelled so far, at time t of a scripted walk
+    function walkState(key, t) {
+      const W = WALKS[key];
+      let x = 0, dist = 0, tt = 0;
+      const path = [];
+      for (const l of W.legs) {
+        if (t <= tt + 1e-9) break;
+        const f = Math.min(1, (t - tt) / l.dt), dx = l.dx * f;
+        if (l.dx !== 0) path.push({ x0: x, x1: x + dx });
+        x += dx; dist += Math.abs(dx); tt += l.dt;
+      }
+      return { x, dist, path };
+    }
+
+    function walkReset() {
+      walk.running = false; walk.last = null; walk.t = 0; walk.x = 0; walk.dist = 0; walk.path = [];
+      document.getElementById('wPause').textContent = 'Pause';
+      walkUpdate();
+    }
+    function walkSetTime(t) {
+      const W = WALKS[walk.key];
+      walk.t = Math.max(0, Math.min(walkTotal(W), t));
+      const s = walkState(walk.key, walk.t);
+      walk.x = s.x; walk.dist = s.dist; walk.path = s.path;
+      walkUpdate();
+    }
+    function walkLoop(ts) {
+      if (!walk.running) return;
+      if (walk.last == null) walk.last = ts;
+      const dt = Math.min(Math.max((ts - walk.last) / 1000, 0), 0.05) * PLAYBACK_SPEED;
+      walk.last = ts;
+      const end = walkTotal(WALKS[walk.key]);
+      walkSetTime(walk.t + dt);
+      if (walk.t >= end - 1e-9) { walk.running = false; document.getElementById('wPause').textContent = 'Pause'; walkUpdate(); return; }
+      requestAnimationFrame(walkLoop);
+    }
+    function walkKeyMoments() {
+      const m = [0]; let tt = 0;
+      WALKS[walk.key].legs.forEach(l => { tt += l.dt; m.push(tt); });
+      return m;
+    }
+
+    const fmt1 = n => (Math.abs(n) < 0.05 ? 0 : n).toFixed(1).replace('-', '−');
+    const signed1 = n => (Math.abs(n) < 0.05 ? '0.0' : (n > 0 ? '+' : '−') + Math.abs(n).toFixed(1));
+    function walkUpdate() {
+      const scripted = walk.key !== 'free';
+      const W = WALKS[walk.key], end = walkTotal(W);
+      document.getElementById('wT').textContent = scripted ? `${walk.t.toFixed(1)} s` : '—';
+      document.getElementById('wX').textContent = `${fmt1(walk.x)} m`;
+      document.getElementById('wD').textContent = `${fmt1(walk.dist)} m`;
+      document.getElementById('wS').textContent = `${signed1(walk.x)} m`;
+      ['wStart', 'wPause', 'wPrev', 'wNext'].forEach(id => { document.getElementById(id).disabled = !scripted; });
+      // the summary appears only when the walk is over, so it is true for what is on screen
+      const sum = document.getElementById('walkSum');
+      if (scripted && walk.t >= end - 1e-9) {
+        const items = [`Distance travelled = ${W.legs.filter(l => l.dx).map(l => fmt1(Math.abs(l.dx))).join(' + ')} = <b>${fmt1(walk.dist)} m</b>.`,
+          `Displacement = final position − initial position = ${signed1(walk.x)} − 0 = <b>${signed1(walk.x)} m</b> (${fmt1(Math.abs(walk.x))} m to the ${walk.x < 0 ? 'left' : 'right'}).`];
+        if (walk.key === 'w2') {
+          items.push(`Average speed = total distance ÷ total time = ${fmt1(walk.dist)} m ÷ ${end.toFixed(1)} s = <b>${(walk.dist / end).toFixed(3)} m/s</b>.`);
+          items.push(`Average velocity = displacement ÷ total time = ${signed1(walk.x)} m ÷ ${end.toFixed(1)} s = <b>${(walk.x / end).toFixed(3)} m/s</b>, to the right.`);
+        }
+        sum.innerHTML = `<div class="box-title">At the end of the walk</div><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+      } else if (!scripted && walk.dist > 0) {
+        sum.innerHTML = `<div class="box-title">So far</div><ul><li>Distance travelled = <b>${fmt1(walk.dist)} m</b>: every metre counts, whichever way.</li><li>Displacement = <b>${signed1(walk.x)} m</b>: only where the cart is now compared with where it started.</li></ul>`;
+      } else sum.innerHTML = '';
+      drawWalk();
+    }
+
+    let walkMap = null;
+    function drawWalk() {
+      const c = walkCanvas, ctx = c.getContext('2d'), w = c.width, h = c.height;
+      if (!w || !h) return;
+      const k = w / (c.getBoundingClientRect().width || 1);
+      const W = WALKS[walk.key];
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fbff'; ctx.fillRect(0, 0, w, h);
+      const left = 30 * k, right = w - 36 * k, trackY = h - 82 * k;
+      const X = x => left + (x - W.min) / (W.max - W.min) * (right - left);
+      // the path arrows stack upwards from just above the cart, one row per leg, 26 px apart (arrow plus its label)
+      const LEG_ROWS = 4, rowY = i => trackY - 44 * k - i * 26 * k;
+      // origin / start marker, through the whole stack of path arrows
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2 * k; ctx.setLineDash([4 * k, 3 * k]);
+      ctx.beginPath(); ctx.moveTo(X(0), rowY(LEG_ROWS - 1) - 6 * k); ctx.lineTo(X(0), trackY + 8 * k); ctx.stroke(); ctx.setLineDash([]);
+      // track and position scale
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4 * k;
+      ctx.beginPath(); ctx.moveTo(left, trackY); ctx.lineTo(right, trackY); ctx.stroke();
+      const step = (W.max - W.min) > 10 ? 2 : 1;
+      ctx.lineWidth = 1.2 * k; ctx.strokeStyle = '#94a3b8'; ctx.fillStyle = '#334155';
+      ctx.font = `${12 * k}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      for (let v = W.min; v <= W.max + 1e-9; v += step) {
+        ctx.beginPath(); ctx.moveTo(X(v), trackY - 8 * k); ctx.lineTo(X(v), trackY + 8 * k); ctx.stroke();
+        ctx.font = v === 0 ? `bold ${12 * k}px Arial` : `${12 * k}px Arial`;
+        ctx.fillText(v === 0 ? '0 (start)' : String(v).replace('-', '−'), X(v), trackY + 22 * k);
+      }
+      ctx.font = `italic ${12 * k}px Arial`; ctx.textAlign = 'left';
+      ctx.fillText('x', right + 8 * k, trackY + 4 * k);
+      ctx.font = `${12 * k}px Arial`; ctx.fillText(' (m)', right + 8 * k + ctx.measureText('x').width, trackY + 4 * k);
+
+      // the path travelled: one orange arrow per leg, stacked upwards (the most recent 5)
+      const arrow = (x0, x1, y, col, lw) => {
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw * k;
+        ctx.beginPath(); ctx.moveTo(X(x0), y); ctx.lineTo(X(x1), y); ctx.stroke();
+        if (Math.abs(X(x1) - X(x0)) > 6 * k) {
+          const d = Math.sign(x1 - x0);
+          ctx.beginPath(); ctx.moveTo(X(x1) + d * 2 * k, y); ctx.lineTo(X(x1) - d * 9 * k, y - 5 * k); ctx.lineTo(X(x1) - d * 9 * k, y + 5 * k); ctx.closePath(); ctx.fill();
+        }
+      };
+      const legs = walk.path.slice(-LEG_ROWS);
+      legs.forEach((l, i) => {
+        const y = rowY(i);
+        arrow(l.x0, l.x1, y, '#ea580c', 3);
+        const len = Math.abs(l.x1 - l.x0);
+        if (len >= 0.45) {
+          ctx.fillStyle = '#7c2d12'; ctx.font = `bold ${11 * k}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText(`${fmt1(len)} m`, (X(l.x0) + X(l.x1)) / 2, y - 7 * k);
+        }
+      });
+      // the cart
+      const cx = X(walk.x), cy = trackY - 13 * k;
+      ctx.fillStyle = '#2563eb'; roundRect(ctx, cx - 22 * k, cy - 10 * k, 44 * k, 20 * k, 6 * k); ctx.fill();
+      ctx.fillStyle = '#1e40af'; ctx.beginPath(); ctx.arc(cx - 12 * k, cy + 10 * k, 5 * k, 0, Math.PI * 2); ctx.arc(cx + 12 * k, cy + 10 * k, 5 * k, 0, Math.PI * 2); ctx.fill();
+      // displacement: purple arrow from the start to the cart, under the scale
+      const dy = trackY + 42 * k;
+      ctx.textBaseline = 'alphabetic';
+      if (Math.abs(walk.x) >= 0.05) {
+        arrow(0, walk.x, dy, '#7c3aed', 3.5);
+        ctx.fillStyle = '#6d28d9'; ctx.font = `bold ${12 * k}px Arial`; ctx.textAlign = 'center';
+        ctx.fillText(`displacement = ${signed1(walk.x)} m`, Math.min(Math.max((X(0) + X(walk.x)) / 2, left + 80 * k), right - 80 * k), dy + 20 * k);
+      } else if (walk.dist > 0) {
+        ctx.fillStyle = '#6d28d9'; ctx.font = `bold ${12 * k}px Arial`; ctx.textAlign = 'center';
+        ctx.fillText('displacement = 0 m: back where it started', X(0), dy + 6 * k);
+      }
+      walkMap = { X, k, cx, cy, left, right, min: W.min, max: W.max };
+    }
+
+    // drag the cart yourself (free walk only); every metre moved adds to the distance
+    let walkDrag = false;
+    walkCanvas.addEventListener('pointerdown', e => {
+      if (walk.key !== 'free' || !walkMap) return;
+      const p = toDevice(walkCanvas, e), m = walkMap;
+      if (Math.abs(p.x - m.cx) > 30 * m.k || Math.abs(p.y - m.cy) > 26 * m.k) return;
+      walkDrag = true; walkCanvas.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    walkCanvas.addEventListener('pointermove', e => {
+      const m = walkMap; if (!m) return;
+      const p = toDevice(walkCanvas, e);
+      if (!walkDrag) { walkCanvas.style.cursor = walk.key === 'free' && Math.abs(p.x - m.cx) <= 30 * m.k && Math.abs(p.y - m.cy) <= 26 * m.k ? 'grab' : 'default'; return; }
+      let x = m.min + (p.x - m.left) / (m.right - m.left) * (m.max - m.min);
+      x = Math.round(Math.max(m.min, Math.min(m.max, x)) * 10) / 10;
+      const dx = x - walk.x;
+      if (Math.abs(dx) < 1e-9) return;
+      const lastLeg = walk.path[walk.path.length - 1];
+      if (lastLeg && Math.sign(lastLeg.x1 - lastLeg.x0) === Math.sign(dx)) lastLeg.x1 = x;
+      else walk.path.push({ x0: walk.x, x1: x });
+      walk.dist += Math.abs(dx); walk.x = x;
+      walkUpdate();
+    });
+    ['pointerup', 'pointercancel'].forEach(t => walkCanvas.addEventListener(t, () => { walkDrag = false; }));
+
+    walkSel.addEventListener('change', () => { walk.key = walkSel.value; document.getElementById('walkNote').textContent = WALKS[walk.key].note; walkReset(); });
+    document.getElementById('wStart').addEventListener('click', () => {
+      if (walk.t >= walkTotal(WALKS[walk.key]) - 1e-9) walkReset();
+      walk.running = true; walk.last = null; document.getElementById('wPause').textContent = 'Pause'; requestAnimationFrame(walkLoop);
+    });
+    document.getElementById('wPause').addEventListener('click', e => {
+      if (walk.running) { walk.running = false; e.target.textContent = 'Play'; }
+      else if (walk.t > 0 && walk.t < walkTotal(WALKS[walk.key])) { walk.running = true; walk.last = null; e.target.textContent = 'Pause'; requestAnimationFrame(walkLoop); }
+    });
+    document.getElementById('wReset').addEventListener('click', walkReset);
+    document.getElementById('wNext').addEventListener('click', () => {
+      walk.running = false; const n = walkKeyMoments().find(m => m > walk.t + 1e-6);
+      if (n !== undefined) { walkSetTime(n); document.getElementById('wPause').textContent = n < walkTotal(WALKS[walk.key]) ? 'Play' : 'Pause'; }
+    });
+    document.getElementById('wPrev').addEventListener('click', () => {
+      walk.running = false; const p = walkKeyMoments().filter(m => m < walk.t - 1e-6).pop();
+      if (p !== undefined) { walkSetTime(p); document.getElementById('wPause').textContent = p > 0 ? 'Play' : 'Pause'; }
+    });
+
+    /* ---------------- scenarios and the two modes ---------------- */
+    function fillPresets() {
+      presetEl.innerHTML = '';
+      [...Object.keys(PRESETS), 'custom'].forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = PRESET_NAMES[id]; presetEl.appendChild(o); });
+    }
+    function setMode(m) {
+      mode = m;
+      sim.running = false; walk.running = false;
+      $('modeMotion').setAttribute('aria-pressed', String(m === 'motion')); $('modeWalk').setAttribute('aria-pressed', String(m === 'walk'));
+      $('pageSim').hidden = m !== 'motion'; $('pageWalk').hidden = m !== 'walk';
+      if (m === 'motion') resetSimulation(); else { document.getElementById('walkNote').textContent = WALKS[walk.key].note; walkReset(); }
+      requestAnimationFrame(resizeAllCanvases);
+    }
+    function $(id) { return document.getElementById(id); }
+    $('modeMotion').addEventListener('click', () => setMode('motion'));
+    $('modeWalk').addEventListener('click', () => setMode('walk'));
+    $('wPrev').title = 'Back to the start of the previous leg'; $('wNext').title = 'On to the end of the next leg';
+
+    /* ---------------- text alternatives for the drawings ---------------- */
+    function updateAria() {
+      const s = sampleState(sim.t), f = n => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2).replace('-', '−');
+      motionCanvas.setAttribute('aria-label', 'A cart on a track. At t = ' + f(sim.t) + ' s its position is ' + f(s.x) + ' m, its velocity ' + f(s.v) + ' m/s and its acceleration ' + f(s.a) + ' m/s². Drag the cart or the green arrow before starting to change x0 and v0.');
+    }
+    const origWalkUpdate = walkUpdate;
+    walkUpdate = function () {
+      origWalkUpdate();
+      walkCanvas.setAttribute('aria-label', 'A cart on a track from −' + Math.abs(WALKS[walk.key].min) + ' m to ' + WALKS[walk.key].max + ' m. Position ' + fmt1(walk.x) + ' m, distance travelled ' + fmt1(walk.dist) + ' m, displacement ' + signed1(walk.x) + ' m.');
+    };
+    [['xGraph', 'Position–time graph'], ['vGraph', 'Velocity–time graph'], ['aGraph', 'Acceleration–time graph']].forEach(([id, name]) => {
+      const c = $(id); c.setAttribute('role', 'img'); c.setAttribute('tabindex', '0');
+      c.setAttribute('aria-label', name + ' for the cart. Focus here and use the left and right arrow keys to replay the motion.');
+      c.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setTime(sim.t + (e.key === 'ArrowRight' ? 0.1 : -0.1)); } });
+    });
+
+    const CTL_IDS = ['startBtn', 'pauseBtn', 'resetBtn', 'wStart', 'wPause', 'wReset'];
+    function appToggle() {
+      if (mode === 'walk') {
+        if (walk.key === 'free') return;
+        const end = walkTotal(WALKS[walk.key]);
+        if (walk.running || (walk.t > 0 && walk.t < end - 1e-9)) $('wPause').click(); else $('wStart').click();
+      } else if (sim.running) pauseBtn.click();
+      else if (sim.t >= SIM_DURATION - 1e-9) { resetBtn.click(); startBtn.click(); }
+      else if (sim.t > 0) pauseBtn.click(); else startBtn.click();
+    }
+    function appReset() { (mode === 'walk' ? $('wReset') : resetBtn).click(); }
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(CTL_IDS);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;   // Space still presses other buttons
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); appToggle();
+        } else if (e.key === 'r' || e.key === 'R') { appReset(); }
+      });
+      // a mouse click on a mode or gravity button must not leave it holding the space bar
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.modes button, .gbtns button'); if (b && e.detail > 0) b.blur(); });
+      // stop the browser from also "clicking" a focused Start / Pause / Reset button when Space is released
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', resizeAllCanvases);
+    fillPresets(); presetEl.value = 'right_constant_v'; applyPreset();
+    walkSel.value = 'w1';
+    setMode('motion');
+
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

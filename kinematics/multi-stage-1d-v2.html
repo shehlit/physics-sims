@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Stage 1D Motion (v2)</title>
+  <meta name="description" content="Interactive multi-stage 1D kinematics: build a journey from stages of constant velocity or constant acceleration and see x-t, v-t and a-t graphs." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.1rem;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.controls {display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 110px;}
+.control-group.scen-group {flex: 2.2 1 260px;}
+.control-group.button-group {flex: 1.5 1 230px;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label, .builder label {line-height: 1.2;}
+.controls label sub, .builder label sub {line-height: 0;}
+.controls input, .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 120px;}
+input:disabled {background: #f1f5f9; color: #64748b;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #1d4ed8;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+.moments {display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;}
+.moments button {flex: none; padding: 6px 12px;}
+.builder {margin-top: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px;}
+.b-row {display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;}
+.b-row .control-group {flex: 0 1 auto;}
+.pills {display: inline-flex; gap: 5px; flex-wrap: wrap;}
+button.pill {flex: none; min-width: 40px; padding: 5px 11px; border-radius: 999px; border: 1px solid #cbd5e1; background: #e5e7eb; color: #111827; font-size: 0.86rem;}
+button.pill:hover {background: #dbe2ea;}
+button.pill.on, button.pill.on:hover {background: #2563eb; color: white; border-color: #1d4ed8;}
+.stages {display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 8px;}
+.stage-box {background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 6px;}
+.stage-name {font-weight: 700; font-size: 0.86rem;}
+.stage-row {display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600;}
+.stage-row input {max-width: 90px;}
+.readout {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #eef4ff; border-radius: 8px; padding: 6px 8px; text-align: center;}
+.readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.scene-wrap {margin-top: 8px;}
+.hint {font-size: 0.8rem; color: #1d4ed8; font-weight: 600; margin: 0 0 4px;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #475569;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#motionCanvas {height: 190px; border: 1px solid #dbeafe; touch-action: pan-y;}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 150px; touch-action: pan-y;}
+.graphs.n1 .graph-canvas {height: 250px;}
+.graph-options {display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 4px;}
+.graph-options label {font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
+.graph-extra {font-size: 0.8rem; color: #334155; margin-top: 4px;}
+.graph-extra:empty {display: none;}
+.box {background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;}
+.box-title {font-weight: 700; font-size: 0.86rem; margin-bottom: 6px;}
+@media (max-width: 900px) {
+.readout {grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+h1 {font-size: 1rem;}
+#motionCanvas {height: 165px;}
+.graph-canvas {height: 135px;}
+.graphs.n1 .graph-canvas {height: 180px;}
+.readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (max-width: 420px) {
+.readout {grid-template-columns: 1fr 1fr;}
+button {flex: 1 1 auto;}
+.stages {grid-template-columns: 1fr;}
+}
+@media (pointer: coarse) {
+input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+button {min-height: 36px;}
+input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
+.controls input, .controls select, .controls button {height: 36px;}
+}
+
+    .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .topbar h1 { flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; }
+    .modes { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .modes button { flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px; }
+    .modes button:hover { background: #cbd5e1; }
+    .modes button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+    .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+    .gbtns { display: flex; gap: 4px; flex-wrap: wrap; }
+    .gbtns button { flex: none; height: 28px !important; padding: 2px 8px; font-size: 0.8rem; background: #e2e8f0; color: #1e293b; }
+    .gbtns button:hover { background: #cbd5e1; }
+    .gbtns button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .sim-note { font-size: 0.8rem; color: #475569; margin-top: 6px; }
+    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    canvas:focus-visible { outline-offset: -3px; }
+    input, select { color: #111827; background: #fff; }
+    .note, .graph-extra { color: #334155; }
+
+    .ms-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+    .ms-grid .panel { margin-bottom: 0; }
+    @media (min-width: 1000px) { .ms-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } .ms-grid .graph-canvas { height: 160px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Multi-Stage 1D Motion</h1>
+    </div>
+    <p class="howto">Pick a journey or build your own from up to four stages (constant velocity or constant acceleration), then press <kbd>Start</kbd> (or the space bar). Each stage starts with the position and velocity the last one ended with. Drag the cart, and its green arrow, to set the start; drag across a graph to replay a moment. <kbd>R</kbd> resets. Right is positive.</p>
+
+    <section class="ms-grid" aria-label="Multi-stage motion simulation">
+    <div class="panel sim-panel">
+      <div class="controls" id="simControls">
+        <div class="control-group scen-group" id="scenGroup">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="builder" id="builder">
+        <div class="b-row">
+          <div class="control-group">
+            <label for="x0">Starting position <i>x</i><sub>0</sub> (m)</label>
+            <input id="x0" type="number" value="0" step="0.1" />
+          </div>
+          <div class="control-group">
+            <label for="v0">Starting velocity <i>v</i><sub>0</sub> (m/s)</label>
+            <input id="v0" type="number" value="0" step="0.1" />
+          </div>
+          <div class="control-group">
+            <label id="nStagesLabel">Number of stages</label>
+            <div class="pills" id="nStages" role="group" aria-labelledby="nStagesLabel"></div>
+          </div>
+        </div>
+        <div class="stages" id="stageBoxes"></div>
+      </div>
+
+      <div class="moments">
+        <button id="prevMoment" class="secondary" type="button" title="Back to the previous change of stage, or the moment v = 0">&lsaquo; Previous moment</button>
+        <button id="nextMoment" class="secondary" type="button" title="On to the next change of stage, or the moment v = 0">Next moment &rsaquo;</button>
+      </div>
+      <div class="readout" id="readout"></div>
+
+      <div class="scene-wrap">
+        <canvas id="motionCanvas" role="img" aria-label="A cart on a track"></canvas>
+        <div class="note">The track's scale grows to fit the journey. Faint carts mark each change of stage, and so does a dotted line on each graph. A long journey plays faster, so a run takes at most about 10 s.</div>
+      </div>
+
+    </div>
+    <div class="panel">
+      <div class="graphs" id="graphs">
+        <div class="graph-box" id="xBox">
+          <div class="graph-title">Position&ndash;time graph, <i>x</i>&ndash;<i>t</i></div>
+          <canvas id="xGraph" class="graph-canvas"></canvas>
+        </div>
+        <div class="graph-box" id="vBox">
+          <div class="graph-title">Velocity&ndash;time graph, <i>v</i>&ndash;<i>t</i></div>
+          <div class="graph-options" id="vOptions">
+            <label><input type="checkbox" id="showGradient" /> Show the gradient</label>
+            <label><input type="checkbox" id="showArea" /> Show the area under the graph</label>
+          </div>
+          <canvas id="vGraph" class="graph-canvas"></canvas>
+          <div class="graph-extra" id="vExtra"></div>
+        </div>
+        <div class="graph-box" id="aBox">
+          <div class="graph-title">Acceleration&ndash;time graph, <i>a</i>&ndash;<i>t</i></div>
+          <canvas id="aGraph" class="graph-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const presetEl = $('preset'), x0El = $('x0'), v0El = $('v0');
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn');
+    const motionCanvas = $('motionCanvas');
+    const GRAPHS = { x: $('xGraph'), v: $('vGraph'), a: $('aGraph') };
+    const MAX_STAGES = 4;
+
+    // numbers: a true minus sign, and never "−0.00"
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '−'); };
+    const sym = s => s
+      .replace(/(^|[\s(])([xvatu])(?=\s[=−÷+]|\)|–|₀|\sand\s|\sis\s|\shave\s)/g, '$1<i>$2</i>')
+      .replace(/–([xvaty])\b/g, '–<i>$1</i>');
+
+    /* ---------------- scenarios ---------------- */
+    // a stage is [type, duration in s, acceleration in m/s²]: type 'v' = constant velocity, 'a' = constant acceleration
+    const PRESETS = {
+      train: { name: 'Train: speed up, cruise, slow down', v0: 0, stages: [['a', 20, 1.25], ['v', 30, 0], ['a', 10, -2.5]] },
+      car: { name: 'Car: 2 m/s² for 6 s, cruise 30 s, stop in 5 s', v0: 0, stages: [['a', 6, 2], ['v', 30, 0], ['a', 5, -2.4]] },
+      runner: { name: 'Runner: speed up to 10 m/s, then steady', v0: 0, stages: [['a', 4, 2.5], ['v', 4, 0]] },
+      slow: { name: 'Speed up at 1.0 m/s², then slow to rest', v0: 0, stages: [['a', 20, 1], ['a', 40, -0.5]] },
+      four: { name: 'Four stages: speed up, cruise, speed up, brake', v0: 0, stages: [['a', 5, 2], ['v', 4, 0], ['a', 4, 1], ['a', 2, -3]] },
+      custom: { name: 'Build your own' }
+    };
+    const ORDER = ['train', 'car', 'runner', 'slow', 'four', 'custom'];
+
+    /* ---------------- the stage builder (the one place the journey is set) ---------------- */
+    const DEF_STAGE = () => ({ type: 'v', dur: 5, a: 0 });
+    let B = { x0: 0, v0: 0, n: 2, st: [DEF_STAGE(), DEF_STAGE(), DEF_STAGE(), DEF_STAGE()], labels: null, points: null };
+    function modelFrom(spec) {
+      return { x0: spec.x0 || 0, v0: spec.v0 || 0, n: spec.stages.length, labels: spec.labels || null, points: spec.points || null,
+        st: [0, 1, 2, 3].map(i => spec.stages[i] ? { type: spec.stages[i][0], dur: spec.stages[i][1], a: spec.stages[i][0] === 'v' ? 0 : spec.stages[i][2] } : DEF_STAGE()) };
+    }
+    function makeBuilder() {
+      $('nStages').innerHTML = [1, 2, 3, 4].map(n => `<button type="button" class="pill" data-n="${n}">${n}</button>`).join('');
+      $('stageBoxes').innerHTML = [0, 1, 2, 3].map(i => `<div class="stage-box" data-i="${i}">
+          <div class="stage-name">Stage ${i + 1}</div>
+          <div class="pills"><button type="button" class="pill" data-type="v">Constant <i>v</i></button><button type="button" class="pill" data-type="a">Constant <i>a</i></button></div>
+          <label class="stage-row"><span>Duration &Delta;<i>t</i><sub>${i + 1}</sub> (s)</span><input type="number" class="sDur" min="0.1" step="0.1" /></label>
+          <label class="stage-row"><span><i>a</i><sub>${i + 1}</sub> (m/s²)</span><input type="number" class="sA" step="0.1" /></label>
+        </div>`).join('');
+      $('nStages').addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b) return; B.n = +b.dataset.n; renderBuilder(); onEdit(); });
+      document.querySelectorAll('.stage-box').forEach(box => {
+        const i = +box.dataset.i;
+        box.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => { B.st[i].type = b.dataset.type; if (b.dataset.type === 'v') B.st[i].a = 0; renderBuilder(); onEdit(); }));
+        box.querySelector('.sDur').addEventListener('input', e => { B.st[i].dur = Math.max(0.1, parseFloat(e.target.value) || 0.1); onEdit(); });
+        box.querySelector('.sA').addEventListener('input', e => { B.st[i].a = parseFloat(e.target.value) || 0; onEdit(); });
+      });
+      x0El.addEventListener('input', () => { B.x0 = parseFloat(x0El.value) || 0; onEdit(); });
+      v0El.addEventListener('input', () => { B.v0 = parseFloat(v0El.value) || 0; onEdit(); });
+    }
+    const num = x => String(+x.toFixed(3));
+    function renderBuilder() {
+      x0El.value = num(B.x0); v0El.value = num(B.v0);
+      document.querySelectorAll('#nStages .pill').forEach(b => b.classList.toggle('on', +b.dataset.n === B.n));
+      document.querySelectorAll('.stage-box').forEach(box => {
+        const i = +box.dataset.i, s = B.st[i];
+        box.hidden = i >= B.n;
+        box.querySelectorAll('.pill').forEach(b => b.classList.toggle('on', b.dataset.type === s.type));
+        box.querySelector('.sDur').value = num(s.dur);
+        const a = box.querySelector('.sA'); a.value = num(s.type === 'v' ? 0 : s.a); a.disabled = s.type === 'v';
+      });
+    }
+    // any change in the builder: the journey is now the student's own
+    function onEdit() {
+      B.labels = null; B.points = null;
+      presetEl.value = 'custom';
+      resetSimulation();
+    }
+
+    /* ---------------- the motion (exact formulas for each stage, no stepping) ---------------- */
+    // the one place position and velocity are worked out (stage ends and every moment in between)
+    const posAt = (x0, v0, a, t) => x0 + v0 * t + 0.5 * a * t * t;
+    const velAt = (v0, a, t) => v0 + a * t;
+    function buildJourney(m) {
+      const stages = []; let t = 0, x = m.x0, v = m.v0;
+      for (let i = 0; i < m.n; i++) {
+        const s = m.st[i], a = s.type === 'v' ? 0 : s.a, d = Math.max(0.1, s.dur);
+        const x1 = posAt(x, v, a, d), v1 = velAt(v, a, d);
+        stages.push({ type: s.type, a, dur: d, tStart: t, tEnd: t + d, x0: x, v0: v, x1, v1 });
+        t += d; x = x1; v = v1;
+      }
+      return { stages, total: t, x0: m.x0, v0: m.v0, labels: m.labels, points: m.points };
+    }
+    // at a boundary the stage that starts there is the one in force (the last stage at the very end)
+    function stageIndex(J, t) { for (let i = 0; i < J.stages.length; i++) if (t < J.stages[i].tEnd - 1e-9) return i; return J.stages.length - 1; }
+    function stateOf(J, t) {
+      t = Math.max(0, Math.min(J.total, t));
+      const i = stageIndex(J, t), s = J.stages[i], lt = t - s.tStart;
+      return { x: posAt(s.x0, s.v0, s.a, lt), v: velAt(s.v0, s.a, lt), a: s.a, i };
+    }
+    const lab = (J, i) => 'Stage ' + (i + 1);
+
+    let sim = { running: false, last: null, t: 0, J: buildJourney(B) };
+    function readInputs() { sim.J = buildJourney(B); }
+    function animationLoop(ts) {
+      if (!sim.running) return;
+      if (sim.last == null) sim.last = ts;
+      // a first rAF timestamp can be earlier than the one stored: never step backwards
+      const dt = Math.max(0, Math.min((ts - sim.last) / 1000, 0.05));
+      sim.last = ts;
+      // a long journey plays faster, so one run takes at most about 10 s
+      const speed = Math.max(1, sim.J.total / 10);
+      sim.t = Math.min(sim.J.total, sim.t + dt * speed);
+      if (sim.t >= sim.J.total) { sim.t = sim.J.total; sim.running = false; pauseBtn.textContent = 'Pause'; }
+      updateAll();
+      if (sim.running) requestAnimationFrame(animationLoop);
+    }
+    function startSimulation() {
+      readInputs();
+      if (sim.running || sim.t >= sim.J.total) return;
+      sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause';
+      requestAnimationFrame(animationLoop);
+    }
+    function resetSimulation() {
+      sim.running = false; sim.last = null; sim.t = 0; pauseBtn.textContent = 'Pause';
+      readInputs(); updateAll();
+    }
+    // jump to time t, paused there (moments, graph scrubbing)
+    function setTime(t) {
+      readInputs();
+      const T = sim.J.total;
+      sim.running = false; sim.last = null; sim.t = Math.max(0, Math.min(T, t));
+      pauseBtn.textContent = sim.t > 0 && sim.t < T ? 'Play' : 'Pause';
+      updateAll();
+    }
+    // the moments to jump to: the start, every change of stage, any moment v = 0 inside a stage, and the end
+    function keyMoments() {
+      readInputs();
+      const J = sim.J, m = [0];
+      J.stages.forEach(s => {
+        m.push(s.tEnd);
+        if (s.type === 'a' && s.a !== 0 && s.v0 * s.v1 < 0) m.push(s.tStart - s.v0 / s.a);
+      });
+      return m.sort((p, q) => p - q).filter((x, i, a) => i === 0 || x - a[i - 1] > 1e-6);
+    }
+    $('nextMoment').addEventListener('click', () => { const n = keyMoments().find(m => m > sim.t + 1e-6); if (n !== undefined) setTime(n); });
+    $('prevMoment').addEventListener('click', () => { const p = keyMoments().filter(m => m < sim.t - 1e-6).pop(); if (p !== undefined) setTime(p); });
+
+    /* ---------------- readouts and the working under the v–t graph ---------------- */
+    function updateReadout() {
+      const J = sim.J, S = stateOf(J, sim.t), s = J.stages[S.i];
+      const cards = [['rT', 'Time <i>t</i>', fmt(sim.t) + ' s'],
+        ['rS', 'Stage', `${lab(J, S.i)}, constant ${s.type === 'v' ? '<i>v</i>' : '<i>a</i>'}`],
+        ['rX', 'Position <i>x</i>', fmt(S.x) + ' m'],
+        ['rV', 'Velocity <i>v</i>', fmt(S.v) + ' m/s'],
+        ['rA', 'Acceleration <i>a</i>', fmt(S.a) + ' m/s²']];
+      $('readout').innerHTML = cards.map(([id, h, v]) => `<div class="readout-card" id="${id}"><div class="title">${h}</div><div class="value">${v}</div></div>`).join('');
+    }
+    // under the velocity–time graph: each stage's gradient and area, worked out up to the moment shown
+    function updateExtra() {
+      const el = $('vExtra'), grad = $('showGradient').checked, area = $('showArea').checked, lines = [];
+      if ((grad || area)) {
+        const J = sim.J, t = sim.t;
+        if (t <= 1e-9) lines.push('Press Start, or Next moment, to draw the line first.');
+        else {
+          let total = 0;
+          J.stages.forEach((s, i) => {
+            if (s.tStart >= t - 1e-9) return;
+            const te = Math.min(t, s.tEnd), dt = te - s.tStart, u = s.v0, w = stateOf(J, te).v, L = lab(J, i), f1 = x => fmt(x, 1);
+            if (grad) lines.push(s.type === 'v' ? `${L}: a flat line, so the gradient is 0 and a = 0.`
+              : `${L}: gradient = change in velocity ÷ time = (${f1(w)} − ${f1(u)}) ÷ ${f1(dt)} = <b>${fmt((w - u) / dt, 2)} m/s²</b> = a.`);
+            if (area) {
+              const A = 0.5 * (u + w) * dt; total += A;
+              const how = Math.abs(u - w) < 1e-9 ? `${f1(u)} × ${f1(dt)}` : Math.abs(u) < 1e-9 ? `½ × ${f1(dt)} × ${f1(w)}` : Math.abs(w) < 1e-9 ? `½ × ${f1(dt)} × ${f1(u)}` : `½ × (${f1(u)} + ${f1(w)}) × ${f1(dt)}`;
+              lines.push(`${L}: area = ${how} = <b>${f1(A)} m</b>` + (u * w < 0 ? ' (the part below the t-axis counts as negative)' : ''));
+            }
+          });
+          if (area) lines.push(`Total area = <b>${fmt(total, 1)} m</b> = displacement (${fmt(stateOf(J, t).x - J.x0, 1)} m).`);
+        }
+      }
+      el.innerHTML = lines.map(l => `<div>${sym(l)}</div>`).join('');
+    }
+
+    /* ---------------- drawing ---------------- */
+    function resizeCanvasToDisplaySize(canvas) {
+      const rect = canvas.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * ratio), h = Math.round(rect.height * ratio);
+      if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
+    }
+    function resizeAllCanvases() { [motionCanvas, ...Object.values(GRAPHS)].forEach(resizeCanvasToDisplaySize); redrawAll(); }
+    function niceTicks(min, max) {
+      const range = Math.abs(max - min) || 1, mag = Math.pow(10, Math.floor(Math.log10(range))), n = range / mag;
+      const step = (n <= 1.5 ? 0.2 : n <= 3 ? 0.5 : n <= 7 ? 1 : 2) * mag;
+      // the axis starts exactly at a tick that is a value (0 stays 0: no "−5" or "−0.5" beyond the data)
+      const lo = Math.floor(min / step + 1e-9) * step, hi = Math.ceil(max / step - 1e-9) * step, ticks = [];
+      for (let v = lo; v <= hi + step * 0.01; v += step) ticks.push(Math.round(v * 1e9) / 1e9);
+      return { step, min: lo, max: hi, ticks };
+    }
+    const tickText = (v, step) => fmt(v, step >= 1 ? 0 : step >= 0.1 ? 1 : 2);
+    const COLORS = { x: '#2563eb', v: '#16a34a', a: '#dc2626' };
+    // every position the journey reaches (ends of stages and turning points), so the track's scale is fixed for the run
+    function xRange(J) {
+      const xs = [J.x0];
+      J.stages.forEach(s => { xs.push(s.x1); if (s.type === 'a' && s.a !== 0 && s.v0 * s.v1 < 0) { const lt = -s.v0 / s.a; xs.push(posAt(s.x0, s.v0, s.a, lt)); } });
+      let lo = Math.min(0, ...xs), hi = Math.max(10, ...xs); const pad = 0.08 * (hi - lo);
+      return [lo - pad, hi + pad];
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+    let sceneMap = null, dragMap = null;
+    function drawMotionScene() {
+      const ctx = motionCanvas.getContext('2d'), w = motionCanvas.width, h = motionCanvas.height;
+      if (!w || !h) return;
+      const k = w / (motionCanvas.getBoundingClientRect().width || 1), J = sim.J;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fbff'; ctx.fillRect(0, 0, w, h);
+      // while a drag is under way the scale stays where it was when the drag began
+      // the track covers the journey's own range (ticks outside it are not drawn)
+      const M = dragMap || (() => { const [lo, hi] = xRange(J); return { T: niceTicks(lo, hi), min: lo, max: hi }; })();
+      const trackStart = 40 * k, trackEnd = w - 24 * k, trackW = trackEnd - trackStart, trackY = h * 0.56;
+      const X = x => trackStart + (x - M.min) / (M.max - M.min) * trackW;
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4 * k;
+      ctx.beginPath(); ctx.moveTo(trackStart, trackY); ctx.lineTo(trackEnd, trackY); ctx.stroke();
+      const fs = 11 * k;
+      ctx.font = `${fs}px Arial`; ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2 * k; ctx.textAlign = 'center';
+      // tick labels at least 46 px apart, so long numbers like 400 never run together
+      const every = Math.max(1, Math.ceil((46 * k) / (trackW * M.T.step / (M.max - M.min))));
+      M.T.ticks.forEach(v => {
+        const px = X(v); if (px < trackStart - 1 || px > trackEnd + 1) return;
+        ctx.beginPath(); ctx.moveTo(px, trackY - 8 * k); ctx.lineTo(px, trackY + 8 * k); ctx.stroke();
+        if (Math.round(v / M.T.step) % every === 0) ctx.fillText(tickText(v, M.T.step), px, trackY + 22 * k);
+      });
+      // "Position x (m)" top left, the symbol in italics
+      ctx.textAlign = 'left'; ctx.font = `${fs}px Arial`; const pw = ctx.measureText('Position ').width;
+      ctx.fillText('Position ', 6 * k, 16 * k); ctx.font = `italic ${fs}px Arial`; ctx.fillText('x', 6 * k + pw, 16 * k);
+      const xw = ctx.measureText('x').width; ctx.font = `${fs}px Arial`; ctx.fillText(' (m)', 6 * k + pw + xw, 16 * k);
+      // where the cart was at each change of stage: a faint cart and the time, labels in two rows if they would touch
+      const cartW = 46 * k, cartH = 22 * k, cy = trackY - 20 * k, rows = [];
+      J.stages.slice(0, -1).forEach(s => {
+        if (sim.t < s.tEnd - 1e-9) return;
+        const px = X(s.x1);
+        ctx.fillStyle = 'rgba(37,99,235,0.18)'; roundRect(ctx, px - cartW / 2, cy - cartH / 2, cartW, cartH, 6 * k); ctx.fill();
+        ctx.beginPath(); ctx.arc(px - 13 * k, cy + 13 * k, 6 * k, 0, Math.PI * 2); ctx.arc(px + 13 * k, cy + 13 * k, 6 * k, 0, Math.PI * 2); ctx.fill();
+        const text = `t = ${fmt(s.tEnd, s.tEnd % 1 ? 1 : 0)} s`; ctx.font = `${fs}px Arial`; const tw = ctx.measureText(text).width;
+        let row = 0; while (rows.some(r => r.row === row && Math.abs(r.x - px) < (r.w + tw) / 2 + 6 * k)) row++;
+        rows.push({ x: px, w: tw, row });
+        ctx.fillStyle = '#1e3a8a'; ctx.textAlign = 'center';
+        ctx.fillText(text, Math.max(tw / 2 + 2 * k, Math.min(w - tw / 2 - 2 * k, px)), cy - cartH / 2 - 6 * k - row * 14 * k);
+      });
+      // the cart, with its name inside it (a name above it would sit on the time labels)
+      const S = stateOf(J, sim.t), cx = X(S.x);
+      ctx.fillStyle = '#2563eb'; roundRect(ctx, cx - cartW / 2, cy - cartH / 2, cartW, cartH, 6 * k); ctx.fill();
+      ctx.fillStyle = '#1e40af'; ctx.beginPath(); ctx.arc(cx - 13 * k, cy + 13 * k, 6 * k, 0, Math.PI * 2); ctx.arc(cx + 13 * k, cy + 13 * k, 6 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'white'; ctx.font = `bold ${10 * k}px Arial`; ctx.textAlign = 'center'; ctx.fillText('Cart', cx, cy + 3.5 * k);
+      // the velocity arrow under the position scale; its scale is fixed for the run (and while a drag is under way)
+      const maxV = Math.max(1, Math.abs(J.v0), ...J.stages.map(s => Math.abs(s.v1)));
+      // short enough that the arrow stays on the canvas wherever a stage starts or ends (a cart at the track's end on a phone)
+      let pxPerMs = Math.min(16 * k, trackW * 0.25 / maxV);
+      J.stages.forEach(s => [[s.x0, s.v0], [s.x1, s.v1]].forEach(([x, v]) => {
+        if (Math.abs(v) > 1e-9) pxPerMs = Math.min(pxPerMs, Math.max(3 * k, (v > 0 ? w - 8 * k - X(x) : X(x) - 8 * k) / Math.abs(v)));
+      }));
+      if (dragMap) pxPerMs = dragMap.pxPerMs;
+      const vy = Math.min(trackY + 40 * k, h - 22 * k), tip = cx + S.v * pxPerMs;
+      if (Math.abs(S.v) > 0.01) {
+        const dir = Math.sign(S.v);
+        ctx.strokeStyle = '#16a34a'; ctx.fillStyle = '#16a34a'; ctx.lineWidth = 3 * k;
+        ctx.beginPath(); ctx.moveTo(cx, vy); ctx.lineTo(tip - dir * 6 * k, vy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tip, vy); ctx.lineTo(tip - dir * 10 * k, vy - 6 * k); ctx.lineTo(tip - dir * 10 * k, vy + 6 * k); ctx.closePath(); ctx.fill();
+      }
+      // "v = 12.0 m/s" under the arrow, the symbol in italics, kept inside the canvas
+      const rest = ` = ${fmt(S.v, 1)} m/s`; ctx.font = `bold ${12 * k}px Arial`; const rw = ctx.measureText(rest).width;
+      ctx.font = `italic bold ${12 * k}px Arial`; const vw = ctx.measureText('v').width;
+      const lx = Math.max(4 * k, Math.min(w - 4 * k - vw - rw, (cx + tip) / 2 - (vw + rw) / 2)), ly = vy + 17 * k;
+      ctx.fillStyle = '#15803d'; ctx.textAlign = 'left'; ctx.fillText('v', lx, ly); ctx.font = `bold ${12 * k}px Arial`; ctx.fillText(rest, lx + vw, ly);
+      // the handle on the arrow's tip shows where to drag (before the run only)
+      if (sim.t === 0 && !sim.running && canDrag()) {
+        ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(tip, vy, 6 * k, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'white'; ctx.lineWidth = 2 * k; ctx.stroke();
+      }
+      sceneMap = { k, cartX: cx, cartY: cy, tip, vy, pxPerMs, trackStart, trackEnd, min: M.min, max: M.max, T: M.T };
+    }
+
+    // a graph of one quantity against time; the axes cover the whole run, so they do not jump while it plays
+    const YLABEL = { x: ['x', ' (m)'], v: ['v', ' (m/s)'], a: ['a', ' (m/s²)'] };
+    function drawGraph(key) {
+      const canvas = GRAPHS[key], ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      const J = sim.J;
+      const k = w / (canvas.getBoundingClientRect().width || 1), fs = 11 * k;
+      const m = { l: 50 * k, r: 14 * k, t: 20 * k, b: 34 * k }, pw = w - m.l - m.r, ph = h - m.t - m.b;
+      const T = Math.max(J.total, 0.5);
+      const val = (Jx, t) => stateOf(Jx, t)[key];
+      let lo = 0, hi = 0;
+      [J].forEach(Jx => { for (let i = 0; i <= 240; i++) { const v = val(Jx, Jx.total * i / 240); lo = Math.min(lo, v); hi = Math.max(hi, v); } Jx.stages.forEach(s => { lo = Math.min(lo, s.a * (key === 'a')); hi = Math.max(hi, s.a * (key === 'a')); }); });
+      if (hi - lo < 1e-9) { hi = lo + 1; }
+      // headroom, so the highest point (and its letter) never sits on the stage names
+      const span = hi - lo; if (hi > 0) hi += 0.08 * span; if (lo < 0) lo -= 0.08 * span;
+      const YT = niceTicks(lo, hi), XT = niceTicks(0, T);
+      const tx = t => m.l + t / T * pw, ty = v => m.t + (YT.max - v) / (YT.max - YT.min) * ph;
+      canvas._map = { l: m.l, pw, T };
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      YT.ticks.forEach(v => { ctx.beginPath(); ctx.moveTo(m.l, ty(v)); ctx.lineTo(w - m.r, ty(v)); ctx.stroke(); });
+      XT.ticks.filter(t => t <= T + 1e-9).forEach(t => { ctx.beginPath(); ctx.moveTo(tx(t), m.t); ctx.lineTo(tx(t), m.t + ph); ctx.stroke(); });
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5 * k;
+      ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.moveTo(m.l, ty(0)); ctx.lineTo(w - m.r, ty(0)); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.font = `${fs}px Arial`; ctx.textAlign = 'right';
+      YT.ticks.forEach(v => ctx.fillText(tickText(v, YT.step), m.l - 5 * k, ty(v) + 4 * k));
+      ctx.textAlign = 'center';
+      const xt = XT.ticks.filter(t => t <= T + 1e-9), xEvery = Math.max(1, Math.ceil((30 * k) / (pw / Math.max(1, xt.length - 1))));
+      xt.forEach((t, j) => { if (j % xEvery === 0) ctx.fillText(tickText(t, XT.step), tx(t), m.t + ph + 14 * k); });
+      // axis titles: the symbol in italics
+      const [sy, unit] = YLABEL[key];
+      ctx.font = `italic ${fs}px Arial`; ctx.fillText('t', m.l + pw / 2 - 12 * k, h - 4 * k); ctx.font = `${fs}px Arial`; ctx.textAlign = 'left'; ctx.fillText(' (s)', m.l + pw / 2 - 9 * k, h - 4 * k);
+      ctx.save(); ctx.translate(12 * k, m.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.font = `italic ${fs}px Arial`; const sw = ctx.measureText(sy).width; ctx.font = `${fs}px Arial`; const uw = ctx.measureText(unit).width;
+      ctx.font = `italic ${fs}px Arial`; ctx.textAlign = 'left'; ctx.fillText(sy, -(sw + uw) / 2, 0); ctx.font = `${fs}px Arial`; ctx.fillText(unit, -(sw + uw) / 2 + sw, 0);
+      ctx.restore();
+      // a dotted line at each change of stage, and each stage's name over its part of the graph
+      ctx.save(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5 * k; ctx.setLineDash([4 * k, 4 * k]);
+      J.stages.slice(0, -1).forEach(s => { ctx.beginPath(); ctx.moveTo(tx(s.tEnd), m.t); ctx.lineTo(tx(s.tEnd), m.t + ph); ctx.stroke(); });
+      ctx.setLineDash([]); ctx.fillStyle = '#334155'; ctx.font = `bold ${fs}px Arial`; ctx.textAlign = 'center';
+      J.stages.forEach((s, i) => { const L = lab(J, i), cx = tx((s.tStart + s.tEnd) / 2); if (tx(s.tEnd) - tx(s.tStart) > ctx.measureText(L).width + 4 * k) ctx.fillText(L, cx, m.t - 6 * k); });
+      ctx.restore();
+      const t1 = sim.t;
+      if (key === 'v') {
+        // tab 2: each stage's area, up to the moment shown, in alternating colours, with its value
+        if ($('showArea').checked) J.stages.forEach((s, i) => {
+          if (s.tStart >= t1 - 1e-9) return;
+          const te = Math.min(t1, s.tEnd), w1 = val(J, te);
+          ctx.fillStyle = i % 2 ? 'rgba(147,197,253,0.55)' : 'rgba(134,239,172,0.55)';
+          ctx.beginPath(); ctx.moveTo(tx(s.tStart), ty(0)); ctx.lineTo(tx(s.tStart), ty(s.v0)); ctx.lineTo(tx(te), ty(w1)); ctx.lineTo(tx(te), ty(0)); ctx.closePath(); ctx.fill();
+          const A = 0.5 * (s.v0 + w1) * (te - s.tStart), text = `${fmt(A, 1)} m`;
+          ctx.font = `bold ${fs}px Arial`;
+          if (tx(te) - tx(s.tStart) > ctx.measureText(text).width + 6 * k && Math.abs(ty(0) - ty((s.v0 + w1) / 2)) > 16 * k) {
+            ctx.fillStyle = '#14532d'; ctx.textAlign = 'center'; ctx.fillText(text, tx((s.tStart + te) / 2), (ty(0) + ty((s.v0 + w1) / 4)) / 2 + 4 * k);
+          }
+        });
+        // and each sloping stage's gradient triangle
+        if ($('showGradient').checked) J.stages.forEach(s => {
+          if (s.type !== 'a' || s.tStart >= t1 - 1e-9) return;
+          const te = Math.min(t1, s.tEnd), w1 = val(J, te);
+          ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2 * k; ctx.setLineDash([5 * k, 4 * k]);
+          ctx.beginPath(); ctx.moveTo(tx(s.tStart), ty(s.v0)); ctx.lineTo(tx(te), ty(s.v0)); ctx.lineTo(tx(te), ty(w1)); ctx.stroke(); ctx.setLineDash([]);
+        });
+      }
+      // the line itself, up to the moment shown
+      ctx.strokeStyle = COLORS[key]; ctx.lineWidth = 2.5 * k;
+      if (key === 'a') {
+        // one flat step per stage (the jumps between steps are left open)
+        J.stages.forEach(s => { if (s.tStart > t1 + 1e-9) return; ctx.beginPath(); ctx.moveTo(tx(s.tStart), ty(s.a)); ctx.lineTo(tx(Math.min(t1, s.tEnd)), ty(s.a)); ctx.stroke(); });
+      } else {
+        ctx.beginPath();
+        for (let j = 0; j <= 300; j++) { const t = t1 * j / 300, X = tx(t), Yp = ty(val(J, t)); if (j) ctx.lineTo(X, Yp); else ctx.moveTo(X, Yp); }
+        ctx.stroke();
+      }
+      ctx.fillStyle = COLORS[key]; ctx.beginPath(); ctx.arc(tx(t1), ty(val(J, t1)), 4 * k, 0, Math.PI * 2); ctx.fill();
+    }
+    function redrawAll() { drawMotionScene(); Object.keys(GRAPHS).forEach(key => { if (!$(key + 'Box').hidden) drawGraph(key); }); }
+    function updateAll() { updateReadout(); updateExtra(); redrawAll(); updateAria(); }
+
+    /* ---------------- dragging the cart and its arrow; scrubbing the graphs ---------------- */
+    function toDevice(canvas, e) { const r = canvas.getBoundingClientRect(), k = canvas.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
+    const canDrag = () => true;
+    let dragMode = null;
+    function hit(p) {
+      const m = sceneMap; if (!m || !canDrag()) return null;
+      if (sim.t === 0 && Math.hypot(p.x - m.tip, p.y - m.vy) < 18 * m.k) return 'v';
+      if (Math.abs(p.x - m.cartX) < 30 * m.k && Math.abs(p.y - m.cartY) < 24 * m.k) return 'x';
+      return null;
+    }
+    motionCanvas.addEventListener('pointerdown', e => {
+      if (sim.running) return;
+      const mode = hit(toDevice(motionCanvas, e)); if (!mode) return;
+      dragMode = mode;
+      if (sim.t !== 0) resetSimulation();
+      // the scale is frozen for the drag: a scale that followed the value being dragged would run away with it
+      dragMap = { T: sceneMap.T, min: sceneMap.min, max: sceneMap.max, pxPerMs: sceneMap.pxPerMs };
+      motionCanvas.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    motionCanvas.addEventListener('pointermove', e => {
+      const p = toDevice(motionCanvas, e), m = sceneMap;
+      if (!dragMode) { if (m && !sim.running) motionCanvas.style.cursor = hit(p) ? 'grab' : 'default'; return; }
+      if (dragMode === 'x') B.x0 = Math.round((dragMap.min + (p.x - m.trackStart) / (m.trackEnd - m.trackStart) * (dragMap.max - dragMap.min)) * 10) / 10;
+      else B.v0 = Math.max(-60, Math.min(60, Math.round((p.x - m.cartX) / dragMap.pxPerMs * 10) / 10));
+      renderBuilder(); onEdit();
+    });
+    const endDrag = () => { if (dragMode) { dragMode = null; dragMap = null; redrawAll(); } };
+    motionCanvas.addEventListener('pointerup', endDrag);
+    motionCanvas.addEventListener('pointercancel', endDrag);
+    Object.values(GRAPHS).forEach(c => {
+      let scrubbing = false;
+      const scrub = e => { const p = toDevice(c, e), M = c._map; if (M) setTime(Math.min(sim.J.total, (p.x - M.l) / M.pw * M.T)); };
+      c.addEventListener('pointerdown', e => { scrubbing = true; c.setPointerCapture(e.pointerId); scrub(e); e.preventDefault(); });
+      c.addEventListener('pointermove', e => { c.style.cursor = 'ew-resize'; if (scrubbing) scrub(e); });
+      c.addEventListener('pointerup', () => { scrubbing = false; });
+      c.addEventListener('pointercancel', () => { scrubbing = false; });
+    });
+    ['showGradient', 'showArea'].forEach(id => $(id).addEventListener('change', updateAll));
+    function applyPreset() {
+      const P = PRESETS[presetEl.value];
+      if (!P || !P.stages) return;
+      B = modelFrom(P); renderBuilder();
+    }
+    presetEl.addEventListener('change', () => { applyPreset(); resetSimulation(); });
+    startBtn.addEventListener('click', startSimulation);
+    // Pause toggles to Play, which carries on from where the run was paused
+    pauseBtn.addEventListener('click', () => {
+      if (sim.running) { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; }
+      else if (sim.t > 0) startSimulation();
+    });
+    resetBtn.addEventListener('click', resetSimulation);
+
+    /* ---------------- start up ---------------- */
+    function fillPresets() {
+      presetEl.innerHTML = '';
+      ORDER.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = PRESETS[id].name; presetEl.appendChild(o); });
+    }
+
+    /* ---------------- text alternatives for the drawings ---------------- */
+    function updateAria() {
+      const J = sim.J, S = stateOf(J, sim.t);
+      motionCanvas.setAttribute('aria-label', 'A cart on a track moving through ' + J.stages.length + ' stages. At t = ' + fmt(sim.t) + ' s, in stage ' + (S.i + 1) + ', its position is ' + fmt(S.x) + ' m, its velocity ' + fmt(S.v) + ' m/s and its acceleration ' + fmt(S.a) + ' m/s². Drag the cart or the green arrow before starting to change x0 and v0.');
+    }
+    [['x', 'Position–time graph'], ['v', 'Velocity–time graph'], ['a', 'Acceleration–time graph']].forEach(([k, name]) => {
+      const c = GRAPHS[k]; c.setAttribute('role', 'img'); c.setAttribute('tabindex', '0');
+      c.setAttribute('aria-label', name + ' for the journey. Focus here and use the left and right arrow keys to replay the motion.');
+      c.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setTime(sim.t + (e.key === 'ArrowRight' ? 1 : -1) * Math.max(0.1, sim.J.total / 100)); } });
+    });
+
+    const atEnd = () => sim.t >= sim.J.total - 1e-9 && sim.t > 0;
+    const CTL_IDS = ['startBtn', 'pauseBtn', 'resetBtn'];
+    function appToggle() { if (sim.running) pauseBtn.click(); else if (atEnd()) { resetBtn.click(); startBtn.click(); } else if (sim.t > 0) pauseBtn.click(); else startBtn.click(); }
+    function appReset() { resetBtn.click(); }
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(CTL_IDS);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;   // Space still presses other buttons
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); appToggle();
+        } else if (e.key === 'r' || e.key === 'R') { appReset(); }
+      });
+      // a mouse click on a mode or gravity button must not leave it holding the space bar
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.modes button, .gbtns button'); if (b && e.detail > 0) b.blur(); });
+      // stop the browser from also "clicking" a focused Start / Pause / Reset button when Space is released
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', resizeAllCanvases);
+    makeBuilder(); fillPresets();
+    presetEl.value = 'train'; applyPreset(); resetSimulation();
+    requestAnimationFrame(resizeAllCanvases);
+
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

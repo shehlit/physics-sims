@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Falling with Air Resistance: Terminal Velocity</title>
+  <meta name="description" content="Interactive simulation of an object falling with air or liquid resistance, approaching terminal velocity, with force arrows and velocity, acceleration and force graphs." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.1rem;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.controls {display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 92px;}
+.control-group.scen-group {flex: 2 1 200px;}
+.control-group.button-group {flex: 1.2 1 200px;}
+.control-group.med-group {flex: 1.3 1 160px;}
+.buttons button {white-space: nowrap;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input, .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 120px;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #1d4ed8;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+.readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #eef4ff; border-radius: 8px; padding: 6px 8px; text-align: center;}
+.readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout.two {grid-template-columns: repeat(6, minmax(0, 1fr));}
+.ro-head {grid-column: 1 / -1; font-size: 0.82rem; font-weight: 700; margin: 2px 0 -2px;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #475569;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#fallCanvas {height: 440px; border: 1px solid #dbeafe; touch-action: pan-y;}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 126px; touch-action: pan-y;}
+.check {display: inline-flex; align-items: center; gap: 5px; font-size: 0.84rem; font-weight: 600; height: 34px; cursor: pointer;}
+.check input {width: 17px; height: 17px;}
+.formula {margin-top: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 0.86rem; color: #1e293b; display: flex; flex-wrap: wrap; gap: 4px 18px;}
+.legend {display: inline-flex; gap: 12px; flex-wrap: wrap; font-weight: 600; font-size: 0.8rem;}
+.legend i {display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px;}
+@media (max-width: 900px) {
+.readout, .readout.two {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+h1 {font-size: 1rem;}
+.sim-grid {grid-template-columns: 1fr;}
+#fallCanvas {height: 340px;}
+.graph-canvas {height: 130px;}
+.readout, .readout.two {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+button {min-height: 36px;}
+input[type=checkbox] {width: 20px; height: 20px;}
+.controls input, .controls select, .controls button {height: 36px;}
+}
+    .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .topbar h1 { flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; }
+    .modes { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .modes button { flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px; }
+    .modes button:hover { background: #cbd5e1; }
+    .modes button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+    .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    canvas:focus-visible { outline-offset: -3px; }
+    input, select { color: #111827; background: #fff; }
+    .note { color: #334155; }
+    .swatch-w { color: #6d28d9; } .swatch-d { color: #c2410c; } .swatch-r { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Falling with Air Resistance: Terminal Velocity</h1>
+      <div class="modes" role="group" aria-label="Number of objects">
+        <button id="modeOne" type="button" aria-pressed="true">One object</button>
+        <button id="modeTwo" type="button" aria-pressed="false">Two objects, side by side</button>
+      </div>
+    </div>
+    <p class="howto">Pick a scenario or set your own values, then press <kbd>Start</kbd> (or the space bar). Drag across a graph to replay a moment. <kbd>R</kbd> resets.</p>
+
+    <section class="panel sim-panel" aria-label="Falling with air resistance simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group scen-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control-group med-group">
+          <label for="medium">Surroundings</label>
+          <select id="medium">
+            <option value="air" selected>Air (drag &prop; v²)</option>
+            <option value="liquid">Liquid (drag &prop; v)</option>
+            <option value="vacuum">Vacuum (no resistance)</option>
+          </select>
+        </div>
+        <div class="control-group" id="mGroup">
+          <label for="m" id="mLabel">Mass <i>m</i> (kg)</label>
+          <input id="m" type="number" value="80" step="1" min="0.001" />
+        </div>
+        <div class="control-group" id="mBGroup" hidden>
+          <label for="mB">Mass of B (kg)</label>
+          <input id="mB" type="number" value="0.5" step="0.1" min="0.001" />
+        </div>
+        <div class="control-group" id="kGroup">
+          <label for="k" id="kLabel">Drag constant <i>k</i> (kg/m)</label>
+          <input id="k" type="number" value="0.25" step="0.01" min="0" />
+        </div>
+        <div class="control-group" id="kBGroup" hidden>
+          <label for="kB" id="kBLabel">Drag constant of B</label>
+          <input id="kB" type="number" value="0.05" step="0.01" min="0" />
+        </div>
+        <div class="control-group">
+          <label for="h0">Drop height (m)</label>
+          <input id="h0" type="number" value="2000" step="10" min="0.1" />
+        </div>
+        <div class="control-group" id="paraGroup">
+          <label for="paraOn">Parachute</label>
+          <label class="check"><input type="checkbox" id="paraOn" /> Opens during the fall</label>
+        </div>
+        <div class="control-group para-opt" hidden>
+          <label for="tOpen">Opens at <i>t</i> (s)</label>
+          <input id="tOpen" type="number" value="20" step="0.5" min="0" />
+        </div>
+        <div class="control-group para-opt" hidden>
+          <label for="kP">Drag constant with parachute (kg/m)</label>
+          <input id="kP" type="number" value="4" step="0.1" min="0" />
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="formula" id="formula" aria-live="off"></div>
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div class="scene-wrap">
+          <canvas id="fallCanvas" role="img" aria-label="An object falling"></canvas>
+          <div class="note" id="sceneNote">Downward is positive. Arrows: <b class="swatch-w">weight</b> (down), <b class="swatch-d">drag</b> (up), <b class="swatch-r">resultant force</b>, drawn to the same scale<span id="vacNote"></span>. Faint dots show where the object was every second. <i>g</i> = 9.81 m/s².</div>
+        </div>
+        <div class="side">
+          <div class="graphs" id="graphs">
+            <div class="graph-box">
+              <div class="graph-title">Velocity&ndash;time graph, <i>v</i>&ndash;<i>t</i> (downward +) <span class="legend" id="vLegend"></span></div>
+              <canvas id="vGraph" class="graph-canvas"></canvas>
+            </div>
+            <div class="graph-box">
+              <div class="graph-title">Acceleration&ndash;time graph, <i>a</i>&ndash;<i>t</i> (downward +)</div>
+              <canvas id="aGraph" class="graph-canvas"></canvas>
+            </div>
+            <div class="graph-box">
+              <div class="graph-title">Force&ndash;time graph: weight and drag (sizes), resultant force (downward +)</div>
+              <canvas id="fGraph" class="graph-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const G = 9.81, DT = 0.0005, REC = 0.01, MAX_TIME = 600, CHUTE_TIME = 1.0;   // the parachute opens fully in 1.0 s
+    const $ = id => document.getElementById(id);
+    const presetEl = $('preset'), mediumEl = $('medium'), mEl = $('m'), mBEl = $('mB'), kEl = $('k'), kBEl = $('kB'), h0El = $('h0');
+    const paraEl = $('paraOn'), tOpenEl = $('tOpen'), kPEl = $('kP');
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn');
+    const fallCanvas = $('fallCanvas');
+    const GRAPHS = { v: $('vGraph'), a: $('aGraph'), f: $('fGraph') };
+    let twoMode = false;
+
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '−'); };
+    // sensible significant figures for small values (oil, feather masses)
+    const sf = (x, d = 2) => { const a = Math.abs(x); if (a === 0 || a >= 0.1 * Math.pow(10, d - 2) * 10) return fmt(x, d); const p = Math.max(d, Math.ceil(-Math.log10(a)) + 1); return fmt(x, Math.min(p, 6)); };
+    const COL = { A: '#2563eb', B: '#ea580c', W: '#7c3aed', D: '#c2410c', R: '#dc2626' };
+
+    /* ---------------- settings ---------------- */
+    const num = (el, def, min) => { const v = parseFloat(el.value); return Number.isFinite(v) ? (min !== undefined ? Math.max(min, v) : v) : def; };
+    let cfg = null;
+    function readInputs() {
+      const medium = mediumEl.value, liquid = medium === 'liquid';
+      const para = !twoMode && paraEl.checked && medium !== 'vacuum';
+      const A = { m: num(mEl, 80, 0.0001), k: num(kEl, 0, 0), name: twoMode ? 'A' : 'Object' };
+      const objs = [A];
+      if (twoMode) objs.push({ m: num(mBEl, 0.5, 0.0001), k: num(kBEl, 0, 0), name: 'B' });
+      objs.forEach(o => {
+        o.kp = para ? num(kPEl, 4, 0) : o.k;
+        const vt = kk => medium === 'vacuum' || kk <= 0 ? null : liquid ? o.m * G / kk : Math.sqrt(o.m * G / kk);
+        o.vt = vt(o.k); o.vtP = para ? vt(o.kp) : o.vt;
+      });
+      cfg = { medium, liquid, vacuum: medium === 'vacuum', para, tOpen: para ? num(tOpenEl, 20, 0) : Infinity, h0: num(h0El, 2000, 0.1), objs };
+    }
+    const kAt = (o, t) => !cfg.para || t <= cfg.tOpen ? o.k : t >= cfg.tOpen + CHUTE_TIME ? o.kp : o.k + (o.kp - o.k) * (t - cfg.tOpen) / CHUTE_TIME;
+    // sizes of forces: enough decimals that a feather's weight is not "0.0"
+    const fN = x => { const a = Math.abs(x); if (a < 0.005) return '0.00'; return a >= 100 ? fmt(x, 0) : a >= 10 ? fmt(x, 1) : a >= 1 ? fmt(x, 2) : a >= 0.1 ? fmt(x, 3) : fmt(x, 4); };
+    const mTxt = m => m >= 1 ? fmt(m, m >= 10 ? 0 : 1) + ' kg' : m >= 0.01 ? fmt(m * 1000, 0) + ' g' : fmt(m * 1000, 1) + ' g';
+    // acceleration (downward +): weight down, drag opposing the velocity
+    function accel(o, t, v) {
+      if (cfg.vacuum) return G;
+      const kk = kAt(o, t);
+      return G - (cfg.liquid ? kk * v : kk * v * Math.abs(v)) / o.m;
+    }
+    const dragOf = (o, t, v) => cfg.vacuum ? 0 : (cfg.liquid ? kAt(o, t) * Math.abs(v) : kAt(o, t) * v * v);
+
+    /* ---------------- the motion: fixed-step RK4, recorded every 0.01 s ---------------- */
+    let runs = [], stopT = 0, opened = null;
+    function simulate(o) {
+      let t = 0, y = cfg.h0, v = 0;          // y = height above the ground, v = velocity downward
+      const rec = [];
+      const mk = (tt, yy, vv, extra) => { const a = accel(o, tt, vv), W = o.m * G, D = dragOf(o, tt, vv); return Object.assign({ t: tt, y: yy, v: vv, a, W, D, R: W - D }, extra || {}); };
+      rec.push(mk(0, y, v));
+      let landed = false, nextRec = REC;
+      const f = (tt, yy, vv) => [-vv, accel(o, tt, vv)];
+      const events = cfg.para ? [cfg.tOpen, cfg.tOpen + CHUTE_TIME] : [];
+      while (t < MAX_TIME - 1e-12) {
+        let h = DT;
+        // step exactly onto each 0.01 s record and onto the start and end of the parachute opening
+        if (t + h > nextRec - 1e-12) h = Math.max(nextRec - t, 1e-9);
+        for (const ev of events) if (t < ev - 1e-12 && t + h > ev) h = ev - t;
+        const [k1y, k1v] = f(t, y, v);
+        const [k2y, k2v] = f(t + h / 2, y + h / 2 * k1y, v + h / 2 * k1v);
+        const [k3y, k3v] = f(t + h / 2, y + h / 2 * k2y, v + h / 2 * k2v);
+        const [k4y, k4v] = f(t + h, y + h * k3y, v + h * k3v);
+        const yn = y + h / 6 * (k1y + 2 * k2y + 2 * k3y + k4y), vn = v + h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
+        if (yn <= 0) {   // reaches the ground during this step: interpolate
+          const fr = y / (y - yn);
+          t = t + fr * h; v = v + fr * (vn - v); y = 0; landed = true;
+          rec.push(mk(t, 0, v, { land: true }));
+          break;
+        }
+        y = yn; v = vn; t += h;
+        const isEvent = events.some(ev => Math.abs(t - ev) < 1e-9);
+        if (t >= nextRec - 1e-9 || isEvent || t >= MAX_TIME - 1e-12) {
+          rec.push(mk(t, y, v));
+          if (t >= nextRec - 1e-9) nextRec = (Math.floor(t / REC + 1e-6) + 1) * REC;
+        }
+      }
+      return { rec, landed, end: t, vLand: v };
+    }
+    function rebuild() {
+      readInputs();
+      runs = cfg.objs.map(simulate);
+      stopT = Math.max(...runs.map(r => r.end));
+      opened = cfg.para && cfg.tOpen < stopT ? cfg.tOpen : null;
+    }
+    // state of object i at time t (linear interpolation between records); after landing it rests
+    function state(i, t) {
+      const R = runs[i], rec = R.rec;
+      if (t >= R.end - 1e-9) { const L = rec[rec.length - 1]; return R.landed ? { t: R.end, y: 0, v: 0, a: 0, W: L.W, D: 0, R: 0, landed: true, vImpact: L.v } : { ...L, landed: false }; }
+      let lo = 0, hi = rec.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (rec[mid].t <= t) lo = mid; else hi = mid; }
+      const p = rec[lo], q = rec[hi], fr = q.t > p.t ? (t - p.t) / (q.t - p.t) : 0;
+      const s = { t, landed: false };
+      ['y', 'v', 'a', 'W', 'D', 'R'].forEach(key => s[key] = p[key] + fr * (q[key] - p[key]));
+      return s;
+    }
+
+    /* ---------------- playback ---------------- */
+    let sim = { running: false, last: null, t: 0 };
+    const playRate = () => Math.min(3, Math.max(1, stopT / 15));
+    function animationLoop(ts) {
+      if (!sim.running) return;
+      if (sim.last == null) sim.last = ts;
+      const dt = Math.max(0, Math.min((ts - sim.last) / 1000, 0.05));
+      sim.last = ts;
+      sim.t = Math.min(stopT, sim.t + dt * playRate());
+      if (sim.t >= stopT) { sim.t = stopT; sim.running = false; pauseBtn.textContent = 'Pause'; }
+      updateAll();
+      if (sim.running) requestAnimationFrame(animationLoop);
+    }
+    function startSimulation() {
+      if (sim.running || sim.t >= stopT - 1e-9) return;
+      sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause';
+      requestAnimationFrame(animationLoop);
+    }
+    function resetSimulation() {
+      sim.running = false; sim.last = null; sim.t = 0; pauseBtn.textContent = 'Pause';
+      rebuild(); syncControls(); updateAll();
+    }
+    function setTime(t) {
+      sim.running = false; sim.last = null; sim.t = Math.max(0, Math.min(stopT, t));
+      pauseBtn.textContent = sim.t > 0 && sim.t < stopT - 1e-9 ? 'Play' : 'Pause';
+      updateAll();
+    }
+
+    /* ---------------- formula line and readouts ---------------- */
+    function vtText(o) {
+      if (cfg.vacuum) return 'no terminal velocity in a vacuum';
+      if (o.vt === null) return 'no drag, so no terminal velocity';
+      let s = '<i>v</i><sub>t</sub> = ' + fmt(o.vt, o.vt < 1 ? 3 : 1) + ' m/s';
+      if (cfg.para && o.vtP !== null) s += ', with the parachute open <i>v</i><sub>t</sub> = ' + fmt(o.vtP, 1) + ' m/s';
+      return s;
+    }
+    function updateFormula() {
+      $('vacNote').textContent = cfg.vacuum && runs.length > 1 ? ' (for two objects in a vacuum, each object\'s arrows are scaled to its own weight, so both pairs look alike)' : '';
+      const [A, B] = cfg.objs, parts = [];
+      if (cfg.vacuum) parts.push('Vacuum: the only force is the weight, so <i>a</i> = <i>g</i> = 9.81 m/s² for every object, whatever its mass.');
+      else if (cfg.liquid) {
+        parts.push('Drag in a liquid: <i>F</i><sub>d</sub> = <i>bv</i> (viscous drag, low speeds)');
+        parts.push('Terminal velocity: <i>v</i><sub>t</sub> = <i>mg</i>/<i>b</i>' + (twoMode ? '' : ' = ' + fmt(A.vt, 3) + ' m/s'));
+      } else {
+        parts.push('Drag: <i>F</i><sub>d</sub> = <i>kv</i>², where <i>k</i> = ½<i>ρC</i><sub>d</sub><i>A</i>');
+        parts.push('Terminal velocity (resultant force = 0): <i>v</i><sub>t</sub> = √(<i>mg</i>/<i>k</i>)' + (twoMode ? '' : ' = ' + fmt(A.vt, 1) + ' m/s'));
+        if (cfg.para && A.vtP !== null) parts.push('With the parachute open: <i>v</i><sub>t</sub> = ' + fmt(A.vtP, 1) + ' m/s');
+      }
+      if (twoMode && !cfg.vacuum) parts.push('A: ' + vtText(A) + ' &nbsp; B: ' + vtText(B));
+      $('formula').innerHTML = parts.map(p => '<span>' + p + '</span>').join('');
+    }
+    const dragName = () => cfg.medium === 'liquid' ? 'Viscous drag' : 'Air resistance';
+    function updateReadout() {
+      const t = sim.t, box = $('readout');
+      box.classList.toggle('two', twoMode);
+      let cards;
+      if (twoMode) {
+        cards = [];
+        runs.forEach((r, i) => {
+          const S = state(i, t), o = cfg.objs[i], nm = o.name, L = S.landed;
+          cards.push(['h' + i, '<span class="ro-head" style="color:' + (i ? COL.B : COL.A) + '">' + nm + ' (' + mTxt(o.m) + ')' + (L ? ' &ndash; landed at ' + fmt(r.end) + ' s, hit at ' + fmt(r.vLand, 1) + ' m/s' : '') + '</span>', null]);
+          cards.push(['v' + i, 'Velocity <i>v</i>', fmt(S.v) + ' m/s'], ['a' + i, 'Acceleration <i>a</i>', fmt(S.a) + ' m/s²'], ['y' + i, 'Height', fmt(S.y, 1) + ' m'],
+            ['W' + i, 'Weight <i>W</i>', fN(S.W) + ' N'], ['D' + i, dragName(), fN(S.D) + ' N'], ['R' + i, 'Resultant force', fN(S.R) + ' N']);
+        });
+        cards.unshift(['rT', 'Time <i>t</i>', fmt(t) + ' s']);
+        box.style.gridTemplateColumns = '';
+      } else {
+        const S = state(0, t), r = runs[0];
+        cards = [['rT', 'Time <i>t</i>', fmt(t) + ' s'],
+          ['rY', 'Height', fmt(S.y, cfg.h0 < 10 ? 3 : 1) + ' m'],
+          ['rV', 'Velocity <i>v</i>' + (S.landed ? ' (at rest)' : ''), fmt(S.v) + ' m/s'],
+          ['rA', 'Acceleration <i>a</i>' + (S.landed ? ' (at rest)' : ''), fmt(S.a) + ' m/s²'],
+          ['rW', 'Weight <i>W</i> = <i>mg</i>', fN(S.W) + ' N'],
+          ['rD', dragName(), fN(S.D) + ' N'],
+          ['rR', 'Resultant force', fN(S.R) + ' N']];
+        if (r.landed && S.landed) cards[2] = ['rV', 'Landed: hit the ground at', fmt(r.vLand, r.vLand < 1 ? 3 : 2) + ' m/s'];
+      }
+      box.innerHTML = cards.map(([id, h, v]) => v === null ? h.replace('class="ro-head"', 'class="ro-head" id="' + id + '"') : '<div class="readout-card" id="' + id + '"><div class="title">' + h + '</div><div class="value">' + v + '</div></div>').join('');
+      if (twoMode) box.insertAdjacentHTML('afterbegin', '');
+    }
+
+    /* ---------------- drawing helpers ---------------- */
+    function resizeCanvasToDisplaySize(canvas) {
+      const rect = canvas.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * ratio), h = Math.round(rect.height * ratio);
+      if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
+    }
+    function resizeAllCanvases() { [fallCanvas, ...Object.values(GRAPHS)].forEach(resizeCanvasToDisplaySize); redrawAll(); }
+    function niceTicks(min, max) {
+      const range = Math.abs(max - min) || 1, mag = Math.pow(10, Math.floor(Math.log10(range))), n = range / mag;
+      const step = (n <= 1.5 ? 0.2 : n <= 3 ? 0.5 : n <= 7 ? 1 : 2) * mag;
+      const lo = Math.floor(min / step + 1e-9) * step, hi = Math.ceil(max / step - 1e-9) * step, ticks = [];
+      for (let v = lo; v <= hi + step * 0.01; v += step) ticks.push(Math.round(v * 1e9) / 1e9);
+      return { step, min: lo, max: hi, ticks };
+    }
+    const tickText = (v, step) => fmt(v, step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3);
+    function varrow(ctx, x, y0, y1, color, lw, head) {
+      if (Math.abs(y1 - y0) < 1) return;
+      const dir = Math.sign(y1 - y0);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1 - dir * head * 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x - head * 0.6, y1 - dir * head); ctx.lineTo(x + head * 0.6, y1 - dir * head); ctx.closePath(); ctx.fill();
+    }
+
+    /* ---------------- the scene ---------------- */
+    function drawObject(ctx, x, y, k, col, liquid, chute) {
+      if (chute) {
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2 * k;
+        ctx.beginPath(); ctx.moveTo(x - 24 * k, y - 30 * k); ctx.lineTo(x, y); ctx.moveTo(x + 24 * k, y - 30 * k); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(x, y - 30 * k, 26 * k, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5 * k; ctx.stroke();
+      }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 11 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'white'; ctx.lineWidth = 2 * k; ctx.stroke();
+    }
+    function drawScene() {
+      const ctx = fallCanvas.getContext('2d'), w = fallCanvas.width, h = fallCanvas.height;
+      if (!w || !h) return;
+      const k = w / (fallCanvas.getBoundingClientRect().width || 1), fs = 11 * k;
+      const top = 58 * k, bottom = h - 34 * k, sh = bottom - top, left = w * 0.24, right = w * 0.80;
+      const liquid = cfg.liquid, n = runs.length;
+      // a tall drop is shown through a window that follows the objects, so the fall and the arrows are easy to see
+      const states = runs.map((r, i) => state(i, sim.t));
+      const yHigh = Math.max(...states.map(S => S.y));
+      let vTop = cfg.h0, vBot = 0;
+      if (cfg.h0 > 150) {
+        let viewH = Math.max(60, 5 * Math.max(...cfg.objs.map(o => o.vt || 0.8 * G * Math.sqrt(2 * cfg.h0 / G))));
+        viewH = Math.min(viewH, cfg.h0);
+        vTop = yHigh + 0.62 * viewH; vBot = vTop - viewH;   // room above the object for the trail of earlier positions
+        if (vBot < 0) { vBot = 0; vTop = viewH; }
+        if (vTop > cfg.h0) { vTop = cfg.h0; vBot = cfg.h0 - viewH; }
+      }
+      const Y = y => bottom - (y - vBot) / (vTop - vBot) * sh;
+      const inside = y => y >= vBot - 1e-9 && y <= vTop + 1e-9;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = cfg.vacuum ? '#f1f5f9' : liquid ? '#fef9c3' : '#eff6ff'; ctx.fillRect(0, 0, w, h);
+      if (vBot <= 0) { ctx.fillStyle = liquid ? '#fde68a' : '#dcfce7'; ctx.fillRect(0, bottom, w, h - bottom); }
+      if (liquid) { ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.fillRect(left, top - 14 * k, right - left, bottom - top + 14 * k); }
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2 * k;
+      ctx.beginPath(); ctx.moveTo(left, top - (liquid ? 14 * k : 0)); ctx.lineTo(left, bottom); ctx.moveTo(right, bottom); ctx.lineTo(right, top - (liquid ? 14 * k : 0)); ctx.stroke();
+      // height scale
+      ctx.font = fs + 'px Arial'; ctx.fillStyle = '#334155'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5 * k; ctx.textAlign = 'right';
+      const T = niceTicks(vBot, vTop);
+      T.ticks.filter(v => v >= vBot - 1e-9 && v <= vTop + 1e-9 && v >= 0).forEach(v => { ctx.beginPath(); ctx.moveTo(left - 7 * k, Y(v)); ctx.lineTo(left, Y(v)); ctx.stroke(); ctx.fillText(tickText(v, T.step), left - 10 * k, Y(v) + 4 * k); });
+      ctx.textAlign = 'left'; ctx.fillStyle = '#334155'; ctx.fillText('Height (m)', 6 * k, 18 * k);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#475569'; ctx.fillText(cfg.vacuum ? 'Vacuum' : liquid ? 'Liquid (e.g. oil)' : 'Air', w - 8 * k, 18 * k);
+      if (vBot <= 0) {
+        ctx.strokeStyle = '#166534'; ctx.lineWidth = 3 * k;
+        ctx.beginPath(); ctx.moveTo(left - 12 * k, bottom); ctx.lineTo(right + 12 * k, bottom); ctx.stroke();
+        ctx.fillStyle = '#166534'; ctx.textAlign = 'center'; ctx.fillText(liquid ? 'Bottom' : 'Ground', (left + right) / 2, bottom + 22 * k);
+      } else {
+        ctx.fillStyle = '#475569'; ctx.textAlign = 'center'; ctx.font = fs + 'px Arial';
+        ctx.fillText((liquid ? 'Bottom' : 'Ground') + ' is ' + fmt(vBot, 0) + ' m below this view', (left + right) / 2, bottom + 22 * k);
+      }
+      if (inside(cfg.h0) && sim.t > 0) {
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2 * k; ctx.setLineDash([5 * k, 4 * k]);
+        ctx.beginPath(); ctx.moveTo(left, Y(cfg.h0)); ctx.lineTo(right, Y(cfg.h0)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#475569'; ctx.font = 10 * k + 'px Arial'; ctx.textAlign = 'left'; ctx.fillText('release', left + 4 * k, Y(cfg.h0) - 4 * k);
+      }
+
+      const xs = n > 1 ? [left + (right - left) * 0.27, left + (right - left) * 0.73] : [left + (right - left) * 0.40];
+      // force scale: the longest arrow (the largest weight, or the drag while the parachute opens) is 64 px
+      let fMax = 0;
+      cfg.objs.forEach((o, i) => { fMax = Math.max(fMax, o.m * G); runs[i].rec.forEach(p => { fMax = Math.max(fMax, p.D, Math.abs(p.R)); }); });
+      const pxN = 64 * k / (fMax || 1);
+      // in a vacuum the arrows of each object are drawn the same length (a = g for both), labelled with their own values
+      const vacTwo = cfg.vacuum && n > 1;
+      runs.forEach((r, i) => {
+        const o = cfg.objs[i], x = xs[i], S = states[i], col = n > 1 ? (i ? COL.B : COL.A) : COL.A;
+        const end = Math.min(sim.t, r.end), nowY = Y(S.y);
+        // position every second (every 0.1 s for a fall shorter than 3 s)
+        const step = r.end < 3 ? 0.1 : 1;
+        for (let tt = 0; tt <= end + 1e-9; tt += step) {
+          const yy = state(i, tt).y; if (!inside(yy)) continue;
+          const py = Y(yy);
+          ctx.fillStyle = n > 1 && i ? 'rgba(234,88,12,0.18)' : 'rgba(37,99,235,0.22)';
+          ctx.beginPath(); ctx.arc(x, py, 9 * k, 0, Math.PI * 2); ctx.fill();
+          const idx = tt / step, labelled = step === 1 || Math.abs(idx / 5 - Math.round(idx / 5)) < 1e-6;
+          if (n === 1 && labelled && !(py > nowY - 30 * k && py < nowY + 30 * k) && !(py < nowY && py > nowY - 95 * k && false)) {
+            ctx.fillStyle = 'rgba(30,41,59,0.85)'; ctx.font = 10 * k + 'px Arial'; ctx.textAlign = 'right';
+            ctx.fillText((step === 1 ? tt.toFixed(0) : tt.toFixed(1)) + ' s', x - 15 * k, py + 4 * k);
+          }
+        }
+        const chute = cfg.para && sim.t >= cfg.tOpen - 1e-9;
+        ctx.textAlign = 'center'; ctx.font = 'bold ' + fs + 'px Arial';
+        if (n > 1) { ctx.fillStyle = col; ctx.fillText(o.name + ': ' + mTxt(o.m), x, 30 * k); }
+        else if (chute) { ctx.fillStyle = '#92400e'; ctx.fillText(sim.t < cfg.tOpen + CHUTE_TIME - 1e-9 ? 'Parachute opening' : 'Parachute open', x, 30 * k); }
+        drawObject(ctx, x, nowY, k, col, liquid, chute);
+        if (n > 1) { ctx.fillStyle = 'white'; ctx.font = 'bold ' + fs + 'px Arial'; ctx.textAlign = 'center'; ctx.fillText(o.name, x, nowY + 4 * k); }
+        if (S.landed) { ctx.fillStyle = '#334155'; ctx.font = fs + 'px Arial'; ctx.textAlign = 'center'; ctx.fillText('landed', x + (n > 1 ? 0 : 0), Math.max(top, nowY - 20 * k)); return; }
+
+        // force arrows from the centre: weight down (left), drag up (right), resultant (far right)
+        const lab = (txt, lx, ly, color, align) => { ctx.fillStyle = color; ctx.font = fs + 'px Arial'; ctx.textAlign = align; ctx.fillText(txt, lx, ly); };
+        const pxi = vacTwo ? 56 * k / (S.W || 1) : pxN;
+        const dW = S.W * pxi, dD = S.D * pxi, dR = Math.abs(S.R) * pxi;
+        const xW = x - 24 * k, xD = x + 24 * k, xR = x + (n > 1 ? 50 : 62) * k;
+        varrow(ctx, xW, nowY, nowY + dW, COL.W, 3 * k, 9 * k);
+        lab('W = ' + fN(S.W) + ' N', xW - 2 * k, Math.min(h - 4 * k, nowY + dW + 14 * k), COL.W, 'center');
+        if (cfg.vacuum) {
+          varrow(ctx, xD, nowY, nowY + dW, COL.R, 3 * k, 9 * k);
+          lab(n > 1 ? 'resultant' : 'resultant = W', xD + 6 * k, Math.min(h - 4 * k, nowY + dW + 14 * k), COL.R, 'center');
+          return;
+        }
+        varrow(ctx, xD, nowY, nowY - dD, COL.D, 3 * k, 9 * k);
+        // drag label: above the arrow tip, or beside it if the tip is near the top of the view
+        const dTip = nowY - dD;
+        if (n === 1 && dTip - 7 * k < 46 * k) lab((liquid ? 'drag ' : 'air res. ') + fN(S.D) + ' N', xD + 6 * k, Math.max(46 * k, dTip + 4 * k), COL.D, 'left');
+        else if (chute && dD < 60 * k) lab((liquid ? 'drag ' : 'air res. ') + fN(S.D) + ' N', x, nowY - 62 * k, COL.D, 'center');
+        else if (n === 1) lab((liquid ? 'drag ' : 'air res. ') + fN(S.D) + ' N', xD + 7 * k, Math.max(46 * k, dTip + 4 * k), COL.D, 'left');
+        else lab((liquid ? 'drag ' : 'air res. ') + fN(S.D) + ' N', xD, Math.max(46 * k, dTip - 7 * k), COL.D, 'center');
+        const up = S.R < 0;
+        if (dR > 2 * k) varrow(ctx, xR, nowY, nowY + Math.sign(S.R) * dR, COL.R, 3 * k, 9 * k);
+        else { ctx.strokeStyle = COL.R; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(xR - 7 * k, nowY); ctx.lineTo(xR + 7 * k, nowY); ctx.stroke(); }
+        if (n === 1) {
+          // resultant label beside the arrow's tip, to the right, clear of the drag label
+          const tip = nowY + Math.sign(S.R) * dR;
+          lab('resultant ' + fN(S.R) + ' N', xR + 8 * k, Math.max(46 * k, Math.min(h - 4 * k, chute && dD < 60 * k ? nowY + 16 * k : tip + (up ? -6 * k : 14 * k))), COL.R, 'left');
+        }
+      });
+      if (n > 1 && !cfg.vacuum) { ctx.fillStyle = COL.R; ctx.font = fs + 'px Arial'; ctx.textAlign = 'right'; ctx.fillText('red arrows: resultant force', w - 8 * k, 32 * k); }
+    }
+
+    /* ---------------- graphs ---------------- */
+    const GINFO = {
+      v: { sym: 'v', unit: ' (m/s)' },
+      a: { sym: 'a', unit: ' (m/s²)' },
+      f: { sym: 'F', unit: ' (N)' }
+    };
+    function drawGraph(key) {
+      const canvas = GRAPHS[key], ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      const k = w / (canvas.getBoundingClientRect().width || 1), fs = 11 * k;
+      const m = { l: 54 * k, r: 14 * k, t: 10 * k, b: 32 * k }, pw = w - m.l - m.r, ph = h - m.t - m.b;
+      const stop = Math.max(stopT, 0.5);
+      let lo = 0, hi = 0;
+      const vals = (i, p) => key === 'v' ? [p.v] : key === 'a' ? [p.a] : [p.W, p.D, p.R];
+      runs.forEach((r, i) => r.rec.forEach(p => vals(i, p).forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); })));
+      if (key === 'v' && !cfg.vacuum) cfg.objs.forEach(o => { if (o.vt) hi = Math.max(hi, o.vt); if (o.vtP) hi = Math.max(hi, o.vtP); });
+      if (key === 'a') hi = Math.max(hi, G);
+      if (hi - lo < 1e-9) hi = lo + 1;
+      hi += 0.06 * (hi - lo); if (lo < 0) lo -= 0.06 * (hi - lo);
+      const YT = niceTicks(lo, hi), XT = niceTicks(0, stop);
+      const tx = t => m.l + t / stop * pw, ty = v => m.t + (YT.max - v) / (YT.max - YT.min) * ph;
+      canvas._map = { l: m.l, pw, stop };
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      YT.ticks.forEach(v => { ctx.beginPath(); ctx.moveTo(m.l, ty(v)); ctx.lineTo(w - m.r, ty(v)); ctx.stroke(); });
+      XT.ticks.filter(t => t <= stop + 1e-9).forEach(t => { ctx.beginPath(); ctx.moveTo(tx(t), m.t); ctx.lineTo(tx(t), m.t + ph); ctx.stroke(); });
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5 * k;
+      ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.moveTo(m.l, ty(0)); ctx.lineTo(w - m.r, ty(0)); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.font = fs + 'px Arial'; ctx.textAlign = 'right';
+      YT.ticks.forEach(v => ctx.fillText(tickText(v, YT.step), m.l - 5 * k, ty(v) + 4 * k));
+      ctx.textAlign = 'center';
+      XT.ticks.filter(t => t <= stop + 1e-9).forEach(t => ctx.fillText(tickText(t, XT.step), tx(t), m.t + ph + 14 * k));
+      const { sym, unit } = GINFO[key];
+      ctx.font = 'italic ' + fs + 'px Arial'; ctx.fillText('t', m.l + pw / 2 - 12 * k, h - 4 * k); ctx.font = fs + 'px Arial'; ctx.textAlign = 'left'; ctx.fillText(' (s)', m.l + pw / 2 - 9 * k, h - 4 * k);
+      ctx.save(); ctx.translate(13 * k, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+      ctx.font = 'italic ' + fs + 'px Arial'; const sw = ctx.measureText(sym).width; ctx.font = fs + 'px Arial'; const uw = ctx.measureText(unit).width;
+      ctx.textAlign = 'left'; ctx.font = 'italic ' + fs + 'px Arial'; ctx.fillText(sym, -(sw + uw) / 2, 0); ctx.font = fs + 'px Arial'; ctx.fillText(unit, -(sw + uw) / 2 + sw, 0);
+      ctx.restore();
+
+      // dashed terminal-velocity lines
+      if (key === 'v' && !cfg.vacuum) {
+        const lines = [];
+        cfg.objs.forEach((o, i) => {
+          const col = twoMode ? (i ? COL.B : COL.A) : '#475569';
+          if (o.vt) lines.push({ v: o.vt, col, txt: (twoMode ? o.name + ': ' : '') + 'v(t) = ' + fmt(o.vt, o.vt < 1 ? 3 : 1) + ' m/s' });
+          if (cfg.para && o.vtP && Math.abs(o.vtP - o.vt) > 1e-9) lines.push({ v: o.vtP, col, txt: 'with parachute: v(t) = ' + fmt(o.vtP, 1) + ' m/s' });
+        });
+        lines.forEach((L, j) => {
+          ctx.strokeStyle = L.col; ctx.lineWidth = 1.5 * k; ctx.setLineDash([6 * k, 4 * k]);
+          ctx.beginPath(); ctx.moveTo(m.l, ty(L.v)); ctx.lineTo(w - m.r, ty(L.v)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = L.col; ctx.font = fs + 'px Arial'; ctx.textAlign = 'right';
+          ctx.fillText(L.txt.replace(/v\(t\)/, 'vₜ'), w - m.r - 4 * k - (twoMode && lines.length > 1 ? 0 : 0), ty(L.v) - 4 * k - (j > 0 && Math.abs(ty(lines[j - 1].v) - ty(L.v)) < 12 * k ? 0 : 0));
+        });
+      }
+      // parachute opening marker
+      if (opened !== null) {
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2 * k; ctx.setLineDash([3 * k, 3 * k]);
+        ctx.beginPath(); ctx.moveTo(tx(opened), m.t); ctx.lineTo(tx(opened), m.t + ph); ctx.stroke(); ctx.setLineDash([]);
+        if (key !== 'v') { ctx.fillStyle = '#92400e'; ctx.font = 10 * k + 'px Arial'; ctx.textAlign = 'left'; ctx.fillText('parachute opens', tx(opened) + 3 * k, m.t + ph - 4 * k); }
+      }
+      // the curves, drawn up to the time shown
+      const curve = (i, get, col, lw, dash) => {
+        const r = runs[i], end = Math.min(sim.t, r.end);
+        ctx.strokeStyle = col; ctx.lineWidth = lw * k; ctx.setLineDash(dash ? dash.map(d => d * k) : []);
+        ctx.beginPath(); let started = false;
+        r.rec.forEach(p => { if (p.t > end + 1e-9) return; const X = tx(p.t), Yp = ty(get(p)); if (started) ctx.lineTo(X, Yp); else { ctx.moveTo(X, Yp); started = true; } });
+        const S = state(i, end); if (started && end < r.end) ctx.lineTo(tx(end), ty(get(S)));
+        ctx.stroke(); ctx.setLineDash([]);
+        if (started) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx(end), ty(get(end < r.end ? S : r.rec[r.rec.length - 1])), 3.5 * k, 0, Math.PI * 2); ctx.fill(); }
+      };
+      runs.forEach((r, i) => {
+        const col = twoMode ? (i ? COL.B : COL.A) : null;
+        const under = twoMode && i === 0 ? 5 : 2.5;    // A's line wider underneath, so equal curves both show
+        if (key === 'v') curve(i, p => p.v, col || '#16a34a', under);
+        else if (key === 'a') curve(i, p => p.a, col || '#dc2626', under);
+        else if (!twoMode || i === 0) { curve(i, p => p.W, COL.W, 2.5); curve(i, p => p.D, COL.D, 2.5, [6, 3]); curve(i, p => p.R, COL.R, 2.5, [2, 3]); }
+      });
+      if (key === 'f') {
+        // small legend inside the force graph
+        const items = [['weight', COL.W, []], [cfg.medium === 'liquid' ? 'viscous drag' : 'air resistance', COL.D, [6, 3]], ['resultant', COL.R, [2, 3]]];
+        let lx = m.l + 8 * k; const ly = m.t + 8 * k;
+        ctx.font = 10 * k + 'px Arial';
+        items.forEach(([txt, col, dash]) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5 * k; ctx.setLineDash(dash.map(d => d * k));
+          ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 20 * k, ly); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(txt + (twoMode ? ' (A)' : ''), lx + 24 * k, ly + 3.5 * k);
+          lx += 24 * k + ctx.measureText(txt + (twoMode ? ' (A)' : '')).width + 14 * k;
+        });
+      }
+      // current-time cursor
+      ctx.strokeStyle = 'rgba(51,65,85,0.35)'; ctx.lineWidth = 1 * k;
+      ctx.beginPath(); ctx.moveTo(tx(sim.t), m.t); ctx.lineTo(tx(sim.t), m.t + ph); ctx.stroke();
+    }
+    function redrawAll() { drawScene(); Object.keys(GRAPHS).forEach(drawGraph); }
+    function updateAll() { updateFormula(); updateReadout(); redrawAll(); updateAria(); }
+
+    /* ---------------- graph scrubbing ---------------- */
+    function toDevice(canvas, e) { const r = canvas.getBoundingClientRect(), k = canvas.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
+    Object.values(GRAPHS).forEach(c => {
+      let scrubbing = false;
+      const scrub = e => { const p = toDevice(c, e), M = c._map; if (M) setTime((p.x - M.l) / M.pw * M.stop); };
+      c.addEventListener('pointerdown', e => { scrubbing = true; c.setPointerCapture(e.pointerId); scrub(e); e.preventDefault(); });
+      c.addEventListener('pointermove', e => { c.style.cursor = 'ew-resize'; if (scrubbing) scrub(e); });
+      c.addEventListener('pointerup', () => { scrubbing = false; });
+      c.addEventListener('pointercancel', () => { scrubbing = false; });
+    });
+
+    /* ---------------- controls ---------------- */
+    function syncControls() {
+      const liquid = mediumEl.value === 'liquid', unit = liquid ? ' (N s/m)' : ' (kg/m)', sym = liquid ? '<i>b</i>' : '<i>k</i>';
+      $('kLabel').innerHTML = (twoMode ? (liquid ? 'Drag constant <i>b</i> of A' : 'Drag constant <i>k</i> of A') : 'Drag constant ' + sym) + unit;
+      $('kBLabel').innerHTML = 'Drag constant ' + sym + ' of B' + unit;
+      $('mLabel').innerHTML = twoMode ? 'Mass of A (kg)' : 'Mass <i>m</i> (kg)';
+      $('mGroup').hidden = false; $('mBGroup').hidden = !twoMode; $('kBGroup').hidden = !twoMode;
+      const vac = mediumEl.value === 'vacuum';
+      $('kGroup').hidden = vac; $('kBGroup').hidden = vac || !twoMode;
+      $('paraGroup').hidden = twoMode || vac;
+      const po = !twoMode && !vac && paraEl.checked;
+      document.querySelectorAll('.para-opt').forEach(e => e.hidden = !po);
+    }
+    const toCustom = () => { presetEl.value = 'custom'; };
+    [mEl, mBEl, kEl, kBEl, h0El, tOpenEl, kPEl].forEach(inp => inp.addEventListener('input', () => { toCustom(); resetSimulation(); }));
+    [mediumEl, paraEl].forEach(inp => inp.addEventListener('change', () => { toCustom(); resetSimulation(); }));
+    startBtn.addEventListener('click', startSimulation);
+    pauseBtn.addEventListener('click', () => {
+      if (sim.running) { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; }
+      else if (sim.t > 0) startSimulation();
+    });
+    resetBtn.addEventListener('click', resetSimulation);
+
+    /* ---------------- scenarios ---------------- */
+    const PRESETS = {
+      sky: { name: 'Skydiver', medium: 'air', m: 80, k: 0.25, h0: 2000 },
+      chute: { name: 'Skydiver with parachute', medium: 'air', m: 80, k: 0.25, h0: 1200, para: true, tOpen: 20, kP: 4 },
+      oil: { name: 'Ball bearing in oil (liquid)', medium: 'liquid', m: 0.002, k: 0.05, h0: 0.3 },
+      vac: { name: 'Vacuum: dropped in a vacuum', medium: 'vacuum', m: 80, h0: 500 },
+      fh: { name: 'Vacuum: feather and hammer', medium: 'vacuum', m: 1.5, mB: 0.002, k: 0.05, kB: 0.02, h0: 20 },
+      hlAir: { name: 'Heavy and light, same shape, in air', medium: 'air', m: 2, mB: 0.5, k: 0.05, kB: 0.05, h0: 100 },
+      hlVac: { name: 'Heavy and light, same shape, in a vacuum', medium: 'vacuum', m: 2, mB: 0.5, k: 0.05, kB: 0.05, h0: 100 },
+      custom: { name: 'Custom (your own values)' }
+    };
+    const LISTS = { one: ['sky', 'chute', 'oil', 'vac'], two: ['fh', 'hlAir', 'hlVac'] };
+    function fillPresets() {
+      presetEl.innerHTML = '';
+      [...LISTS[twoMode ? 'two' : 'one'], 'custom'].forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = PRESETS[id].name; presetEl.appendChild(o); });
+      presetEl.value = LISTS[twoMode ? 'two' : 'one'][0];
+    }
+    function applyPreset() {
+      const P = PRESETS[presetEl.value];
+      if (!P || P === PRESETS.custom) return;
+      mediumEl.value = P.medium; mEl.value = P.m; kEl.value = P.k; h0El.value = P.h0;
+      if (P.mB !== undefined) mBEl.value = P.mB;
+      if (P.kB !== undefined) kBEl.value = P.kB;
+      paraEl.checked = !!P.para;
+      if (P.para) { tOpenEl.value = P.tOpen; kPEl.value = P.kP; }
+    }
+    presetEl.addEventListener('change', () => { applyPreset(); resetSimulation(); });
+    function setMode(two) {
+      twoMode = two;
+      $('modeOne').setAttribute('aria-pressed', String(!two)); $('modeTwo').setAttribute('aria-pressed', String(two));
+      fillPresets(); applyPreset(); resetSimulation();
+      requestAnimationFrame(resizeAllCanvases);
+    }
+    $('modeOne').addEventListener('click', () => setMode(false));
+    $('modeTwo').addEventListener('click', () => setMode(true));
+    const atEnd = () => sim.t >= stopT - 1e-9 && sim.t > 0;
+    const CTL_IDS = ['startBtn', 'pauseBtn', 'resetBtn'];
+    function appToggle() { if (sim.running) pauseBtn.click(); else if (atEnd()) { resetBtn.click(); startBtn.click(); } else if (sim.t > 0) pauseBtn.click(); else startBtn.click(); }
+    function appReset() { resetBtn.click(); }
+
+    /* ---------------- text alternatives ---------------- */
+    function updateAria() {
+      const t = fmt(sim.t);
+      const desc = i => { const S = state(i, sim.t); return (twoMode ? cfg.objs[i].name + ' ' : 'it ') + (S.landed ? 'has landed' : 'is ' + fmt(S.y, 1) + ' m up, falling at ' + fmt(S.v, 1) + ' m/s with acceleration ' + fmt(S.a) + ' m/s², weight ' + fmt(S.W, 1) + ' N and drag ' + fmt(S.D, 1) + ' N'); };
+      fallCanvas.setAttribute('aria-label', (twoMode ? 'Two objects falling side by side' : 'An object falling') + ' in ' + (cfg.vacuum ? 'a vacuum' : cfg.liquid ? 'a liquid' : 'air') + '. At t = ' + t + ' s, ' + desc(0) + (twoMode ? '; ' + desc(1) : '') + '.');
+    }
+    Object.entries({ v: 'Velocity–time graph', a: 'Acceleration–time graph', f: 'Force–time graph' }).forEach(([key, name]) => {
+      const c = GRAPHS[key]; c.setAttribute('role', 'img'); c.setAttribute('tabindex', '0');
+      c.setAttribute('aria-label', name + '. Focus here and use the left and right arrow keys to replay the motion.');
+      c.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setTime(sim.t + (e.key === 'ArrowRight' ? 0.1 : -0.1) * Math.max(1, stopT / 20)); } });
+    });
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(CTL_IDS);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); appToggle();
+        } else if (e.key === 'r' || e.key === 'R') { appReset(); }
+      });
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.modes button'); if (b && e.detail > 0) b.blur(); });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', resizeAllCanvases);
+    setMode(false);
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

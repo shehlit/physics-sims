@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resultant Force and F = ma (with Friction)</title>
+  <meta name="description" content="Interactive dynamics: a block on a surface with an applied force and friction. See the resultant force, the acceleration a = F_net / m, and the velocity." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; grid-template-columns: 2.7fr 1.6fr 1.3fr 1.4fr 0.8fr 1.45fr; gap: 8px 12px; align-items: start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input[type=number], .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 60px; min-width: 50px; padding: 0; height: 34px; border: none;}
+.pair input[type=number] {flex: 0 0 78px; max-width: 78px;}
+.checks {display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px;}
+.checks label, .dirnote {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
+.dirnote {color: #475569; font-weight: 400; cursor: default;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #1d4ed8;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #eef4ff; border-radius: 8px; padding: 6px 6px; text-align: center;}
+.readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; min-height: 0.9rem;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 372px; border: 1px solid #dbeafe; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 158px; touch-action: pan-y;}
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled { opacity: 0.55; }
+@media (max-width: 1100px) {
+  .controls {grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .readout {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .sim-grid {grid-template-columns: 1fr;}
+  .controls {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  #scene {height: 320px;}
+  .graph-canvas {height: 150px;}
+  .readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Resultant Force and <i>F</i> = <i>ma</i> (with Friction)</h1></div>
+    <p class="howto">Pick a scenario or set the values, then press <kbd>Start</kbd> (or the space bar). The applied force can be changed while it runs, e.g. to let go of the block. Drag across a graph to replay a moment. <kbd>R</kbd> resets. Right is positive.</p>
+
+    <section class="panel sim-panel" aria-label="Resultant force simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group scen-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+          <div class="checks">
+            <label><input type="checkbox" id="showWN" /> Show weight and normal reaction</label>
+          </div>
+        </div>
+        <div class="control-group slider-group">
+          <label for="F">Applied force <i>F</i> (N)</label>
+          <div class="pair"><input id="FRange" type="range" min="-30" max="30" step="0.1" value="10" aria-label="Applied force slider, in newtons" /><input id="F" type="number" step="0.1" min="-30" max="30" value="10" /></div>
+          <div class="dirnote">+ pushes right, &minus; pushes left</div>
+        </div>
+        <div class="control-group slider-group">
+          <label for="m">Mass <i>m</i> (kg)</label>
+          <div class="pair"><input id="mRange" type="range" min="0.5" max="10" step="0.1" value="2" aria-label="Mass slider, in kilograms" /><input id="m" type="number" step="0.1" min="0.1" max="50" value="2" /></div>
+        </div>
+        <div class="control-group slider-group">
+          <label for="mu">Friction &mu; (&mu;<sub>s</sub> = &mu;<sub>k</sub>)</label>
+          <div class="pair"><input id="muRange" type="range" min="0" max="1" step="0.01" value="0.2" aria-label="Friction coefficient slider" /><input id="mu" type="number" step="0.01" min="0" max="2" value="0.20" /></div>
+          <div class="checks"><label><input type="checkbox" id="fricOn" checked /> Friction on</label></div>
+        </div>
+        <div class="control-group">
+          <label for="v0">Initial velocity <i>v</i><sub>0</sub> (m/s)</label>
+          <input id="v0" type="number" step="0.1" min="-10" max="10" value="0" />
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+          <div class="dirnote"><i>g</i> = 9.81 m/s²</div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div class="scene-wrap">
+          <canvas id="scene" role="img" aria-label="A block on a horizontal surface with force arrows"></canvas>
+          <div class="note" id="status"></div>
+          <div class="note">Horizontal force arrows are drawn to one scale. Faint carts: position every 0.5 s. The run stops at 10 s.</div>
+        </div>
+        <div class="graphs">
+          <div class="graph-box">
+            <div class="graph-title">Velocity&ndash;time graph, <i>v</i>&ndash;<i>t</i></div>
+            <canvas id="vGraph" class="graph-canvas"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title">Acceleration&ndash;time graph, <i>a</i>&ndash;<i>t</i></div>
+            <canvas id="aGraph" class="graph-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const G = 9.81, MAX_TIME = 10, DT = 0.001, VEPS = 1e-9;
+    const $ = id => document.getElementById(id);
+    const presetEl = $('preset'), FEl = $('F'), FREl = $('FRange'), mEl = $('m'), mREl = $('mRange');
+    const muEl = $('mu'), muREl = $('muRange'), fricEl = $('fricOn'), v0El = $('v0'), wnEl = $('showWN');
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn');
+    const scene = $('scene'), vGraph = $('vGraph'), aGraph = $('aGraph');
+
+    // numbers: a true minus sign, never "−0.00"
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '−'); };
+    const num = (el, def) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : def; };
+
+    /* ---------------- parameters and state ---------------- */
+    const P = { F: 10, m: 2, mu: 0.2, fric: true, v0: 0 };
+    // hist: recorded samples {t, x, v, a, F, fr, net, kind}; view = index shown (null = latest)
+    const sim = { running: false, last: null, acc: 0, t: 0, x: 0, v: 0, hist: [], view: null, ended: false };
+    const FMAX = () => P.fric ? P.mu * P.m * G : 0;   // limiting friction = μ m g (μ_s = μ_k)
+
+    // forces on the block for velocity v: kind = 'rest' | 'static' | 'kinetic' | 'none'
+    function forces(v) {
+      const fmax = FMAX();
+      if (Math.abs(v) < VEPS) {
+        if (Math.abs(P.F) <= fmax + 1e-12) return { fr: -P.F, net: 0, a: 0, kind: fmax > 0 && Math.abs(P.F) > 1e-12 ? 'static' : 'rest' };
+        const d = Math.sign(P.F), fr = -d * fmax, net = P.F + fr;
+        return { fr, net, a: net / P.m, kind: fmax > 0 ? 'kinetic' : 'none' };
+      }
+      const fr = -Math.sign(v) * fmax, net = P.F + fr;
+      return { fr, net, a: net / P.m, kind: fmax > 0 ? 'kinetic' : 'none' };
+    }
+    function sample() {
+      const f = forces(sim.v);
+      // at rest, but about to start moving: the static friction is at its limit
+      const kind = f.kind === 'kinetic' && Math.abs(sim.v) < VEPS ? 'max' : f.kind;
+      sim.hist.push({ t: sim.t, x: sim.x, v: sim.v, a: f.a, F: P.F, fr: f.fr, net: f.net, kind });
+    }
+    // one fixed step of DT seconds; friction opposes the motion and can stop the block but never reverse it
+    function step() {
+      let left = DT, guard = 0;
+      while (left > 1e-12 && guard++ < 4) {
+        if (Math.abs(sim.v) < VEPS) {
+          sim.v = 0;
+          const f = forces(0);
+          if (Math.abs(f.a) < 1e-15) { left = 0; break; }       // stays at rest
+          sim.v = f.a * left; sim.x += 0.5 * f.a * left * left; left = 0;
+        } else {
+          const f = forces(sim.v), a = f.a;
+          const vn = sim.v + a * left;
+          if (sim.v * vn < 0 && a !== 0) {                       // reaches v = 0 inside this step
+            const ts = -sim.v / a;
+            sim.x += sim.v * ts + 0.5 * a * ts * ts;
+            sim.v = 0; left -= ts;
+            continue;                                             // the rest of the step is decided at rest
+          }
+          sim.x += sim.v * left + 0.5 * a * left * left; sim.v = vn; left = 0;
+        }
+      }
+      if (Math.abs(sim.v) < 1e-12) sim.v = 0;
+      sim.t = Math.min(MAX_TIME, sim.t + DT);
+    }
+    function advance(dt) {
+      sim.acc += dt;
+      let n = 0;
+      while (sim.acc >= DT - 1e-12 && sim.t < MAX_TIME - 1e-12 && n < 100000) { step(); sim.acc -= DT; n++; if (n % 5 === 0) sample(); }
+      if (sim.t >= MAX_TIME - 1e-12) { sim.t = MAX_TIME; sim.ended = true; sim.running = false; pauseBtn.textContent = 'Pause'; }
+      if (sim.hist.length === 0 || sim.hist[sim.hist.length - 1].t < sim.t - 1e-9) sample();
+    }
+
+    function readInputs() {
+      P.F = Math.max(-30, Math.min(30, num(FEl, 0)));
+      P.m = Math.max(0.1, Math.min(50, num(mEl, 2)));
+      P.mu = Math.max(0, Math.min(2, num(muEl, 0)));
+      P.fric = fricEl.checked;
+      P.v0 = Math.max(-10, Math.min(10, num(v0El, 0)));
+    }
+    function resetSimulation() {
+      readInputs();
+      sim.running = false; sim.last = null; sim.acc = 0; sim.t = 0; sim.x = 0; sim.v = P.v0; sim.ended = false; sim.view = null;
+      sim.hist = []; sample();
+      pauseBtn.textContent = 'Pause';
+      updateAll();
+    }
+    function loop(ts) {
+      if (!sim.running) return;
+      if (sim.last == null) sim.last = ts;
+      const dt = Math.max(0, Math.min((ts - sim.last) / 1000, 0.05)); sim.last = ts;
+      advance(dt);
+      updateAll();
+      if (sim.running) requestAnimationFrame(loop);
+    }
+    function startSimulation() {
+      if (sim.view !== null) returnToLive();
+      if (sim.running || sim.ended) return;
+      sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause';
+      requestAnimationFrame(loop);
+    }
+    // replay: show a recorded moment, paused
+    function showAt(t) {
+      sim.running = false; sim.last = null;
+      let i = 0; while (i < sim.hist.length - 1 && sim.hist[i + 1].t <= t + 1e-9) i++;
+      sim.view = i >= sim.hist.length - 1 ? null : i;
+      pauseBtn.textContent = 'Play';
+      updateAll();
+    }
+    function returnToLive() { sim.view = null; }
+    const shown = () => sim.view === null ? sim.hist[sim.hist.length - 1] : sim.hist[sim.view];
+
+    /* ---------------- readouts ---------------- */
+    const KIND = { static: 'static', kinetic: 'kinetic', rest: '', none: '', max: 'static, at its limit' };
+    function updateReadout() {
+      const s = shown();
+      const frTitle = 'Friction' + (KIND[s.kind] ? ' (' + KIND[s.kind] + ')' : '');
+      const cards = [
+        ['rT', 'Time <i>t</i>', fmt(s.t) + ' s', ''],
+        ['rF', 'Applied force <i>F</i>', fmt(s.F) + ' N', ''],
+        ['rfr', frTitle, fmt(s.fr) + ' N', P.fric ? 'limit ' + fmt(FMAX()) + ' N' : 'friction off'],
+        ['rN', 'Resultant force <i>F</i><sub>net</sub>', fmt(s.net) + ' N', ''],
+        ['rA', 'Acceleration <i>a</i>', fmt(s.a) + ' m/s²', ''],
+        ['rV', 'Velocity <i>v</i>', fmt(s.v) + ' m/s', ''],
+        ['rX', 'Position <i>x</i>', fmt(s.x) + ' m', '']
+      ];
+      $('readout').innerHTML = cards.map(([id, h, v, sub]) => '<div class="readout-card" id="' + id + '"><div class="title">' + h + '</div><div class="value">' + v + '</div><div class="sub">' + sub + '</div></div>').join('');
+    }
+    // one factual line describing what the forces are doing to the motion
+    function statusText() {
+      const s = shown(), still = Math.abs(s.v) < 1e-9, netZero = Math.abs(s.net) < 1e-9;
+      const dir = x => x > 0 ? 'right' : 'left', fwd = Math.sign(s.v);
+      let txt;
+      if (still && netZero) {
+        if (s.kind === 'static') txt = 'At rest: static friction balances the applied force (' + fmt(Math.abs(s.F)) + ' N is not more than the limit ' + fmt(FMAX()) + ' N), so the resultant force is zero.';
+        else txt = 'At rest, with zero resultant force: the block stays at rest.';
+        if (sim.ended) txt += ' Run finished at 10 s.';
+      } else if (still) txt = P.fric && P.mu > 0 ? 'At rest: the applied force is greater than the limiting friction, so the block starts to move to the ' + dir(s.net) + '.' : 'At rest: the applied force gives a resultant force to the ' + dir(s.net) + ', so the block starts to move to the ' + dir(s.net) + '.';
+      else if (netZero) txt = 'Moving to the ' + dir(s.v) + ' at constant velocity: the resultant force is zero' + (s.kind === 'kinetic' && Math.abs(s.F) > 1e-9 ? ' because the applied force balances kinetic friction' : '') + '. A moving object does not need a resultant force.';
+      else if (Math.sign(s.net) === fwd) txt = 'Moving to the ' + dir(s.v) + ' and speeding up: the resultant force is in the same direction as the velocity.';
+      else txt = 'Moving to the ' + dir(s.v) + ' but slowing down: the resultant force is opposite to the velocity. Friction (and any opposing push) slows it down but cannot reverse it; it stops at v = 0.';
+      if (sim.view !== null) txt = 'Replaying t = ' + fmt(s.t) + ' s. ' + txt;
+      else if (sim.ended && !(still && netZero)) txt += ' Run finished at 10 s.';
+      return txt;
+    }
+
+    /* ---------------- drawing helpers ---------------- */
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (!w || !h) return null;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function resizeAllCanvases() { redrawAll(); }
+    // canvas text with <i>, <sub> and <sup>; honours ctx.textAlign; returns the width
+    function richText(ctx, s, x, y, measureOnly) {
+      const base = ctx.font, m = base.match(/([\d.]+)px/), size = m ? +m[1] : 12;
+      const runs = []; let it = false, sub = 0;
+      for (const tok of String(s).split(/(<\/?(?:i|sub|sup)>)/)) {
+        if (tok === '<i>') it = true; else if (tok === '</i>') it = false;
+        else if (tok === '<sub>') sub = 1; else if (tok === '<sup>') sub = -1;
+        else if (tok === '</sub>' || tok === '</sup>') sub = 0;
+        else if (tok) {
+          let f = sub ? base.replace(/[\d.]+px/, (size * 0.75).toFixed(1) + 'px') : base;
+          if (it) f = 'italic ' + f;
+          ctx.font = f; runs.push({ t: tok, f, sub, w: ctx.measureText(tok).width });
+        }
+      }
+      ctx.font = base;
+      const w = runs.reduce((a, r) => a + r.w, 0);
+      if (measureOnly) return w;
+      const align = ctx.textAlign;
+      let cx = align === 'center' ? x - w / 2 : (align === 'right' || align === 'end') ? x - w : x;
+      ctx.textAlign = 'left';
+      for (const r of runs) { ctx.font = r.f; ctx.fillText(r.t, cx, y + (r.sub === 1 ? size * 0.3 : r.sub === -1 ? -size * 0.4 : 0)); cx += r.w; }
+      ctx.textAlign = align; ctx.font = base;
+      return w;
+    }
+    const textW = (ctx, s) => richText(ctx, s, 0, 0, true);
+    function arrow(ctx, x1, y1, x2, y2, color, lw = 3.5, head = 11) {
+      const len = Math.hypot(x2 - x1, y2 - y1); if (len < 1.5) return;
+      const a = Math.atan2(y2 - y1, x2 - x1), hd = Math.min(head, len * 0.6);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hd * 0.8, y2 - Math.sin(a) * hd * 0.8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - hd * Math.cos(a - 0.45), y2 - hd * Math.sin(a - 0.45)); ctx.lineTo(x2 - hd * Math.cos(a + 0.45), y2 - hd * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+    }
+    let CW = 800;
+    function label(ctx, html, x, y, color, align = 'center', size = 12) {
+      ctx.font = 'bold ' + size + 'px Arial'; ctx.textBaseline = 'middle'; ctx.textAlign = align;
+      const w = textW(ctx, html);
+      const x0 = Math.max(4, Math.min(CW - w - 4, align === 'center' ? x - w / 2 : align === 'right' ? x - w : x));
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x0 - 3, y - size * 0.75, w + 6, size * 1.5);
+      ctx.fillStyle = color; ctx.textAlign = 'left'; richText(ctx, html, x0, y);
+      ctx.textBaseline = 'alphabetic';
+    }
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+    function niceStep(range, max) {
+      const raw = range / max, p = Math.pow(10, Math.floor(Math.log10(raw)));
+      for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= raw - 1e-12) return k * p;
+      return 10 * p;
+    }
+    const COL = { F: '#2563eb', f: '#b45309', R: '#dc2626', v: '#15803d', W: '#ea580c', N: '#16a34a', a: '#7c3aed' };
+
+    /* ---------------- the scene ---------------- */
+    function drawCart(ctx, x, gy, w, h, fill, alpha) {
+      ctx.save(); ctx.globalAlpha = alpha;
+      const r = h * 0.16, by = gy - 2 * r;
+      roundRect(ctx, x - w / 2, by - h + 2 * r, w, h - 2 * r, 6, fill);
+      ctx.fillStyle = '#1e293b';
+      [x - w * 0.28, x + w * 0.28].forEach(cx => { ctx.beginPath(); ctx.arc(cx, gy - r, r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+    }
+    function drawScene() {
+      const c = setup(scene); if (!c) return;
+      const { ctx, W, H } = c; CW = W;
+      const s = shown(), gy = H - 52, cw = 84, ch = 50, bx = W / 2;
+      // scale: the view follows the block, and the ruler spacing grows with the distance travelled
+      const span = Math.max(6, Math.abs(s.x) * 1.2 + 3);
+      const pxPerM = Math.min(60, (W - 40) / span);
+      const step = niceStep(70 / pxPerM * 1.0, 1) >= 1 ? niceStep(70 / pxPerM, 1) : 1;
+      const X = x => bx + (x - s.x) * pxPerM;
+      // ground
+      ctx.fillStyle = P.fric && P.mu > 0 ? '#e2e8f0' : '#dbeafe'; ctx.fillRect(0, gy, W, H - gy);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.font = '11px Arial'; ctx.textAlign = 'center';
+      const first = Math.floor((s.x - bx / pxPerM) / step) * step - step;
+      for (let m = first; m < s.x + (W - bx) / pxPerM + step; m += step) {
+        const x = X(m); if (x < -20 || x > W + 20) continue;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + 8); ctx.stroke();
+        const t = fmt(m, step < 1 ? 1 : 0) + ' m', lw = ctx.measureText(t).width / 2;
+        if (x - lw >= 2 && x + lw <= W - 2) ctx.fillText(t, x, gy + 21);
+      }
+      ctx.textAlign = 'right'; ctx.fillStyle = '#475569';
+      ctx.fillText(P.fric && P.mu > 0 ? 'rough surface, μ = ' + fmt(P.mu) : 'smooth surface (no friction)', W - 8, H - 6);
+      // positions every 0.5 s
+      for (let tt = 0; tt <= s.t + 1e-9; tt += 0.5) {
+        let i = 0; while (i < sim.hist.length - 1 && sim.hist[i + 1].t <= tt + 1e-9) i++;
+        const gx = X(sim.hist[i].x);
+        if (Math.abs(gx - bx) < 6 || gx < 10 || gx > W - 10) continue;
+        drawCart(ctx, gx, gy, cw, ch, 'rgba(37,99,235,0.18)', 1);
+      }
+      drawCart(ctx, bx, gy, cw, ch, '#2563eb', 1);
+      ctx.fillStyle = 'white'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(fmt(P.m, 1) + ' kg', bx, gy - ch / 2 - 2); ctx.textBaseline = 'alphabetic';
+
+      // force scale: the longest horizontal force arrow is at most 24% of the width
+      const W_ = P.m * G, horiz = [Math.abs(s.F), Math.abs(s.fr), Math.abs(s.net)];
+      const kF = Math.min(12, W * 0.24 / Math.max(...horiz, 1));
+      const top = gy - ch;
+      const cy = top + ch * 0.45;
+      // applied force, from the side of the cart
+      if (Math.abs(s.F) > 1e-9) {
+        const d = Math.sign(s.F), x0 = bx + d * cw / 2, x1 = x0 + d * Math.abs(s.F) * kF;
+        arrow(ctx, x0, cy, x1, cy, COL.F);
+        label(ctx, '<i>F</i> = ' + fmt(Math.abs(s.F)) + ' N', (x0 + x1) / 2, cy - 16, COL.F);
+      }
+      // friction, along the surface, from the middle of the contact
+      if (Math.abs(s.fr) > 1e-9) {
+        const d = Math.sign(s.fr), x0 = bx + d * cw / 2, x1 = x0 + d * Math.abs(s.fr) * kF, fy = gy - ch + 12;
+        arrow(ctx, x0, fy, x1, fy, COL.f, 3.5);
+        label(ctx, '<i>f</i> = ' + fmt(Math.abs(s.fr)) + ' N' + (s.kind === 'static' || s.kind === 'max' ? ' (static)' : ''), (x0 + x1) / 2, gy + 36, COL.f);
+      }
+      // velocity above the cart
+      const vy = top - 22;
+      if (Math.abs(s.v) > 1e-9) {
+        const d = Math.sign(s.v), L = 24 + Math.min(70, Math.abs(s.v) * 9);
+        arrow(ctx, bx, vy, bx + d * L, vy, COL.v, 3, 9);
+        label(ctx, '<i>v</i> = ' + fmt(s.v) + ' m/s', bx + d * (L + 6), vy, COL.v, d > 0 ? 'left' : 'right');
+      } else label(ctx, '<i>v</i> = 0', bx, vy, COL.v);
+      // resultant force above that
+      const ny = top - 54;
+      if (Math.abs(s.net) > 1e-9) {
+        const d = Math.sign(s.net), L = Math.max(14, Math.abs(s.net) * kF);
+        arrow(ctx, bx, ny, bx + d * L, ny, COL.R, 3.5, 10);
+        label(ctx, '<i>F</i><sub>net</sub> = ' + fmt(Math.abs(s.net)) + ' N', bx + d * (L + 6), ny, COL.R, d > 0 ? 'left' : 'right');
+      } else label(ctx, '<i>F</i><sub>net</sub> = 0', bx, ny, COL.R);
+      // clock and equation
+      ctx.fillStyle = '#0f172a'; ctx.font = '13px Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      richText(ctx, '<i>t</i> = ' + fmt(s.t) + ' s     <i>x</i> = ' + fmt(s.x) + ' m', 10, 20);
+      const narrow = W < 520;
+      const eq = '<i>a</i> = <i>F</i><sub>net</sub> / <i>m</i> = ' + fmt(s.net) + ' N / ' + fmt(P.m, 1) + ' kg = ' + fmt(s.a) + ' m/s²';
+      ctx.fillStyle = '#334155'; if (narrow) { ctx.textAlign = 'left'; richText(ctx, eq, 10, 40); } else { ctx.textAlign = 'right'; richText(ctx, eq, W - 10, 20); }
+    }
+
+    // weight and normal: drawn from the centre of the cart, on their own scale (they can be much larger than F)
+    function drawWN() {
+      if (!wnEl.checked) return;
+      const ctx = scene.getContext('2d'), r = scene.getBoundingClientRect(); if (!r.width) return;
+      const dpr = window.devicePixelRatio || 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const H = r.height, gy = H - 52, ch = 50, bx = r.width / 2, top = gy - ch, W_ = P.m * G;
+      const len = Math.min(58, Math.max(30, W_ * 1.1)), cx = bx + 8;
+      // normal: upwards from the centre, above the cart
+      arrow(ctx, cx, top + 6, cx, top - len, COL.N, 3);
+      label(ctx, '<i>N</i> = ' + fmt(W_) + ' N', cx - 6, top - len + 8, COL.N, 'right');
+      // weight: downwards from the centre, ending at the bottom of the cart
+      arrow(ctx, cx, gy - 2 * ch * 0.16 - 2, cx, gy + 17, COL.W, 3);
+      label(ctx, '<i>W</i> = ' + fmt(W_) + ' N', bx, gy + 36, COL.W, 'center');
+    }
+
+    /* ---------------- graphs ---------------- */
+    function drawGraph(cv, key) {
+      const c = setup(cv); if (!c) return;
+      const { ctx, W, H } = c;
+      const m = { l: 54, r: 14, t: 10, b: 32 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const stop = MAX_TIME;
+      let lo = 0, hi = 0;
+      sim.hist.forEach(p => { lo = Math.min(lo, p[key]); hi = Math.max(hi, p[key]); });
+      if (hi - lo < 0.5) { const c = (hi + lo) / 2; lo = c - 0.5; hi = c + 0.5; }
+      const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+      const ys = niceStep(hi - lo, 5);
+      const ymin = Math.floor(lo / ys + 1e-9) * ys, ymax = Math.ceil(hi / ys - 1e-9) * ys;
+      const tx = t => m.l + t / stop * pw, ty = v => m.t + (ymax - v) / (ymax - ymin) * ph;
+      cv._map = { l: m.l, pw, stop };
+      ctx.font = '11px Arial'; ctx.lineWidth = 1;
+      for (let v = ymin; v <= ymax + 1e-9; v += ys) {
+        const y = ty(v); ctx.strokeStyle = Math.abs(v) < 1e-12 ? '#64748b' : '#e5e7eb';
+        ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'right'; ctx.fillText(fmt(v, ys < 0.1 ? 2 : ys < 1 ? 1 : 0), m.l - 6, y + 4);
+      }
+      for (let t = 0; t <= stop + 1e-9; t += 1) {
+        const x = tx(t); ctx.strokeStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.fillText(String(t), x, m.t + ph + 15);
+      }
+      ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.fillText('t (s)', m.l + pw / 2, H - 4);
+      ctx.save(); ctx.translate(13, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(key === 'v' ? 'v (m/s)' : 'a (m/s²)', 0, 0); ctx.restore();
+      const col = key === 'v' ? COL.v : COL.a;
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+      sim.hist.forEach((p, i) => { const x = tx(p.t), y = ty(p[key]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke();
+      const s = shown();
+      // time marker
+      ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(tx(s.t), m.t); ctx.lineTo(tx(s.t), m.t + ph); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx(s.t), ty(s[key]), 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function redrawAll() { drawScene(); drawWN(); drawGraph(vGraph, 'v'); drawGraph(aGraph, 'a'); }
+    function updateAll() {
+      updateReadout(); $('status').textContent = statusText(); redrawAll(); updateAria();
+    }
+    function updateAria() {
+      const s = shown();
+      scene.setAttribute('aria-label', 'A ' + fmt(P.m, 1) + ' kg block on a ' + (P.fric && P.mu > 0 ? 'rough' : 'smooth') + ' surface. At t = ' + fmt(s.t) + ' s: applied force ' + fmt(s.F) + ' N, friction ' + fmt(s.fr) + ' N, resultant force ' + fmt(s.net) + ' N, acceleration ' + fmt(s.a) + ' m/s², velocity ' + fmt(s.v) + ' m/s, position ' + fmt(s.x) + ' m.');
+    }
+
+    /* ---------------- presets ---------------- */
+    const PRESETS = {
+      push10: { name: 'Push from rest: 2.0 kg, 10 N, μ = 0.20', F: 10, m: 2, mu: 0.2, fric: true, v0: 0 },
+      letgo: { name: 'Push then let go (moving, F = 0)', F: 0, m: 2, mu: 0.2, fric: true, v0: 4 },
+      constant: { name: 'Constant speed: push = friction', F: +(0.2 * 2 * G).toFixed(3), m: 2, mu: 0.2, fric: true, v0: 2 },
+      slowing: { name: 'Moving but slowing down (push < friction)', F: 2, m: 2, mu: 0.2, fric: true, v0: 4 },
+      ice: { name: 'Ice: no friction, moving, no push', F: 0, m: 2, mu: 0.2, fric: false, v0: 2 },
+      small: { name: 'At rest: push smaller than friction', F: 3, m: 2, mu: 0.2, fric: true, v0: 0 },
+      custom: { name: 'Custom (your own values)' }
+    };
+    function fillPresets() {
+      Object.entries(PRESETS).forEach(([id, p]) => { const o = document.createElement('option'); o.value = id; o.textContent = p.name; presetEl.appendChild(o); });
+      presetEl.value = 'push10';
+    }
+    function syncSliders() {
+      FREl.value = FEl.value; mREl.value = mEl.value; muREl.value = muEl.value;
+      muEl.disabled = muREl.disabled = !fricEl.checked;
+    }
+    function applyPreset() {
+      const p = PRESETS[presetEl.value]; if (!p || presetEl.value === 'custom') return;
+      FEl.value = p.F; mEl.value = p.m; muEl.value = p.mu.toFixed(2); fricEl.checked = p.fric; v0El.value = p.v0;
+      syncSliders();
+    }
+    const toCustom = () => { presetEl.value = 'custom'; };
+
+    /* ---------------- events ---------------- */
+    // mass, friction, initial velocity: reset the run. Applied force: live while running, otherwise reset.
+    [mEl, muEl, v0El].forEach(el => el.addEventListener('input', () => { toCustom(); syncSliders(); resetSimulation(); }));
+    [[mREl, mEl], [muREl, muEl]].forEach(([r, n]) => r.addEventListener('input', () => { n.value = r.value; toCustom(); resetSimulation(); }));
+    fricEl.addEventListener('change', () => { toCustom(); syncSliders(); resetSimulation(); });
+    function forceChanged(live) {
+      toCustom(); FREl.value = FEl.value;
+      if ((sim.running || sim.t > 0) && sim.view === null) { readInputs(); if (sim.hist.length) sample(); updateAll(); }
+      else resetSimulation();
+    }
+    FEl.addEventListener('input', forceChanged);
+    FREl.addEventListener('input', () => { FEl.value = FREl.value; forceChanged(); });
+    wnEl.addEventListener('change', updateAll);
+    presetEl.addEventListener('change', () => { applyPreset(); resetSimulation(); });
+    startBtn.addEventListener('click', startSimulation);
+    pauseBtn.addEventListener('click', () => {
+      if (sim.running) { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; }
+      else if (sim.view !== null) { returnToLive(); if (!sim.ended) startSimulation(); else updateAll(); }
+      else if (sim.t > 0 && !sim.ended) startSimulation();
+    });
+    resetBtn.addEventListener('click', resetSimulation);
+    // drag across a graph to replay a moment
+    [vGraph, aGraph].forEach(cv => {
+      let scrubbing = false;
+      const scrub = e => { const r = cv.getBoundingClientRect(), M = cv._map; if (M && sim.hist.length > 1) showAt((e.clientX - r.left - M.l) / M.pw * M.stop); };
+      cv.addEventListener('pointerdown', e => { if (sim.hist.length < 2) return; scrubbing = true; cv.setPointerCapture(e.pointerId); scrub(e); e.preventDefault(); });
+      cv.addEventListener('pointermove', e => { cv.style.cursor = 'ew-resize'; if (scrubbing) scrub(e); });
+      cv.addEventListener('pointerup', () => { scrubbing = false; });
+      cv.addEventListener('pointercancel', () => { scrubbing = false; });
+      cv.setAttribute('role', 'img'); cv.setAttribute('tabindex', '0');
+      cv.setAttribute('aria-label', (cv === vGraph ? 'Velocity' : 'Acceleration') + '–time graph. Focus here and use the left and right arrow keys to replay the motion.');
+      cv.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const t = shown().t + (e.key === 'ArrowRight' ? 0.1 : -0.1); if (sim.hist.length > 1) showAt(t); } });
+    });
+
+    const atEnd = () => sim.ended;
+    const CTL_IDS = ['startBtn', 'pauseBtn', 'resetBtn'];
+    function appToggle() { if (sim.running) pauseBtn.click(); else if (atEnd() && sim.view === null) { resetBtn.click(); startBtn.click(); } else if (sim.t > 0 || sim.view !== null) pauseBtn.click(); else startBtn.click(); }
+    function appReset() { resetBtn.click(); }
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(CTL_IDS);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;   // Space still presses other buttons
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); appToggle();
+        } else if (e.key === 'r' || e.key === 'R') { appReset(); }
+      });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', resizeAllCanvases);
+    fillPresets(); applyPreset(); syncSliders(); resetSimulation();
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newton's Third Law: Force Pairs</title>
+  <meta name="description" content="Two bodies push apart or collide on frictionless ice: the force pair is always equal and opposite, while accelerations and velocities differ." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar {display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;}
+.topbar h1 {flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; margin: 0;}
+.modes, .gbtns {display: inline-flex; gap: 4px; flex-wrap: wrap;}
+.modes button, .gbtns button {flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px;}
+.gbtns button {height: 30px !important; padding: 2px 10px; font-size: 0.82rem;}
+.modes button:hover, .gbtns button:hover {background: #cbd5e1;}
+.modes button[aria-pressed="true"], .gbtns button[aria-pressed="true"] {background: #1e293b; color: #fff;}
+.howto {margin: 0 0 8px; font-size: 0.86rem; color: #334155;}
+.howto kbd {background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700;}
+.controls {display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 105px;}
+.hit-only label {white-space: nowrap;}
+.control-group.hit-only {flex: 1 1 125px;}
+.control-group.scen-group {flex: 2.6 1 300px;}
+.control-group.button-group {flex: 1.5 1 230px;}
+.control-group select {width: 100%;}
+.controls input, .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600; line-height: 1.2;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1; color: #111827; background: #fff;}
+input[type=number] {width: 100%; max-width: 120px;}
+.buttons {display: flex; gap: 6px;}
+button {cursor: pointer; background: #2563eb; color: white; border: none; flex: 1;}
+button:hover {background: #1d4ed8;}
+button.secondary {background: #475569;} button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
+.row2 {display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 8px; font-size: 0.84rem;}
+.row2 .lbl {font-weight: 600;}
+.row2 label {font-weight: 600; display: inline-flex; gap: 5px; align-items: center; cursor: pointer;}
+.readout {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #eef4ff; border-radius: 8px; padding: 5px 8px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card.ca {background: #eff6ff; box-shadow: inset 3px 0 0 #2563eb;}
+.readout-card.cb {background: #fff7ed; box-shadow: inset 3px 0 0 #ea580c;}
+.readout-card.tot {background: #ecfdf5; box-shadow: inset 3px 0 0 #059669;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 8px; margin-top: 8px; align-items: start;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 372px; border: 1px solid #dbeafe; touch-action: pan-y;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px; margin-bottom: 8px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;}
+.graph-title label {font-size: 0.76rem; font-weight: 600; display: inline-flex; gap: 4px; align-items: center;}
+.graph-canvas {height: 128px; touch-action: pan-y;}
+.graph-extra {font-size: 0.8rem; color: #334155; margin-top: 4px;}
+.key {font-size: 0.78rem; color: #334155; display: flex; gap: 14px; margin-bottom: 2px;}
+.sw {display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+:focus-visible {outline: 3px solid #f59e0b; outline-offset: 2px;}
+canvas:focus-visible {outline-offset: -3px;}
+@media (max-width: 900px) {.sim-grid {grid-template-columns: 1fr;} .readout {grid-template-columns: repeat(3, minmax(0, 1fr));}}
+@media (max-width: 520px) {.readout {grid-template-columns: 1fr 1fr;} #scene {height: 300px;}}
+@media (pointer: coarse) {input:not([type=checkbox]):not([type=radio]), select {font-size: 16px;} button {min-height: 36px;}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Newton's Third Law: Force Pairs</h1>
+      <div class="modes" role="group" aria-label="Situation">
+        <button id="modePush" type="button" aria-pressed="true">Push apart</button>
+        <button id="modeHit" type="button" aria-pressed="false">Collision</button>
+      </div>
+    </div>
+    <p class="howto">Pick a scenario or type your own values, then press <kbd>Start</kbd> (or the space bar); drag across a graph to replay a moment. <kbd>R</kbd> resets.</p>
+
+    <section class="panel" aria-label="Newton's third law simulation">
+      <div class="controls">
+        <div class="control-group scen-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control-group"><label for="mA">Mass of A (kg)</label><input id="mA" type="number" min="0.1" step="1" value="60" /></div>
+        <div class="control-group"><label for="mB">Mass of B (kg)</label><input id="mB" type="number" min="0.1" step="1" value="30" /></div>
+        <div class="control-group push-only"><label for="F">Push force <i>F</i> (N)</label><input id="F" type="number" min="0" step="10" value="120" /></div>
+        <div class="control-group push-only"><label for="tp">Push time (s)</label><input id="tp" type="number" min="0.05" max="3" step="0.05" value="0.50" /></div>
+        <div class="control-group hit-only"><label for="uA">Velocity of A, <i>u</i><sub>A</sub> (m/s)</label><input id="uA" type="number" step="0.5" value="10" /></div>
+        <div class="control-group hit-only"><label for="uB">Velocity of B, <i>u</i><sub>B</sub> (m/s)</label><input id="uB" type="number" step="0.5" value="0" /></div>
+        <div class="control-group hit-only"><label for="bounce">Bumpers</label>
+          <select id="bounce"><option value="1">Springy, e = 1</option><option value="0.5">Part springy, e = 0.5</option><option value="0.2">Crumple, e = 0.2</option></select></div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="row2">
+        <span class="lbl" id="showLbl">Show forces on:</span>
+        <span class="gbtns" role="group" aria-labelledby="showLbl" id="showBtns">
+          <button type="button" data-show="both" aria-pressed="true">A and B</button>
+          <button type="button" data-show="A" aria-pressed="false">A only</button>
+          <button type="button" data-show="B" aria-pressed="false">B only</button>
+        </span>
+        <label><input type="checkbox" id="showWN" /> Weight and normal force</label>
+        <span class="lbl" id="spdLbl">Playback:</span>
+        <span class="gbtns" role="group" aria-labelledby="spdLbl" id="spdBtns">
+          <button type="button" data-spd="1" aria-pressed="true">1×</button>
+          <button type="button" data-spd="0.25" aria-pressed="false">0.25×</button>
+          <button type="button" data-spd="0.05" aria-pressed="false">0.05×</button>
+        </span>
+      </div>
+      <div class="readout" id="readout"></div>
+
+      <div class="sim-grid">
+        <div>
+          <canvas id="scene" role="img" aria-label="Two bodies, A and B, on frictionless ice"></canvas>
+          <div class="note" id="wnNote" hidden>N (from the ice) and W (from the Earth) act on the <b>same</b> body and balance: they are <b>not</b> a third-law pair. Vertical arrows not to scale.</div>
+          <div class="note" id="sceneNote">Right is positive. The ice is frictionless, so while A and B touch, the force pair is the only horizontal force on each.</div>
+        </div>
+        <div>
+          <div class="graph-box">
+            <div class="graph-title"><span>Force&ndash;time graph</span><label><input type="checkbox" id="signed" /> With direction (right +)</label></div>
+            <div class="key"><span><span class="sw" style="border-color:#2563eb"></span>force of B on A</span><span><span class="sw" style="border-color:#ea580c;border-top-style:dashed"></span>force of A on B</span></div>
+            <canvas id="fGraph" class="graph-canvas"></canvas>
+            <div class="graph-extra" id="fExtra"></div>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title"><span>Velocity&ndash;time graph, <i>v</i>&ndash;<i>t</i> (right +)</span></div>
+            <div class="key"><span><span class="sw" style="border-color:#2563eb"></span>A</span><span><span class="sw" style="border-color:#ea580c;border-top-style:dashed"></span>B</span></div>
+            <canvas id="vGraph" class="graph-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const G = 9.81, DT = 1e-4, REC = 10;             // integration step 0.1 ms; one record every 1 ms
+    const CA = '#2563eb', CB = '#ea580c';
+    const scene = $('scene'), fGraph = $('fGraph'), vGraph = $('vGraph');
+    let mode = 'push', show = 'both', speed = 1;
+
+    // 3 significant figures, true minus sign, no "−0"
+    function fmt(x, sf = 3) {
+      if (!isFinite(x)) return '–';
+      if (Math.abs(x) < 5e-7) return '0';
+      let s = Math.abs(x) >= Math.pow(10, sf) ? x.toFixed(0) : x.toPrecision(sf);
+      if (s.includes('e')) s = String(+s);
+      return s.replace('-', '−');
+    }
+
+    const PRESETS = {
+      equal:  { mode: 'push', name: 'Equal masses: two 50 kg skaters', mA: 50, mB: 50, F: 120, tp: 0.5 },
+      adult:  { mode: 'push', name: 'Adult (60 kg) and child (30 kg)', mA: 60, mB: 30, F: 120, tp: 0.5 },
+      big:    { mode: 'push', name: 'Adult (90 kg) and small child (18 kg)', mA: 90, mB: 18, F: 150, tp: 0.4 },
+      boat:   { mode: 'push', name: 'Skater (50 kg) pushes off a 500 kg sledge', mA: 50, mB: 500, F: 200, tp: 0.5 },
+      truck:  { mode: 'hit', name: 'Truck (3000 kg) hits parked car (1000 kg)', mA: 3000, mB: 1000, uA: 10, uB: 0, e: 0.2, tc: 0.12 },
+      carts:  { mode: 'hit', name: 'Equal carts, 1.0 kg each', mA: 1, mB: 1, uA: 0.5, uB: 0, e: 1, tc: 0.08 },
+      light:  { mode: 'hit', name: 'Light cart (0.5 kg) hits heavy cart (1.5 kg)', mA: 0.5, mB: 1.5, uA: 0.6, uB: 0, e: 1, tc: 0.08 },
+      head:   { mode: 'hit', name: 'Car (1000 kg) and truck (3000 kg) head-on', mA: 1000, mB: 3000, uA: 10, uB: -5, e: 0.2, tc: 0.12 },
+      custom: { name: 'Custom (your own values)' }
+    };
+    const LISTS = { push: ['adult', 'equal', 'big', 'boat'], hit: ['truck', 'carts', 'light', 'head'] };
+    let contactTime = 0.12;
+
+    /* ---------------- the physics: precomputed with a fixed time step ---------------- */
+    // xA = right-hand edge of A, xB = left-hand edge of B (where they touch), in m. F = size of the pair (N).
+    let P = {}, run = null;
+    const num = (id, d, min) => { const v = parseFloat($(id).value); return isFinite(v) ? Math.max(min, v) : d; };
+    function readInputs() {
+      P = { mA: num('mA', 60, 0.1), mB: num('mB', 30, 0.1), F: num('F', 120, 0), tp: Math.min(3, num('tp', 0.5, 0.05)),
+            uA: num('uA', 10, -1e9), uB: num('uB', 0, -1e9), e: parseFloat($('bounce').value) };
+    }
+    function compute() {
+      readInputs();
+      const rec = []; let t = 0, xA = 0, xB = 0, vA = 0, vB = 0, F = 0, i = 0;
+      let tEnd, c0 = null, c1 = null, Jrun = 0;
+      if (mode === 'push') {
+        const steps = Math.round(P.tp / DT); tEnd = P.tp + 2.5; c0 = 0; c1 = P.tp;
+        const N = Math.round(tEnd / DT);
+        for (i = 0; i <= N; i++) {
+          F = i < steps ? P.F : 0;
+          if (i % REC === 0) rec.push({ t: i * DT, xA, xB, vA, vB, F, J: Jrun });
+          Jrun += F * DT;
+          // semi-implicit Euler: the force of B on A is −F, the force of A on B is +F
+          vA += -F / P.mA * DT; vB += F / P.mB * DT; xA += vA * DT; xB += vB * DT;
+        }
+      } else {
+        const rel = P.uA - P.uB;
+        const mu = P.mA * P.mB / (P.mA + P.mB);
+        const k = mu * Math.pow(Math.PI * (1 + 1 / P.e) / (2 * contactTime), 2);   // contact lasts about contactTime
+        let dmax = 0;
+        const tHit = 1.0; xA = rel > 0 ? -rel * tHit : -1; xB = 0; vA = P.uA; vB = P.uB;
+        tEnd = rel > 0 ? tHit + contactTime + 2 : 3;
+        const N = Math.round(tEnd / DT);
+        for (i = 0; i <= N; i++) {
+          const d = xA - xB, dd = vA - vB;          // compression of the bumpers and how fast it grows
+          if (d > dmax) dmax = d;
+          F = d > 0 ? (dd >= 0 ? k * d : P.e * P.e * k * d) : 0;   // crumpling loses energy on the way out
+          if (F > 0) { if (c0 === null) c0 = i * DT; c1 = i * DT; }
+          if (i % REC === 0) rec.push({ t: i * DT, xA, xB, vA, vB, F, J: Jrun });
+          Jrun += F * DT;
+          vA += -F / P.mA * DT; vB += F / P.mB * DT; xA += vA * DT; xB += vB * DT;
+        }
+        if (c1 !== null) c1 += DT;
+      }
+      run = { rec, tEnd: rec[rec.length - 1].t, c0, c1, Fmax: Math.max(1e-9, ...rec.map(r => r.F)) };
+      run.J = Jrun;
+    }
+    const at = t => run.rec[Math.max(0, Math.min(run.rec.length - 1, Math.round(t / (DT * REC))))];
+
+    /* ---------------- the clock ---------------- */
+    const sim = { t: 0, running: false, last: null };
+    function frame(ts) {
+      if (!sim.running) return;
+      if (sim.last === null) sim.last = ts;
+      const dt = Math.max(0, Math.min(0.05, (ts - sim.last) / 1000)); sim.last = ts;
+      sim.t = Math.min(run.tEnd, sim.t + dt * speed);
+      if (sim.t >= run.tEnd) { sim.running = false; $('pauseBtn').textContent = 'Pause'; }
+      updateAll();
+      if (sim.running) requestAnimationFrame(frame);
+    }
+    function startSim() {
+      if (sim.running) return;
+      if (sim.t >= run.tEnd - 1e-9) sim.t = 0;
+      sim.running = true; sim.last = null; $('pauseBtn').textContent = 'Pause'; requestAnimationFrame(frame);
+    }
+    function resetSim() { sim.running = false; sim.last = null; sim.t = 0; $('pauseBtn').textContent = 'Pause'; compute(); updateAll(); }
+    function setTime(t) { sim.running = false; sim.last = null; sim.t = Math.max(0, Math.min(run.tEnd, t)); $('pauseBtn').textContent = sim.t > 0 && sim.t < run.tEnd ? 'Play' : 'Pause'; updateAll(); }
+
+    /* ---------------- readouts ---------------- */
+    function updateReadout() {
+      const r = at(sim.t), aA = -r.F / P.mA, aB = r.F / P.mB, pA = P.mA * r.vA, pB = P.mB * r.vB;
+      let tot = pA + pB; if (Math.abs(tot) < 1e-6 * (Math.abs(pA) + Math.abs(pB) + 1)) tot = 0;
+      const cards = [
+        ['rT', '', 'Time <i>t</i>', fmt(sim.t, 3).replace(/^0$/, '0.00') + ' s'],
+        ['rFBA', 'ca', 'Force of B on A', fmt(-r.F) + ' N'],
+        ['rFAB', 'cb', 'Force of A on B', fmt(r.F) + ' N'],
+        ['rAA', 'ca', 'Acceleration of A', fmt(aA) + ' m/s²'],
+        ['rAB', 'cb', 'Acceleration of B', fmt(aB) + ' m/s²'],
+        ['rVA', 'ca', 'Velocity of A', fmt(r.vA) + ' m/s'],
+        ['rVB', 'cb', 'Velocity of B', fmt(r.vB) + ' m/s'],
+        ['rPA', 'ca', 'Momentum of A', fmt(pA) + ' kg m/s'],
+        ['rPB', 'cb', 'Momentum of B', fmt(pB) + ' kg m/s'],
+        ['rP', 'tot', 'Total momentum', fmt(tot) + ' kg m/s']];
+      $('readout').innerHTML = cards.map(([id, c, h, v]) => '<div class="readout-card ' + c + '" id="' + id + '"><div class="title">' + h + '</div><div class="value">' + v + '</div></div>').join('');
+      // impulse: the area under each force-time line, so far
+      const J = at(sim.t).J;
+      $('fExtra').innerHTML = 'Area under each line (impulse) so far: on A <b>' + fmt(-J) + ' N s</b>, on B <b>' + fmt(J) + ' N s</b>. Same size, opposite direction, so the momentum A loses, B gains.';
+    }
+
+    /* ---------------- drawing ---------------- */
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return null;
+      const dpr = window.devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function arrow(ctx, x1, y1, x2, y2, col, lw = 4, head = 12) {
+      const len = Math.hypot(x2 - x1, y2 - y1); if (len < 2) return;
+      const a = Math.atan2(y2 - y1, x2 - x1), hd = Math.min(head, len * 0.7);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hd * 0.8, y2 - Math.sin(a) * hd * 0.8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - hd * Math.cos(a - 0.45), y2 - hd * Math.sin(a - 0.45)); ctx.lineTo(x2 - hd * Math.cos(a + 0.45), y2 - hd * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+    }
+    // "F<sub>B on A</sub> = 120 N" with an italic F and a subscript
+    function forceLabel(ctx, sub, val, x, y, col, align) {
+      ctx.fillStyle = col;
+      ctx.font = 'italic bold 14px Arial'; const w1 = ctx.measureText('F').width;
+      ctx.font = 'bold 11px Arial'; const w2 = ctx.measureText(sub).width;
+      ctx.font = 'bold 14px Arial'; const t3 = ' = ' + val, w3 = ctx.measureText(t3).width;
+      const w = w1 + w2 + w3; let x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+      x0 = Math.max(4, Math.min(sceneW - w - 4, x0));
+      ctx.textAlign = 'left';
+      ctx.font = 'italic bold 14px Arial'; ctx.fillText('F', x0, y);
+      ctx.font = 'bold 11px Arial'; ctx.fillText(sub, x0 + w1, y + 4);
+      ctx.font = 'bold 14px Arial'; ctx.fillText(t3, x0 + w1 + w2, y);
+      return { x0, w };
+    }
+    const bodyW = m => 46 + 16 * Math.log10(1 + m) * (mode === 'push' ? 1.2 : 1);
+    const bodyH = m => mode === 'push' ? 72 + 26 * Math.log10(1 + m) : 34 + 9 * Math.log10(1 + m);
+    let sceneW = 0;
+    function drawSkater(ctx, xEdge, side, m, col, name, gy) {
+      // a stick-figure skater; xEdge is the hand that touches the other body
+      const w = bodyW(m), h = bodyH(m), cx = side === 'L' ? xEdge - w * 0.55 : xEdge + w * 0.55, s = w / 70;
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round';
+      ctx.lineWidth = 7 * s;
+      const hip = gy - h * 0.42, sh = gy - h * 0.78;
+      ctx.beginPath(); ctx.moveTo(cx - 10 * s, gy - 4); ctx.lineTo(cx, hip); ctx.lineTo(cx + 10 * s, gy - 4); ctx.stroke();
+      ctx.lineWidth = 12 * s; ctx.beginPath(); ctx.moveTo(cx, hip); ctx.lineTo(cx, sh); ctx.stroke();
+      ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.moveTo(cx, sh + 6 * s); ctx.lineTo(xEdge, sh + 6 * s); ctx.stroke();
+      // the other arm, hanging
+      ctx.beginPath(); ctx.moveTo(cx, sh + 8 * s); ctx.lineTo(cx + (side === 'L' ? -9 : 9) * s, hip - 2 * s); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, sh - 13 * s - 4, 11 * s + 3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 20 * s, gy - 2); ctx.lineTo(cx + 22 * s, gy - 2); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center'; ctx.fillText(name, cx, sh - 30 * s - 10);
+      return { cx, top: sh - 30 * s - 24, hand: sh + 6 * s, mid: (hip + sh) / 2 };
+    }
+    function drawCart(ctx, xEdge, side, m, col, name, gy) {
+      const w = bodyW(m) * 1.4, h = bodyH(m), x0 = side === 'L' ? xEdge - w : xEdge, top = gy - 12 - h;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, top, w, h, 6) : ctx.rect(x0, top, w, h); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      [x0 + w * 0.22, x0 + w * 0.78].forEach(x => { ctx.beginPath(); ctx.arc(x, gy - 7, 7, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#475569'; ctx.fillRect(side === 'L' ? xEdge - 5 : xEdge, top + h * 0.25, 5, h * 0.5);  // bumper
+      ctx.fillStyle = 'white'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center'; ctx.fillText(name, x0 + w / 2, top + h / 2 + 5);
+      return { cx: x0 + w / 2, top: top - 6, hand: top + h / 2, mid: top + h / 2 };
+    }
+    function drawScene() {
+      const c = setup(scene); if (!c) return; const { ctx, W, H } = c; sceneW = W;
+      const gy = H - 70, r = at(sim.t);
+      ctx.fillStyle = '#f8fbff'; ctx.fillRect(0, 0, W, gy);
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, gy, W, H - gy);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      ctx.fillStyle = '#0c4a6e'; ctx.font = '11px Arial'; ctx.textAlign = 'right'; ctx.fillText('Frictionless ice', W - 8, H - 8);
+      // a scale that keeps both bodies in view for the whole run
+      const wA = mode === 'push' ? bodyW(P.mA) * 1.1 : bodyW(P.mA) * 1.4, wB = mode === 'push' ? bodyW(P.mB) * 1.1 : bodyW(P.mB) * 1.4;
+      let lo = Infinity, hi = -Infinity; run.rec.forEach(q => { lo = Math.min(lo, q.xA); hi = Math.max(hi, q.xB); });
+      const span = Math.max(hi - lo, 0.5), avail = W - 30 - wA - wB, k = avail / span;
+      const X = x => 15 + wA + (x - lo) * k;
+      // metre ticks along the ice
+      const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(s => s * k > 60) || 100;
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.font = '10px Arial'; ctx.textAlign = 'center';
+      for (let x = Math.ceil(lo / step) * step; x <= hi + 1e-9; x += step) { const px = X(x); ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px, gy + 6); ctx.stroke(); ctx.fillText(fmt(+x.toFixed(6), 3) + ' m', px, gy + 17); }
+      const draw = mode === 'push' ? drawSkater : drawCart;
+      const pxA = X(r.xA), pxB = X(r.xB), gA = draw(ctx, pxA, 'L', P.mA, CA, 'A', gy), gB = draw(ctx, pxB, 'R', P.mB, CB, 'B', gy);
+      // mass and velocity under each body
+      ctx.font = '12px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#1e3a8a';
+      ctx.fillText(fmt(P.mA) + ' kg,  v = ' + fmt(r.vA) + ' m/s', Math.max(70, gA.cx), gy + 34);
+      ctx.fillStyle = '#9a3412'; ctx.fillText(fmt(P.mB) + ' kg,  v = ' + fmt(r.vB) + ' m/s', Math.min(W - 70, gB.cx), gy + 50);
+      // the pair: same length (to scale), opposite directions, one on each body
+      const yF = mode === 'push' ? Math.min(gA.top, gB.top) - 8 : Math.min(gA.top, gB.top) - 44, Lmax = Math.min(150, W * 0.2);
+      if (r.F > 0) {
+        const L = Math.max(14, Lmax * r.F / run.Fmax), xm = (pxA + pxB) / 2, val = fmt(r.F) + ' N';
+        const ty = yF - 14;
+        if (show !== 'B') { arrow(ctx, xm, yF, xm - L, yF, CA, 5); const lb = forceLabel(ctx, 'B on A', val, xm - 8, ty - 14, CA, 'right'); ctx.font = '11px Arial'; ctx.fillStyle = '#1e3a8a'; ctx.textAlign = 'left'; ctx.fillText('(acts on A)', lb.x0, ty + 2); }
+        if (show !== 'A') { arrow(ctx, xm, yF + (show === 'both' ? 0 : 0), xm + L, yF, CB, 5); const lb = forceLabel(ctx, 'A on B', val, xm + 8, ty - 14, CB, 'left'); ctx.font = '11px Arial'; ctx.fillStyle = '#9a3412'; ctx.textAlign = 'left'; ctx.fillText('(acts on B)', lb.x0 + lb.w - ctx.measureText('(acts on B)').width, ty + 2); }
+      } else {
+        ctx.fillStyle = '#334155'; ctx.font = '13px Arial'; ctx.textAlign = 'center';
+        const msg = sim.t === 0 ? (mode === 'push' ? 'Press Start: A and B push on each other for ' + fmt(P.tp, 2) + ' s' : 'Press Start: A moves towards B')
+          : 'Not touching: no force on either body, so each keeps a constant velocity';
+        ctx.fillText(msg, W / 2, 22);
+      }
+      // weight and normal force: equal and opposite too, but on the SAME body, so they are not a third-law pair
+      if ($('showWN').checked) {
+        [[gA, P.mA, 'A'], [gB, P.mB, 'B']].forEach(([g, m, n]) => {
+          if ((show === 'A' && n === 'B') || (show === 'B' && n === 'A')) return;
+          const x = g.cx, y = g.mid, L = 34, w = fmt(m * G) + ' N';
+          arrow(ctx, x, y, x, y - L - 10, '#16a34a', 3, 9); arrow(ctx, x, y, x, y + L, '#7c3aed', 3, 9);
+          ctx.font = 'italic 12px Arial'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#15803d'; ctx.fillText('N = ' + w, x + 12, y - L + 8);
+          ctx.fillStyle = '#6d28d9'; ctx.fillText('W = ' + w, x + 6, y + L - 2);
+        });
+
+      }
+      ctx.fillStyle = '#334155'; ctx.font = '12px Arial'; ctx.textAlign = 'left'; ctx.fillText('t = ' + sim.t.toFixed(3) + ' s', 8, H - 8);
+      scene.setAttribute('aria-label', 'Body A, ' + fmt(P.mA) + ' kg, and body B, ' + fmt(P.mB) + ' kg, on frictionless ice. At t = ' + sim.t.toFixed(2) + ' s the force of B on A is ' + fmt(r.F) + ' N to the left and the force of A on B is ' + fmt(r.F) + ' N to the right. A moves at ' + fmt(r.vA) + ' m/s and B at ' + fmt(r.vB) + ' m/s (right positive).');
+    }
+
+    function niceTicks(min, max) {
+      const range = Math.abs(max - min) || 1, mag = Math.pow(10, Math.floor(Math.log10(range))), n = range / mag;
+      const step = (n <= 1.5 ? 0.2 : n <= 3 ? 0.5 : n <= 7 ? 1 : 2) * mag, ticks = [];
+      const a = Math.floor(min / step + 1e-9) * step, b = Math.ceil(max / step - 1e-9) * step;
+      for (let v = a; v <= b + step * 0.01; v += step) ticks.push(Math.round(v * 1e9) / 1e9);
+      return { step, min: a, max: b, ticks };
+    }
+    function tickText(v, step) { const d = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3; return (Math.abs(v) < 1e-12 ? 0 : v).toFixed(d).replace('-', '−'); }
+    // series: [{ f(record) -> value, col, lw, dash }]
+    function graph(cv, t0, t1, series, ylab) {
+      const c = setup(cv); if (!c) return; const { ctx, W, H } = c;
+      const m = { l: 52, r: 10, t: 8, b: 30 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const pts = run.rec.filter(q => q.t >= t0 - 1e-9 && q.t <= t1 + 1e-9);
+      let lo = 0, hi = 0; series.forEach(s => pts.forEach(q => { const v = s.f(q); lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+      if (hi - lo < 1e-9) hi = lo + 1;
+      const YT = niceTicks(lo, hi), XT = niceTicks(t0, t1);
+      const tx = t => m.l + (t - t0) / (t1 - t0) * pw, ty = v => m.t + (YT.max - v) / (YT.max - YT.min) * ph;
+      cv._map = { l: m.l, pw, t0, t1 };
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      YT.ticks.forEach(v => { ctx.beginPath(); ctx.moveTo(m.l, ty(v)); ctx.lineTo(W - m.r, ty(v)); ctx.stroke(); });
+      const xt = XT.ticks.filter(t => t >= t0 - 1e-9 && t <= t1 + 1e-9);
+      xt.forEach(t => { ctx.beginPath(); ctx.moveTo(tx(t), m.t); ctx.lineTo(tx(t), m.t + ph); ctx.stroke(); });
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.moveTo(m.l, ty(0)); ctx.lineTo(W - m.r, ty(0)); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.font = '11px Arial'; ctx.textAlign = 'right';
+      YT.ticks.forEach(v => ctx.fillText(tickText(v, YT.step), m.l - 4, ty(v) + 4));
+      ctx.textAlign = 'center'; xt.forEach(t => ctx.fillText(tickText(t, XT.step), tx(t), m.t + ph + 13));
+      ctx.fillText('t (s)', m.l + pw / 2, H - 3);
+      ctx.save(); ctx.translate(11, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(ylab, 0, 0); ctx.restore();
+      series.forEach(s => {
+        ctx.strokeStyle = s.col; ctx.lineWidth = s.lw; ctx.setLineDash(s.dash || []); ctx.beginPath();
+        let first = true; pts.forEach(q => { if (q.t > sim.t + 1e-9) return; const X = tx(q.t), Y = ty(s.f(q)); if (first) { ctx.moveTo(X, Y); first = false; } else ctx.lineTo(X, Y); });
+        ctx.stroke(); ctx.setLineDash([]);
+      });
+      if (sim.t >= t0 && sim.t <= t1) { ctx.strokeStyle = 'rgba(15,23,42,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx(sim.t), m.t); ctx.lineTo(tx(sim.t), m.t + ph); ctx.stroke(); }
+    }
+    function forceWindow() {
+      const c0 = run.c0 ?? 0, c1 = run.c1 ?? run.tEnd, d = Math.max(c1 - c0, 0.01);
+      return [Math.max(0, c0 - 0.4 * d), Math.min(run.tEnd, c1 + 0.6 * d)];
+    }
+    function drawGraphs() {
+      const sg = $('signed').checked, [f0, f1] = forceWindow(), fk = run.Fmax >= 10000 ? 1000 : 1;
+      graph(fGraph, f0, f1, [
+        { f: q => (sg ? -q.F : q.F) / fk, col: CA, lw: 6 },
+        { f: q => q.F / fk, col: CB, lw: 2.5, dash: [6, 4] }], (sg ? 'F (' : 'size of F (') + (fk > 1 ? 'kN' : 'N') + (sg ? '), right +' : ')'));
+      graph(vGraph, 0, run.tEnd, [{ f: q => q.vA, col: CA, lw: 4 }, { f: q => q.vB, col: CB, lw: 2.5, dash: [6, 4] }], 'v (m/s)');
+    }
+    function updateAll() { $('wnNote').hidden = !$('showWN').checked; updateReadout(); drawScene(); drawGraphs(); }
+
+    /* ---------------- controls ---------------- */
+    function fillPresets() {
+      const el = $('preset'); el.innerHTML = '';
+      [...LISTS[mode], 'custom'].forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = PRESETS[id].name; el.appendChild(o); });
+      el.value = LISTS[mode][0];
+    }
+    function applyPreset() {
+      const p = PRESETS[$('preset').value]; if (!p || !p.mode) return;
+      $('mA').value = p.mA; $('mB').value = p.mB;
+      if (p.mode === 'push') { $('F').value = p.F; $('tp').value = p.tp.toFixed(2); }
+      else { $('uA').value = p.uA; $('uB').value = p.uB; $('bounce').value = String(p.e); contactTime = p.tc; }
+    }
+    function setMode(m) {
+      mode = m;
+      $('modePush').setAttribute('aria-pressed', String(m === 'push')); $('modeHit').setAttribute('aria-pressed', String(m === 'hit'));
+      document.querySelectorAll('.push-only').forEach(e => e.hidden = m !== 'push');
+      document.querySelectorAll('.hit-only').forEach(e => e.hidden = m !== 'hit');
+      $('mA').step = $('mB').step = '1';
+      setSpeed(m === 'push' ? 1 : 0.25);
+      fillPresets(); applyPreset(); resetSim();
+    }
+    function setSpeed(s) { speed = s; document.querySelectorAll('#spdBtns button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.spd === s))); }
+    $('modePush').addEventListener('click', () => setMode('push'));
+    $('modeHit').addEventListener('click', () => setMode('hit'));
+    $('preset').addEventListener('change', () => { applyPreset(); resetSim(); });
+    ['mA', 'mB', 'F', 'tp', 'uA', 'uB'].forEach(id => $(id).addEventListener('input', () => { $('preset').value = 'custom'; resetSim(); }));
+    $('bounce').addEventListener('change', () => { $('preset').value = 'custom'; resetSim(); });
+    document.querySelectorAll('#showBtns button').forEach(b => b.addEventListener('click', () => { show = b.dataset.show; document.querySelectorAll('#showBtns button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); updateAll(); }));
+    document.querySelectorAll('#spdBtns button').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
+    ['showWN', 'signed'].forEach(id => $(id).addEventListener('change', updateAll));
+    $('startBtn').addEventListener('click', startSim);
+    $('pauseBtn').addEventListener('click', () => {
+      if (sim.running) { sim.running = false; sim.last = null; $('pauseBtn').textContent = 'Play'; }
+      else if (sim.t > 0) startSim();
+    });
+    $('resetBtn').addEventListener('click', resetSim);
+    [fGraph, vGraph].forEach((cv, i) => {
+      cv.setAttribute('role', 'img'); cv.setAttribute('tabindex', '0');
+      cv.setAttribute('aria-label', (i ? 'Velocity–time graph of A and B.' : 'Force–time graph: the force of B on A and the force of A on B have the same size at every moment.') + ' Use the left and right arrow keys to replay the motion.');
+      let scrub = false;
+      const go = e => { const r = cv.getBoundingClientRect(), M = cv._map; if (M) setTime(M.t0 + (e.clientX - r.left - M.l) / M.pw * (M.t1 - M.t0)); };
+      cv.addEventListener('pointerdown', e => { scrub = true; cv.setPointerCapture(e.pointerId); go(e); e.preventDefault(); });
+      cv.addEventListener('pointermove', e => { cv.style.cursor = 'ew-resize'; if (scrub) go(e); });
+      cv.addEventListener('pointerup', () => { scrub = false; }); cv.addEventListener('pointercancel', () => { scrub = false; });
+      cv.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const M = cv._map, st = (M.t1 - M.t0) / 50; setTime(sim.t + (e.key === 'ArrowRight' ? st : -st)); } });
+    });
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(['startBtn', 'pauseBtn', 'resetBtn']);
+      const typing = t => t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable);
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !ctl.has(e.target.id)) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault();
+          if (sim.running) $('pauseBtn').click(); else if (sim.t > 0 && sim.t < run.tEnd) $('pauseBtn').click(); else { if (sim.t > 0) resetSim(); startSim(); }
+        } else if (e.key === 'r' || e.key === 'R') resetSim();
+      });
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.modes button, .gbtns button'); if (b && e.detail > 0) b.blur(); });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', updateAll);
+    setMode('push');
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>
