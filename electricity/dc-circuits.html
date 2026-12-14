@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DC Circuits: Series, Parallel, E.m.f. and Potential Divider</title>
+  <meta name="description" content="Interactive DC circuits: current in series and parallel circuits, Kirchhoff's laws, e.m.f. and internal resistance, and the potential divider with a thermistor or LDR." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; gap: 6px 12px; align-items: start;}
+.controls.top {grid-template-columns: 1.5fr 2.6fr 1.5fr 1.9fr;}
+.controls.params {grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); margin-top: 6px; padding-top: 6px; border-top: 1px solid #e5e7eb;}
+.control-group {display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input[type=number], .controls select, .controls button {height: 32px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 60px; min-width: 50px; padding: 0; height: 32px; border: none;}
+.pair input[type=number] {flex: 0 0 82px; max-width: 82px;}
+.checks {display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px;}
+.checks label {font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1; font-size: 0.82rem; padding: 5px 3px; white-space: nowrap;}
+button:hover {background: #1d4ed8;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.78rem; color: #334155;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#circ {border: 1px solid #dbeafe; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%); cursor: default;}
+.kirch {background: #eef4ff; border-radius: 8px; padding: 6px 10px; margin-top: 6px; font-size: 0.84rem; line-height: 1.5; min-height: 78px;}
+.kirch b {color: #0f172a;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px; margin-bottom: 8px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 168px; touch-action: pan-y;}
+table.t {width: 100%; border-collapse: collapse; font-size: 0.82rem;}
+table.t th, table.t td {padding: 3px 6px; border-bottom: 1px solid #e5e7eb; text-align: right; white-space: nowrap;}
+table.t th:first-child, table.t td:first-child {text-align: left;}
+table.t th {background: #eef4ff; color: #334155; font-size: 0.78rem;}
+.comb {font-size: 0.84rem; line-height: 1.55;}
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled {opacity: 0.55;}
+@media (max-width: 1100px) {
+  .controls.top {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .sim-grid {grid-template-columns: 1fr;}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .controls.top {grid-template-columns: 1fr;}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>DC Circuits: Series, Parallel, E.m.f. and Potential Divider</h1></div>
+    <p class="howto">Pick a circuit and a preset, then change the values. Click a switch on the diagram (or tick its box) to open or close it. <kbd>Space</kbd> opens or closes the main switch, <kbd>P</kbd> pauses the dots, <kbd>R</kbd> resets. Dots show conventional current: their speed is proportional to the current and their spacing is the same everywhere.</p>
+
+    <section class="panel sim-panel" aria-label="DC circuits simulation">
+      <div class="controls top">
+        <div class="control-group">
+          <label for="layout">Circuit</label>
+          <select id="layout">
+            <option value="series">Series circuit</option>
+            <option value="parallel">Parallel circuit</option>
+            <option value="comb">Series&ndash;parallel combination</option>
+            <option value="emfr">E.m.f. and internal resistance</option>
+            <option value="divider">Potential divider</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="preset">Preset</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control-group">
+          <label>Display</label>
+          <div class="checks">
+            <label><input type="checkbox" id="optColour" checked /> Potential colours</label>
+            <label><input type="checkbox" id="optDots" checked /> Charge dots</label>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="swBtn" type="button">Open switch</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause dots</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls params" id="params"></div>
+
+      <div class="sim-grid">
+        <div>
+          <canvas id="circ" role="img" aria-label="A DC circuit diagram"></canvas>
+          <div class="kirch" id="kirch" aria-live="off"></div>
+          <div class="note" id="note"></div>
+        </div>
+        <div class="side">
+          <div class="graph-box"><div class="graph-title" id="tblTitle">Every component</div><div id="tbl"></div></div>
+          <div class="graph-box comb" id="combBox" hidden><div class="graph-title">Combining resistors</div><div id="comb"></div></div>
+          <div class="graph-box" id="boxA" hidden><div class="graph-title" id="titleA"></div><canvas id="gA" class="graph-canvas"></canvas></div>
+          <div class="graph-box" id="boxB" hidden><div class="graph-title" id="titleB"></div><canvas id="gB" class="graph-canvas"></canvas></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var RW = 1e-6, W = 700, H = 410, LSP = 24;
+    var $ = function (id) { return document.getElementById(id); };
+    var MINUS = '\u2212';
+    var HH = { cell: 16, rint: 24, res: 24, 'var': 24, therm: 24, ldr: 24, amm: 14, sw: 22 };
+
+    /* ---------------- number formatting: 3 s.f., true minus ---------------- */
+    function sig(x) {
+      if (!isFinite(x)) return '\u221e';
+      if (Math.abs(x) < 1e-12) return '0.00';
+      var a = Math.abs(x), s = Number(a.toPrecision(3));
+      var d = Math.max(0, 2 - Math.floor(Math.log10(s) + 1e-9));
+      return (x < 0 ? MINUS : '') + s.toFixed(Math.min(d, 8));
+    }
+    function eng(x, u, auto) {
+      if (!isFinite(x)) return '\u221e ' + u;
+      if (!auto) return sig(x) + ' ' + u;
+      var a = Math.abs(x); if (a < 1e-15) return '0 ' + u;
+      var T = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, '\u03bc']];
+      for (var i = 0; i < T.length; i++) if (a >= T[i][0] * 0.99995) return sig(x / T[i][0]) + ' ' + T[i][1] + u;
+      return sig(x / 1e-6) + ' \u03bc' + u;
+    }
+    var thermR = function (T) { return 1000 * Math.exp(3500 * (1 / (T + 273.15) - 1 / 298.15)); };   // NTC model: R25 = 1.00 kΩ, B = 3500 K
+    var ldrR = function (L) { return 5000 * Math.pow(L / 10, -0.8); };                                // LDR model: 5.00 kΩ at 10 lux
+
+    /* ---------------- geometry helpers ---------------- */
+    function mkPath(pts) {
+      var segs = [], L = 0;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var x0 = pts[i][0], y0 = pts[i][1], x1 = pts[i + 1][0], y1 = pts[i + 1][1], l = Math.hypot(x1 - x0, y1 - y0);
+        segs.push({ x0: x0, y0: y0, x1: x1, y1: y1, l: l, s0: L, ang: Math.atan2(y1 - y0, x1 - x0) }); L += l;
+      }
+      return { pts: pts, segs: segs, len: L };
+    }
+    function ptAt(path, s) {
+      s = Math.max(0, Math.min(path.len, s));
+      for (var i = 0; i < path.segs.length; i++) {
+        var g = path.segs[i];
+        if (s <= g.s0 + g.l + 1e-9) { var t = (s - g.s0) / g.l; return { x: g.x0 + (g.x1 - g.x0) * t, y: g.y0 + (g.y1 - g.y0) * t, ang: g.ang }; }
+      }
+      var e = path.segs[path.segs.length - 1]; return { x: e.x1, y: e.y1, ang: e.ang };
+    }
+    function proj(path, p) {
+      var best = 1e9, bs = 0;
+      path.segs.forEach(function (g) {
+        var dx = g.x1 - g.x0, dy = g.y1 - g.y0, t = ((p[0] - g.x0) * dx + (p[1] - g.y0) * dy) / (g.l * g.l);
+        t = Math.max(0, Math.min(1, t));
+        var d = Math.hypot(p[0] - (g.x0 + dx * t), p[1] - (g.y0 + dy * t));
+        if (d < best) { best = d; bs = g.s0 + t * g.l; }
+      });
+      return bs;
+    }
+    function br(id, a, b, pts, els) {
+      var path = mkPath(pts); els = els || [];
+      els.forEach(function (e) { e.s = proj(path, e.p); });
+      els.sort(function (u, v) { return u.s - v.s; });
+      return { id: id, a: a, b: b, path: path, els: els, I: 0 };
+    }
+    function el(t, id, p, o) { return Object.assign({ t: t, id: id, p: p }, o || {}); }
+
+    /* ---------------- solver: nodal analysis (each branch = e.m.f. + resistance in series) ---------------- */
+    function solve(c) {
+      var n = c.nodes, A = [], i, j;
+      for (i = 0; i < n; i++) A.push(new Array(n + 1).fill(0));
+      c.branches.forEach(function (b) {
+        var R = RW, Eb = 0, open = false;
+        b.els.forEach(function (e) {
+          if (e.R) R += e.R;
+          if (e.t === 'cell') Eb += e.E;
+          if (e.t === 'sw' && !e.closed) open = true;
+        });
+        b.R = R; b.Eb = Eb; b.open = open; b.I = 0;
+        if (open) return;
+        var g = 1 / R;
+        A[b.a][b.a] += g; A[b.a][b.b] -= g; A[b.a][n] -= g * Eb;
+        A[b.b][b.b] += g; A[b.b][b.a] -= g; A[b.b][n] += g * Eb;
+      });
+      for (i = 1; i < n; i++) A[i][i] += 1e-12;
+      for (j = 0; j <= n; j++) A[0][j] = 0; A[0][0] = 1;
+      for (i = 0; i < n; i++) {                       // Gaussian elimination, partial pivoting
+        var p = i; for (j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j;
+        var tmp = A[i]; A[i] = A[p]; A[p] = tmp;
+        for (j = i + 1; j < n; j++) { var f = A[j][i] / A[i][i]; if (f) for (var k = i; k <= n; k++) A[j][k] -= f * A[i][k]; }
+      }
+      var V = new Array(n).fill(0);
+      for (i = n - 1; i >= 0; i--) { var s = A[i][n]; for (j = i + 1; j < n; j++) s -= A[i][j] * V[j]; V[i] = s / A[i][i]; }
+      c.V = V; c.byId = {};
+      c.branches.forEach(function (b) {
+        b.Va = V[b.a]; b.Vb = V[b.b];
+        if (!b.open) { b.I = (V[b.a] + b.Eb - V[b.b]) / b.R; if (Math.abs(b.I) < 1e-9) b.I = 0; }
+        var k0 = -1; b.els.forEach(function (e, q) { if (k0 < 0 && e.t === 'sw' && !e.closed) k0 = q; });
+        var Vc = b.Va, q;
+        for (q = 0; q < (k0 < 0 ? b.els.length : k0); q++) { var e = b.els[q]; e.v0 = Vc; Vc += (e.t === 'cell' ? e.E : 0) - (e.R ? b.I * e.R : 0); e.v1 = Vc; }
+        if (k0 >= 0) {
+          var Vf = Vc, Vk = b.Vb;
+          for (q = b.els.length - 1; q > k0; q--) { var e2 = b.els[q]; e2.v1 = Vk; Vk -= (e2.t === 'cell' ? e2.E : 0) - (e2.R ? b.I * e2.R : 0); e2.v0 = Vk; }
+          b.els[k0].v0 = Vf; b.els[k0].v1 = Vk;
+        }
+        b.els.forEach(function (e) { e.I = b.I; e.dv = Math.abs(e.v1 - e.v0); c.byId[e.id] = e; });
+      });
+      (c.meters || []).forEach(function (m) { m.reading = Math.abs(c.byId[m.to].v1 - c.byId[m.from].v0); });
+    }
+
+    /* ---------------- state ---------------- */
+    var P = null, c = null, trail = [], lastPreset = 0, paused = false, ph = {};
+    var colourEl = $('optColour'), dotsEl = $('optDots'), presetEl = $('preset'), layoutEl = $('layout');
+    var swBtn = $('swBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn');
+    var KEYS = { Rv: 1 };
+
+    function varR(P) { return P.kind === 'therm' ? thermR(P.T) : P.kind === 'ldr' ? ldrR(P.L) : P.Rv; }
+    function varEl(P, id, p, lab) {
+      var t = P.kind === 'therm' ? 'therm' : P.kind === 'ldr' ? 'ldr' : 'var';
+      var nm = P.kind === 'therm' ? 'Thermistor' : P.kind === 'ldr' ? 'LDR' : 'R\u1d65';
+      return el(t, id, p, { R: varR(P), name: nm, lab: lab, la: 'l', cond: P.kind === 'therm' ? sig(P.T) + ' \u00b0C' : P.kind === 'ldr' ? sig(P.L) + ' lux' : '' });
+    }
+
+    /* ---------------- circuit layouts ---------------- */
+    var BX = 85;   // x of the cell's side
+    function batt(P, withR, cp, rp) {
+      var els = [el('cell', 'cell', cp || [BX, 265], { E: P.E, lab: [16, 0], la: 'l' })];
+      if (withR) els.push(el('rint', 'r', rp || [BX, 165], { R: P.r, name: 'r', lab: [16, 0], la: 'l' }));
+      return br('bat', 0, 1, [[BX, 350], [BX, 70]], els);
+    }
+    var DASH = { x: 62, y: 134, w: 46, h: 162 };
+    var VT = { id: 'VT', br: 'bat', from: 'cell', to: 'r', off: [-50, 0], tp: 'b', cap: 'terminal' };
+    function finish(c, P) {
+      c.branches.forEach(function (b) { b.els.forEach(function (e) { if (e.t === 'sw') e.closed = !!P.sw[e.key]; }); });
+      var deg = {}; c.branches.forEach(function (b) { if (b.hidden) return; deg[b.a] = (deg[b.a] || 0) + 1; deg[b.b] = (deg[b.b] || 0) + 1; });
+      c.junctions = []; Object.keys(deg).forEach(function (k) { if (deg[k] >= 3) c.junctions.push(+k); });
+      return c;
+    }
+    function col(P, k, x, y, n) { return null; }
+
+    var LAYOUTS = {};
+
+    LAYOUTS.series = {
+      name: 'series circuit', k: 40, auto: false, graphs: 0, comb: true, rows: ['cell', 'r', 'R1', 'R2', 'R3'],
+      defaults: { E: 6, r: 1, R1: 2, R2: 3, R3: 4, r3: false },
+      ui: [
+        { k: 'E', label: 'E.m.f. <i>E</i> (V)', min: 0.5, max: 12, step: 0.1 },
+        { k: 'r', label: 'Internal resistance <i>r</i> (&Omega;)', min: 0, max: 5, step: 0.1 },
+        { k: 'R1', label: '<i>R</i><sub>1</sub> (&Omega;)', min: 0.1, max: 20, step: 0.1 },
+        { k: 'R2', label: '<i>R</i><sub>2</sub> (&Omega;)', min: 0.1, max: 20, step: 0.1 },
+        { k: 'R3', label: '<i>R</i><sub>3</sub> (&Omega;)', min: 0.1, max: 20, step: 0.1, dis: function (P) { return !P.r3; } },
+        { type: 'chk', k: 'r3', label: 'Include <i>R</i><sub>3</sub>' }
+      ],
+      presets: [
+        { name: 'Series: E = 6.0 V, r = 1.0 \u03a9, R\u2081 = 2.0 \u03a9, R\u2082 = 3.0 \u03a9', v: {} },
+        { name: 'Series: three resistors 2.0, 3.0, 4.0 \u03a9, r = 0.5 \u03a9', v: { r: 0.5, R3: 4, r3: true } },
+        { name: 'Series: ideal cell (r = 0), terminal p.d. = e.m.f.', v: { r: 0 } },
+        { name: 'Series: cell with large internal resistance (r = 3.0 \u03a9)', v: { r: 3, R1: 2, R2: 1 } }
+      ],
+      build: function (P) {
+        var load = [
+          el('amm', 'A1', [165, 70], { lab: [0, -22] }),
+          el('sw', 'S', [255, 70], { key: 'main', lab: [0, -20] }),
+          el('res', 'R1', [400, 70], { R: P.R1, name: 'R\u2081', lab: [0, 26] }),
+          el('res', 'R2', [590, 210], { R: P.R2, name: 'R\u2082', lab: [-52, 0] })
+        ];
+        if (P.r3) load.push(el('res', 'R3', [390, 350], { R: P.R3, name: 'R\u2083', lab: [0, 26] }));
+        load.push(el('amm', 'A2', [230, 350], { lab: [0, 24] }));
+        var cc = { nodes: 2, dash: DASH, branches: [batt(P, true), br('load', 1, 0, [[BX, 70], [590, 70], [590, 350], [BX, 350]], load)],
+          meters: [VT, { id: 'V1', br: 'load', from: 'R1', to: 'R1', off: [0, -48], tp: 'r', cap: 'V\u2081' }, { id: 'V2', br: 'load', from: 'R2', to: 'R2', off: [48, 0], tp: 'b', cap: 'V\u2082' }] };
+        if (P.r3) cc.meters.push({ id: 'V3', br: 'load', from: 'R3', to: 'R3', off: [0, -48], tp: 'r', cap: 'V\u2083' });
+        return finish(cc, P);
+      },
+      info: function (c, P) {
+        var g = function (k) { return c.byId[k]; }, open = !P.sw.main;
+        var Rs = ['R1', 'R2', 'R3'].filter(g), Rext = 0, Vs = [];
+        Rs.forEach(function (k) { Rext += g(k).R; Vs.push(g(k).dv); });
+        var Rt = Rext + P.r, I = open ? 0 : P.E / Rt, Ir = g('r').dv, Vsw = open ? g('S').dv : 0;
+        var terms = Vs.map(sig); terms.push(sig(Ir) + ' (<i>Ir</i>)'); if (open) terms.push(sig(Vsw) + ' (open switch)');
+        var sum = Vs.reduce(function (a, b) { return a + b; }, 0) + Ir + Vsw;
+        var lines = [
+          '<b>Current:</b> <i>A</i><sub>1</sub> = ' + sig(Math.abs(g('A1').I)) + ' A and <i>A</i><sub>2</sub> = ' + sig(Math.abs(g('A2').I)) + ' A. The current is the same at every point, so it is not used up.',
+          '<b>Loop law:</b> <i>E</i> = &Sigma;<i>V</i> &rarr; ' + sig(P.E) + ' V = ' + terms.join(' + ') + ' = ' + sig(sum) + ' V',
+          '<b>Terminal p.d.</b> <i>V</i> = <i>E</i> &minus; <i>Ir</i> = ' + sig(P.E) + ' &minus; ' + sig(Ir) + ' = ' + sig(P.E - Ir) + ' V' + (open ? ' (no current, so <i>V</i> = <i>E</i>)' : '')
+        ];
+        return { lines: lines, calc: { I: I, Vt: P.E - I * P.r }, comb: [
+          '<i>R</i> = ' + Rs.map(function (k) { return sig(g(k).R); }).join(' + ') + ' = <b>' + sig(Rext) + ' &Omega;</b> (resistors in series add)',
+          'Total resistance = <i>R</i> + <i>r</i> = ' + sig(Rext) + ' + ' + sig(P.r) + ' = <b>' + sig(Rt) + ' &Omega;</b>',
+          '<i>I</i> = <i>E</i> / (<i>R</i> + <i>r</i>) = ' + sig(P.E) + ' / ' + sig(Rt) + ' = <b>' + sig(I) + ' A</b>'
+        ] };
+      }
+    };
+
+    function colBranch(P, id, a, b, x, key, rk) {
+      return br(id, a, b, [[x, 70], [x, 350]], [
+        el('sw', 'S' + key, [x, 125], { key: 's' + key, lab: [22, 0], la: 'l' }),
+        el('amm', 'A' + key, [x, 195], { lab: [22, 0], la: 'l' }),
+        el('res', 'R' + key, [x, 285], { R: P[rk], name: 'R' + '\u2081\u2082\u2083'.charAt(key - 1), lab: [-46, 0] })
+      ]);
+    }
+    function parInfo(c, P, ks, rtop) {
+      var g = function (k) { return c.byId[k]; }, open = !P.sw.main;
+      var cl = ks.filter(function (k) { return P.sw['s' + k]; }), inv = 0;
+      cl.forEach(function (k) { inv += 1 / P['R' + k]; });
+      return { open: open, cl: cl, inv: inv, Rpar: inv > 0 ? 1 / inv : Infinity };
+    }
+
+    LAYOUTS.parallel = {
+      name: 'parallel circuit', k: 40, auto: false, graphs: 0, comb: true, rows: ['cell', 'r', 'R1', 'R2', 'R3'],
+      defaults: { E: 6, r: 1, R1: 6, R2: 3, R3: 2 },
+      swDefaults: { s1: true, s2: true, s3: false },
+      ui: [
+        { k: 'E', label: 'E.m.f. <i>E</i> (V)', min: 0.5, max: 12, step: 0.1 },
+        { k: 'r', label: 'Internal resistance <i>r</i> (&Omega;)', min: 0, max: 5, step: 0.1 },
+        { k: 'R1', label: '<i>R</i><sub>1</sub> (&Omega;)', min: 0.5, max: 20, step: 0.1 },
+        { k: 'R2', label: '<i>R</i><sub>2</sub> (&Omega;)', min: 0.5, max: 20, step: 0.1 },
+        { k: 'R3', label: '<i>R</i><sub>3</sub> (&Omega;)', min: 0.5, max: 20, step: 0.1 },
+        { type: 'chks', label: 'Branch switches (ticked = closed)', keys: [['s1', 'S\u2081'], ['s2', 'S\u2082'], ['s3', 'S\u2083']] }
+      ],
+      presets: [
+        { name: 'Parallel: 6.0 \u03a9 and 3.0 \u03a9 (r = 0)', v: { r: 0 }, sw: { s3: false } },
+        { name: 'Parallel: 6.0 \u03a9 and 3.0 \u03a9, r = 1.0 \u03a9', v: {}, sw: { s3: false } },
+        { name: 'Parallel: add a third branch (6.0, 3.0, 2.0 \u03a9, r = 1.0 \u03a9)', v: {}, sw: { s3: true } },
+        { name: 'Parallel: three equal 6.0 \u03a9 branches (r = 0.5 \u03a9)', v: { r: 0.5, R1: 6, R2: 6, R3: 6 }, sw: { s3: true } }
+      ],
+      build: function (P) {
+        var cc = { nodes: 8, dash: DASH, branches: [
+          batt(P, true),
+          br('top0', 1, 2, [[BX, 70], [310, 70]], [el('sw', 'S', [150, 70], { key: 'main', lab: [0, -20] }), el('amm', 'A0', [235, 70], { lab: [0, -22] })]),
+          br('top1', 2, 3, [[310, 70], [460, 70]]), br('top2', 3, 4, [[460, 70], [610, 70]]),
+          colBranch(P, 'c1', 2, 5, 310, 1, 'R1'), colBranch(P, 'c2', 3, 6, 460, 2, 'R2'), colBranch(P, 'c3', 4, 7, 610, 3, 'R3'),
+          br('bot3', 7, 6, [[610, 350], [460, 350]]), br('bot2', 6, 5, [[460, 350], [310, 350]]), br('bot1', 5, 0, [[310, 350], [BX, 350]])
+        ], meters: [VT,
+          { id: 'V1', br: 'c1', from: 'R1', to: 'R1', off: [46, 0], tp: 'b', cap: 'V\u2081' },
+          { id: 'V2', br: 'c2', from: 'R2', to: 'R2', off: [46, 0], tp: 'b', cap: 'V\u2082' },
+          { id: 'V3', br: 'c3', from: 'R3', to: 'R3', off: [46, 0], tp: 'b', cap: 'V\u2083' }] };
+        return finish(cc, P);
+      },
+      info: function (c, P) {
+        var g = function (k) { return c.byId[k]; }, q = parInfo(c, P, [1, 2, 3]);
+        var Rt = q.Rpar + P.r, I = q.open || !isFinite(q.Rpar) ? 0 : P.E / Rt;
+        var Is = [1, 2, 3].map(function (k) { return Math.abs(g('A' + k).I); });
+        var Vt = P.E - I * P.r;
+        var vs = [1, 2, 3].filter(function (k) { return P.sw['s' + k]; }).map(function (k) { return sig(g('R' + k).dv); });
+        var lines = [
+          '<b>Junction law:</b> <i>I</i> = <i>I</i><sub>1</sub> + <i>I</i><sub>2</sub> + <i>I</i><sub>3</sub> &rarr; <i>A</i><sub>0</sub> = ' + sig(Math.abs(g('A0').I)) + ' A = ' + Is.map(sig).join(' + ') + ' A = ' + sig(Is[0] + Is[1] + Is[2]) + ' A',
+          '<b>Same p.d. across every closed branch:</b> ' + (vs.length ? vs.join(' V = ') + ' V' : 'no closed branch') + '. The branch with the smaller <i>R</i> carries more current.',
+          '<b>Loop law:</b> <i>E</i> = <i>V</i> + <i>Ir</i> &rarr; ' + sig(P.E) + ' V = ' + sig(vs.length && !q.open ? c.byId['R' + q.cl[0]].dv : 0) + ' + ' + sig(g('r').dv) + ' V' + (q.open ? ' (switch open: no current)' : '')
+        ];
+        var inv = q.cl.map(function (k) { return '1/' + sig(P['R' + k]); }).join(' + ');
+        return { lines: lines, calc: { I: I, Vt: Vt, Rpar: q.Rpar }, comb: q.cl.length ? [
+          '1/<i>R</i><sub>&#8741;</sub> = ' + inv + ' = ' + sig(q.inv) + ' &Omega;<sup>&minus;1</sup> &rarr; <i>R</i><sub>&#8741;</sub> = <b>' + sig(q.Rpar) + ' &Omega;</b>',
+          'Total resistance = <i>R</i><sub>&#8741;</sub> + <i>r</i> = <b>' + sig(Rt) + ' &Omega;</b>; <i>I</i> = <i>E</i> / ' + sig(Rt) + ' = <b>' + sig(I) + ' A</b>',
+          'Closing another branch always <b>lowers</b> the combined resistance, so the cell supplies <b>more</b> current and its terminal p.d. falls a little.'
+        ] : ['No closed branch: the resistance of the load is infinite and there is no current.'] };
+      }
+    };
+
+    LAYOUTS.comb = {
+      name: 'series-parallel combination', k: 40, auto: false, graphs: 0, comb: true, rows: ['cell', 'r', 'R1', 'R2', 'R3'],
+      defaults: { E: 6, r: 1, R1: 2, R2: 6, R3: 6 },
+      swDefaults: { s2: true, s3: true },
+      ui: [
+        { k: 'E', label: 'E.m.f. <i>E</i> (V)', min: 0.5, max: 12, step: 0.1 },
+        { k: 'r', label: 'Internal resistance <i>r</i> (&Omega;)', min: 0, max: 5, step: 0.1 },
+        { k: 'R1', label: '<i>R</i><sub>1</sub> in series (&Omega;)', min: 0.5, max: 20, step: 0.1 },
+        { k: 'R2', label: '<i>R</i><sub>2</sub> in parallel (&Omega;)', min: 0.5, max: 20, step: 0.1 },
+        { k: 'R3', label: '<i>R</i><sub>3</sub> in parallel (&Omega;)', min: 0.5, max: 20, step: 0.1 },
+        { type: 'chks', label: 'Branch switches (ticked = closed)', keys: [['s2', 'S\u2082'], ['s3', 'S\u2083']] }
+      ],
+      presets: [
+        { name: 'Combination: R\u2081 = 2.0 \u03a9 in series with 6.0 \u03a9 \u2225 6.0 \u03a9', v: {} },
+        { name: 'Combination: 6.0 \u03a9 \u2225 3.0 \u03a9, then 2.0 \u03a9 in series', v: { R2: 6, R3: 3 } },
+        { name: 'Combination: open S\u2083 (only R\u2082 in the parallel part)', v: {}, sw: { s3: false } }
+      ],
+      build: function (P) {
+        var x2 = 380, x3 = 560;
+        function colB(id, a, b, x, key, rk) {
+          return br(id, a, b, [[x, 70], [x, 350]], [
+            el('sw', 'S' + key, [x, 125], { key: 's' + key, lab: [22, 0], la: 'l' }),
+            el('amm', 'A' + key, [x, 195], { lab: [22, 0], la: 'l' }),
+            el('res', 'R' + key, [x, 285], { R: P[rk], name: 'R' + '\u2081\u2082\u2083'.charAt(key - 1), lab: [-46, 0] })]);
+        }
+        var cc = { nodes: 6, dash: DASH, branches: [
+          batt(P, true),
+          br('top0', 1, 2, [[BX, 70], [x2, 70]], [el('sw', 'S', [140, 70], { key: 'main', lab: [0, -20] }), el('amm', 'A0', [215, 70], { lab: [0, -22] }), el('res', 'R1', [305, 70], { R: P.R1, name: 'R\u2081', lab: [0, 26] })]),
+          br('top1', 2, 3, [[x2, 70], [x3, 70]]),
+          colB('c2', 2, 4, x2, 2, 'R2'), colB('c3', 3, 5, x3, 3, 'R3'),
+          br('bot2', 5, 4, [[x3, 350], [x2, 350]]), br('bot1', 4, 0, [[x2, 350], [BX, 350]])
+        ], meters: [VT,
+          { id: 'V1', br: 'top0', from: 'R1', to: 'R1', off: [0, -48], tp: 'r', cap: 'V\u2081' },
+          { id: 'V2', br: 'c2', from: 'R2', to: 'R2', off: [46, 0], tp: 'b', cap: 'V\u2082' },
+          { id: 'V3', br: 'c3', from: 'R3', to: 'R3', off: [46, 0], tp: 'b', cap: 'V\u2083' }] };
+        return finish(cc, P);
+      },
+      info: function (c, P) {
+        var g = function (k) { return c.byId[k]; }, open = !P.sw.main;
+        var cl = [2, 3].filter(function (k) { return P.sw['s' + k]; }), inv = 0;
+        cl.forEach(function (k) { inv += 1 / P['R' + k]; });
+        var Rpar = inv > 0 ? 1 / inv : Infinity, Rext = P.R1 + Rpar, Rt = Rext + P.r, I = open || !isFinite(Rt) ? 0 : P.E / Rt;
+        var a0 = Math.abs(g('A0').I), a2 = Math.abs(g('A2').I), a3 = Math.abs(g('A3').I);
+        var Vpar = cl.length && !open ? g('R' + cl[0]).dv : 0;
+        var lines = [
+          '<b>Junction law:</b> <i>I</i> = <i>I</i><sub>2</sub> + <i>I</i><sub>3</sub> &rarr; <i>A</i><sub>0</sub> = ' + sig(a0) + ' A = ' + sig(a2) + ' + ' + sig(a3) + ' A = ' + sig(a2 + a3) + ' A',
+          '<b>Loop law:</b> <i>E</i> = <i>Ir</i> + <i>V</i><sub>1</sub> + <i>V</i><sub>&#8741;</sub> &rarr; ' + sig(P.E) + ' V = ' + sig(g('r').dv) + ' + ' + sig(g('R1').dv) + ' + ' + sig(Vpar) + ' = ' + sig(g('r').dv + g('R1').dv + Vpar) + ' V' + (open ? ' (switch open: no current)' : ''),
+          '<b>Same p.d. across the parallel part:</b> <i>V</i><sub>2</sub> = <i>V</i><sub>3</sub> = ' + sig(Vpar) + ' V (if both branches are closed). <i>R</i><sub>1</sub> carries the whole current.'
+        ];
+        return { lines: lines, calc: { I: I, Vt: P.E - I * P.r, Rpar: Rpar, Rext: Rext }, comb: [
+          cl.length ? '1/<i>R</i><sub>&#8741;</sub> = ' + cl.map(function (k) { return '1/' + sig(P['R' + k]); }).join(' + ') + ' &rarr; <i>R</i><sub>&#8741;</sub> = <b>' + sig(Rpar) + ' &Omega;</b>' : 'No closed parallel branch: no current.',
+          '<i>R</i> = <i>R</i><sub>1</sub> + <i>R</i><sub>&#8741;</sub> = ' + sig(P.R1) + ' + ' + sig(Rpar) + ' = <b>' + sig(Rext) + ' &Omega;</b>',
+          'Total resistance = <i>R</i> + <i>r</i> = <b>' + sig(Rt) + ' &Omega;</b>; <i>I</i> = <i>E</i> / ' + sig(Rt) + ' = <b>' + sig(I) + ' A</b>'
+        ] };
+      }
+    };
+
+    LAYOUTS.emfr = {
+      name: 'cell with a variable load', k: 40, auto: false, graphs: 2, comb: false, rows: ['cell', 'r', 'RL'],
+      defaults: { E: 6, r: 1, R: 2 },
+      ui: [
+        { k: 'E', label: 'E.m.f. <i>E</i> (V)', min: 0.5, max: 12, step: 0.1 },
+        { k: 'r', label: 'Internal resistance <i>r</i> (&Omega;)', min: 0, max: 5, step: 0.1 },
+        { k: 'R', label: 'Load resistance <i>R</i> (&Omega;)', min: 0.5, max: 20, step: 0.1 }
+      ],
+      presets: [
+        { name: 'Load R = r: maximum power in the load (r = 2.0 \u03a9)', v: { r: 2, R: 2 } },
+        { name: 'Light load, R \u226b r: terminal p.d. close to e.m.f.', v: { r: 1, R: 20 } },
+        { name: 'Heavy load, R < r: terminal p.d. much less than e.m.f.', v: { r: 2, R: 0.5 } },
+        { name: 'Switch open: no current, terminal p.d. = e.m.f.', v: { r: 1, R: 2 }, sw: { main: false } }
+      ],
+      build: function (P) {
+        var load = [el('sw', 'S', [250, 70], { key: 'main', lab: [0, -20] }), el('amm', 'A1', [390, 70], { lab: [0, -22] }),
+          el('var', 'RL', [590, 210], { R: P.R, name: 'R', lab: [-54, 0] })];
+        return finish({ nodes: 2, dash: DASH, branches: [batt(P, true), br('load', 1, 0, [[BX, 70], [590, 70], [590, 350], [BX, 350]], load)],
+          meters: [VT, { id: 'VR', br: 'load', from: 'RL', to: 'RL', off: [48, 0], tp: 'b', cap: 'across R' }] }, P);
+      },
+      info: function (c, P) {
+        var open = !P.sw.main, I = open ? 0 : P.E / (P.R + P.r), V = P.E - I * P.r, Pl = I * I * P.R, Pr = I * I * P.r, Pt = P.E * I;
+        var lines = [
+          '<b>Loop law:</b> <i>E</i> = <i>V</i> + <i>Ir</i> &rarr; ' + sig(P.E) + ' V = ' + sig(V) + ' V + ' + sig(I * P.r) + ' V (&ldquo;lost volts&rdquo;)',
+          '<b>Power:</b> in load <i>I</i><sup>2</sup><i>R</i> = ' + sig(Pl) + ' W; wasted in <i>r</i> = ' + sig(Pr) + ' W; supplied by cell <i>EI</i> = ' + sig(Pt) + ' W; efficiency <i>R</i>/(<i>R</i> + <i>r</i>) = ' + sig(100 * P.R / (P.R + P.r)) + '%',
+          (P.r > 0 ? 'The load power is greatest when <i>R</i> = <i>r</i> = ' + sig(P.r) + ' &Omega;, where <i>P</i><sub>max</sub> = <i>E</i><sup>2</sup>/4<i>r</i> = ' + sig(P.E * P.E / (4 * P.r)) + ' W.' : 'With <i>r</i> = 0 the terminal p.d. stays equal to <i>E</i> at every current.')
+        ];
+        return { lines: lines, calc: { I: I, Vt: V, Pl: Pl } };
+      }
+    };
+
+    LAYOUTS.divider = {
+      name: 'potential divider', k: 40000, auto: true, graphs: 1, comb: false, rows: ['cell', 'UP', 'LOW', 'RLD'],
+      defaults: { E: 6, Rf: 1000, kind: 'res', Rv: 1000, T: 25, L: 100, swap: false, load: false, RL: 1000 },
+      ui: [
+        { k: 'E', label: 'E.m.f. <i>E</i> (V), r = 0', min: 0.5, max: 12, step: 0.1 },
+        { k: 'Rf', label: 'Fixed resistor <i>R</i> (&Omega;)', min: 100, max: 5000, step: 10 },
+        { type: 'select', k: 'kind', label: 'Variable component', opts: [['res', 'Variable resistor'], ['therm', 'Thermistor (NTC)'], ['ldr', 'Light-dependent resistor (LDR)']] },
+        { k: 'Rv', label: 'Variable resistor <i>R</i><sub>v</sub> (&Omega;)', min: 10, max: 2000, step: 10, show: function (P) { return P.kind === 'res'; } },
+        { k: 'T', label: 'Temperature (&deg;C)', min: 0, max: 100, step: 1, show: function (P) { return P.kind === 'therm'; } },
+        { k: 'L', label: 'Light level (lux)', min: 1, max: 1000, step: 1, log: true, show: function (P) { return P.kind === 'ldr'; } },
+        { type: 'chks', label: 'Options', keys: [['swap', 'Variable part on top', true], ['load', 'Load across output', true]] },
+        { k: 'RL', label: 'Load <i>R</i><sub>L</sub> (&Omega;)', min: 100, max: 5000, step: 10, dis: function (P) { return !P.load; } }
+      ],
+      presets: [
+        { name: 'Variable resistor: equal resistances give half of E', v: {} },
+        { name: 'Variable resistor turned up (R\u1d65 = 2000 \u03a9): larger V_out', v: { Rv: 2000 } },
+        { name: 'Thermistor at 25 \u00b0C (output across the thermistor)', v: { kind: 'therm', T: 25 } },
+        { name: 'Thermistor heated to 80 \u00b0C: V_out falls', v: { kind: 'therm', T: 80 } },
+        { name: 'Thermistor on top, heated to 80 \u00b0C: V_out rises', v: { kind: 'therm', T: 80, swap: true } },
+        { name: 'LDR in dim light (10 lux)', v: { kind: 'ldr', L: 10 } },
+        { name: 'LDR in bright light (1000 lux)', v: { kind: 'ldr', L: 1000 } },
+        { name: 'Loaded divider: R_L = 1000 \u03a9 pulls V_out down', v: { load: true, RL: 1000 } }
+      ],
+      build: function (P) {
+        var fixedEl = function (id, p) { return el('res', id, p, { R: P.Rf, name: 'R', lab: [32, 0], la: 'l' }); };
+        var v = function (id, p) { return varEl(P, id, p, [32, 0]); };
+        var upEl = P.swap ? v('UP', [330, 140]) : fixedEl('UP', [330, 140]);
+        var lowEl = P.swap ? fixedEl('LOW', [330, 280]) : v('LOW', [330, 280]);
+        var brs = [
+          br('bat', 0, 1, [[BX, 350], [BX, 70]], [el('cell', 'cell', [BX, 215], { E: P.E, lab: [16, 0], la: 'l' })]),
+          br('top0', 1, 2, [[BX, 70], [330, 70]], [el('sw', 'S', [150, 70], { key: 'main', lab: [0, -20] }), el('amm', 'A1', [240, 70], { lab: [0, -22] })]),
+          br('up', 2, 3, [[330, 70], [330, 210]], [upEl]),
+          br('low', 3, 4, [[330, 210], [330, 350]], [lowEl])
+        ];
+        if (P.load) brs.push(br('load', 3, 5, [[330, 210], [520, 210], [520, 350]], [el('amm', 'A2', [425, 210], { lab: [0, -22] }), el('res', 'RLD', [520, 290], { R: P.RL, name: 'R\u029f', lab: [30, 0], la: 'l' })]));
+        else brs.push(br('load', 3, 5, [[330, 210], [520, 210], [520, 350]], [el('sw', 'SL', [425, 210], { key: 'never', lab: [0, -20] })]));
+        brs.push(br('bot2', 5, 4, [[520, 350], [330, 350]]), br('bot1', 4, 0, [[330, 350], [BX, 350]]));
+        if (!P.load) brs.forEach(function (b) { if (b.id === 'load' || b.id === 'bot2') b.hidden = true; });
+        return finish({ nodes: 6, branches: brs, hideLoadSwitch: !P.load, meters: [
+          { id: 'VU', br: 'up', from: 'UP', to: 'UP', off: [-48, 0], tp: 'b', cap: 'upper' },
+          { id: 'VO', br: 'low', from: 'LOW', to: 'LOW', off: [-48, 0], tp: 'b', cap: 'V out', hi: true }] }, P);
+      },
+      info: function (c, P) {
+        var g = function (k) { return c.byId[k]; };
+        var open = !P.sw.main, Rv = varR(P), Rup = P.swap ? Rv : P.Rf, Rlow = P.swap ? P.Rf : Rv;
+        var Rlow2 = P.load ? 1 / (1 / Rlow + 1 / P.RL) : Rlow;
+        var Vun = P.E * Rlow / (Rup + Rlow), Vout = open ? 0 : P.E * Rlow2 / (Rup + Rlow2);
+        var Iup = Math.abs(g('UP').I), Ilow = Math.abs(g('LOW').I), IL = P.load ? Math.abs(g('RLD').I) : 0;
+        var lines = [
+          '<b>Divider rule (no load):</b> <i>V</i><sub>out</sub> = <i>E</i> &times; <i>R</i><sub>lower</sub> / (<i>R</i><sub>upper</sub> + <i>R</i><sub>lower</sub>) = ' + sig(P.E) + ' &times; ' + eng(Rlow, '&Omega;', true) + ' / (' + eng(Rup, '&Omega;', true) + ' + ' + eng(Rlow, '&Omega;', true) + ') = ' + sig(Vun) + ' V',
+          P.load ? '<b>With the load</b> the lower part becomes <i>R</i><sub>lower</sub> &#8741; <i>R</i><sub>L</sub> = ' + eng(Rlow2, '&Omega;', true) + ', so <i>V</i><sub>out</sub> = ' + sig(Vout) + ' V (lower than ' + sig(Vun) + ' V).' : 'The lower component has the larger share of <i>E</i> when its resistance is larger.',
+          '<b>Junction M:</b> <i>I</i><sub>upper</sub> = <i>I</i><sub>lower</sub> + <i>I</i><sub>load</sub> &rarr; ' + eng(Iup, 'A', true) + ' = ' + eng(Ilow, 'A', true) + ' + ' + eng(IL, 'A', true),
+          '<b>Loop law:</b> <i>E</i> = <i>V</i><sub>upper</sub> + <i>V</i><sub>out</sub> &rarr; ' + sig(P.E) + ' V = ' + sig(g('UP').dv) + ' + ' + sig(g('LOW').dv) + ' V' + (open ? ' (switch open: no current)' : '')
+        ];
+        return { lines: lines, calc: { Vout: Vout, Vun: Vun } };
+      }
+    };
+
+    function evalLayout(P) { var cc = LAYOUTS[P.layout].build(P); solve(cc); return cc; }
+
+    /* ---------------- reading the circuit into the page ---------------- */
+    function elName(e, auto) {
+      var u = auto ? 'k' : '';
+      switch (e.t) {
+        case 'cell': return ['E = ' + sig(e.E) + ' V'];
+        case 'rint': return ['r = ' + sig(e.R) + ' \u03a9'];
+        case 'res': return [e.name + ' = ' + eng(e.R, '\u03a9', auto)];
+        case 'var': return [(e.name === 'R\u1d65' ? 'R\u1d65' : e.name) + ' = ' + eng(e.R, '\u03a9', auto)];
+        case 'therm': case 'ldr': return [e.name + ' ' + e.cond, 'R = ' + eng(e.R, '\u03a9', true)];
+        case 'amm': return [eng(Math.abs(e.I), 'A', auto)];
+        case 'sw': return [(e.id === 'SL' ? '' : (e.id === 'S' ? 'S' : e.id.replace('S', 'S\u2080').replace(/S\u20801/, 'S\u2081').replace(/S\u20802/, 'S\u2082').replace(/S\u20803/, 'S\u2083')) + (e.closed ? '' : ' (open)'))];
+      }
+      return [''];
+    }
+    var SUBN = { 1: '\u2081', 2: '\u2082', 3: '\u2083' };
+    function swName(e) { return e.id === 'S' ? 'S' : 'S' + SUBN[e.id.charAt(1)]; }
+
+    function renderTable() {
+      var L = LAYOUTS[P.layout], auto = L.auto, rows = '';
+      L.rows.forEach(function (id) {
+        var e = c.byId[id]; if (!e) return;
+        var name, Rt, Vt, Pw, I = Math.abs(e.I);
+        if (e.t === 'cell') { name = 'Cell (e.m.f.)'; Rt = '&mdash;'; Vt = sig(e.E) + ' V'; Pw = eng(e.E * I, 'W', auto) + ' supplied'; }
+        else {
+          name = e.t === 'rint' ? '<i>r</i> (internal)' : id === 'UP' ? 'Upper: ' + (P.swap ? tName() : 'fixed <i>R</i>') : id === 'LOW' ? 'Lower: ' + (P.swap ? 'fixed <i>R</i>' : tName()) : id === 'RLD' ? 'Load <i>R</i><sub>L</sub>' : id === 'RL' ? 'Load <i>R</i>' : '<i>R</i><sub>' + id.charAt(1) + '</sub>';
+          Rt = eng(e.R, '&Omega;', auto); Vt = eng(e.dv, 'V', false); Pw = eng(I * I * e.R, 'W', auto);
+        }
+        rows += '<tr><td>' + name + '</td><td>' + Rt + '</td><td>' + eng(I, 'A', auto) + '</td><td>' + Vt + '</td><td>' + Pw + '</td></tr>';
+      });
+      $('tbl').innerHTML = '<table class="t"><thead><tr><th>Component</th><th>Resistance</th><th>Current</th><th>P.d.</th><th>Power</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+    function tName() { return P.kind === 'therm' ? 'thermistor' : P.kind === 'ldr' ? 'LDR' : 'variable <i>R</i><sub>v</sub>'; }
+
+    function recompute() {
+      var L = LAYOUTS[P.layout];
+      c = evalLayout(P);
+      var inf = L.info(c, P); c.inf = inf;
+      $('kirch').innerHTML = inf.lines.map(function (s) { return '<div>' + s + '</div>'; }).join('');
+      renderTable();
+      $('combBox').hidden = !L.comb;
+      if (L.comb) $('comb').innerHTML = inf.comb.map(function (s) { return '<div>' + s + '</div>'; }).join('');
+      var note = 'Dot speed is proportional to the current (' + (L.auto ? '40 px/s per mA' : '40 px/s per A') + '); the dot spacing is the same everywhere. Terminal = p.d. across the cell terminals.';
+      if (P.layout === 'divider' && P.kind === 'therm') note = 'Thermistor model (not a real data sheet): NTC, R = R\u2082\u2085 exp[B(1/T \u2212 1/T\u2082\u2085)] with R\u2082\u2085 = 1.00 k\u03a9 and B = 3500 K. ' + note;
+      if (P.layout === 'divider' && P.kind === 'ldr') note = 'LDR model (not a real data sheet): R = 5.00 k\u03a9 \u00d7 (L / 10 lux)^\u22120.8, so R falls as the light gets brighter. ' + note;
+      $('note').textContent = note;
+      if (P.layout === 'emfr') updateTrail();
+      drawGraphs();
+      swBtn.textContent = (P.sw.main ? 'Open' : 'Close') + ' switch'; swBtn.setAttribute('aria-label', (P.sw.main ? 'Open' : 'Close') + ' the main switch');
+      updateAria();
+    }
+    function updateAria() {
+      var s = 'DC circuit, ' + LAYOUTS[P.layout].name + '. E.m.f. ' + sig(P.E) + ' V. ';
+      if (P.layout === 'divider') s += 'Output p.d. ' + sig(c.byId.LOW.dv) + ' V. ';
+      else s += 'Terminal p.d. ' + sig(c.meters[0].reading) + ' V. ';
+      s += 'Main switch ' + (P.sw.main ? 'closed' : 'open') + '. Current from the cell ' + eng(Math.abs(c.byId.cell.I), 'A', LAYOUTS[P.layout].auto) + '.';
+      $('circ').setAttribute('aria-label', s);
+    }
+
+    /* ---------------- graphs ---------------- */
+    function niceStep(max, n) { var raw = max / (n || 5), p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+    function drawXY(cv, g) {
+      var ctx = cv._ctx, w = cv._w, h = cv._h; if (!w) return;
+      ctx.clearRect(0, 0, w, h);
+      var M = { l: 46, r: 14, t: 12, b: 32 }, pw = w - M.l - M.r, ph = h - M.t - M.b;
+      var lg = g.xlog ? function (x) { return Math.log10(x); } : function (x) { return x; };
+      var X = function (x) { return M.l + (lg(x) - lg(g.x0)) / (lg(g.x1) - lg(g.x0)) * pw; };
+      var Y = function (y) { return M.t + ph - (y - g.y0) / (g.y1 - g.y0) * ph; };
+      ctx.font = '11px Arial'; ctx.lineWidth = 1;
+      var xt = g.xt || (function () { var s = niceStep(g.x1 - g.x0, 5), a = []; for (var v = Math.ceil(g.x0 / s - 1e-9) * s; v <= g.x1 + 1e-9; v += s) a.push(+v.toPrecision(6)); return a; })();
+      var ys = niceStep(g.y1 - g.y0, 4), yt = []; for (var v = Math.ceil(g.y0 / ys - 1e-9) * ys; v <= g.y1 + 1e-9; v += ys) yt.push(+v.toPrecision(6));
+      ctx.strokeStyle = '#e5e7eb'; ctx.fillStyle = '#334155'; ctx.textAlign = 'center';
+      xt.forEach(function (v) { var x = X(v); ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t + ph); ctx.stroke(); ctx.fillText(String(v), x, M.t + ph + 14); });
+      ctx.textAlign = 'right';
+      yt.forEach(function (v) { var y = Y(v); ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l + pw, y); ctx.stroke(); ctx.fillText(String(v), M.l - 5, y + 4); });
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(M.l, M.t); ctx.lineTo(M.l, M.t + ph); ctx.lineTo(M.l + pw, M.t + ph); ctx.stroke();
+      ctx.fillStyle = '#111827'; ctx.font = '12px Arial'; ctx.textAlign = 'center'; ctx.fillText(g.xlab, M.l + pw / 2, h - 5);
+      ctx.save(); ctx.translate(12, M.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(g.ylab, 0, 0); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t - 2, pw + 4, ph + 4); ctx.clip();
+      (g.guides || []).forEach(function (q) { ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(q[0]), Y(q[1])); ctx.lineTo(X(q[2]), Y(q[3])); ctx.stroke(); ctx.setLineDash([]); });
+      (g.curves || []).forEach(function (q) { ctx.strokeStyle = q.col; ctx.lineWidth = q.w || 2.5; ctx.setLineDash(q.dash || []); ctx.beginPath(); q.pts.forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.stroke(); ctx.setLineDash([]); });
+      ctx.restore();
+      (g.dots || []).forEach(function (q) { ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), q.r || 4.5, 0, Math.PI * 2); ctx.fill(); if (q.ring) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); } });
+      ctx.font = '11.5px Arial';
+      (g.texts || []).forEach(function (q) { ctx.fillStyle = q.col || '#334155'; ctx.textAlign = q.al || 'left'; ctx.fillText(q.s, X(q.x) + (q.dx || 0), Y(q.y) + (q.dy || 0)); });
+    }
+    function updateTrail() {
+      var key = P.E + '/' + P.r;
+      if (updateTrail.key !== key) { trail.length = 0; updateTrail.key = key; }
+      var I = Math.abs(c.byId.cell.I), V = c.meters[0].reading;
+      if (!trail.some(function (p) { return Math.abs(p[0] - I) < 1e-9; })) { trail.push([I, V]); if (trail.length > 60) trail.shift(); }
+    }
+    function drawGraphs() {
+      var L = LAYOUTS[P.layout];
+      $('boxA').hidden = L.graphs < 1; $('boxB').hidden = L.graphs < 2;
+      if (L.graphs) { resizeGraph($('gA')); if (L.graphs > 1) resizeGraph($('gB')); }
+      if (P.layout === 'emfr') {
+        var E = P.E, r = P.r, I = Math.abs(c.byId.cell.I), V = c.meters[0].reading;
+        $('titleA').innerHTML = 'Terminal p.d. against current, <i>V</i>&ndash;<i>I</i>';
+        $('titleB').innerHTML = 'Power in the load against load resistance, <i>P</i>&ndash;<i>R</i>';
+        var xm = E / (r + 0.5), xs = niceStep(xm, 5), x1 = Math.ceil(xm / xs) * xs, y1 = E * 1.18;
+        drawXY($('gA'), { x0: 0, x1: x1, y0: 0, y1: y1, xlab: 'I (A)', ylab: 'V (V)',
+          guides: [[I, 0, I, V], [0, V, I, V]],
+          curves: [{ pts: [[0, E], [x1, E - r * x1]], col: '#2563eb' }],
+          dots: trail.map(function (p) { return { x: p[0], y: p[1], col: '#94a3b8', r: 3 }; }).concat([{ x: I, y: V, col: '#dc2626', r: 5.5, ring: true }]),
+          texts: [{ s: 'intercept on V axis = E = ' + sig(E) + ' V', x: 0, y: E, dx: 8, dy: -7 },
+                  { s: 'gradient = \u2212r = ' + MINUS + sig(r) + ' \u03a9', x: x1 * 0.5, y: E - r * x1 * 0.5, dx: 10, dy: -10, col: '#1d4ed8' }] });
+        var pts = [], pm = 0; for (var R = 0; R <= 20.001; R += 0.1) { var p = E * E * R / ((R + r) * (R + r)); pts.push([R, p]); if (p > pm) pm = p; }
+        var Pl = I * I * P.R, ymax = Math.max(pm, 0.01) * 1.15;
+        var dots = [{ x: P.R, y: Pl, col: '#dc2626', r: 5.5, ring: true }], tx = [], gd = [];
+        if (r > 0 && r <= 20) { var pk = E * E / (4 * r); dots.push({ x: r, y: pk, col: '#16a34a', r: 4.5 }); gd.push([r, 0, r, pk]); tx.push({ s: 'peak at R = r = ' + sig(r) + ' \u03a9', x: r, y: pk, dx: 8, dy: -6, col: '#15803d' }); }
+        drawXY($('gB'), { x0: 0, x1: 20, y0: 0, y1: ymax, xlab: 'R (\u03a9)', ylab: 'P (W)', xt: [0, 5, 10, 15, 20], curves: [{ pts: pts, col: '#7c3aed' }], dots: dots, guides: gd, texts: tx });
+      } else if (P.layout === 'divider') {
+        var key = P.kind === 'therm' ? 'T' : P.kind === 'ldr' ? 'L' : 'Rv', it = L.ui.filter(function (u) { return u.k === key; })[0];
+        $('titleA').innerHTML = '<i>V</i><sub>out</sub> against ' + (key === 'T' ? 'temperature' : key === 'L' ? 'light level' : 'variable resistance') + (P.load ? ' (grey dashed: no load)' : '');
+        var cur = [], unl = [], N = 80, evalV = function (val, load) { var Q = Object.assign({}, P); Q[key] = val; Q.load = load; Q.sw = { main: true }; var cc = evalLayout(Q); return cc.byId.LOW.dv; };
+        for (var i = 0; i <= N; i++) { var t = i / N, val = it.log ? Math.pow(10, 3 * t) : it.min + (it.max - it.min) * t; if (key === 'Rv' && val < 10) val = 10; cur.push([val, evalV(val, P.load)]); if (P.load) unl.push([val, evalV(val, false)]); }
+        var cvs = [{ pts: cur, col: '#2563eb' }]; if (P.load) cvs.unshift({ pts: unl, col: '#94a3b8', dash: [5, 4], w: 2 });
+        drawXY($('gA'), { x0: key === 'Rv' ? 0 : it.min, x1: it.max, y0: 0, y1: P.E * 1.1, xlog: !!it.log, xt: key === 'L' ? [1, 10, 100, 1000] : key === 'T' ? [0, 20, 40, 60, 80, 100] : [0, 500, 1000, 1500, 2000],
+          xlab: key === 'T' ? 'temperature (\u00b0C)' : key === 'L' ? 'light level (lux)' : 'R\u1d65 (\u03a9)', ylab: 'V_out (V)', curves: cvs, dots: [{ x: P[key], y: c.byId.LOW.dv, col: '#dc2626', r: 5.5, ring: true }] });
+      }
+    }
+
+    /* ---------------- circuit drawing ---------------- */
+    var cv = $('circ'), cx = cv.getContext('2d'), hits = [];
+    function setupCanvas(k) {
+      var dpr = window.devicePixelRatio || 1, r = k.getBoundingClientRect();
+      k.width = Math.max(1, Math.round(r.width * dpr)); k.height = Math.max(1, Math.round(r.height * dpr));
+      k._w = r.width; k._h = r.height; k._ctx = k.getContext('2d'); k._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function resizeGraph(k) { if (!k._w || Math.abs(k.getBoundingClientRect().width - k._w) > 1) setupCanvas(k); }
+    function resizeAll() {
+      cv.style.height = Math.round(cv.getBoundingClientRect().width * H / W) + 'px';
+      setupCanvas(cv); ['gA', 'gB'].forEach(function (id) { var k = $(id); if (!k.parentElement.parentElement.hidden && !k.parentElement.hidden) setupCanvas(k); });
+      if (c) drawGraphs();
+    }
+    function mix(t) {
+      t = Math.max(0, Math.min(1, t));
+      var a = [37, 99, 235], b = [220, 38, 38];
+      return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')';
+    }
+    function potAt(b, s) {
+      var V = b.Va;
+      for (var i = 0; i < b.els.length; i++) {
+        var e = b.els[i], h = HH[e.t];
+        if (s < e.s - h) return V;
+        if (s <= e.s + h) return e.t === 'sw' ? (s < e.s ? e.v0 : e.v1) : e.v0 + (e.v1 - e.v0) * ((s - (e.s - h)) / (2 * h));
+        V = e.v1;
+      }
+      return V;
+    }
+    function text(lines, x, y, al, bold, colr) {
+      cx.font = (bold ? 'bold ' : '') + '12.5px Arial'; cx.fillStyle = colr || '#111827'; cx.textAlign = al || 'center';
+      lines.forEach(function (s, i) { cx.fillText(s, x, y + 4 + (i - (lines.length - 1) / 2) * 14); });
+    }
+    function drawSym(e, pos, auto) {
+      var colorOn = colourEl.checked, E = P.E;
+      cx.save(); cx.translate(pos.x, pos.y); cx.rotate(pos.ang);
+      cx.lineWidth = 2; cx.strokeStyle = '#111827'; cx.fillStyle = '#fff'; cx.lineCap = 'butt';
+      var box = function () {
+        cx.fillStyle = '#fff'; cx.fillRect(-22, -8, 44, 16);
+        if (colorOn) { var gr = cx.createLinearGradient(-22, 0, 22, 0); gr.addColorStop(0, mix(e.v0 / E)); gr.addColorStop(1, mix(e.v1 / E)); cx.globalAlpha = 0.5; cx.fillStyle = gr; cx.fillRect(-22, -8, 44, 16); cx.globalAlpha = 1; }
+        cx.strokeRect(-22, -8, 44, 16);
+      };
+      if (e.t === 'res' || e.t === 'rint') box();
+      else if (e.t === 'var') { box(); cx.beginPath(); cx.moveTo(-16, 16); cx.lineTo(16, -16); cx.stroke(); cx.beginPath(); cx.moveTo(16, -16); cx.lineTo(8, -15); cx.moveTo(16, -16); cx.lineTo(15, -8); cx.stroke(); }
+      else if (e.t === 'therm') { box(); cx.beginPath(); cx.moveTo(-26, 12); cx.lineTo(-14, 12); cx.lineTo(14, -12); cx.stroke(); }
+      else if (e.t === 'ldr') {
+        box(); cx.lineWidth = 1.6;
+        [[-14, -24], [-2, -26]].forEach(function (q) { cx.beginPath(); cx.moveTo(q[0], q[1]); cx.lineTo(q[0] + 9, q[1] + 12); cx.moveTo(q[0] + 9, q[1] + 12); cx.lineTo(q[0] + 3, q[1] + 11); cx.moveTo(q[0] + 9, q[1] + 12); cx.lineTo(q[0] + 8, q[1] + 6); cx.stroke(); });
+      }
+      else if (e.t === 'cell') {
+        cx.fillStyle = '#fff'; cx.fillRect(-6, -7, 12, 14);
+        cx.lineWidth = 3; cx.beginPath(); cx.moveTo(4, -16); cx.lineTo(4, 16); cx.stroke();
+        cx.lineWidth = 4.5; cx.beginPath(); cx.moveTo(-4, -8); cx.lineTo(-4, 8); cx.stroke();
+      }
+      else if (e.t === 'amm' || e.t === 'vm') {
+        cx.beginPath(); cx.arc(0, 0, 13, 0, Math.PI * 2); cx.fillStyle = '#fff'; cx.fill(); cx.stroke();
+        cx.rotate(-pos.ang); cx.fillStyle = '#111827'; cx.font = 'bold 14px Arial'; cx.textAlign = 'center'; cx.fillText('A', 0, 5);
+      }
+      else if (e.t === 'sw') {
+        if (e.id === 'SL') { cx.restore(); return; }
+        cx.fillStyle = '#fff'; cx.fillRect(-19, -6, 38, 12);
+        cx.fillStyle = '#111827'; cx.beginPath(); cx.arc(-18, 0, 3, 0, 7); cx.fill(); cx.beginPath(); cx.arc(18, 0, 3, 0, 7); cx.fill();
+        cx.lineWidth = 3; cx.strokeStyle = e.closed ? '#16a34a' : '#dc2626'; cx.beginPath(); cx.moveTo(-18, 0);
+        if (e.closed) cx.lineTo(18, 0); else cx.lineTo(-18 + 36 * Math.cos(0.55), -36 * Math.sin(0.55));
+        cx.stroke();
+      }
+      cx.restore();
+      if (e.t === 'cell') {
+        var dx = Math.cos(pos.ang), dy = Math.sin(pos.ang);
+        cx.font = 'bold 14px Arial'; cx.fillStyle = '#b91c1c'; cx.textAlign = 'center';
+        cx.fillText('+', pos.x + dx * 20 - dy * 13, pos.y + dy * 20 + dx * 13 + 5);
+        cx.fillStyle = '#1d4ed8'; cx.fillText(MINUS, pos.x - dx * 20 - dy * 13, pos.y - dy * 20 + dx * 13 + 5);
+      }
+    }
+    function draw() {
+      if (!c || !cv._w) return;
+      var s = cv._w / W, dpr = window.devicePixelRatio || 1, L = LAYOUTS[P.layout], auto = L.auto, colorOn = colourEl.checked;
+      cx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); cx.clearRect(0, 0, W, H);
+      cx.lineJoin = 'round'; cx.lineCap = 'round';
+      hits = [];
+      // dashed box around the cell and its internal resistance
+      if (c.dash) {
+        var d = c.dash; cx.save(); cx.strokeStyle = '#64748b'; cx.setLineDash([5, 4]); cx.lineWidth = 1.3; cx.strokeRect(d.x, d.y, d.w, d.h); cx.restore();
+      }
+      // wires (coloured by potential)
+      c.branches.forEach(function (b) {
+        if (b.hidden) return;
+        if (!colorOn) { cx.strokeStyle = '#334155'; cx.lineWidth = 2.5; cx.beginPath(); b.path.pts.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); cx.stroke(); return; }
+        cx.lineWidth = 6;
+        b.path.segs.forEach(function (g) {
+          for (var q = 0; q < g.l; q += 4) {
+            var q2 = Math.min(g.l, q + 4.5), t0 = q / g.l, t1 = q2 / g.l;
+            cx.strokeStyle = mix(potAt(b, g.s0 + (q + q2) / 2) / P.E);
+            cx.beginPath(); cx.moveTo(g.x0 + (g.x1 - g.x0) * t0, g.y0 + (g.y1 - g.y0) * t0); cx.lineTo(g.x0 + (g.x1 - g.x0) * t1, g.y0 + (g.y1 - g.y0) * t1); cx.stroke();
+          }
+        });
+      });
+      // junction dots
+      var nodePos = {};
+      c.branches.filter(function (b) { return !b.hidden; }).forEach(function (b) { nodePos[b.a] = b.path.pts[0]; nodePos[b.b] = b.path.pts[b.path.pts.length - 1]; });
+      c.junctions.forEach(function (n) { cx.fillStyle = '#111827'; cx.beginPath(); cx.arc(nodePos[n][0], nodePos[n][1], 4.5, 0, 7); cx.fill(); });
+      // symbols and labels
+      c.branches.forEach(function (b) { if (b.hidden) return; b.els.forEach(function (e) {
+        var pos = ptAt(b.path, e.s); e.pos = pos;
+        drawSym(e, pos, auto);
+        if (e.t === 'sw' && e.id !== 'SL') hits.push({ x: pos.x, y: pos.y, key: e.key });
+        if (e.t === 'sw' && e.id === 'SL') return;
+        var lines = e.t === 'sw' ? [swName(e) + (e.closed ? '' : ' (open)')] : elName(e, auto);
+        if (e.t === 'sw' && !e.closed) lines = [swName(e) + ' open'];
+        text(lines, pos.x + (e.lab ? e.lab[0] : 0), pos.y + (e.lab ? e.lab[1] : 0), e.la === 'l' ? 'left' : 'center', e.t === 'amm', e.t === 'amm' ? '#0f766e' : null);
+      }); });
+      // voltmeters
+      c.meters.forEach(function (m) {
+        var b = c.branches.filter(function (x) { return x.id === m.br; })[0], ef = c.byId[m.from], et = c.byId[m.to];
+        var p1 = ptAt(b.path, ef.s - HH[ef.t]), p2 = ptAt(b.path, et.s + HH[et.t]);
+        var a = { x: p1.x + m.off[0], y: p1.y + m.off[1] }, z = { x: p2.x + m.off[0], y: p2.y + m.off[1] }, mid = { x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 };
+        cx.strokeStyle = '#7c3aed'; cx.lineWidth = 1.6;
+        cx.beginPath(); cx.moveTo(p1.x, p1.y); cx.lineTo(a.x, a.y); cx.lineTo(z.x, z.y); cx.lineTo(p2.x, p2.y); cx.stroke();
+        [p1, p2].forEach(function (p) { cx.fillStyle = '#7c3aed'; cx.beginPath(); cx.arc(p.x, p.y, 3, 0, 7); cx.fill(); });
+        cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(mid.x, mid.y, 13, 0, 7); cx.fill(); cx.stroke();
+        cx.fillStyle = '#6d28d9'; cx.font = 'bold 14px Arial'; cx.textAlign = 'center'; cx.fillText('V', mid.x, mid.y + 5);
+        var val = eng(m.reading, 'V', false);
+        if (m.tp === 'b') { text([m.cap, val], mid.x, mid.y + 33, 'center', true, '#6d28d9'); }
+        else text([m.cap + ' = ' + val], mid.x + Math.hypot(z.x - a.x, z.y - a.y) / 2 + 10, mid.y, 'left', true, '#6d28d9');
+      });
+      // charge dots
+      if (dotsEl.checked) {
+        cx.lineWidth = 1.2; cx.strokeStyle = '#1f2937'; cx.fillStyle = '#facc15';
+        c.branches.forEach(function (b) {
+          if (b.hidden) return;
+          var s0 = (((ph[b.id] || 0) % LSP) + LSP) % LSP;
+          for (var q = s0; q < b.path.len; q += LSP) {
+            var skip = b.els.some(function (e) { return (e.t === 'sw' && e.id !== 'SL') ? Math.abs(q - e.s) < 22 : (e.t === 'amm' || e.t === 'cell') ? Math.abs(q - e.s) < HH[e.t] + 2 : false; });
+            if (skip) continue;
+            var p = ptAt(b.path, q); cx.beginPath(); cx.arc(p.x, p.y, 3.8, 0, 7); cx.fill(); cx.stroke();
+          }
+        });
+      }
+      // legend
+      if (colorOn) {
+        var gr = cx.createLinearGradient(470, 0, 670, 0); gr.addColorStop(0, mix(0)); gr.addColorStop(1, mix(1));
+        cx.fillStyle = gr; cx.fillRect(470, 388, 200, 8); cx.strokeStyle = '#475569'; cx.lineWidth = 1; cx.strokeRect(470, 388, 200, 8);
+        cx.fillStyle = '#334155'; cx.font = '11px Arial'; cx.textAlign = 'left'; cx.fillText('0 V', 470, 408); cx.textAlign = 'right'; cx.fillText('Potential (' + sig(P.E) + ' V at the + terminal)', 670, 408);
+      }
+    }
+    var lastT = null;
+    function frame(ts) {
+      if (lastT == null) lastT = ts;
+      var dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts;
+      if (!paused && c) {
+        var k = LAYOUTS[P.layout].k;
+        c.branches.forEach(function (b) { var v = Math.max(-400, Math.min(400, k * b.I)); ph[b.id] = (ph[b.id] || 0) + v * dt; });
+      }
+      draw(); requestAnimationFrame(frame);
+    }
+
+    /* ---------------- controls ---------------- */
+    function custom() { presetEl.value = 'custom'; }
+    function clampTo(it, v) { return Math.max(it.min, Math.min(it.max, v)); }
+    function buildControls() {
+      var box = $('params'), L = LAYOUTS[P.layout]; box.innerHTML = '';
+      L.ui.forEach(function (it) {
+        if (it.show && !it.show(P)) return;
+        var g = document.createElement('div'); g.className = 'control-group';
+        if (it.type === 'select') {
+          var id = 'p_' + it.k; g.innerHTML = '<label for="' + id + '">' + it.label + '</label><select id="' + id + '">' + it.opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>';
+          box.appendChild(g); var s = $(id); s.value = P[it.k];
+          s.addEventListener('change', function () { P[it.k] = s.value; custom(); buildControls(); recompute(); });
+        } else if (it.type === 'chk') {
+          var id2 = 'p_' + it.k; g.innerHTML = '<label for="' + id2 + '">&nbsp;</label><div class="checks"><label><input type="checkbox" id="' + id2 + '" /> ' + it.label + '</label></div>';
+          box.appendChild(g); var ck = $(id2); ck.checked = !!P[it.k];
+          ck.addEventListener('change', function () { P[it.k] = ck.checked; custom(); buildControls(); recompute(); });
+        } else if (it.type === 'chks') {
+          g.innerHTML = '<label>' + it.label + '</label><div class="checks">' + it.keys.map(function (q) { return '<label><input type="checkbox" id="' + (q[2] ? 'p_' : 'sw_') + q[0] + '" /> ' + q[1] + '</label>'; }).join('') + '</div>';
+          box.appendChild(g);
+          it.keys.forEach(function (q) { var k = $((q[2] ? 'p_' : 'sw_') + q[0]); k.checked = q[2] ? !!P[q[0]] : !!P.sw[q[0]]; k.addEventListener('change', function () { if (q[2]) { P[q[0]] = k.checked; custom(); buildControls(); } else { P.sw[q[0]] = k.checked; custom(); } recompute(); }); });
+        } else {
+          var idn = 'p_' + it.k, dis = it.dis && it.dis(P);
+          g.innerHTML = '<label for="' + idn + '">' + it.label + '</label><div class="pair"><input id="' + idn + '_r" type="range" aria-label="' + it.label.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '') + ' slider" /><input id="' + idn + '" type="number" /></div>';
+          box.appendChild(g);
+          var rg = $(idn + '_r'), nm = $(idn);
+          rg.min = it.log ? Math.log10(it.min) : it.min; rg.max = it.log ? Math.log10(it.max) : it.max; rg.step = it.log ? 0.01 : it.step;
+          nm.min = it.min; nm.max = it.max; nm.step = it.log ? 'any' : it.step;
+          var dec = it.step >= 1 ? 0 : 1, show = function () { rg.value = it.log ? Math.log10(P[it.k]) : P[it.k]; nm.value = it.log ? Number(P[it.k].toPrecision(3)) : P[it.k].toFixed(dec); };
+          show(); rg.disabled = nm.disabled = !!dis;
+          rg.addEventListener('input', function () { var v = it.log ? Math.pow(10, parseFloat(rg.value)) : parseFloat(rg.value); P[it.k] = clampTo(it, v); nm.value = it.log ? Number(P[it.k].toPrecision(3)) : P[it.k].toFixed(dec); custom(); recompute(); });
+          nm.addEventListener('input', function () { var v = parseFloat(nm.value); if (!isFinite(v)) return; P[it.k] = clampTo(it, v); rg.value = it.log ? Math.log10(P[it.k]) : P[it.k]; custom(); recompute(); });
+          nm.addEventListener('change', show);
+        }
+      });
+    }
+    function fillPresets() {
+      var L = LAYOUTS[P.layout]; presetEl.innerHTML = '';
+      L.presets.forEach(function (p, i) { var o = document.createElement('option'); o.value = i; o.textContent = p.name; presetEl.appendChild(o); });
+      var o2 = document.createElement('option'); o2.value = 'custom'; o2.textContent = 'Custom (your own values)'; presetEl.appendChild(o2);
+    }
+    function loadPreset(i) {
+      var layout = P.layout, L = LAYOUTS[layout], p = L.presets[i];
+      P = Object.assign({ layout: layout }, JSON.parse(JSON.stringify(L.defaults)), JSON.parse(JSON.stringify(p.v)));
+      P.sw = Object.assign({ main: true, s1: true, s2: true, s3: true }, L.swDefaults || {}, p.sw || {});
+      lastPreset = i; trail.length = 0; updateTrail.key = null; ph = {};
+      presetEl.value = i; buildControls(); recompute();
+    }
+    function setLayout(name) { P = { layout: name }; fillPresets(); loadPreset(0); }
+    layoutEl.addEventListener('change', function () { setLayout(layoutEl.value); });
+    presetEl.addEventListener('change', function () { if (presetEl.value !== 'custom') loadPreset(+presetEl.value); });
+    colourEl.addEventListener('change', draw); dotsEl.addEventListener('change', draw);
+    function toggleMain() { P.sw.main = !P.sw.main; custom(); recompute(); }
+    swBtn.addEventListener('click', toggleMain);
+    pauseBtn.addEventListener('click', function () { paused = !paused; pauseBtn.textContent = paused ? 'Play dots' : 'Pause dots'; });
+    function doReset() { paused = false; pauseBtn.textContent = 'Pause dots'; loadPreset(lastPreset); }
+    resetBtn.addEventListener('click', doReset);
+    cv.addEventListener('click', function (e) {
+      var r = cv.getBoundingClientRect(), s = r.width / W, x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
+      for (var i = 0; i < hits.length; i++) if (Math.hypot(hits[i].x - x, hits[i].y - y) < 26) { P.sw[hits[i].key] = !P.sw[hits[i].key]; custom(); buildControls(); recompute(); return; }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var r = cv.getBoundingClientRect(), s = r.width / W, x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
+      cv.style.cursor = hits.some(function (h) { return Math.hypot(h.x - x, h.y - y) < 26; }) ? 'pointer' : 'default';
+    });
+
+    /* ---------------- keyboard: Space = main switch, P = pause dots, R = reset ---------------- */
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button' && t.type !== 'range') || t.isContentEditable)) return;
+      if (t && t.tagName === 'BUTTON') return;                     // Space or Enter still press a focused button
+      if (t && t.tagName === 'INPUT' && t.type === 'checkbox' && (e.key === ' ' || e.code === 'Space')) return;
+      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggleMain(); }
+      else if (e.key === 'p' || e.key === 'P') pauseBtn.click();
+      else if (e.key === 'r' || e.key === 'R') doReset();
+    });
+    window.addEventListener('resize', resizeAll);
+    setLayout('series'); resizeAll(); requestAnimationFrame(frame);
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>
