@@ -26,8 +26,8 @@ input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px;
 input[type=number] {width: 100%; max-width: 120px;}
 input:disabled {background: #f1f5f9; color: #64748b;}
 .buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
-button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1;}
-button:hover {background: #1d4ed8;}
+button {cursor: pointer; background: #1d5fbf; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #174e9e;}
 button.secondary {background: #475569;}
 button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;}
@@ -40,21 +40,21 @@ button.danger:hover {background: #b91c1c;}
 .pills {display: inline-flex; gap: 5px; flex-wrap: wrap;}
 button.pill {flex: none; min-width: 40px; padding: 5px 11px; border-radius: 999px; border: 1px solid #cbd5e1; background: #e5e7eb; color: #111827; font-size: 0.86rem;}
 button.pill:hover {background: #dbe2ea;}
-button.pill.on, button.pill.on:hover {background: #2563eb; color: white; border-color: #1d4ed8;}
+button.pill.on, button.pill.on:hover {background: #1d5fbf; color: white; border-color: #174e9e;}
 .stages {display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 8px;}
 .stage-box {background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 6px;}
 .stage-name {font-weight: 700; font-size: 0.86rem;}
 .stage-row {display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600;}
 .stage-row input {max-width: 90px;}
 .readout {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
-.readout-card {background: #eef4ff; border-radius: 8px; padding: 6px 8px; text-align: center;}
+.readout-card {background: #eaf1fb; border-radius: 8px; padding: 6px 8px; text-align: center;}
 .readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
 .readout-card .value {font-size: 1rem; font-weight: bold;}
 .scene-wrap {margin-top: 8px;}
-.hint {font-size: 0.8rem; color: #1d4ed8; font-weight: 600; margin: 0 0 4px;}
+.hint {font-size: 0.8rem; color: #1d5fbf; font-weight: 600; margin: 0 0 4px;}
 .note {margin-top: 4px; font-size: 0.8rem; color: #475569;}
 canvas {display: block; width: 100%; border-radius: 10px; background: white;}
-#motionCanvas {height: 190px; border: 1px solid #dbeafe; touch-action: pan-y;}
+#motionCanvas {height: 190px; border: 1px solid #c9daf3; touch-action: pan-y;}
 .graphs {display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px;}
 .graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
 .graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
@@ -93,15 +93,15 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
     .modes { display: inline-flex; gap: 4px; flex-wrap: wrap; }
     .modes button { flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px; }
     .modes button:hover { background: #cbd5e1; }
-    .modes button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .modes button[aria-pressed="true"] { background: #1d5fbf; color: #fff; }
     .howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
     .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
     .gbtns { display: flex; gap: 4px; flex-wrap: wrap; }
     .gbtns button { flex: none; height: 28px !important; padding: 2px 8px; font-size: 0.8rem; background: #e2e8f0; color: #1e293b; }
     .gbtns button:hover { background: #cbd5e1; }
-    .gbtns button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .gbtns button[aria-pressed="true"] { background: #1d5fbf; color: #fff; }
     .sim-note { font-size: 0.8rem; color: #475569; margin-top: 6px; }
-    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    :focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
     canvas:focus-visible { outline-offset: -3px; }
     input, select { color: #111827; background: #fff; }
     .note, .graph-extra { color: #334155; }
@@ -109,6 +109,11 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
     .ms-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
     .ms-grid .panel { margin-bottom: 0; }
     @media (min-width: 1000px) { .ms-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } .ms-grid .graph-canvas { height: 160px; } }
+  
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #1d5fbf; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #1d5fbf !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #1d5fbf; }
   </style>
 </head>
 <body>

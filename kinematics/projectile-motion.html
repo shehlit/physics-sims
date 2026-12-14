@@ -30,8 +30,8 @@ label {font-size: 0.82rem; font-weight: 600;}
 input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
 input[type=number] {width: 100%; max-width: 120px;}
 .buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
-button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1;}
-button:hover {background: #1d4ed8;}
+button {cursor: pointer; background: #1d5fbf; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #174e9e;}
 button.secondary {background: #475569;}
 button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;}
@@ -40,16 +40,16 @@ button.danger:hover {background: #b91c1c;}
 .g-row input {max-width: 70px; flex: none;}
 .g-row button {flex: none; background: #e2e8f0; color: #1e293b; padding: 4px 8px; font-size: 0.85rem;}
 .g-row button:hover {background: #cbd5e1;}
-.g-row button[aria-pressed="true"] {background: #1e293b; color: #fff;}
+.g-row button[aria-pressed="true"] {background: #1d5fbf; color: #fff;}
 .ro {width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.86rem;}
-.ro th {font-weight: 600; font-size: 0.76rem; color: #475569; padding: 2px 4px; text-align: center; background: #eef4ff;}
+.ro th {font-weight: 600; font-size: 0.76rem; color: #475569; padding: 2px 4px; text-align: center; background: #eaf1fb;}
 .ro td {padding: 3px 4px; text-align: center; font-weight: 700; background: #f8fbff; border-top: 1px solid #e2e8f0; font-variant-numeric: tabular-nums;}
 .ro td.nm {text-align: left; white-space: nowrap;}
 .ro td.dim {color: #94a3b8; font-weight: 400;}
 .sim-grid {display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 8px; margin-top: 6px; align-items: start;}
 .note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
 canvas {display: block; width: 100%; border-radius: 10px; background: white;}
-#sceneCanvas {height: 380px; border: 1px solid #dbeafe; touch-action: pan-y;}
+#sceneCanvas {height: 380px; border: 1px solid #c9daf3; touch-action: pan-y;}
 .graphs {display: grid; grid-template-columns: 1fr; gap: 6px;}
 .graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 6px;}
 .graph-title {font-weight: 700; margin: 0 0 2px; font-size: 0.84rem;}
@@ -78,11 +78,16 @@ input[type=checkbox] {width: 20px; height: 20px;}
     .topbar h1 { flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; }
     .howto { margin: 0 0 6px; font-size: 0.86rem; color: #334155; }
     .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
-    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    :focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
     canvas:focus-visible { outline-offset: -3px; }
     input, select { color: #111827; background: #fff; }
     .swatch-x { color: #15803d; } .swatch-y { color: #6d28d9; } .swatch-v { color: #1e293b; }
     .tagA { color: #1d4ed8; } .tagB { color: #c2410c; }
+  
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #1d5fbf; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #1d5fbf !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #1d5fbf; }
   </style>
 </head>
 <body>

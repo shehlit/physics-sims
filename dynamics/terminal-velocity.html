@@ -27,14 +27,14 @@ label {font-size: 0.82rem; font-weight: 600;}
 input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
 input[type=number] {width: 100%; max-width: 120px;}
 .buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
-button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1;}
-button:hover {background: #1d4ed8;}
+button {cursor: pointer; background: #b85400; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #944400;}
 button.secondary {background: #475569;}
 button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;}
 button.danger:hover {background: #b91c1c;}
 .readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
-.readout-card {background: #eef4ff; border-radius: 8px; padding: 6px 8px; text-align: center;}
+.readout-card {background: #fdf0e6; border-radius: 8px; padding: 6px 8px; text-align: center;}
 .readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
 .readout-card .value {font-size: 1rem; font-weight: bold;}
 .readout.two {grid-template-columns: repeat(6, minmax(0, 1fr));}
@@ -42,7 +42,7 @@ button.danger:hover {background: #b91c1c;}
 .sim-grid {display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 8px; margin-top: 8px; align-items: start;}
 .note {margin-top: 4px; font-size: 0.8rem; color: #475569;}
 canvas {display: block; width: 100%; border-radius: 10px; background: white;}
-#fallCanvas {height: 440px; border: 1px solid #dbeafe; touch-action: pan-y;}
+#fallCanvas {height: 440px; border: 1px solid #f0d3bd; touch-action: pan-y;}
 .graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
 .graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
 .graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
@@ -73,14 +73,19 @@ input[type=checkbox] {width: 20px; height: 20px;}
     .modes { display: inline-flex; gap: 4px; flex-wrap: wrap; }
     .modes button { flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px; }
     .modes button:hover { background: #cbd5e1; }
-    .modes button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .modes button[aria-pressed="true"] { background: #b85400; color: #fff; }
     .howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
     .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
-    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    :focus-visible { outline: 3px solid #b85400; outline-offset: 2px; }
     canvas:focus-visible { outline-offset: -3px; }
     input, select { color: #111827; background: #fff; }
     .note { color: #334155; }
     .swatch-w { color: #6d28d9; } .swatch-d { color: #c2410c; } .swatch-r { color: #b91c1c; }
+  
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #b85400; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #b85400 !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b85400; }
   </style>
 </head>
 <body>

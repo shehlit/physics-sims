@@ -52,12 +52,12 @@ input, select, button {font-size: 0.95rem;
       gap: 6px;
       flex-wrap: nowrap;}
 button {cursor: pointer;
-      background: #2563eb;
+      background: #1d5fbf;
       color: white;
       border: none;
       min-width: 0;
       flex: 1;}
-button:hover {background: #1d4ed8;}
+button:hover {background: #174e9e;}
 button.secondary {background: #475569;}
 button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;}
@@ -67,7 +67,7 @@ button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
       grid-template-columns: repeat(4, minmax(120px, 1fr));
       gap: 6px;
       margin-top: 8px;}
-.readout-card {background: #eef4ff;
+.readout-card {background: #eaf1fb;
       border-radius: 8px;
       padding: 6px 8px;
       text-align: center;}
@@ -84,12 +84,12 @@ canvas {display: block;
 #motionCanvas, #walkCanvas, .graph-canvas {touch-action: pan-y;}
 .control-group {min-width: 0;}
 .control-group select {width: 100%; max-width: 100%;}
-.hint {font-size: 0.8rem; color: #1d4ed8; font-weight: 600; margin: 4px 0;}
+.hint {font-size: 0.8rem; color: #1d5fbf; font-weight: 600; margin: 4px 0;}
 #motionCanvas {height: 180px;
-      border: 1px solid #dbeafe;
+      border: 1px solid #c9daf3;
       background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
 #walkCanvas {height: 250px;
-      border: 1px solid #dbeafe;}
+      border: 1px solid #c9daf3;}
 .graphs {display: grid;
       grid-template-columns: 1fr;
       gap: 8px;}
@@ -152,21 +152,26 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
     .modes { display: inline-flex; gap: 4px; flex-wrap: wrap; }
     .modes button { flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px; }
     .modes button:hover { background: #cbd5e1; }
-    .modes button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .modes button[aria-pressed="true"] { background: #1d5fbf; color: #fff; }
     .howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
     .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
     .gbtns { display: flex; gap: 4px; flex-wrap: wrap; }
     .gbtns button { flex: none; height: 28px !important; padding: 2px 8px; font-size: 0.8rem; background: #e2e8f0; color: #1e293b; }
     .gbtns button:hover { background: #cbd5e1; }
-    .gbtns button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .gbtns button[aria-pressed="true"] { background: #1d5fbf; color: #fff; }
     .sim-note { font-size: 0.8rem; color: #475569; margin-top: 6px; }
-    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    :focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
     canvas:focus-visible { outline-offset: -3px; }
     input, select { color: #111827; background: #fff; }
     .note, .graph-extra { color: #334155; }
 
     .scen-note { font-size: 0.82rem; color: #7c2d12; font-weight: 600; margin-top: 6px; }
     .scen-note:empty { display: none; }
+  
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #1d5fbf; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #1d5fbf !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #1d5fbf; }
   </style>
 </head>
 <body>

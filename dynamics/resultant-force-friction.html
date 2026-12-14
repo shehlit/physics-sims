@@ -32,27 +32,27 @@ input[type=number] {width: 100%; max-width: 110px;}
 .checks label, .dirnote {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
 .dirnote {color: #475569; font-weight: 400; cursor: default;}
 .buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
-button {cursor: pointer; background: #2563eb; color: white; border: none; min-width: 0; flex: 1;}
-button:hover {background: #1d4ed8;}
+button {cursor: pointer; background: #b85400; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #944400;}
 button.secondary {background: #475569;}
 button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;}
 button.danger:hover {background: #b91c1c;}
 button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
 .readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
-.readout-card {background: #eef4ff; border-radius: 8px; padding: 6px 6px; text-align: center;}
+.readout-card {background: #fdf0e6; border-radius: 8px; padding: 6px 6px; text-align: center;}
 .readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
 .readout-card .value {font-size: 1rem; font-weight: bold;}
 .readout-card .sub {font-size: 0.72rem; color: #475569; min-height: 0.9rem;}
 .sim-grid {display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
 .note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
 canvas {display: block; width: 100%; border-radius: 10px; background: white;}
-#scene {height: 372px; border: 1px solid #dbeafe; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+#scene {height: 372px; border: 1px solid #f0d3bd; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
 .graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
 .graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
 .graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
 .graph-canvas {height: 158px; touch-action: pan-y;}
-:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #b85400; outline-offset: 2px; }
 canvas:focus-visible { outline-offset: -3px; }
 input, select { color: #111827; background: #fff; }
 input:disabled + *, input:disabled { opacity: 0.55; }
@@ -76,6 +76,11 @@ input:disabled + *, input:disabled { opacity: 0.55; }
   input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
   .controls input[type=number], .controls select, .controls button {height: 36px;}
 }
+  
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #b85400; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #b85400 !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b85400; }
   </style>
 </head>
 <body>
