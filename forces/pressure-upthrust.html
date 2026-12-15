@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pressure in Liquids and Upthrust</title>
+  <meta name="description" content="Interactive simulation of pressure in liquids (p = &rho;gh), pressure acting in all directions, and upthrust on floating, sinking and hanging objects." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.1rem;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.controls {display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-start;}
+.controls + .controls {margin-top: 4px;}
+.control-group {display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 92px;}
+.control-group.scen-group {flex: 2.2 1 250px;}
+.control-group.small-group {flex: 0.8 1 76px;}
+.control-group.button-group {flex: 1.3 1 210px;}
+.buttons button {white-space: nowrap;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input, .controls select, .controls button {height: 32px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 120px;}
+input[type=range] {width: 100%; padding: 0; border: none; height: 32px;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #b85400; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #944400;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+.readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 6px;}
+.readout.press {grid-template-columns: repeat(5, minmax(0, 1fr));}
+.readout-card {background: #fdf0e6; border-radius: 8px; padding: 5px 6px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #334155; margin-bottom: 2px;}
+.readout-card .value {font-size: 0.98rem; font-weight: bold; font-variant-numeric: tabular-nums;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; margin-top: 6px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#sceneCanvas {height: 384px; border: 1px solid #f0d3bd; touch-action: pan-y;}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 6px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 5px 6px;}
+.graph-title {font-weight: 700; margin: 0 0 3px; font-size: 0.86rem;}
+.graph-canvas {height: 344px; touch-action: pan-y;}
+.check {display: inline-flex; align-items: center; gap: 5px; font-size: 0.84rem; font-weight: 600; height: 32px; cursor: pointer;}
+.check input {width: 17px; height: 17px;}
+.formula {margin-top: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 10px; font-size: 0.84rem; color: #1e293b; display: flex; flex-wrap: wrap; gap: 2px 18px;}
+.ro {width: 100%; border-collapse: collapse; font-size: 0.86rem;}
+.ro th {font-weight: 600; font-size: 0.74rem; white-space: nowrap; color: #334155; padding: 2px 4px; text-align: center; background: #fdf0e6;}
+.ro td {padding: 3px 4px; text-align: center; font-weight: 700; background: #fffaf6; border-top: 1px solid #f0d3bd; font-variant-numeric: tabular-nums;}
+.ro td.nm {text-align: left; white-space: nowrap;}
+.side-info {margin-top: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 0.84rem; color: #1e293b; line-height: 1.45;}
+.side-info div + div {margin-top: 3px;}
+@media (max-width: 900px) {
+.sim-grid {grid-template-columns: 1fr;}
+.readout, .readout.press {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+h1 {font-size: 1rem;}
+#sceneCanvas {height: 340px;}
+.readout, .readout.press {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+button {min-height: 36px;}
+input[type=checkbox] {width: 20px; height: 20px;}
+.controls input, .controls select, .controls button {height: 32px;}
+}
+    .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .topbar h1 { flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; }
+    .modes { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .modes button { flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px; }
+    .modes button:hover { background: #cbd5e1; }
+    .modes button[aria-pressed="true"] { background: #b85400; color: #fff; }
+    .howto { margin: 0 0 6px; font-size: 0.86rem; color: #334155; }
+    .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+    :focus-visible { outline: 3px solid #b85400; outline-offset: 2px; }
+    canvas:focus-visible { outline-offset: -3px; }
+    input, select { color: #111827; background: #fff; }
+    .swatch-p { color: #1d4ed8; } .swatch-w { color: #6d28d9; } .swatch-u { color: #0f766e; } .swatch-t { color: #b91c1c; }
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #b85400; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #b85400 !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b85400; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Pressure in Liquids and Upthrust</h1>
+      <div class="modes" role="group" aria-label="Simulation mode">
+        <button id="modePress" type="button" aria-pressed="true">Pressure in a liquid</button>
+        <button id="modeBlock" type="button" aria-pressed="false">Floating, sinking and upthrust</button>
+      </div>
+    </div>
+    <p class="howto" id="howto"></p>
+
+    <section class="panel sim-panel" aria-label="Pressure and upthrust simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group scen-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control-group" id="liquidGroup">
+          <label for="liquid" id="liquidLabel">Liquid</label>
+          <select id="liquid">
+            <option value="1000">Water, 1000 kg/m³</option>
+            <option value="800">Oil, 800 kg/m³</option>
+            <option value="1030">Salt water, 1030 kg/m³</option>
+            <option value="13600">Mercury, 13 600 kg/m³</option>
+            <option value="custom">Custom density</option>
+          </select>
+        </div>
+        <div class="control-group small-group" id="rhoLGroup" hidden>
+          <label for="rhoL">Density (kg/m³)</label>
+          <input id="rhoL" type="number" value="1000" step="10" min="1" max="20000" />
+        </div>
+        <div class="control-group" id="liquidBGroup" hidden>
+          <label for="liquidB">Liquid B</label>
+          <select id="liquidB">
+            <option value="1000">Water, 1000 kg/m³</option>
+            <option value="800">Oil, 800 kg/m³</option>
+            <option value="1030">Salt water, 1030 kg/m³</option>
+            <option value="13600">Mercury, 13 600 kg/m³</option>
+            <option value="custom">Custom density</option>
+          </select>
+        </div>
+        <div class="control-group small-group" id="rhoLBGroup" hidden>
+          <label for="rhoLB">Density B (kg/m³)</label>
+          <input id="rhoLB" type="number" value="800" step="10" min="1" max="20000" />
+        </div>
+        <div class="control-group" id="probeGroup">
+          <label for="probeD">Probe depth <i>h</i> (m)</label>
+          <input id="probeD" type="range" min="0" max="50" step="0.1" value="10" aria-label="Probe depth in metres" />
+        </div>
+        <div class="control-group" id="objectGroup" hidden>
+          <label for="object" id="objectLabel">Object</label>
+          <select id="object"></select>
+        </div>
+        <div class="control-group small-group" id="sizeGroup" hidden>
+          <label for="size" id="sizeLabel">Side <i>L</i> (m)</label>
+          <input id="size" type="number" value="0.10" step="0.01" min="0.02" max="0.5" />
+        </div>
+        <div class="control-group small-group" id="rhoOGroup" hidden>
+          <label for="rhoO" id="rhoOLabel">Density (kg/m³)</label>
+          <input id="rhoO" type="number" value="600" step="10" min="1" max="25000" />
+        </div>
+        <div class="control-group" id="objectBGroup" hidden>
+          <label for="objectB">Object B</label>
+          <select id="objectB"></select>
+        </div>
+        <div class="control-group small-group" id="sizeBGroup" hidden>
+          <label for="sizeB">B side (m)</label>
+          <input id="sizeB" type="number" value="0.05" step="0.01" min="0.02" max="0.5" />
+        </div>
+        <div class="control-group small-group" id="rhoOBGroup" hidden>
+          <label for="rhoOB">B density (kg/m³)</label>
+          <input id="rhoOB" type="number" value="7800" step="10" min="1" max="25000" />
+        </div>
+        <div class="control-group" id="supportGroup" hidden>
+          <label for="support">Support</label>
+          <select id="support">
+            <option value="free">Free: floats, sinks or settles</option>
+            <option value="spring">Hanging from a spring balance</option>
+          </select>
+        </div>
+        <div class="control-group" id="lowerGroup" hidden>
+          <label for="lower">Lower the balance (m)</label>
+          <input id="lower" type="range" min="0" max="0.7" step="0.005" value="0" aria-label="How far the spring balance is lowered, in metres" />
+        </div>
+        <div class="control-group button-group" id="btnGroup">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls" id="showControls" role="group" aria-label="Display options">
+        <label class="check" id="cmpLabel"><input type="checkbox" id="cmpOn" /> Two tanks side by side</label>
+        <label class="check" id="atmLabel"><input type="checkbox" id="atmOn" /> Include atmospheric pressure (1.01 &times; 10⁵ Pa)</label>
+        <label class="check" id="parrLabel" hidden><input type="checkbox" id="parrOn" checked /> <span class="swatch-p">Pressure arrows</span> on the object's faces</label>
+        <label class="check" id="farrLabel" hidden><input type="checkbox" id="farrOn" checked /> Force arrows: <span class="swatch-w">weight</span>, <span class="swatch-u">upthrust</span>, <span class="swatch-t">tension</span></label>
+      </div>
+      <div class="formula" id="formula" aria-live="off"></div>
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div class="scene-wrap">
+          <canvas id="sceneCanvas" role="img" tabindex="0" aria-label="Tank of liquid"></canvas>
+          <div class="note" id="sceneNote"></div>
+        </div>
+        <div class="side">
+          <div class="graphs" id="graphs">
+            <div class="graph-box">
+              <div class="graph-title" id="graphTitle">Pressure&ndash;depth graph</div>
+              <canvas id="graph" class="graph-canvas" role="img" tabindex="0" aria-label="Graph"></canvas>
+            </div>
+          </div>
+          <div class="side-info" id="sideInfo" aria-live="off"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const G = 9.81, PATM = 1.013e5, DT = 0.002;
+    const $ = id => document.getElementById(id);
+    const sceneCanvas = $('sceneCanvas'), graphCanvas = $('graph');
+    const presetEl = $('preset'), liquidEl = $('liquid'), rhoLEl = $('rhoL'), liquidBEl = $('liquidB'), rhoLBEl = $('rhoLB');
+    const probeEl = $('probeD'), objectEl = $('object'), sizeEl = $('size'), rhoOEl = $('rhoO');
+    const objectBEl = $('objectB'), sizeBEl = $('sizeB'), rhoOBEl = $('rhoOB');
+    const supportEl = $('support'), lowerEl = $('lower');
+    const cmpEl = $('cmpOn'), atmEl = $('atmOn'), parrEl = $('parrOn'), farrEl = $('farrOn');
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn');
+    let mode = 'press', cmp = false;
+
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '−'); };
+    const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    const sup = n => String(n).split('').map(c => SUP[c]).join('');
+    // three significant figures; large values in scientific notation
+    const sig = x => {
+      if (!Number.isFinite(x)) return '–';
+      const a = Math.abs(x); if (a < 1e-12) return '0';
+      const e = Math.floor(Math.log10(a));
+      if (e >= 5) { const m = x / Math.pow(10, e); return fmt(m, 2) + ' × 10' + sup(e); }
+      const d = Math.max(0, 2 - e);
+      let s = fmt(x, Math.min(d, 8));
+      if (d === 0 && Math.abs(parseFloat(s.replace('−', '-'))) >= 1000) s = s.replace(/(\d)(\d{3})$/, '$1 $2');
+      return s;
+    };
+    const num = (el, def, min, max) => { const v = parseFloat(el.value); if (!Number.isFinite(v)) return def; return Math.min(max, Math.max(min, v)); };
+    const COL = { P: '#1d4ed8', W: '#6d28d9', U: '#0f766e', T: '#b91c1c', A: '#1d4ed8', B: '#c2410c' };
+
+    /* ---------------- liquids and objects ---------------- */
+    const LIQ_NAME = { '1000': 'water', '800': 'oil', '1030': 'salt water', '13600': 'mercury', custom: 'liquid' };
+    function liquidOf(sel, rhoEl) {
+      const v = sel.value, rho = v === 'custom' ? num(rhoEl, 1000, 1, 20000) : parseFloat(v);
+      return { rho, name: v === 'custom' ? 'liquid (' + sig(rho) + ' kg/m³)' : LIQ_NAME[v] };
+    }
+    // objects: cubes of side L, except the ship's hull (0.80 m long, 0.40 m wide, 0.40 m tall, hollow)
+    const OBJECTS = {
+      wood: { name: 'Wood block, 600 kg/m³', rho: 600, L: 0.10 },
+      ice: { name: 'Ice, 917 kg/m³', rho: 917, L: 0.10 },
+      alu: { name: 'Aluminium block, 2700 kg/m³', rho: 2700, L: 0.10 },
+      steel: { name: 'Solid steel block, 7800 kg/m³', rho: 7800, L: 0.05 },
+      ship: { name: "Steel ship's hull (hollow), average 250 kg/m³", rho: 250, ship: true, L: 0.20, W: 0.44, D: 0.25 },
+      custom: { name: 'Custom cube', rho: 600, L: 0.10 }
+    };
+    [objectEl, objectBEl].forEach(sel => Object.entries(OBJECTS).forEach(([id, o]) => { const op = document.createElement('option'); op.value = id; op.textContent = o.name; sel.appendChild(op); }));
+    function objectOf(sel, sizeEl, rhoEl) {
+      const id = sel.value, O = OBJECTS[id];
+      if (O.ship) return { id, rho: O.rho, L: O.L, W: O.W, D: O.D, ship: true, label: "steel ship's hull" };
+      const L = id === 'custom' ? num(sizeEl, 0.10, 0.02, 0.5) : O.L;
+      const rho = id === 'custom' ? num(rhoEl, 600, 1, 25000) : O.rho;
+      return { id, rho, L, W: L, D: L, ship: false, label: id === 'custom' ? 'cube' : O.name.split(',')[0].toLowerCase() };
+    }
+
+    /* ---------------- settings ---------------- */
+    let cfg = null;
+    function readInputs() {
+      const tanks = [{ liq: liquidOf(liquidEl, rhoLEl) }];
+      if (cmp) tanks.push({ liq: liquidOf(liquidBEl, rhoLBEl) });
+      cfg = { mode, cmp, atm: atmEl.checked, tanks, probe: num(probeEl, 10, 0, 50) };
+      if (mode === 'block') {
+        const objs = [objectOf(objectEl, sizeEl, rhoOEl)];
+        if (cmp) objs.push(objectOf(objectBEl, sizeBEl, rhoOBEl));
+        tanks.forEach((T, i) => T.obj = objs[i]);
+        cfg.spring = !cmp && supportEl.value === 'spring';
+        cfg.lower = num(lowerEl, 0, 0, 5);
+        const maxL = Math.max(...objs.map(o => o.L)), maxW = Math.max(...objs.map(o => o.W));
+        cfg.H = Math.max(0.5, 1.6 * maxL);
+        cfg.TW = Math.max(0.7, cmp ? 2.4 * maxW : 2.2 * maxW);
+      } else {
+        cfg.H = 50; cfg.TW = 30;
+      }
+    }
+
+    /* ---------------- block physics ---------------- */
+    // y = depth of the bottom of the object below the surface (m), v downward +
+    function immersed(T, y) {
+      const o = T.obj, H = cfg.H;
+      const bottom = Math.min(y, H);                   // the floor stops the object
+      const top = y - o.L;
+      const sub = Math.max(0, Math.min(bottom, H) - Math.max(top, 0));
+      return { sub: Math.min(sub, o.L), top, bottom };
+    }
+    function forces(T, y, v) {
+      const o = T.obj, rho = T.liq.rho, A = o.W * o.D, V = A * o.L, m = o.rho * V;
+      const im = immersed(T, y);
+      const Vd = A * im.sub, U = rho * G * Vd, W = m * G;
+      const onFloor = y >= cfg.H - 1e-9;
+      let N = 0;
+      if (cfg.spring) {
+        const Ten = Math.max(0, W - U);
+        return { W, U, Vd, V, m, sub: im.sub, top: im.top, Ten, N: 0, net: 0, onFloor: false };
+      }
+      let net = W - U;                                 // downward +
+      if (onFloor && net > 0) { N = net; net = 0; }
+      const drag = -0.8 * m * v * Math.abs(v) / Math.max(o.L, 0.05) - 2.0 * m * v;   // liquid drag, for settling only
+      return { W, U, Vd, V, m, sub: im.sub, top: im.top, Ten: 0, N, net: net + (onFloor && N > 0 ? 0 : drag), onFloor };
+    }
+    let states = [];
+    function initStates() {
+      states = cfg.tanks.map(T => {
+        if (mode !== 'block') return null;
+        if (cfg.spring) return { y: springY(), v: 0 };
+        return { y: 0, v: 0 };                           // released with its bottom at the surface
+      });
+    }
+    // spring balance: the object starts hanging with its bottom 0.05 m above the surface; lowering moves it down
+    function springY() { return -0.05 + cfg.lower; }
+    function stepStates(dt) {
+      let moving = false;
+      cfg.tanks.forEach((T, i) => {
+        const s = states[i]; if (!s || cfg.spring) return;
+        // semi-implicit Euler
+        const f = forces(T, s.y, s.v);
+        s.v += f.net / f.m * dt;
+        s.y += s.v * dt;
+        if (s.y >= cfg.H) { s.y = cfg.H; if (s.v > 0) s.v = 0; }
+        if (s.y < -2) s.y = -2;
+        const f2 = forces(T, s.y, s.v);
+        if (!(f2.onFloor && f2.N > 0) && (Math.abs(s.v) > 1e-4 || Math.abs(f2.net) > 1e-4 * f2.m * G)) moving = true;
+      });
+      return moving;
+    }
+    let sim = { running: false, last: null, t: 0, settled: false };
+    function animationLoop(ts) {
+      if (!sim.running) return;
+      if (sim.last == null) sim.last = ts;
+      const dt = Math.max(0, Math.min((ts - sim.last) / 1000, 0.05));
+      sim.last = ts;
+      let left = dt, moving = true;
+      while (left > 1e-9) { const h = Math.min(DT, left); moving = stepStates(h); left -= h; }
+      sim.t += dt;
+      if (!moving || sim.t > 60) { sim.running = false; sim.settled = true; pauseBtn.textContent = 'Pause'; }
+      updateAll();
+      if (sim.running) requestAnimationFrame(animationLoop);
+    }
+    function startSimulation() {
+      if (mode !== 'block' || cfg.spring || sim.running || sim.settled) return;
+      sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause';
+      requestAnimationFrame(animationLoop);
+    }
+    function resetSimulation() {
+      sim.running = false; sim.last = null; sim.t = 0; sim.settled = false; pauseBtn.textContent = 'Pause';
+      readInputs(); initStates(); syncControls(); updateAll();
+    }
+
+    /* ---------------- canvas sizing ---------------- */
+    function resizeCanvasToDisplaySize(canvas) {
+      const rect = canvas.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * ratio), h = Math.round(rect.height * ratio);
+      if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
+    }
+    function resizeAllCanvases() { [sceneCanvas, graphCanvas].forEach(resizeCanvasToDisplaySize); redrawAll(); }
+    function niceTicks(min, max) {
+      const range = Math.abs(max - min) || 1, mag = Math.pow(10, Math.floor(Math.log10(range))), n = range / mag;
+      const step = (n <= 1.5 ? 0.2 : n <= 3 ? 0.5 : n <= 7 ? 1 : 2) * mag;
+      const lo = Math.floor(min / step + 1e-9) * step, hi = Math.ceil(max / step - 1e-9) * step, ticks = [];
+      for (let v = lo; v <= hi + step * 0.01; v += step) ticks.push(Math.round(v * 1e9) / 1e9);
+      return { step, min: lo, max: hi, ticks };
+    }
+    const tickText = (v, step) => { const s = fmt(v, step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3); return Math.abs(v) >= 10000 ? s.replace(/(\d)(\d{3})$/, '$1 $2') : s; };
+    function arrow(ctx, x0, y0, x1, y1, color, lw, head) {
+      const len = Math.hypot(x1 - x0, y1 - y0); if (len < 1.5) return;
+      const a = Math.atan2(y1 - y0, x1 - x0), hd = Math.min(head, len * 0.6);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(a) * hd * 0.7, y1 - Math.sin(a) * hd * 0.7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - hd * Math.cos(a - 0.42), y1 - hd * Math.sin(a - 0.42)); ctx.lineTo(x1 - hd * Math.cos(a + 0.42), y1 - hd * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+    }
+    const LIQ_FILL = rho => rho > 5000 ? '#cbd5e1' : rho < 900 ? '#fde68a' : rho > 1010 ? '#a5d8f3' : '#bfdbfe';
+
+    /* ---------------- the scene ---------------- */
+    let view = null;     // mapping for dragging
+    function tankGeom(w, h, k) {
+      const n = cfg.tanks.length, top = mode === 'block' ? (cfg.spring ? 96 : 40) * k : 34 * k, bot = h - 44 * k;
+      const leftPad = (mode === 'press' ? 52 : 46) * k;
+      const slot = (w - leftPad - 10 * k) / n;
+      const above = mode === 'block' ? Math.max(...cfg.tanks.map(T => T.obj.L)) + 0.03 : 0;   // space above the surface for the object
+      const head = mode === 'block' && cfg.spring ? 84 * k : 0;              // room for the spring balance
+      let sc = (bot - top - head) / (cfg.H * 1.04 + above);
+      if (mode === 'block') {
+        const maxW = Math.max(...cfg.tanks.map(T => T.obj.W));
+        sc = Math.min(sc, (slot - 150 * k) / (maxW * 1.25));          // room beside the object for the force arrows
+      }
+      const tankWm = mode === 'press' ? 0 : Math.max(...cfg.tanks.map(T => T.obj.W)) * 1.25;
+      return { n, top, bot, leftPad, slot, sc, above, tankWm, head };
+    }
+    function drawTank(ctx, T, i, Gm, k, fs) {
+      const { top, bot, leftPad, slot } = Gm;
+      const cx = leftPad + slot * (i + 0.5);
+      const sc = Gm.sc;
+      const tankW = mode === 'press' ? slot * 0.80 : slot - 150 * k;
+      const x0 = cx - tankW / 2, x1 = cx + tankW / 2;
+      const yS = top + Gm.head + Gm.above * sc;                            // surface
+      const yF = yS + cfg.H * sc;                                // floor
+      // liquid and walls
+      ctx.fillStyle = LIQ_FILL(T.liq.rho); ctx.fillRect(x0, yS, tankW, yF - yS);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3 * k;
+      ctx.beginPath(); ctx.moveTo(x0, top - 8 * k); ctx.lineTo(x0, yF); ctx.lineTo(x1, yF); ctx.lineTo(x1, top - 8 * k); ctx.stroke();
+      ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 1.5 * k;
+      ctx.beginPath(); ctx.moveTo(x0, yS); ctx.lineTo(x1, yS); ctx.stroke();
+      // depth ruler on the left wall of each tank
+      const ticks = niceTicks(0, cfg.H).ticks.filter(d => d <= cfg.H + 1e-9);
+      ctx.font = 10.5 * k + 'px Arial'; ctx.fillStyle = '#334155';
+      ticks.forEach(d => {
+        const y = yS + d * sc;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1 * k; ctx.beginPath(); ctx.moveTo(x0 - 6 * k, y); ctx.lineTo(x0, y); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.fillText(tickText(d, niceTicks(0, cfg.H).step), x0 - 8 * k, y + 3.5 * k);
+      });
+      ctx.save(); ctx.translate(x0 - 36 * k, (yS + yF) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.font = 11 * k + 'px Arial';
+      ctx.fillText('depth (m)', 0, 0); ctx.restore();
+      // labels
+      ctx.textAlign = mode === 'block' ? 'left' : 'center'; ctx.font = 'bold ' + fs + 'px Arial'; ctx.fillStyle = '#0f172a';
+      const nm = (cfg.cmp ? (i ? 'B: ' : 'A: ') : '') + T.liq.name + ', ' + sig(T.liq.rho) + ' kg/m³';
+      if (!(mode === 'block' && cfg.cmp)) ctx.fillText(nm, mode === 'block' ? x0 : cx, yF + 38 * k);
+      return { cx, x0, x1, yS, yF, sc, tankW, nm };
+    }
+    function drawProbe(ctx, T, R, k, fs) {
+      const h = Math.min(cfg.probe, cfg.H), y = R.yS + h * R.sc, x = R.cx + R.tankW * 0.12;
+      const rho = T.liq.rho, pg = rho * G * h, p = pg + (cfg.atm ? PATM : 0);
+      // horizontal dashed line at the probe depth
+      ctx.strokeStyle = 'rgba(30,41,59,0.45)'; ctx.lineWidth = 1 * k; ctx.setLineDash([5 * k, 4 * k]);
+      ctx.beginPath(); ctx.moveTo(R.x0, y); ctx.lineTo(R.x1, y); ctx.stroke(); ctx.setLineDash([]);
+      // arrows on all sides of the probe, length proportional to the pressure shown
+      const pMax = Math.max(...cfg.tanks.map(t => t.liq.rho)) * G * cfg.H + (cfg.atm ? PATM : 0);
+      const Lmax = Math.min(R.tankW * 0.30, 110 * k), len = pMax > 0 ? Lmax * p / pMax : 0;
+      const r = 7 * k;
+      ctx.fillStyle = COL.P;
+      if (len > 2) {
+        arrow(ctx, x, y - r - len, x, y - r, COL.P, 2.5 * k, 8 * k);          // pushed down
+        arrow(ctx, x, y + r + len, x, y + r, COL.P, 2.5 * k, 8 * k);          // pushed up
+        arrow(ctx, x - r - len, y, x - r, y, COL.P, 2.5 * k, 8 * k);          // pushed right
+        arrow(ctx, x + r + len, y, x + r, y, COL.P, 2.5 * k, 8 * k);          // pushed left
+      }
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#f97316'; ctx.fill();
+      ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.5 * k; ctx.stroke();
+      // handle to show it can be dragged
+      ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x, R.yS - 14 * k); ctx.stroke();
+      ctx.fillStyle = '#7c2d12'; ctx.fillRect(x - 9 * k, R.yS - 20 * k, 18 * k, 6 * k);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold ' + fs + 'px Arial'; ctx.textAlign = 'left';
+      ctx.textAlign = 'left';
+      ctx.fillText('h = ' + sig(h) + ' m', R.x0 + 8 * k, y - 6 * k);
+      ctx.fillText('p = ' + sig(p) + ' Pa', R.x0 + 8 * k, y + fs + 2 * k);
+      T._probe = { x, y, r: 16 * k };
+    }
+    // pressure on each face of the object, drawn as arrows pushing on the faces
+    function drawPressureArrows(ctx, T, R, s, k, refP) {
+      const o = T.obj, rho = T.liq.rho, sc = R.sc;
+      const yb = R.yS + s.y * sc, yt = yb - o.L * sc;             // bottom and top of the object on screen
+      const hw = o.W * sc / 2, xl = R.ox - hw, xr = R.ox + hw;
+      const P = d => Math.max(0, rho * G * d) + (cfg.atm ? PATM : 0);
+      const Lmax = 34 * k, lp = p => refP > 0 ? Lmax * p / refP : 0;
+      const topDepth = s.y - o.L, botDepth = Math.min(s.y, cfg.H);
+      ctx.lineWidth = 2 * k;
+      // top face: only under liquid
+      if (topDepth > 0) {
+        const len = lp(P(topDepth));
+        [-0.5, 0, 0.5].forEach(f => { const x = R.ox + f * hw * 1.3; arrow(ctx, x, yt - len, x, yt, COL.P, 2 * k, 7 * k); });
+      }
+      // bottom face: pushed up, if liquid is under it (not resting flat with no liquid below: still the liquid pressure acts through the film)
+      if (botDepth > 0 && s.y <= cfg.H + 1e-9) {
+        const len = lp(P(botDepth));
+        // on the floor the arrows are drawn inside the object, pointing up from the bottom face
+        const inside = cfg.H - s.y < 0.05;      // near the floor there is no room below
+        [-0.5, 0, 0.5].forEach(f => { const x = R.ox + f * hw * 1.3; if (inside) arrow(ctx, x, yb, x, yb - Math.min(len, o.L * sc * 0.9), COL.P, 2 * k, 7 * k); else arrow(ctx, x, yb + len, x, yb, COL.P, 2 * k, 7 * k); });
+      }
+      // sides: horizontal arrows at a few depths, only where the face is under liquid
+      const n = 4;
+      for (let j = 0; j < n; j++) {
+        const frac = (j + 0.5) / n, d = topDepth + frac * o.L;
+        if (d <= 0 || d > cfg.H) continue;
+        const yy = yt + frac * o.L * sc, len = lp(P(d));
+        arrow(ctx, xl - len, yy, xl, yy, COL.P, 2 * k, 7 * k);
+        arrow(ctx, xr + len, yy, xr, yy, COL.P, 2 * k, 7 * k);
+      }
+    }
+    function drawSpring(ctx, T, R, s, k, fs, F) {
+      const o = T.obj, sc = R.sc, yt = R.yS + (s.y - o.L) * sc;
+      const boxH = 44 * k, bw = 34 * k, gap = 86 * k;
+      const topY = Math.max(6 * k, Math.min(yt - gap - boxH, R.yS - boxH - 30 * k));
+      // support bar, balance body, spring, string
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(R.ox - 60 * k, topY); ctx.lineTo(R.ox + 60 * k, topY); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5 * k;
+      ctx.fillRect(R.ox - bw / 2, topY, bw, boxH); ctx.strokeRect(R.ox - bw / 2, topY, bw, boxH);
+      // scale marks and pointer: reading as a fraction of the largest weight shown
+      const full = Math.max(F.W, 1e-9) * 1.1, rd = Math.min(1, F.Ten / full);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1 * k;
+      for (let j = 0; j <= 4; j++) { const yy = topY + 6 * k + j * (boxH - 12 * k) / 4; ctx.beginPath(); ctx.moveTo(R.ox - bw / 2 + 3 * k, yy); ctx.lineTo(R.ox - bw / 2 + 9 * k, yy); ctx.stroke(); }
+      const py = topY + 6 * k + rd * (boxH - 12 * k);
+      ctx.strokeStyle = COL.T; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.moveTo(R.ox - bw / 2 + 2 * k, py); ctx.lineTo(R.ox + bw / 2 - 2 * k, py); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold ' + fs + 'px Arial'; ctx.textAlign = 'left';
+      ctx.fillText(sig(F.Ten) + ' N', R.ox + bw / 2 + 6 * k, topY + boxH / 2 + 4 * k);
+      // spring (zigzag) from the balance to a hook, then a string to the object
+      const sTop = topY + boxH, sBot = Math.min(sTop + 22 * k, yt - 4 * k);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.moveTo(R.ox, sTop);
+      for (let j = 0; j < 6; j++) ctx.lineTo(R.ox + (j % 2 ? -5 : 5) * k, sTop + (j + 0.5) * (sBot - sTop) / 6);
+      ctx.lineTo(R.ox, sBot); ctx.lineTo(R.ox, yt); ctx.stroke();
+    }
+    function drawObject(ctx, T, R, s, k) {
+      const o = T.obj, sc = R.sc, yb = R.yS + s.y * sc, yt = yb - o.L * sc, hw = o.W * sc / 2;
+      ctx.save();
+      if (o.ship) {
+        // hull outline: rectangular body with a sloping bow and stern, average density marked
+        ctx.beginPath(); ctx.moveTo(R.ox - hw, yt); ctx.lineTo(R.ox + hw, yt); ctx.lineTo(R.ox + hw * 0.86, yb); ctx.lineTo(R.ox - hw * 0.86, yb); ctx.closePath();
+        ctx.fillStyle = '#94a3b8'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2 * k; ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(R.ox - hw * 0.3, yt - 0.18 * o.L * sc, hw * 0.6, 0.18 * o.L * sc); ctx.strokeRect(R.ox - hw * 0.3, yt - 0.18 * o.L * sc, hw * 0.6, 0.18 * o.L * sc);
+      } else {
+        ctx.fillStyle = o.id === 'wood' ? '#d6a15c' : o.id === 'ice' ? '#e0f2fe' : o.id === 'alu' ? '#cbd5e1' : o.id === 'steel' ? '#64748b' : '#fcd34d';
+        ctx.fillRect(R.ox - hw, yt, 2 * hw, o.L * sc);
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2 * k; ctx.strokeRect(R.ox - hw, yt, 2 * hw, o.L * sc);
+      }
+      ctx.restore();
+      ctx.fillStyle = o.id === 'steel' || o.ship ? '#0f172a' : '#0f172a'; ctx.font = 'bold ' + 11 * k + 'px Arial'; ctx.textAlign = 'center';
+      if (o.L * sc > 26 * k && ctx.measureText(sig(o.rho) + ' kg/m³').width < o.W * sc * 0.9) ctx.fillText(sig(o.rho) + ' kg/m³', R.ox, (yt + yb) / 2 + 4 * k);
+    }
+    function drawForceArrows(ctx, T, R, s, F, k, fs, refF) {
+      const o = T.obj, sc = R.sc, yb = R.yS + s.y * sc, yc = yb - o.L * sc / 2, hw = o.W * sc / 2;
+      const Lmax = 56 * k, lf = f => refF > 0 ? Lmax * f / refF : 0;
+      // arrows beside the object, kept clear of the depth ruler on the left
+      const xW = Math.max(R.ox - hw - 30 * k, R.x0 - 8 * k), xU = Math.min(R.ox + hw + 30 * k, R.x1 + 8 * k);
+      ctx.font = 'bold ' + 11 * k + 'px Arial';
+      const dW = lf(F.W), dU = lf(F.U);
+      arrow(ctx, xW, yc, xW, yc + dW, COL.W, 3 * k, 9 * k);
+      ctx.fillStyle = COL.W; ctx.textAlign = 'right'; ctx.fillText('W', xW - 6 * k, yc + dW / 2 + 4 * k);
+      if (F.U > 1e-12) { arrow(ctx, xU, yc, xU, yc - dU, COL.U, 3 * k, 9 * k); }
+      ctx.fillStyle = COL.U; ctx.textAlign = 'left'; ctx.fillText('U', xU + 6 * k, yc - dU / 2 + 4 * k);
+      if (cfg.spring && F.Ten > 1e-12) {
+        const yt = yb - o.L * sc, dT = lf(F.Ten), xT = R.ox - 14 * k;
+        arrow(ctx, xT, yt, xT, yt - dT, COL.T, 3 * k, 9 * k);
+        ctx.fillStyle = COL.T; ctx.textAlign = 'left'; ctx.fillText('T', xT + 5 * k, yt - dT / 2 + 4 * k);
+      }
+      if (F.N > 1e-9) {
+        const dN = lf(F.N), xN = R.ox;
+        arrow(ctx, xN, yb, xN, yb - dN, '#334155', 3 * k, 9 * k);
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'left'; ctx.fillText('N = ' + sig(F.N) + ' N', xN + 5 * k, yb - dN / 2);
+      }
+    }
+    function outcome(T, s, F) {
+      const o = T.obj;
+      if (cfg.spring) {
+        const top = s.y - o.L;
+        if (s.y <= 0) return 'in air';
+        if (F.Ten <= 1e-12) return top < -1e-9 ? 'floating: the balance is slack' : 'fully submerged, balance slack (held down or rising)';
+        return top < -1e-9 ? 'partly submerged' : 'fully submerged';
+      }
+      if (F.onFloor && F.N > 0) return 'sunk: resting on the bottom';
+      if (Math.abs(s.v) > 1e-3) return s.v > 0 ? 'moving down' : 'moving up';
+      if (sim.running) return 'moving';
+      if (sim.t === 0) return 'released at the surface';
+      return 'floating';
+    }
+    function drawScene() {
+      const c = sceneCanvas, ctx = c.getContext('2d'), w = c.width, h = c.height;
+      if (!w || !h) return;
+      const k = w / (c.getBoundingClientRect().width || 1), fs = 12.5 * k;
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+      const Gm = tankGeom(w, h, k);
+      view = { tanks: [], k };
+      const refP = mode === 'block' ? Math.max(...cfg.tanks.map((T, i) => T.liq.rho * G * Math.max(Math.min(states[i].y, cfg.H), T.obj.L))) + (cfg.atm ? PATM : 0) : 1;
+      const refF = mode === 'block' ? Math.max(...cfg.tanks.map((T, i) => { const F = forces(T, states[i].y, states[i].v); return Math.max(F.W, F.U); })) : 1;
+      cfg.tanks.forEach((T, i) => {
+        const R = drawTank(ctx, T, i, Gm, k, fs);
+        view.tanks.push(R);
+        if (mode === 'press') { drawProbe(ctx, T, R, k, fs); return; }
+        const s = states[i], F = forces(T, s.y, s.v);
+        // horizontal position: the object sits in the middle; pressure arrows on its faces
+        const ox = cfg.spring ? R.cx : R.cx;
+        R.ox = ox;
+        if (cfg.spring) drawSpring(ctx, T, Object.assign(R, { yS: R.yS }), s, k, fs, F);
+        if (parrEl.checked) drawPressureArrows(ctx, T, R, s, k, refP);
+        drawObject(ctx, T, R, s, k);
+        if (farrEl.checked) drawForceArrows(ctx, T, R, s, F, k, fs, refF);
+        // waterline marks on the object: fraction submerged
+        ctx.fillStyle = '#0f172a'; ctx.font = 11.5 * k + 'px Arial'; ctx.textAlign = 'right';
+        const lab = (cfg.cmp ? (i ? 'B: ' : 'A: ') : '') + T.obj.label;
+        if (cfg.cmp) { ctx.textAlign = 'center'; ctx.fillText(R.nm + ' · ' + T.obj.label, R.cx, R.yF + 38 * k); } else ctx.fillText(lab, R.x1, R.yF + 38 * k); 
+        ctx.fillStyle = '#334155'; ctx.font = 'bold ' + 11.5 * k + 'px Arial'; ctx.textAlign = 'left';
+        ctx.fillText(outcome(T, s, F), R.x0 + 6 * k, 14 * k);
+      });
+    }
+
+    /* ---------------- graphs ---------------- */
+    function drawGraph() {
+      const c = graphCanvas, ctx = c.getContext('2d'), w = c.width, h = c.height;
+      if (!w || !h) return;
+      const k = w / (c.getBoundingClientRect().width || 1), fs = 11.5 * k;
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'white'; ctx.fillRect(0, 0, w, h);
+      if (mode === 'press') drawPressureGraph(ctx, w, h, k, fs); else drawUpthrustGraph(ctx, w, h, k, fs);
+    }
+    function axes(ctx, w, h, k, fs, m, XR, YR, xName, yName, yDown, kPa) {
+      const pw = w - m.l - m.r, ph = h - m.t - m.b;
+      const tx = v => m.l + (v - XR.min) / (XR.max - XR.min) * pw;
+      const ty = v => yDown ? m.t + (v - YR.min) / (YR.max - YR.min) * ph : m.t + (YR.max - v) / (YR.max - YR.min) * ph;
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      YR.ticks.forEach(v => { ctx.beginPath(); ctx.moveTo(m.l, ty(v)); ctx.lineTo(w - m.r, ty(v)); ctx.stroke(); });
+      XR.ticks.forEach(v => { ctx.beginPath(); ctx.moveTo(tx(v), m.t); ctx.lineTo(tx(v), m.t + ph); ctx.stroke(); });
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5 * k; ctx.strokeRect(m.l, m.t, pw, ph);
+      ctx.fillStyle = '#334155'; ctx.font = fs + 'px Arial'; ctx.textAlign = 'right';
+      YR.ticks.forEach(v => ctx.fillText(tickText(v, YR.step), m.l - 5 * k, ty(v) + 4 * k));
+      ctx.textAlign = 'center';
+      XR.ticks.forEach(v => ctx.fillText(kPa ? tickText(v / 1000, XR.step / 1000) : tickText(v, XR.step), tx(v), h - m.b + 15 * k));
+      ctx.fillText(xName, m.l + pw / 2, h - 4 * k);
+      ctx.save(); ctx.translate(13 * k, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yName, 0, 0); ctx.restore();
+      return { tx, ty, pw, ph };
+    }
+    // pressure against depth: depth plotted downwards, as in the tank
+    function drawPressureGraph(ctx, w, h, k, fs) {
+      const m = { l: 62 * k, r: 30 * k, t: 12 * k, b: 36 * k };
+      const pMax = Math.max(...cfg.tanks.map(T => T.liq.rho)) * G * cfg.H + (cfg.atm ? PATM : 0);
+      const XR = niceTicks(0, pMax * 1.02); XR.min = 0;
+      const YR = { min: 0, max: cfg.H, step: 10, ticks: [0, 10, 20, 30, 40, 50] };
+      const A = axes(ctx, w, h, k, fs, m, XR, YR, (cfg.atm ? 'total pressure p (kPa)' : 'gauge pressure p = ρgh (kPa)'), 'depth h (m)', true, true);
+      cfg.tanks.forEach((T, i) => {
+        const col = cfg.cmp ? (i ? COL.B : COL.A) : COL.P;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5 * k; ctx.beginPath();
+        ctx.moveTo(A.tx(cfg.atm ? PATM : 0), A.ty(0)); ctx.lineTo(A.tx((cfg.atm ? PATM : 0) + T.liq.rho * G * cfg.H), A.ty(cfg.H)); ctx.stroke();
+        const hp = Math.min(cfg.probe, cfg.H), pp = (cfg.atm ? PATM : 0) + T.liq.rho * G * hp;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A.tx(pp), A.ty(hp), 5 * k, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold ' + fs + 'px Arial'; ctx.textAlign = 'right';
+        ctx.fillText((cfg.cmp ? (i ? 'B: ' : 'A: ') : '') + T.liq.name, A.tx((cfg.atm ? PATM : 0) + T.liq.rho * G * cfg.H * 0.92) - 8 * k, A.ty(cfg.H * 0.92) + (i ? 16 : 0) * k);
+      });
+      ctx.strokeStyle = 'rgba(51,65,85,0.45)'; ctx.setLineDash([5 * k, 4 * k]); ctx.lineWidth = 1 * k;
+      ctx.beginPath(); ctx.moveTo(m.l, A.ty(Math.min(cfg.probe, cfg.H))); ctx.lineTo(w - m.r, A.ty(Math.min(cfg.probe, cfg.H))); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // upthrust against the depth of the bottom of the object
+    function upthrustAt(T, y) {
+      const save = cfg.spring; cfg.spring = false;
+      const F = forces(T, y, 0); cfg.spring = save;
+      return F;
+    }
+    // two objects with very different forces: one panel each, stacked, each with its own force scale
+    function splitScales() {
+      if (!cfg.cmp) return false;
+      const fm = T => Math.max(T.obj.rho, T.liq.rho) * G * T.obj.W * T.obj.D * T.obj.L;
+      const a = fm(cfg.tanks[0]), b = fm(cfg.tanks[1]);
+      return Math.max(a, b) / Math.max(Math.min(a, b), 1e-12) > 4;
+    }
+    function drawUpthrustGraph(ctx, w, h, k, fs) {
+      if (splitScales()) {
+        ctx.save(); drawUpthrustPanel(ctx, w, h / 2, k, fs, [0], 0); ctx.restore();
+        ctx.save(); ctx.translate(0, h / 2); drawUpthrustPanel(ctx, w, h / 2, k, fs, [1], h / 2); ctx.restore();
+        return;
+      }
+      drawUpthrustPanel(ctx, w, h, k, fs, cfg.tanks.map((T, i) => i), 0);
+    }
+    function drawUpthrustPanel(ctx, w, h, k, fs, idx, yOff) {
+      const m = { l: 62 * k, r: 16 * k, t: 12 * k, b: 36 * k };
+      const yMax = cfg.H + 0.05;
+      let fMax = 0;
+      idx.forEach(i => { const T = cfg.tanks[i]; fMax = Math.max(fMax, T.obj.rho * G * T.obj.W * T.obj.D * T.obj.L, T.liq.rho * G * T.obj.W * T.obj.D * T.obj.L); });
+      const XR = niceTicks(-0.05, yMax); XR.min = -0.05; if (XR.max < yMax) XR.max = yMax;
+      XR.ticks = XR.ticks.filter(v => v >= -0.05 - 1e-9 && v <= XR.max + 1e-9);
+      const YR = niceTicks(0, fMax * 1.08); YR.min = 0;
+      const A = axes(ctx, w, h, k, fs, m, XR, YR, 'depth of the bottom of the object (m)', 'force (N)', false);
+      idx.forEach(i => { const T = cfg.tanks[i];
+        const col = cfg.cmp ? (i ? COL.B : COL.A) : COL.U, o = T.obj;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5 * k; ctx.beginPath();
+        for (let j = 0; j <= 200; j++) { const y = -0.05 + (cfg.H + 0.05) * j / 200; const U = upthrustAt(T, y).U; const X = A.tx(y), Y = A.ty(U); j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+        ctx.stroke();
+        // weight line
+        const Wt = o.rho * G * o.W * o.D * o.L;
+        ctx.strokeStyle = cfg.cmp ? col : COL.W; ctx.setLineDash([6 * k, 4 * k]); ctx.lineWidth = 2 * k;
+        ctx.beginPath(); ctx.moveTo(A.tx(-0.05), A.ty(Wt)); ctx.lineTo(A.tx(XR.max), A.ty(Wt)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = cfg.cmp ? col : COL.W; ctx.font = 'bold ' + fs + 'px Arial'; ctx.textAlign = 'left';
+        ctx.fillText((cfg.cmp ? (i ? 'B ' : 'A ') : '') + 'weight ' + sig(Wt) + ' N', A.tx(-0.05) + 6 * k, A.ty(Wt) - 5 * k - (i ? 0 : 0) + (cfg.cmp && i ? 14 * k : 0));
+        const s = states[i], F = forces(T, s.y, s.v);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A.tx(s.y), A.ty(F.U), 5 * k, 0, Math.PI * 2); ctx.fill();
+      });
+      // floor marker
+      ctx.strokeStyle = '#64748b'; ctx.setLineDash([3 * k, 3 * k]); ctx.beginPath(); ctx.moveTo(A.tx(cfg.H), m.t); ctx.lineTo(A.tx(cfg.H), m.t + A.ph); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#475569'; ctx.font = fs + 'px Arial'; ctx.textAlign = 'right'; ctx.fillText('bottom of tank', A.tx(cfg.H) - 4 * k, m.t + 13 * k);
+      // legend
+      ctx.font = fs + 'px Arial'; ctx.textAlign = 'left';
+      ctx.fillStyle = idx.length > 1 && cfg.cmp ? '#334155' : (cfg.cmp ? (idx[0] ? COL.B : COL.A) : COL.U); ctx.fillText('solid: upthrust' + (cfg.cmp ? (idx.length > 1 ? ' (A blue, B orange)' : ' of ' + (idx[0] ? 'B' : 'A')) : '') + (cfg.cmp && idx.length === 1 ? ', dashed: its weight' : ''), m.l + 8 * k, m.t + A.ph - 8 * k);
+    }
+
+    /* ---------------- formula, readouts, notes ---------------- */
+    function updateFormula() {
+      const parts = [];
+      if (mode === 'press') {
+        parts.push('Pressure due to a liquid: <i>p</i> = <i>&rho;gh</i> (gauge pressure)' + (cfg.atm ? '; total pressure = <i>p</i><sub>atm</sub> + <i>&rho;gh</i>, with <i>p</i><sub>atm</sub> = 1.01 &times; 10⁵ Pa' : ''));
+        parts.push('At one depth the pressure is the same in every direction.');
+      } else {
+        parts.push('Upthrust = weight of liquid displaced = <i>&rho;gV</i>, where <i>V</i> is the immersed volume');
+        parts.push('From the pressure difference: upthrust = (<i>p</i><sub>bottom</sub> &minus; <i>p</i><sub>top</sub>)<i>A</i>');
+        parts.push('Floating: fraction submerged = <i>&rho;</i><sub>object</sub> / <i>&rho;</i><sub>liquid</sub>');
+        if (cfg.spring) parts.push('Spring balance reading (apparent weight) = weight &minus; upthrust');
+      }
+      parts.push('<i>g</i> = 9.81 m/s²');
+      $('formula').innerHTML = parts.map(p => '<span>' + p + '</span>').join('');
+    }
+    // forces: a residual below 0.001 N is shown as zero
+    const sigF = x => Math.abs(x) < 0.01 ? '0' : sig(x);
+    function card(t, v) { return '<div class="readout-card"><div class="title">' + t + '</div><div class="value">' + v + '</div></div>'; }
+    const tag = i => cfg.cmp ? (i ? 'B: ' : 'A: ') : '';
+    function updateReadout() {
+      const box = $('readout'); let h = '';
+      box.classList.toggle('press', mode === 'press');
+      if (mode === 'press') {
+        const hp = Math.min(cfg.probe, cfg.H);
+        box.style.gridTemplateColumns = 'repeat(' + (cfg.cmp ? 6 : cfg.atm ? 5 : 4) + ', minmax(0, 1fr))';
+        h += card('Probe depth <i>h</i>', sig(hp) + ' m');
+        cfg.tanks.forEach((T, i) => {
+          const pg = T.liq.rho * G * hp;
+          h += card(tag(i) + 'Density <i>&rho;</i>', sig(T.liq.rho) + ' kg/m³');
+          h += card(tag(i) + 'Gauge pressure <i>&rho;gh</i>', sig(pg) + ' Pa');
+          if (cfg.atm) h += card(tag(i) + 'Total pressure', sig(PATM + pg) + ' Pa');
+        });
+      } else if (cfg.cmp) {
+        box.style.gridTemplateColumns = '';
+        const heads = ['Object and liquid', '<i>&rho;</i><sub>object</sub> (kg/m³)', 'Weight <i>mg</i> (N)', 'Upthrust <i>&rho;gV</i> (N)', 'Apparent weight (N)', 'Fraction submerged', 'Liquid displaced <i>V</i> (m³)', '<i>p</i><sub>bottom</sub> &minus; <i>p</i><sub>top</sub> (Pa)', '(<i>p</i><sub>bottom</sub> &minus; <i>p</i><sub>top</sub>)<i>A</i> (N)'];
+        h = '<table class="ro"><thead><tr>' + heads.map(x => '<th scope="col">' + x + '</th>').join('') + '</tr></thead><tbody>';
+        cfg.tanks.forEach((T, i) => {
+          const o = T.obj, s = states[i], F = forces(T, s.y, s.v), A = o.W * o.D;
+          const top = s.y - o.L, bot = Math.min(s.y, cfg.H);
+          const dp = Math.max(0, bot) * T.liq.rho * G - Math.max(0, top) * T.liq.rho * G;
+          const cells = [(i ? 'B' : 'A') + ': ' + o.label + ' in ' + T.liq.name, sig(o.rho), sig(F.W), sig(F.U), sigF(F.W - F.U), fmt(Math.min(1, F.sub / o.L) * 100, 0) + ' %', sig(F.Vd), sig(dp), sig(dp * A)];
+          h += '<tr>' + cells.map((c, j) => j === 0 ? '<td class="nm" style="color:' + (i ? COL.B : COL.A) + '">' + c + '</td>' : '<td>' + c + '</td>').join('') + '</tr>';
+        });
+        h += '</tbody></table>';
+        box.innerHTML = h; return;
+      } else {
+        box.style.gridTemplateColumns = 'repeat(' + (cfg.spring ? 8 : 7) + ', minmax(0, 1fr))';
+        cfg.tanks.forEach((T, i) => {
+          const o = T.obj, s = states[i], F = forces(T, s.y, s.v), A = o.W * o.D;
+          const top = s.y - o.L, bot = Math.min(s.y, cfg.H);
+          const pTop = Math.max(0, top) * T.liq.rho * G, pBot = Math.max(0, bot) * T.liq.rho * G;
+          const frac = Math.min(1, F.sub / o.L);
+          if (false) h += '<div class="readout-card" style="grid-column:1/-1;text-align:left;background:#fff;padding:0 4px"><b style="color:' + (i ? COL.B : COL.A) + '">' + (i ? 'B' : 'A') + ': ' + o.label + ' (' + sig(o.rho) + ' kg/m³) in ' + T.liq.name + '</b></div>';
+          h += card('Weight <i>mg</i>', sig(F.W) + ' N');
+          h += card('Upthrust <i>&rho;gV</i>', sig(F.U) + ' N');
+          h += card(cfg.spring ? 'Apparent weight (reading)' : 'Apparent weight', sigF(F.W - F.U) + ' N');
+          h += card('Fraction submerged', fmt(frac * 100, 0) + ' %');
+          h += card('Liquid displaced <i>V</i>', sig(F.Vd) + ' m³');
+          h += card('<i>p</i><sub>bottom</sub> &minus; <i>p</i><sub>top</sub> (gauge)', sig(pBot - pTop) + ' Pa');
+          h += card('(<i>p</i><sub>bottom</sub> &minus; <i>p</i><sub>top</sub>)<i>A</i>', sig((pBot - pTop) * A) + ' N');
+          if (cfg.spring) h += card('Depth of the top', top < 0 ? 'above surface' : sig(top) + ' m');
+        });
+      }
+      box.innerHTML = h;
+    }
+    function updateInfo() {
+      const el = $('sideInfo'); let lines = [];
+      if (mode === 'press') {
+        const hp = Math.min(cfg.probe, cfg.H);
+        cfg.tanks.forEach((T, i) => {
+          const pg = T.liq.rho * G * hp;
+          lines.push(tag(i) + '<i>p</i> = <i>&rho;gh</i> = ' + sig(T.liq.rho) + ' &times; 9.81 &times; ' + sig(hp) + ' = <b>' + sig(pg) + ' Pa</b>' + (cfg.atm ? '; total ' + sig(PATM) + ' + ' + sig(pg) + ' = <b>' + sig(PATM + pg) + ' Pa</b>' : ''));
+        });
+        lines.push('The blue arrows show the liquid pushing on the probe from above, below and both sides. At one depth they are the same length in every direction.');
+      } else {
+        cfg.tanks.forEach((T, i) => {
+          const o = T.obj, s = states[i], F = forces(T, s.y, s.v), V = o.W * o.D * o.L;
+          const ratio = o.rho / T.liq.rho;
+          let txt = tag(i) + 'Mass ' + sig(F.m) + ' kg, volume ' + sig(V) + ' m³. ';
+          if (ratio < 1) txt += '<i>&rho;</i><sub>object</sub> / <i>&rho;</i><sub>liquid</sub> = ' + sig(o.rho) + ' / ' + sig(T.liq.rho) + ' = <b>' + sig(ratio) + '</b>, so it floats ' + fmt(ratio * 100, 0) + ' % submerged.';
+          else if (Math.abs(ratio - 1) < 1e-9) txt += 'Same density as the liquid: it stays wherever it is placed, fully submerged.';
+          else txt += '<i>&rho;</i><sub>object</sub> / <i>&rho;</i><sub>liquid</sub> = ' + sig(ratio) + ' &gt; 1, so it sinks.';
+          if (o.ship) txt += ' The hull is hollow, so its average density (steel plus air) is ' + sig(o.rho) + ' kg/m³, and its weight (' + sig(F.W) + ' N) is large.';
+          lines.push(txt);
+        });
+        if (cfg.spring) lines.push('Drag the balance or the object down, or use the slider, to lower it. Once the object is fully submerged, the upthrust stays the same at any depth.');
+      }
+      el.innerHTML = lines.map(l => '<div>' + l + '</div>').join('');
+    }
+    function updateNotes() {
+      const n = $('sceneNote');
+      if (mode === 'press') n.innerHTML = 'Drag the orange probe up or down (or use the slider, or the up and down arrow keys when the tank is focused). Blue arrows: pressure of the liquid on the probe, length proportional to pressure. The tank is 50 m deep.';
+      else n.innerHTML = 'Blue arrows: pressure of the liquid on each face, length proportional to ' + (cfg.atm ? 'total' : 'gauge') + ' pressure. <b class="swatch-w">Weight</b>, <b class="swatch-u">upthrust</b>' + (cfg.spring ? ', <b class="swatch-t">tension</b>' : '') + '. ' + (cfg.spring ? 'Drag the balance or the object up or down to change its depth.' : 'The object is released with its bottom at the surface. Press <kbd>Start</kbd> (or the space bar); <kbd>R</kbd> resets.');
+    }
+    function redrawAll() { drawScene(); drawGraph(); }
+    function updateAll() { updateFormula(); updateReadout(); updateInfo(); updateNotes(); redrawAll(); updateAria(); }
+
+    /* ---------------- dragging ---------------- */
+    function toDevice(canvas, e) { const r = canvas.getBoundingClientRect(), kk = canvas.width / r.width; return { x: (e.clientX - r.left) * kk, y: (e.clientY - r.top) * kk }; }
+    (function () {
+      let drag = null;
+      sceneCanvas.addEventListener('pointerdown', e => {
+        if (!view) return;
+        const p = toDevice(sceneCanvas, e), k = view.k;
+        if (mode === 'press') {
+          for (let i = 0; i < view.tanks.length; i++) {
+            const R = view.tanks[i];
+            if (p.x >= R.x0 - 10 * k && p.x <= R.x1 + 10 * k && p.y >= R.yS - 26 * k && p.y <= R.yF + 6 * k) {
+              drag = { type: 'probe' }; sceneCanvas.setPointerCapture(e.pointerId);
+              setProbe((p.y - R.yS) / R.sc); e.preventDefault(); return;
+            }
+          }
+        } else if (cfg.spring) {
+          const R = view.tanks[0];
+          if (p.x >= R.x0 && p.x <= R.x1 && p.y >= 0 && p.y <= R.yF) { drag = { type: 'spring', y0: p.y, lower0: cfg.lower, sc: R.sc }; sceneCanvas.setPointerCapture(e.pointerId); e.preventDefault(); }
+        }
+      });
+      sceneCanvas.addEventListener('pointermove', e => {
+        if (!drag) {
+          if (view && (mode === 'press' || (mode === 'block' && cfg.spring))) sceneCanvas.style.cursor = 'ns-resize'; else sceneCanvas.style.cursor = 'default';
+          return;
+        }
+        const p = toDevice(sceneCanvas, e);
+        if (drag.type === 'probe') { const R = view.tanks[0]; setProbe((p.y - R.yS) / R.sc); }
+        else { setLower(drag.lower0 + (p.y - drag.y0) / drag.sc); }
+      });
+      ['pointerup', 'pointercancel'].forEach(t => sceneCanvas.addEventListener(t, () => { drag = null; }));
+    })();
+    function setProbe(h) { probeEl.value = (Math.round(Math.max(0, Math.min(cfg.H, h)) * 10) / 10).toFixed(1); toCustom(); readInputs(); updateAll(); }
+    function setLower(d) {
+      const o = cfg.tanks[0].obj, maxL = cfg.H + o.L + 0.05;
+      lowerEl.value = (Math.round(Math.max(0, Math.min(maxL, d)) * 200) / 200).toFixed(3);
+      toCustom(); readInputs(); states = [{ y: springY(), v: 0 }]; updateAll();
+    }
+
+    /* ---------------- controls ---------------- */
+    function syncControls() {
+      const press = mode === 'press', block = !press;
+      $('liquidLabel').textContent = cmp ? 'Liquid A' : 'Liquid';
+      $('rhoLGroup').hidden = liquidEl.value !== 'custom';
+      $('liquidBGroup').hidden = !cmp; $('rhoLBGroup').hidden = !cmp || liquidBEl.value !== 'custom';
+      $('probeGroup').hidden = !press;
+      $('objectGroup').hidden = !block; $('objectLabel').textContent = cmp ? 'Object A' : 'Object';
+      $('sizeGroup').hidden = !block || objectEl.value !== 'custom'; $('rhoOGroup').hidden = !block || objectEl.value !== 'custom';
+      $('objectBGroup').hidden = !block || !cmp;
+      $('sizeBGroup').hidden = !block || !cmp || objectBEl.value !== 'custom'; $('rhoOBGroup').hidden = !block || !cmp || objectBEl.value !== 'custom';
+      $('supportGroup').hidden = !block || cmp;
+      const spring = block && cfg.spring;
+      $('lowerGroup').hidden = !spring;
+      if (spring) lowerEl.max = (cfg.H + cfg.tanks[0].obj.L + 0.05).toFixed(3);
+      startBtn.hidden = !block || spring; pauseBtn.hidden = !block || spring;
+      $('atmLabel').hidden = false;
+      $('parrLabel').hidden = !block; $('farrLabel').hidden = !block;
+      $('graphTitle').innerHTML = press ? 'Pressure&ndash;depth graph, <i>p</i>&ndash;<i>h</i> (depth downwards)' : 'Upthrust and weight against depth';
+      $('howto').innerHTML = press
+        ? 'Choose a liquid and drag the probe to change its depth (the up and down arrow keys also work when the tank is focused). Tick “Two tanks” to compare liquids.'
+        : 'Pick a scenario or set your own values' + (spring ? ', then drag the spring balance or the object down to lower it.' : ', then press <kbd>Start</kbd> (or the space bar). <kbd>R</kbd> resets.');
+      $('modePress').setAttribute('aria-pressed', String(press)); $('modeBlock').setAttribute('aria-pressed', String(block));
+    }
+    const toCustom = () => { presetEl.value = 'custom'; };
+    [rhoLEl, rhoLBEl, sizeEl, rhoOEl, sizeBEl, rhoOBEl].forEach(inp => inp.addEventListener('input', () => { toCustom(); resetSimulation(); }));
+    [liquidEl, liquidBEl, objectEl, objectBEl, supportEl].forEach(inp => inp.addEventListener('change', () => { toCustom(); resetSimulation(); }));
+    probeEl.addEventListener('input', () => { toCustom(); readInputs(); updateAll(); });
+    lowerEl.addEventListener('input', () => { toCustom(); readInputs(); states = [{ y: springY(), v: 0 }]; updateAll(); });
+    cmpEl.addEventListener('change', () => { cmp = cmpEl.checked; toCustom(); resetSimulation(); requestAnimationFrame(resizeAllCanvases); });
+    [atmEl, parrEl, farrEl].forEach(inp => inp.addEventListener('change', () => { readInputs(); updateAll(); }));
+    startBtn.addEventListener('click', startSimulation);
+    pauseBtn.addEventListener('click', () => {
+      if (sim.running) { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; }
+      else if (sim.t > 0 && !sim.settled) { sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause'; requestAnimationFrame(animationLoop); }
+    });
+    resetBtn.addEventListener('click', resetSimulation);
+
+    /* ---------------- scenarios ---------------- */
+    const PRESETS = {
+      depth: { name: 'Pressure at different depths in water', mode: 'press', liq: '1000', probe: 10 },
+      liquids: { name: 'Same depth in water and in oil', mode: 'press', liq: '1000', liqB: '800', probe: 10, cmp: true },
+      wood: { name: 'Wood block (600 kg/m³) floating in water', mode: 'block', liq: '1000', obj: 'wood' },
+      ship: { name: 'Steel ship floats, solid steel block sinks', mode: 'block', liq: '1000', obj: 'ship', objB: 'steel', cmp: true },
+      spring: { name: 'Aluminium block lowered on a spring balance in water', mode: 'block', liq: '1000', obj: 'alu', spring: true },
+      ice: { name: 'Ice floating in fresh water and in salt water', mode: 'block', liq: '1000', liqB: '1030', obj: 'ice', objB: 'ice', cmp: true },
+      custom: { name: 'Custom (your own values)' }
+    };
+    const LISTS = { press: ['depth', 'liquids'], block: ['wood', 'ship', 'spring', 'ice'] };
+    function fillPresets() {
+      presetEl.innerHTML = '';
+      [...LISTS[mode], 'custom'].forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = PRESETS[id].name; presetEl.appendChild(o); });
+      presetEl.value = LISTS[mode][0];
+    }
+    function applyPreset() {
+      const P = PRESETS[presetEl.value];
+      if (!P || P === PRESETS.custom) return;
+      cmp = !!P.cmp; cmpEl.checked = cmp;
+      liquidEl.value = P.liq; if (P.liqB) liquidBEl.value = P.liqB;
+      if (P.probe !== undefined) probeEl.value = P.probe;
+      if (P.obj) objectEl.value = P.obj;
+      if (P.objB) objectBEl.value = P.objB;
+      supportEl.value = P.spring ? 'spring' : 'free'; lowerEl.value = 0;
+    }
+    presetEl.addEventListener('change', () => { applyPreset(); resetSimulation(); requestAnimationFrame(resizeAllCanvases); });
+    function setMode(m, keepPreset) {
+      mode = m;
+      fillPresets();
+      if (!keepPreset) applyPreset();
+      resetSimulation();
+      requestAnimationFrame(resizeAllCanvases);
+    }
+    $('modePress').addEventListener('click', () => setMode('press'));
+    $('modeBlock').addEventListener('click', () => setMode('block'));
+    const CTL_IDS = ['startBtn', 'pauseBtn', 'resetBtn'];
+    function appToggle() { if (mode !== 'block' || cfg.spring) return; if (sim.running) pauseBtn.click(); else if (sim.settled) { resetSimulation(); startSimulation(); } else if (sim.t > 0) pauseBtn.click(); else startSimulation(); }
+    function appReset() { resetSimulation(); }
+
+    /* ---------------- text alternatives and keyboard ---------------- */
+    function updateAria() {
+      if (mode === 'press') {
+        const hp = Math.min(cfg.probe, cfg.H);
+        sceneCanvas.setAttribute('aria-label', 'Tank of liquid with a pressure probe at depth ' + sig(hp) + ' m. ' + cfg.tanks.map((T, i) => tag(i).replace(': ', ' ') + T.liq.name + ': gauge pressure ' + sig(T.liq.rho * G * hp) + ' Pa').join('; ') + '. Use the up and down arrow keys to move the probe.');
+        graphCanvas.setAttribute('aria-label', 'Pressure–depth graph: pressure increases in proportion to depth.');
+      } else {
+        sceneCanvas.setAttribute('aria-label', 'Objects in liquid. ' + cfg.tanks.map((T, i) => { const s = states[i], F = forces(T, s.y, s.v); return tag(i).replace(': ', ' ') + T.obj.label + ' in ' + T.liq.name + ': ' + outcome(T, s, F) + ', weight ' + sig(F.W) + ' N, upthrust ' + sig(F.U) + ' N'; }).join('; ') + '.' + (cfg.spring ? ' Use the up and down arrow keys to raise or lower the object.' : ''));
+        graphCanvas.setAttribute('aria-label', 'Upthrust against depth: the upthrust rises as the object is immersed, then stays constant once it is fully submerged.');
+      }
+    }
+    sceneCanvas.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      const dir = e.key === 'ArrowDown' ? 1 : -1;
+      if (mode === 'press') { e.preventDefault(); setProbe(cfg.probe + dir * (e.shiftKey ? 0.1 : 1)); }
+      else if (cfg.spring) { e.preventDefault(); setLower(cfg.lower + dir * 0.01); }
+    });
+    (function () {
+      const ctl = new Set(CTL_IDS);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); appToggle();
+        } else if (e.key === 'r' || e.key === 'R') { appReset(); }
+      });
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.modes button'); if (b && e.detail > 0) b.blur(); });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', resizeAllCanvases);
+    // expose state for testing
+    setMode('press');
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

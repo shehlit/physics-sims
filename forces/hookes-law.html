@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hooke's Law and Springs</title>
+  <meta name="description" content="Interactive Hooke's law: a spring with slotted masses, length and extension on a metre rule, springs in series and parallel, the load–extension graph with the elastic energy as the area under it, and plastic deformation." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 6px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; grid-template-columns: 2.6fr 2.2fr 1.5fr 1.5fr 2.4fr 0.9fr; gap: 8px 12px; align-items: start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input[type=number], .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 60px; min-width: 50px; padding: 0; height: 34px; border: none;}
+.pair input[type=number] {flex: 0 0 78px; max-width: 78px;}
+.checks {display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px;}
+.checks label, .dirnote {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
+.dirnote {color: #475569; font-weight: 400; cursor: default;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #b85400; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #944400;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.loadrow {display: flex; gap: 6px;}
+.loadrow button {flex: 1; padding: 6px 4px;}
+.readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #fdf0e6; border-radius: 8px; padding: 6px 6px; text-align: center;}
+.readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; min-height: 0.9rem;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 444px; border: 1px solid #f0d3bd; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 424px; touch-action: pan-y;}
+:focus-visible { outline: 3px solid #b85400; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled { opacity: 0.55; }
+@media (max-width: 1100px) {
+  .controls {grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .readout {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .sim-grid {grid-template-columns: 1fr;}
+  .controls {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  #scene {height: 360px;}
+  .graph-canvas {height: 320px;}
+  .readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #b85400; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #b85400 !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b85400; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Hooke&rsquo;s Law and Springs</h1></div>
+    <p class="howto">Pick a scenario, then add or remove 100 g masses with the buttons (<kbd>Space</kbd> adds one, <kbd>Shift</kbd>+<kbd>Space</kbd> removes one). <kbd>R</kbd> resets. <i>g</i> = 9.81 m/s&sup2;.</p>
+
+    <section class="panel sim-panel" aria-label="Hooke's law simulation">
+      <div class="controls">
+        <div class="control-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+          <div class="checks">
+            <label><input type="checkbox" id="showArea" checked /> Shade area under graph</label>
+            <label><input type="checkbox" id="showLen" checked /> Show length</label>
+          </div>
+        </div>
+        <div class="control-group">
+          <label for="mat">Material</label>
+          <select id="mat">
+            <option value="ideal">Spring (obeys Hooke&rsquo;s law)</option>
+            <option value="yield">Spring past its limits</option>
+            <option value="rubber">Rubber band (hysteresis)</option>
+          </select>
+          <label for="arr">Arrangement</label>
+          <select id="arr">
+            <option value="single">Single spring</option>
+            <option value="series">Two in series</option>
+            <option value="parallel">Two in parallel</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="k1">Spring constant <i>k</i><sub>1</sub> (N/m)</label>
+          <div class="pair"><input id="k1Range" type="range" min="5" max="100" step="1" value="25" aria-label="Spring constant k1 slider, in newtons per metre" /><input id="k1" type="number" step="1" min="5" max="100" value="25" /></div>
+        </div>
+        <div class="control-group">
+          <label for="k2">Spring constant <i>k</i><sub>2</sub> (N/m)</label>
+          <div class="pair"><input id="k2Range" type="range" min="5" max="100" step="1" value="25" aria-label="Spring constant k2 slider, in newtons per metre" /><input id="k2" type="number" step="1" min="5" max="100" value="25" /></div>
+        </div>
+        <div class="control-group">
+          <label for="mass">Load: mass <i>m</i> (kg), 100 g masses</label>
+          <div class="pair"><input id="massRange" type="range" min="0" max="1.2" step="0.1" value="0" aria-label="Load mass slider, in kilograms" /><input id="mass" type="number" step="0.1" min="0" max="1.2" value="0" /></div>
+          <div class="loadrow">
+            <button id="addBtn" type="button" aria-label="Add a 100 g mass">+ 100 g</button>
+            <button id="remBtn" type="button" class="secondary" aria-label="Remove a 100 g mass">&minus; 100 g</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Controls</label>
+          <div class="buttons"><button id="resetBtn" class="danger" type="button">Reset</button></div>
+          <div class="dirnote">Each spring: natural length 0.200 m</div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div class="scene-wrap">
+          <canvas id="scene" role="img" aria-label="A spring hanging from a clamp beside a metre rule, with slotted masses"></canvas>
+          <div class="note" id="status"></div>
+        </div>
+        <div class="graph-box">
+          <div class="graph-title">Load&ndash;extension graph, <i>F</i>&ndash;<i>x</i></div>
+          <canvas id="graph" class="graph-canvas" role="img" aria-label="Load against extension graph"></canvas>
+          <div class="note" id="gnote">Points are plotted each time the load settles. The elastic potential energy is the area under the graph.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const G = 9.81, L0 = 0.200, DM = 0.1, MMAX = 1.2, DT = 0.001;
+    const XP = 0.100, XE = 0.140;          // limit of proportionality and elastic limit of a "spring past its limits" (extension, m)
+    const $ = id => document.getElementById(id);
+    const presetEl = $('preset'), matEl = $('mat'), arrEl = $('arr');
+    const k1El = $('k1'), k1REl = $('k1Range'), k2El = $('k2'), k2REl = $('k2Range');
+    const mEl = $('mass'), mREl = $('massRange'), areaEl = $('showArea'), lenEl = $('showLen');
+    const addBtn = $('addBtn'), remBtn = $('remBtn'), resetBtn = $('resetBtn');
+    const scene = $('scene'), graph = $('graph');
+
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '−'); };
+    // three significant figures
+    const sig = x => { if (!Number.isFinite(x)) return '–'; if (Math.abs(x) < 1e-9) return '0'; const d = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(x)))); return fmt(x, Math.min(d, 6)); };
+    const num = (el, def) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : def; };
+
+    /* ---------------- parameters and state ---------------- */
+    const P = { mat: 'ideal', arr: 'single', k1: 25, k2: 25, m: 0 };
+    // each spring: k, xm = largest extension reached, xp = permanent extension (new unstretched extension)
+    const sim = { x: 0, v: 0, settled: true, stillT: 0, S: [], pts: [], trace: [], dir: 0 };
+    const nSprings = () => P.arr === 'single' ? 1 : 2;
+    function newSprings() { sim.S = [0, 1].map(i => ({ k: i === 0 ? P.k1 : P.k2, xm: 0, xp: 0 })); }
+
+    // loading curve of one spring: force needed to hold it at extension xi (from its original length)
+    function Fload(s, xi) {
+      if (xi <= 0) return P.mat === 'rubber' ? 0 : s.k * xi;
+      if (P.mat === 'ideal') return s.k * xi;
+      if (P.mat === 'rubber') return s.k * xi * (1 + 1.5 * xi);          // stiffens as it is stretched
+      if (xi <= XP) return s.k * xi;
+      return s.k * XP + 0.5 * s.k * (xi - XP);                          // half the gradient beyond the limit of proportionality
+    }
+    // force in one spring at extension xi, given its history
+    function Fspring(s, xi) {
+      if (P.mat === 'ideal') return s.k * xi;
+      if (P.mat === 'rubber') {
+        if (xi <= 0) return 0;
+        if (xi >= s.xm - 1e-12 || s.xm <= 0) return Fload(s, xi);
+        return Fload(s, s.xm) * Math.pow(xi / s.xm, 1.8);                // unloading curve lies below the loading curve
+      }
+      if (s.xm <= XE || xi >= s.xm - 1e-12) return Fload(s, xi);         // elastic so far, or loading further
+      return s.k * (xi - s.xp);                                           // unloading parallel to the straight part
+    }
+    function updateHist(s, xi) {
+      if (xi > s.xm) {
+        s.xm = xi;
+        if (P.mat === 'yield' && xi > XE) s.xp = Math.max(0, xi - Fload(s, xi) / s.k);
+      }
+    }
+    // force of the whole arrangement at extension x, and each spring's extension
+    function forceAt(x) {
+      const S = sim.S;
+      if (P.arr === 'single') return { F: Fspring(S[0], x), xi: [x] };
+      if (P.arr === 'parallel') return { F: Fspring(S[0], x) + Fspring(S[1], x), xi: [x, x] };
+      // series: same force in both springs, extensions add
+      let lo = Math.min(x, 0) - 0.5, hi = Math.max(x, 0) + 0.5;
+      for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (Fspring(S[0], mid) - Fspring(S[1], x - mid) > 0) hi = mid; else lo = mid; }
+      const x1 = (lo + hi) / 2;
+      return { F: Fspring(S[0], x1), xi: [x1, x - x1] };
+    }
+    function step() {
+      const m = P.m, mi = P.m + 0.03;          // the load's weight; the inertia also includes the moving part of the spring
+      const f = forceAt(sim.x);
+      const a = (m * G - f.F - 1.8 * Math.sqrt(keff0() * mi) * sim.v) / mi;
+      sim.v += a * DT; sim.x += sim.v * DT;
+      if (sim.x < -0.03) { sim.x = -0.03; if (sim.v < 0) sim.v = 0; }
+      const g = forceAt(sim.x); g.xi.forEach((xi, i) => updateHist(sim.S[i], xi));
+      if (Math.abs(sim.v) < 0.002 && Math.abs(m * G - g.F) < 0.01 * (1 + m * G)) sim.stillT += DT; else sim.stillT = 0;
+      if (sim.stillT > 0.25 && !sim.settled) {
+        sim.settled = true; sim.v = 0;
+        // snap exactly to equilibrium: extension where the arrangement's force equals the load
+        sim.x = equilibrium();
+        const h = forceAt(sim.x); h.xi.forEach((xi, i) => updateHist(sim.S[i], xi));
+        recordPoint();
+      }
+    }
+    function keff0() {   // initial stiffness of the arrangement
+      if (P.arr === 'series') return P.k1 * P.k2 / (P.k1 + P.k2);
+      if (P.arr === 'parallel') return P.k1 + P.k2;
+      return P.k1;
+    }
+    let animating = false, lastTs = null, acc = 0;
+    function loop(ts) {
+      if (lastTs == null) lastTs = ts;
+      acc += Math.max(0, Math.min((ts - lastTs) / 1000, 0.05)); lastTs = ts;
+      let n = 0;
+      while (acc >= DT && n < 2000 && !sim.settled) { step(); acc -= DT; n++; if (n % 20 === 0) sim.trace.push({ x: sim.x, F: P.m * G }); }
+      if (sim.settled) { animating = false; acc = 0; }
+      updateAll();
+      if (animating) requestAnimationFrame(loop); else lastTs = null;
+    }
+    function wake() { sim.settled = false; sim.stillT = 0; if (!animating) { animating = true; lastTs = null; requestAnimationFrame(loop); } }
+    function recordPoint() {
+      const F = P.m * G;
+      sim.trace.push({ x: sim.x, F });
+      const last = sim.pts[sim.pts.length - 1];
+      if (!last || Math.abs(last.F - F) > 1e-9 || Math.abs(last.x - sim.x) > 1e-4) sim.pts.push({ x: sim.x, F, dir: sim.dir });
+    }
+    // equilibrium extension for the current load and history (without changing the history)
+    function equilibrium() {
+      let lo = -0.03, hi = Math.max(sim.x, 0) + 0.5;
+      for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (forceAt(mid).F < P.m * G) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
+    function setLoad(m, dir) {
+      m = Math.max(0, Math.min(MMAX, Math.round(m / DM) * DM));
+      if (Math.abs(m - P.m) < 1e-9) return;
+      if (!sim.settled) {   // the previous load had not settled yet: still plot its equilibrium point
+        const xs = sim.x; sim.x = equilibrium(); recordPoint(); sim.x = xs;
+      }
+      sim.dir = m > P.m ? 1 : -1;
+      P.m = m; mEl.value = m.toFixed(1); mREl.value = m.toFixed(1);
+      wake(); updateButtons(); updateAll();
+    }
+    function updateButtons() { addBtn.disabled = P.m >= MMAX - 1e-9; remBtn.disabled = P.m <= 1e-9; }
+    function resetSimulation() {
+      readInputs();
+      P.m = 0; mEl.value = '0.0'; mREl.value = '0';
+      sim.x = 0; sim.v = 0; sim.settled = true; sim.stillT = 0; sim.dir = 0; sim.pts = []; sim.trace = [];
+      newSprings(); sim.pts.push({ x: 0, F: 0, dir: 0 }); sim.trace.push({ x: 0, F: 0 });
+      animating = false;
+      updateButtons(); updateAll();
+    }
+    function readInputs() {
+      P.mat = matEl.value; P.arr = arrEl.value;
+      P.k1 = Math.max(5, Math.min(100, num(k1El, 25)));
+      P.k2 = Math.max(5, Math.min(100, num(k2El, 25)));
+    }
+
+    /* ---------------- derived values ---------------- */
+    const natLen = () => (P.arr === 'series' ? 2 : 1) * L0;
+    function keffNow() {
+      // gradient of the load–extension curve at the current extension (secant if x ≈ 0)
+      const x = sim.x, h = 1e-4;
+      if (x < 0.002) return (forceAt(0.002).F - forceAt(0).F) / 0.002;
+      return (forceAt(x + h).F - forceAt(x - h).F) / (2 * h);
+    }
+    // elastic energy stored: area under the unloading path from the current extension back to zero load
+    function energy() {
+      if (!sim.settled) return null;
+      const x = sim.x, N = 400, dx = x / N; if (x <= 0) return 0;
+      const S = sim.S.map(s => ({ ...s })), save = sim.S; sim.S = S;     // integrate without changing the history
+      let E = 0, prev = forceAt(0).F;
+      for (let i = 1; i <= N; i++) { const F = forceAt(i * dx).F; E += 0.5 * (F + prev) * dx; prev = F; }
+      sim.S = save;
+      return Math.max(0, E);
+    }
+    function permExt() {   // extension with no load (permanent extension)
+      const S = sim.S;
+      if (P.mat !== 'yield') return 0;
+      if (P.arr === 'single') return S[0].xp;
+      if (P.arr === 'series') return S[0].xp + S[1].xp;
+      return (S[0].k * S[0].xp + S[1].k * S[1].xp) / (S[0].k + S[1].k);
+    }
+    function region() {
+      const S = sim.S.slice(0, nSprings());
+      if (P.mat === 'rubber') return 'rubber';
+      if (P.mat === 'ideal') return 'linear';
+      const xm = Math.max(...S.map(s => s.xm)), plastic = S.some(s => s.xp > 1e-9);
+      if (plastic) return 'plastic';
+      if (xm > XP) return 'beyondP';
+      return 'linear';
+    }
+
+    /* ---------------- readouts ---------------- */
+    function updateReadout() {
+      const F = P.m * G, x = sim.x, L = natLen() + x, E = energy(), ke = keff0();
+      const kTitle = P.arr === 'single' ? 'Spring constant <i>k</i>' : 'Effective spring constant <i>k</i><sub>eff</sub>';
+      const kn = keffNow(), nonlin = Math.abs(kn - ke) > 0.01 * ke;
+      let kSub = '';
+      if (P.arr === 'series') kSub = '1/<i>k</i><sub>eff</sub> = 1/<i>k</i><sub>1</sub> + 1/<i>k</i><sub>2</sub>';
+      if (P.arr === 'parallel') kSub = '<i>k</i><sub>eff</sub> = <i>k</i><sub>1</sub> + <i>k</i><sub>2</sub>';
+      if (nonlin) kSub = (kSub ? kSub + '; ' : '') + 'gradient now ' + sig(kn) + ' N/m';
+      const cards = [
+        ['rM', 'Load: mass <i>m</i>', fmt(P.m, 1) + ' kg', Math.round(P.m / DM) + ' × 100 g'],
+        ['rF', 'Load <i>F</i> = <i>mg</i>', sig(F) + ' N', ''],
+        ['rL', 'Length <i>L</i>', sig(L) + ' m', 'natural length ' + fmt(natLen(), 3) + ' m'],
+        ['rX', 'Extension <i>x</i> = <i>L</i> &minus; <i>L</i><sub>0</sub>', sig(x) + ' m', permExt() > 1e-6 && P.m === 0 ? 'permanent' : ''],
+        ['rK', kTitle, sig(ke) + ' N/m', kSub],
+        ['rG', 'Gradient <i>F</i> / <i>x</i>', Math.abs(x) > 1e-4 ? sig(F / x) + ' N/m' : '–', Math.abs(x) > 1e-4 ? '' : 'no extension yet'],
+        ['rE', 'Elastic energy <i>E</i>', E == null ? '…' : sig(E) + ' J', E == null ? 'settling' : 'area under graph' + (P.mat === 'ideal' && Math.abs(x) > 1e-4 ? ' = ½<i>Fx</i>' : '')]
+      ];
+      $('readout').innerHTML = cards.map(([id, h, v, sub]) => '<div class="readout-card" id="' + id + '"><div class="title">' + h + '</div><div class="value">' + v + '</div><div class="sub">' + sub + '</div></div>').join('');
+    }
+    function statusText() {
+      const r = region(), x = sim.x, F = P.m * G, pe = permExt();
+      let t;
+      if (!sim.settled) t = 'Settling to equilibrium…';
+      else if (r === 'rubber') t = P.m === 0 && sim.pts.length > 1 ? 'Unloaded: the rubber band returns to its original length, but the unloading curve is below the loading curve, so the loop area is energy transferred as thermal energy.' : 'Rubber band: it does not obey Hooke\'s law, and unloading follows a different curve from loading (hysteresis).';
+      else if (r === 'plastic') t = 'Beyond the elastic limit: the spring has been plastically deformed.' + (P.m === 0 ? ' With the load removed it keeps a permanent extension of ' + sig(pe) + ' m.' : ' If unloaded, it will not return to its original length.');
+      else if (r === 'beyondP') t = 'Beyond the limit of proportionality: the graph is no longer straight, but the spring is still within its elastic limit, so it returns to its original length when unloaded.';
+      else if (P.m === 0) t = 'No load: the spring is at its natural length, ' + fmt(natLen(), 3) + ' m. Extension is measured from the natural length, not from the support.';
+      else t = 'Hooke\'s law: extension is proportional to load, so F / x = ' + sig(F / x) + ' N/m' + (P.arr === 'single' ? ' = k.' : ' = k_eff.');
+      if (sim.settled && P.arr !== 'single' && r === 'linear' && P.m > 0) t += P.arr === 'series' ? ' In series the same load acts on each spring and the extensions add, so the pair is less stiff than one spring.' : ' In parallel the load is shared, so the pair is stiffer than one spring.';
+      return t;
+    }
+
+    /* ---------------- drawing helpers ---------------- */
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (!w || !h) return null;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function resizeAllCanvases() { redrawAll(); }
+    function richText(ctx, s, x, y, measureOnly) {
+      const base = ctx.font, m = base.match(/([\d.]+)px/), size = m ? +m[1] : 12;
+      const runs = []; let it = false, sub = 0;
+      for (const tok of String(s).split(/(<\/?(?:i|sub|sup)>)/)) {
+        if (tok === '<i>') it = true; else if (tok === '</i>') it = false;
+        else if (tok === '<sub>') sub = 1; else if (tok === '<sup>') sub = -1;
+        else if (tok === '</sub>' || tok === '</sup>') sub = 0;
+        else if (tok) {
+          let f = sub ? base.replace(/[\d.]+px/, (size * 0.75).toFixed(1) + 'px') : base;
+          if (it) f = 'italic ' + f;
+          ctx.font = f; runs.push({ t: tok, f, sub, w: ctx.measureText(tok).width });
+        }
+      }
+      ctx.font = base;
+      const w = runs.reduce((a, r) => a + r.w, 0);
+      if (measureOnly) return w;
+      const align = ctx.textAlign;
+      let cx = align === 'center' ? x - w / 2 : (align === 'right' || align === 'end') ? x - w : x;
+      ctx.textAlign = 'left';
+      for (const r of runs) { ctx.font = r.f; ctx.fillText(r.t, cx, y + (r.sub === 1 ? size * 0.3 : r.sub === -1 ? -size * 0.4 : 0)); cx += r.w; }
+      ctx.textAlign = align; ctx.font = base;
+      return w;
+    }
+    const textW = (ctx, s) => richText(ctx, s, 0, 0, true);
+    let CW = 800;
+    function label(ctx, html, x, y, color, align = 'center', size = 12) {
+      ctx.font = 'bold ' + size + 'px Arial'; ctx.textBaseline = 'middle'; ctx.textAlign = align;
+      const w = textW(ctx, html);
+      const x0 = Math.max(4, Math.min(CW - w - 4, align === 'center' ? x - w / 2 : align === 'right' ? x - w : x));
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x0 - 3, y - size * 0.75, w + 6, size * 1.5);
+      ctx.fillStyle = color; ctx.textAlign = 'left'; richText(ctx, html, x0, y);
+      ctx.textBaseline = 'alphabetic';
+    }
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+    function niceStep(range, max) {
+      const raw = range / max, p = Math.pow(10, Math.floor(Math.log10(raw)));
+      for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= raw - 1e-12) return k * p;
+      return 10 * p;
+    }
+    // vertical dimension line with arrowheads at both ends
+    function dimArrow(ctx, x, y1, y2, color) {
+      if (Math.abs(y2 - y1) < 3) return;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+      const hd = 8, s = Math.sign(y2 - y1);
+      [[y1, -s], [y2, s]].forEach(([y, d]) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y - d * hd); ctx.lineTo(x + 4, y - d * hd); ctx.closePath(); ctx.fill(); });
+      ctx.lineWidth = 1;
+      [y1, y2].forEach(y => { ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.stroke(); });
+    }
+    const COL = { spring: '#475569', ext: '#dc2626', len: '#2563eb', nat: '#15803d', mass: '#b45309', load: '#1d4ed8', unl: '#9333ea', perm: '#b91c1c' };
+
+    /* ---------------- the scene ---------------- */
+    function drawSpring(ctx, cx, y1, y2, w, colour) {
+      const lead = 10, n = 12, top = y1 + lead, bot = y2 - lead;
+      ctx.strokeStyle = colour; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(cx, y1); ctx.lineTo(cx, top);
+      for (let i = 0; i < n; i++) { const y = top + (bot - top) * (i + 0.5) / n; ctx.lineTo(cx + (i % 2 ? -w / 2 : w / 2), y); }
+      ctx.lineTo(cx, bot); ctx.lineTo(cx, y2); ctx.stroke();
+    }
+    function drawBand(ctx, cx, y1, y2, w) {
+      ctx.strokeStyle = '#a16207'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - w / 4, y1); ctx.quadraticCurveTo(cx - w / 2, (y1 + y2) / 2, cx - w / 4, y2);
+      ctx.moveTo(cx + w / 4, y1); ctx.quadraticCurveTo(cx + w / 2, (y1 + y2) / 2, cx + w / 4, y2); ctx.stroke(); ctx.lineCap = 'butt';
+    }
+    // draw one "element": a single spring, or one of the pair
+    function element(ctx, cx, y1, y2, w) { if (P.mat === 'rubber') drawBand(ctx, cx, y1, y2, w); else drawSpring(ctx, cx, y1, y2, w, COL.spring); }
+
+    function drawScene() {
+      const c = setup(scene); if (!c) return;
+      const { ctx, W, H } = c; CW = W;
+      const top = 26, nMass = Math.round(P.m / DM);
+      const need = Math.max(1.0, natLen() + sim.x + permExt() + (36 + nMass * 12 + 44) / 330 + 0.02);
+      const ppm = Math.min(330, (H - top - 12) / need);
+      const ruleMax = Math.min(need, (H - top - 12) / ppm);
+      const Y = m => top + m * ppm;
+      const rx = 64, rw = 34;                      // ruler left edge and width
+      // clamp / support
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(rx + rw, top - 10, W - rx - rw - 10, 10);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.strokeRect(rx + rw, top - 10, W - rx - rw - 10, 10);
+      for (let x = rx + rw + 6; x < W - 12; x += 14) { ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + 8, top - 10); ctx.stroke(); }
+      // metre rule, zero at the support
+      const rBot = Y(ruleMax) + 4;
+      ctx.fillStyle = '#fef9c3'; ctx.fillRect(rx, top, rw, rBot - top); ctx.strokeStyle = '#a16207'; ctx.strokeRect(rx, top, rw, rBot - top);
+      ctx.fillStyle = '#334155'; ctx.font = '10px Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      const tStep = ppm >= 200 ? 10 : 20;
+      for (let mm = 0; mm <= ruleMax * 1000 + 1e-6; mm += tStep) {
+        const y = Y(mm / 1000), big = mm % 100 === 0, mid = mm % 50 === 0; if (y > rBot - 2) break;
+        ctx.strokeStyle = '#713f12'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(rx + rw, y); ctx.lineTo(rx + rw - (big ? 14 : mid ? 10 : 6), y); ctx.stroke();
+        if (big) ctx.fillText((mm / 10).toString(), rx + rw - 16, y);
+      }
+      ctx.save(); ctx.translate(rx - 6, (top + rBot) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('cm', 0, 0); ctx.restore();
+      ctx.textBaseline = 'alphabetic';
+
+      // geometry of the arrangement
+      const x = sim.x, f = forceAt(x), Ln = natLen();
+      const cx = rx + rw + (W - rx - rw) * 0.47;
+      const yNat = Y(Ln), yEnd = Y(Ln + x);
+      const linkH = 6;
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+      if (P.arr === 'single') element(ctx, cx, top, yEnd, 30);
+      else if (P.arr === 'series') {
+        const x1 = f.xi[0];
+        const e1 = Y(L0 + x1);                     // lower end of the upper spring
+        element(ctx, cx, top, e1, 30);
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(cx, e1, 3, 0, Math.PI * 2); ctx.fill();
+        element(ctx, cx, e1, yEnd, 30);
+      } else {
+        const dx = 26;
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - dx - 8, top + 2); ctx.lineTo(cx + dx + 8, top + 2); ctx.stroke();
+        element(ctx, cx - dx, top + 2, yEnd - 4, 24); element(ctx, cx + dx, top + 2, yEnd - 4, 24);
+        ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(cx - dx - 8, yEnd - 4); ctx.lineTo(cx + dx + 8, yEnd - 4); ctx.stroke();
+      }
+      const yHook = yEnd;
+      // spring labels
+      ctx.font = 'bold 12px Arial'; ctx.fillStyle = '#334155'; ctx.textAlign = 'left';
+      const name = P.mat === 'rubber' ? 'rubber band' : 'spring';
+      if (P.arr === 'single') label(ctx, '<i>k</i> = ' + sig(P.k1) + ' N/m', cx + 26, top + 22, '#334155', 'left');
+      else if (P.arr === 'parallel') { label(ctx, '<i>k</i><sub>1</sub> = ' + sig(P.k1) + ' N/m', cx - 52, top + 24, '#334155', 'right'); label(ctx, '<i>k</i><sub>2</sub> = ' + sig(P.k2) + ' N/m', cx + 52, top + 24, '#334155', 'left'); }
+      else { label(ctx, '<i>k</i><sub>1</sub> = ' + sig(P.k1) + ' N/m', cx + 26, top + 20, '#334155', 'left'); label(ctx, '<i>k</i><sub>2</sub> = ' + sig(P.k2) + ' N/m', cx + 26, yHook - 16, '#334155', 'left'); }
+
+      // hanger and slotted masses
+      const n = Math.round(P.m / DM), mh = 11, mw = 64;
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, yHook); ctx.lineTo(cx, yHook + 16); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.fillRect(cx - mw / 2 - 4, yHook + 16, mw + 8, 4);
+      for (let i = 0; i < n; i++) {
+        const y = yHook + 20 + i * (mh + 1);
+        roundRect(ctx, cx - mw / 2, y, mw, mh, 2, '#d97706', '#92400e');
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(cx - 3, y, 6, mh);
+      }
+      if (n > 0) { ctx.fillStyle = '#1f2937'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(fmt(P.m, 1) + ' kg', cx + mw / 2 + 8, yHook + 20 + (n * (mh + 1)) / 2); ctx.textBaseline = 'alphabetic'; }
+      const yMassBot = yHook + 20 + n * (mh + 1);
+
+      // natural length marker
+      ctx.strokeStyle = COL.nat; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(rx + rw, yNat); ctx.lineTo(W - 8, yNat); ctx.stroke(); ctx.setLineDash([]);
+      label(ctx, 'natural length <i>L</i><sub>0</sub> = ' + fmt(Ln, 3) + ' m', rx + rw + 6, yNat - 11, COL.nat, 'left');
+      // permanent set marker
+      const pe = permExt();
+      if (pe > 1e-4) {
+        const yp = Y(Ln + pe);
+        ctx.strokeStyle = COL.perm; ctx.setLineDash([2, 3]); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(rx + rw, yp); ctx.lineTo(W - 8, yp); ctx.stroke(); ctx.setLineDash([]);
+        if (P.m === 0) label(ctx, 'permanent extension ' + sig(pe) + ' m', rx + rw + 6, yp + 12, COL.perm, 'left');
+      }
+      // extension arrow
+      const xa = rx + rw + 185;
+      if (x > 0.004) {
+        dimArrow(ctx, xa, yNat, yEnd, COL.ext);
+        label(ctx, 'extension <i>x</i> = ' + sig(x) + ' m', xa - 8, (yNat + yEnd) / 2, COL.ext, 'right');
+      }
+      // length arrow
+      if (lenEl.checked) {
+        const xl = W - 150;
+        dimArrow(ctx, xl, top, yEnd, COL.len);
+        label(ctx, 'length <i>L</i> = ' + sig(Ln + x) + ' m', xl + 8, top + 14, COL.len, 'left');
+      }
+      // load arrow on the masses
+      if (n > 0) {
+        const ya = yMassBot + 4;
+        ctx.strokeStyle = COL.mass; ctx.fillStyle = COL.mass; ctx.lineWidth = 3;
+        const yb = Math.min(H - 6, ya + 34);
+        ctx.beginPath(); ctx.moveTo(cx, ya); ctx.lineTo(cx, yb - 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, yb); ctx.lineTo(cx - 5, yb - 9); ctx.lineTo(cx + 5, yb - 9); ctx.closePath(); ctx.fill();
+        label(ctx, '<i>F</i> = ' + sig(P.m * G) + ' N', cx + 8, yb - 8, COL.mass, 'left');
+      }
+      void name;
+    }
+
+    /* ---------------- load–extension graph ---------------- */
+    // curve of the arrangement for a given branch, computed on copies of the springs
+    function curve(branch, xmax) {
+      const save = sim.S, out = [];
+      const S = save.map(s => ({ ...s }));
+      if (branch === 'load') S.forEach(s => { s.xm = 0; s.xp = 0; });
+      sim.S = S;
+      for (let i = 0; i <= 200; i++) { const x = xmax * i / 200; out.push({ x, F: forceAt(x).F }); }
+      sim.S = save;
+      return out;
+    }
+    function drawGraph() {
+      const c = setup(graph); if (!c) return;
+      const { ctx, W, H } = c; CW = W;
+      const m = { l: 58, r: 16, t: 14, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+      // ranges: fixed by the largest extension reachable with 1.2 kg on the loading curve, plus the current state
+      const Fmax = MMAX * G;
+      let xMax = 0.1;
+      const probe = curve('load', 3.0);
+      for (const p of probe) if (p.F <= Fmax * 1.02) xMax = p.x;
+      sim.pts.forEach(p => { xMax = Math.max(xMax, p.x); }); xMax = Math.max(xMax, sim.x);
+      const xs = niceStep(xMax * 1.1, 6), xmax = Math.ceil(xMax * 1.1 / xs - 1e-9) * xs;
+      let fTop = Fmax * 1.08; sim.pts.forEach(p => { fTop = Math.max(fTop, p.F); });
+      const fs = niceStep(fTop, 6), fmax = Math.ceil(fTop / fs - 1e-9) * fs;
+      const tx = x => m.l + x / xmax * pw, ty = F => m.t + (fmax - F) / fmax * ph;
+      ctx.font = '11px Arial'; ctx.lineWidth = 1;
+      for (let F = 0; F <= fmax + 1e-9; F += fs) {
+        const y = ty(F); ctx.strokeStyle = F === 0 ? '#64748b' : '#e5e7eb';
+        ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'right'; ctx.fillText(sig(F), m.l - 6, y + 4);
+      }
+      for (let x = 0; x <= xmax + 1e-9; x += xs) {
+        const px = tx(x); ctx.strokeStyle = x === 0 ? '#64748b' : '#e5e7eb';
+        ctx.beginPath(); ctx.moveTo(px, m.t); ctx.lineTo(px, m.t + ph); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.fillText(sig(x), px, m.t + ph + 15);
+      }
+      ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.fillText('extension x (m)', m.l + pw / 2, H - 6);
+      ctx.save(); ctx.translate(14, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('load F (N)', 0, 0); ctx.restore();
+      ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.stroke();
+
+      const path = pts => { ctx.beginPath(); pts.forEach((p, i) => { const X = tx(p.x), Y = ty(p.F); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); };
+      // loading curve (faint for ideal, where the points lie on it)
+      const lc = curve('load', xmax * 1.0);
+      ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, pw, ph); ctx.clip();
+      ctx.strokeStyle = P.mat === 'ideal' ? '#bfdbfe' : '#93c5fd'; ctx.lineWidth = P.mat === 'ideal' ? 6 : 2; path(lc); ctx.stroke();
+
+      // limit markers for a spring past its limits
+      if (P.mat === 'yield') {
+        const S = sim.S;
+        // limits are per spring; for the arrangement convert: series doubles extension, parallel doubles force
+        const fx = P.arr === 'series' ? 2 : 1, ff = P.arr === 'parallel' ? 2 : 1;
+        void S;
+        [[XP, 'limit of proportionality', '#b45309'], [XE, 'elastic limit', COL.perm]].forEach(([xv, txt, col], i) => {
+          const px = tx(xv * fx); if (px > m.l + pw) return;
+          ctx.strokeStyle = col; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(px, m.t); ctx.lineTo(px, m.t + ph); ctx.stroke(); ctx.setLineDash([]);
+          ctx.save(); ctx.translate(i ? px + 12 : px - 4, m.t + ph - 6); ctx.rotate(-Math.PI / 2); ctx.fillStyle = col; ctx.font = '11px Arial'; ctx.textAlign = 'left'; ctx.fillText(txt, 0, 0); ctx.restore();
+        });
+        void ff;
+      }
+
+      // unloading branch from the largest extension reached
+      const xm = sim.x, r = region();
+      const onUnload = sim.S.slice(0, nSprings()).some(s => s.xm > (P.mat === 'yield' ? XE : 0) + 1e-9) && (P.mat !== 'ideal');
+      let uc = null;
+      if (onUnload) {
+        const peak = Math.max(...sim.pts.map(p => p.x), sim.x);
+        uc = curve('current', peak).filter(p => p.F >= -1e-9);
+        ctx.strokeStyle = COL.unl; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); path(uc); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      // shaded area = elastic energy stored
+      if (areaEl.checked && sim.settled && sim.x > 0.002) {
+        const base = curve('current', sim.x);
+        ctx.fillStyle = 'rgba(184, 84, 0, 0.22)';
+        ctx.beginPath(); ctx.moveTo(tx(base[0].x), ty(0));
+        base.forEach(p => ctx.lineTo(tx(p.x), ty(Math.max(0, p.F))));
+        ctx.lineTo(tx(sim.x), ty(0)); ctx.closePath(); ctx.fill();
+        const E = energy();
+        const lx = tx(sim.x * 0.62), ly = ty(P.m * G * 0.22);
+        label(ctx, '<i>E</i> = ' + sig(E) + ' J', lx, Math.min(ly, ty(0) - 12), '#7c2d12', 'center', 12);
+      }
+      // recorded trace (oscillations while settling) faint
+      ctx.strokeStyle = 'rgba(29,78,216,0.25)'; ctx.lineWidth = 1; path(sim.trace); ctx.stroke();
+      // current loading line
+      ctx.strokeStyle = COL.load; ctx.lineWidth = 2.5;
+      const cur = curve('current', Math.max(sim.x, 0)); path(cur); ctx.stroke();
+
+      // plotted points
+      sim.pts.forEach(p => {
+        ctx.fillStyle = 'white'; ctx.strokeStyle = p.dir < 0 ? COL.unl : '#1e293b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(tx(p.x), ty(p.F), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      if (sim.settled) { ctx.fillStyle = COL.ext; ctx.beginPath(); ctx.arc(tx(sim.x), ty(P.m * G), 5.5, 0, Math.PI * 2); ctx.fill(); }
+      // guides from the current point
+      if (sim.settled && P.m > 0) {
+        ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(tx(sim.x), ty(P.m * G)); ctx.lineTo(tx(sim.x), ty(0)); ctx.moveTo(tx(sim.x), ty(P.m * G)); ctx.lineTo(tx(0), ty(P.m * G)); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.restore();
+      // legend
+      ctx.font = '11px Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      let lx = m.l + 10, ly = m.t + 10;
+      const item = (col, txt, dash) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 20, ly); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#334155'; ctx.fillText(txt, lx + 25, ly); ly += 15; };
+      if (P.mat !== 'ideal') item('#93c5fd', 'loading curve');
+      if (uc) item(COL.unl, 'unloading curve', [6, 4]);
+      item(COL.load, 'current curve');
+      ctx.fillStyle = 'white'; ctx.strokeStyle = COL.unl; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(lx + 10, ly, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.fillText('points on unloading', lx + 25, ly);
+      ctx.textBaseline = 'alphabetic';
+      void xm; void r;
+    }
+
+    function redrawAll() { drawScene(); drawGraph(); }
+    function updateAll() {
+      updateReadout(); $('status').textContent = statusText().replace(/k_eff/g, 'k\u2091\u2091\u2091').replace('\u2091\u2091\u2091', 'eff'); redrawAll(); updateAria();
+      k2El.disabled = k2REl.disabled = P.arr === 'single';
+    }
+    function updateAria() {
+      const x = sim.x;
+      scene.setAttribute('aria-label', (P.arr === 'single' ? 'A spring' : P.arr === 'series' ? 'Two springs in series' : 'Two springs in parallel') + ' hanging from a clamp with ' + Math.round(P.m / DM) + ' slotted masses of 100 g. Length ' + sig(natLen() + x) + ' m, natural length ' + fmt(natLen(), 3) + ' m, extension ' + sig(x) + ' m.');
+      graph.setAttribute('aria-label', 'Load against extension graph with ' + sim.pts.length + ' plotted points. Current load ' + sig(P.m * G) + ' N, extension ' + sig(x) + ' m.');
+    }
+
+    /* ---------------- presets ---------------- */
+    const PRESETS = {
+      single: { name: 'Single spring, k = 25 N/m', mat: 'ideal', arr: 'single', k1: 25, k2: 25 },
+      series: { name: 'Two identical springs in series', mat: 'ideal', arr: 'series', k1: 25, k2: 25 },
+      parallel: { name: 'Two identical springs in parallel', mat: 'ideal', arr: 'parallel', k1: 25, k2: 25 },
+      beyond: { name: 'Spring beyond the limit of proportionality', mat: 'yield', arr: 'single', k1: 25, k2: 25 },
+      rubber: { name: 'Rubber band (loading and unloading)', mat: 'rubber', arr: 'single', k1: 25, k2: 25 },
+      custom: { name: 'Custom (your own values)' }
+    };
+    function fillPresets() {
+      Object.entries(PRESETS).forEach(([id, p]) => { const o = document.createElement('option'); o.value = id; o.textContent = p.name; presetEl.appendChild(o); });
+      presetEl.value = 'single';
+    }
+    function syncSliders() { k1REl.value = k1El.value; k2REl.value = k2El.value; mREl.value = mEl.value; }
+    function applyPreset() {
+      const p = PRESETS[presetEl.value]; if (!p || presetEl.value === 'custom') return;
+      matEl.value = p.mat; arrEl.value = p.arr; k1El.value = p.k1; k2El.value = p.k2;
+      syncSliders();
+    }
+    const toCustom = () => { presetEl.value = 'custom'; };
+
+    /* ---------------- events ---------------- */
+    [matEl, arrEl].forEach(el => el.addEventListener('change', () => { toCustom(); resetSimulation(); }));
+    [[k1El, k1REl], [k2El, k2REl]].forEach(([n, r]) => {
+      n.addEventListener('input', () => { toCustom(); r.value = n.value; resetSimulation(); });
+      r.addEventListener('input', () => { n.value = r.value; toCustom(); resetSimulation(); });
+    });
+    mEl.addEventListener('change', () => { setLoad(num(mEl, P.m)); mEl.value = P.m.toFixed(1); mREl.value = mEl.value; });
+    mREl.addEventListener('input', () => setLoad(+mREl.value));
+    addBtn.addEventListener('click', () => setLoad(P.m + DM));
+    remBtn.addEventListener('click', () => setLoad(P.m - DM));
+    areaEl.addEventListener('change', redrawAll); lenEl.addEventListener('change', redrawAll);
+    presetEl.addEventListener('change', () => { applyPreset(); resetSimulation(); });
+    resetBtn.addEventListener('click', resetSimulation);
+
+    const CTL_IDS = ['addBtn', 'remBtn', 'resetBtn'];
+    /* ---------------- keyboard: Space = add 100 g, Shift+Space = remove 100 g, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(CTL_IDS);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); if (e.shiftKey) remBtn.click(); else addBtn.click();
+        } else if (e.key === 'r' || e.key === 'R') { resetBtn.click(); }
+      });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', resizeAllCanvases);
+    fillPresets(); applyPreset(); syncSliders(); resetSimulation();
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energy on a Ramp: KE, GPE and Thermal Energy</title>
+  <meta name="description" content="Interactive energy sim: a cart on a track. Watch kinetic, gravitational potential and thermal energy change, with or without friction. The total energy stays constant." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; grid-template-columns: 2.3fr 1.5fr 1.3fr 1.3fr 1.4fr 1.25fr; gap: 6px 12px; align-items: start;}
+.control-group {display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls input[type=number], .controls select, .controls button {height: 32px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 50px; min-width: 40px; padding: 0; height: 32px; border: none;}
+.pair input[type=number] {flex: 0 0 66px; max-width: 66px; padding: 5px 4px;}
+.dirnote {font-size: 0.78rem; color: #475569; font-weight: 400;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+.row2 {display: flex; gap: 6px; align-items: center;}
+.row2 select {flex: 0 0 82px; width: 82px;}
+button {cursor: pointer; background: #0f766e; color: white; border: none; min-width: 0; flex: 1; padding: 5px 2px;}
+button:hover {background: #0b5752;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.readout {display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 6px;}
+.readout-card {background: #e6f4f1; border-radius: 8px; padding: 5px 4px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.7rem; color: #475569; min-height: 0.9rem;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 6px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+#status {min-height: 2.5em;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 330px; border: 1px solid #bfdcd8; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+#bars {height: 135px; border: 1px solid #e5e7eb; touch-action: pan-y;}
+.ehead {display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.88rem; font-weight: 700;}
+.ehead select {height: 28px; padding: 2px 6px; font-size: 0.82rem;}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 172px; touch-action: pan-y;}
+:focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled, select:disabled { opacity: 0.55; }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: #0f766e; }
+.topbar { border-bottom: 3px solid #0f766e; padding-bottom: 4px; }
+.topbar h1 { color: #0f766e; }
+@media (max-width: 1100px) {
+  .controls {grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .readout {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .sim-grid {grid-template-columns: 1fr;}
+  .controls {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  #scene {height: 320px;}
+  .graph-canvas {height: 170px;}
+  .readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Energy on a Ramp: Kinetic, Gravitational Potential and Thermal Energy</h1></div>
+    <p class="howto">Pick a scenario or set the track, mass, height and friction, then press <kbd>Start</kbd> (or the space bar). Add a second cart to compare. Drag across a graph to replay. <kbd>R</kbd> resets.</p>
+
+    <section class="panel sim-panel" aria-label="Energy on a ramp simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+          <label for="selCart">Readouts and graphs show</label>
+          <select id="selCart"><option value="0">Cart A</option><option value="1">Cart B</option></select>
+        </div>
+        <div class="control-group">
+          <label for="trackA">Track for cart A</label>
+          <select id="trackA"></select>
+          <label for="trackB">Track for cart B</label>
+          <select id="trackB"></select>
+        </div>
+        <div class="control-group">
+          <label for="h0">Start height <i>h</i><sub>0</sub> (m)</label>
+          <div class="pair"><input id="h0Range" type="range" min="0.5" max="3.8" step="0.1" value="2" aria-label="Start height slider, in metres" /><input id="h0" type="number" step="0.1" min="0.5" max="3.8" value="2.0" /></div>
+          <label for="fm">Friction</label>
+          <select id="fm"><option value="off">Off</option><option value="const">Constant force <i>f</i></option><option value="mu">Coefficient &mu;</option></select>
+        </div>
+        <div class="control-group">
+          <label for="mA">Mass of cart A (kg)</label>
+          <div class="pair"><input id="mARange" type="range" min="0.5" max="20" step="0.1" value="2" aria-label="Mass of cart A slider, in kilograms" /><input id="mA" type="number" step="0.1" min="0.1" max="50" value="2.0" /></div>
+          <label for="mB">Mass of cart B (kg)</label>
+          <div class="pair"><input id="mBRange" type="range" min="0.5" max="20" step="0.1" value="2" aria-label="Mass of cart B slider, in kilograms" /><input id="mB" type="number" step="0.1" min="0.1" max="50" value="2.0" /></div>
+        </div>
+        <div class="control-group">
+          <label for="fv" id="fvLabel">Friction value</label>
+          <div class="pair"><input id="fvRange" type="range" min="0" max="20" step="0.1" value="2" aria-label="Friction value slider" /><input id="fv" type="number" step="0.1" min="0" max="20" value="2.0" /></div>
+          <div class="dirnote" id="fvNote">Friction is off.</div>
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+          <div class="row2"><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><span class="dirnote"><i>g</i> = 9.81 m/s²</span></div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div class="scene-wrap">
+          <canvas id="scene" role="img" aria-label="A cart on a track"></canvas>
+                    <div class="ehead"><span>Energy stores (100 % = initial energy <i>E</i><sub>0</sub>)</span>
+            <select id="barMode" aria-label="Energy display"><option value="bars">Bars</option><option value="stack">Stacked bar</option><option value="pie">Pie chart</option></select></div>
+          <canvas id="bars" role="img" aria-label="Energy bars"></canvas>
+        </div>
+        <div class="graphs">
+          <div class="graph-box">
+            <div class="graph-title">Energy&ndash;position graph (<i>x</i> is horizontal position)</div>
+            <canvas id="egPos" class="graph-canvas"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title">Energy&ndash;time graph</div>
+            <canvas id="egTime" class="graph-canvas"></canvas>
+          </div>
+          <div class="note" id="status"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const G = 9.81, XMAX = 14, HMAX = 4, MAX_TIME = 20, DT = 0.001, SAMPLE = 10, VEPS = 1e-9;
+    const $ = id => document.getElementById(id);
+    const presetEl = $('preset'), selEl = $('selCart'), tAEl = $('trackA'), tBEl = $('trackB');
+    const h0El = $('h0'), h0REl = $('h0Range'), mAEl = $('mA'), mAREl = $('mARange'), mBEl = $('mB'), mBREl = $('mBRange');
+    const fmEl = $('fm'), fvEl = $('fv'), fvREl = $('fvRange'), speedEl = $('speed'), modeEl = $('barMode');
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn');
+    const scene = $('scene'), barsCv = $('bars'), egPos = $('egPos'), egTime = $('egTime');
+    const COL = { ke: '#dc2626', gp: '#2563eb', th: '#ea580c', tot: '#1e293b', v: '#15803d', cart: ['#6d28d9', '#be185d'] };
+
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '\u2212'); };
+    // 3 significant figures, true minus sign
+    const sf = x => { if (Math.abs(x) < 1e-12) return '0.00'; let s = Math.abs(x) >= 999.5 ? Math.round(x).toString() : Number(x).toPrecision(3); if (/e/.test(s)) s = Math.round(x).toString(); return s.replace('-', '\u2212'); };
+    const num = (el, def) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : def; };
+
+    /* ---------------- tracks: height h(x), 0 <= x <= 14 m, drawn as a fixed shape ---------------- */
+    const TRACKS = {
+      slope:   { name: 'Straight slope',               nodes: [[0, 4], [6, 0, 'lin'], [8, 0, 'lin'], [14, 4, 'lin']] },
+      steep:   { name: 'Steep slope',                  nodes: [[0, 4], [3, 0, 'lin'], [11, 0, 'lin'], [14, 4, 'lin']] },
+      shallow: { name: 'Shallow slope',                nodes: [[0, 4], [10, 0, 'lin'], [11, 0, 'lin'], [14, 4, 'lin']] },
+      pipe:    { name: 'U-shaped half-pipe',           nodes: [[0, 4], [7, 0, 'cos'], [14, 4, 'cos']] },
+      hill:    { name: 'Curved hill',                  nodes: [[0, 4], [8, 0, 'sq'], [10, 0, 'lin'], [14, 4, 'lin']] },
+      bump:    { name: 'Dip and bump (bump 2.5 m)',    nodes: [[0, 4], [4, 0, 'cos'], [8, 2.5, 'cos'], [11, 0, 'cos'], [14, 4, 'cos']] }
+    };
+    function buildTrack(def) {
+      const N = 1401, dx = XMAX / (N - 1), raw = new Array(N), nd = def.nodes;
+      for (let i = 0; i < N; i++) {
+        const x = i * dx; let j = 1; while (j < nd.length - 1 && x > nd[j][0]) j++;
+        const x0 = nd[j - 1][0], h0 = nd[j - 1][1], x1 = nd[j][0], h1 = nd[j][1], ty = nd[j][2];
+        const u = Math.max(0, Math.min(1, (x - x0) / (x1 - x0)));
+        const w = ty === 'cos' ? (1 - Math.cos(Math.PI * u)) / 2 : ty === 'sq' ? u * u : u;
+        raw[i] = h0 + (h1 - h0) * w;
+      }
+      // round off the sharp corners a little (edges are left alone)
+      const hs = new Array(N);
+      for (let i = 0; i < N; i++) { const r = Math.min(25, i, N - 1 - i); let a = 0; for (let k = -r; k <= r; k++) a += raw[i + k]; hs[i] = a / (2 * r + 1); }
+      const mn = Math.min.apply(null, hs); for (let i = 0; i < N; i++) hs[i] -= mn;
+      const S = [0]; for (let i = 1; i < N; i++) S.push(S[i - 1] + Math.hypot(dx, hs[i] - hs[i - 1]));
+      const Stot = S[N - 1], ds = 0.005, M = Math.floor(Stot / ds) + 1;
+      const X = new Float64Array(M), Hh = new Float64Array(M), Sn = new Float64Array(M), Cs = new Float64Array(M);
+      let i = 0;
+      for (let k = 0; k < M; k++) {
+        const s = Math.min(Stot, k * ds); while (i < N - 2 && S[i + 1] < s) i++;
+        const seg = S[i + 1] - S[i], f = (s - S[i]) / seg;
+        X[k] = (i + f) * dx; Hh[k] = hs[i] + f * (hs[i + 1] - hs[i]);
+        }
+      // slope from the tabulated heights, so that h(s) and sin(theta) agree exactly (energy is conserved)
+      for (let k = 0; k < M; k++) { const k2 = Math.min(k, M - 2); Sn[k] = Math.max(-1, Math.min(1, (Hh[k2 + 1] - Hh[k2]) / ds)); Cs[k] = Math.sqrt(1 - Sn[k] * Sn[k]); }
+      return { xs: raw.map((_, i) => i * dx), hs, X, Hh, Sn, Cs, M, ds, Stot };
+    }
+    for (const id in TRACKS) TRACKS[id].T = buildTrack(TRACKS[id]);
+    function look(T, s) {
+      const u = Math.max(0, Math.min(T.Stot, s)) / T.ds, k = Math.min(T.M - 2, Math.floor(u)), f = u - k;
+      return { x: T.X[k] + f * (T.X[k + 1] - T.X[k]), h: T.Hh[k] + f * (T.Hh[k + 1] - T.Hh[k]), sn: T.Sn[k], cs: T.Cs[k] };
+    }
+    function startS(T, h0) {
+      let k = 0; while (k < T.M - 1 && T.Hh[k] > h0) k++;
+      if (k === 0) return 0;
+      const f = (T.Hh[k - 1] - h0) / (T.Hh[k - 1] - T.Hh[k]);
+      return (k - 1 + f) * T.ds;
+    }
+
+    /* ---------------- parameters and state ---------------- */
+    const P = { tA: 'pipe', tB: 'none', mA: 2, mB: 2, h0: 2, fm: 'off', fv: 2 };
+    let carts = [];
+    const sim = { running: false, last: null, acc: 0, steps: 0, t: 0, view: null, ended: false };
+    const sel = () => carts.length > 1 ? Math.min(1, +selEl.value) : 0;
+
+    // friction force (N) on the cart at arc length s
+    function fric(c, s) {
+      if (P.fm === 'off') return 0;
+      if (P.fm === 'const') return P.fv;
+      return P.fv * c.m * G * look(c.T, s).cs;           // f = mu m g cos(theta)
+    }
+    function mkCart(track, m) {
+      const T = TRACKS[track].T, s = startS(T, P.h0), tr = look(T, s);
+      return { T, track, m, s, v: 0, dist: 0, th: 0, stuck: false, E0: m * G * tr.h, hist: [] };
+    }
+    function sampleCart(c) {
+      const tr = look(c.T, c.s), f = fric(c, c.s), ke = 0.5 * c.m * c.v * c.v, gp = c.m * G * tr.h;
+      c.hist.push({ t: sim.steps * DT, s: c.s, x: tr.x, h: tr.h, sn: tr.sn, cs: tr.cs, v: c.v, ke, gp, th: c.th, tot: ke + gp + c.th, f, Pth: c.stuck ? 0 : f * Math.abs(c.v), Pg: c.m * G * c.v * tr.sn, dist: c.dist, stuck: c.stuck });
+    }
+    // one RK4 step of DT seconds along the track; kinetic friction opposes the motion and can stop the cart but never reverse it
+    function stepCart(c) {
+      const T = c.T, tr = look(T, c.s), f0 = fric(c, c.s);
+      let dir;
+      if (Math.abs(c.v) < VEPS) {
+        if (Math.abs(G * tr.sn) <= f0 / c.m + 1e-12) { c.v = 0; c.stuck = true; return; }   // friction holds it (or it is on the flat)
+        c.v = 0; dir = -Math.sign(tr.sn);
+      } else dir = Math.sign(c.v);
+      c.stuck = false;
+      const acc = s => -G * look(T, s).sn - dir * fric(c, s) / c.m;
+      const s0 = c.s, v0 = c.v, h = DT;
+      const k1s = v0, k1v = acc(s0);
+      const k2s = v0 + 0.5 * h * k1v, k2v = acc(s0 + 0.5 * h * k1s);
+      const k3s = v0 + 0.5 * h * k2v, k3v = acc(s0 + 0.5 * h * k2s);
+      const k4s = v0 + h * k3v, k4v = acc(s0 + h * k3s);
+      let sn = s0 + h / 6 * (k1s + 2 * k2s + 2 * k3s + k4s), vn = v0 + h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
+      if (sn < 0) { sn = 0; vn = 0; } else if (sn > T.Stot) { sn = T.Stot; vn = 0; }
+      const d = Math.abs(sn - s0);
+      c.th += fric(c, 0.5 * (s0 + sn)) * d; c.dist += d;
+      if (f0 > 0 && vn * dir < 0) vn = 0;                       // friction brings it to rest
+      c.s = sn; c.v = vn;
+    }
+    function advance(dt) {
+      sim.acc += dt; let n = 0;
+      while (sim.acc >= DT - 1e-12 && sim.steps * DT < MAX_TIME - 1e-9 && n < 200000) {
+        carts.forEach(stepCart); sim.steps++; sim.acc -= DT; n++;
+        if (sim.steps % SAMPLE === 0) carts.forEach(sampleCart);
+        if (carts.every(c => c.stuck)) { sim.ended = true; break; }
+      }
+      sim.t = sim.steps * DT;
+      if (sim.t >= MAX_TIME - 1e-9) sim.ended = true;
+      if (sim.ended) { sim.running = false; pauseBtn.textContent = 'Pause'; }
+      carts.forEach(c => { if (c.hist[c.hist.length - 1].t < sim.t - 1e-9) sampleCart(c); });
+    }
+
+    function readInputs() {
+      P.tA = tAEl.value; P.tB = tBEl.value;
+      P.mA = Math.max(0.1, Math.min(50, num(mAEl, 2))); P.mB = Math.max(0.1, Math.min(50, num(mBEl, 2)));
+      P.h0 = Math.max(0.5, Math.min(3.8, num(h0El, 2)));
+      P.fm = fmEl.value; P.fv = Math.max(0, Math.min(P.fm === 'mu' ? 0.5 : 20, num(fvEl, 0)));
+    }
+    function resetSimulation() {
+      readInputs();
+      carts = [mkCart(P.tA, P.mA)]; if (P.tB !== 'none') carts.push(mkCart(P.tB, P.mB));
+      sim.running = false; sim.last = null; sim.acc = 0; sim.steps = 0; sim.t = 0; sim.ended = false; sim.view = null;
+      carts.forEach(sampleCart);
+      pauseBtn.textContent = 'Pause';
+      uiState(); updateAll();
+    }
+    function uiState() {
+      const two = P.tB !== 'none';
+      mBEl.disabled = mBREl.disabled = !two; selEl.disabled = !two; if (!two) selEl.value = '0';
+      const off = P.fm === 'off';
+      fvEl.disabled = fvREl.disabled = off;
+      $('fvLabel').innerHTML = P.fm === 'const' ? 'Friction force <i>f</i> (N)' : P.fm === 'mu' ? 'Coefficient &mu; (<i>f</i> = &mu;<i>mg</i> cos&theta;)' : 'Friction value';
+      $('fvNote').textContent = off ? 'Friction is off.' : P.fm === 'const' ? 'Same force on any mass; opposes the motion.' : 'Larger mass, larger friction force.';
+    }
+    function loop(ts) {
+      if (!sim.running) return;
+      if (sim.last == null) sim.last = ts;
+      const dt = Math.max(0, Math.min((ts - sim.last) / 1000, 0.05)) * (+speedEl.value || 1); sim.last = ts;
+      advance(dt);
+      updateAll();
+      if (sim.running) requestAnimationFrame(loop);
+    }
+    function startSimulation() {
+      if (sim.view !== null) returnToLive();
+      if (sim.running || sim.ended) return;
+      sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause';
+      requestAnimationFrame(loop);
+    }
+    function showIdx(i) {
+      sim.running = false; sim.last = null;
+      const n = carts[0].hist.length;
+      sim.view = i >= n - 1 ? null : Math.max(0, i);
+      pauseBtn.textContent = 'Play';
+      updateAll();
+    }
+    function showAt(t) {
+      const h = carts[0].hist; let i = 0; while (i < h.length - 1 && h[i + 1].t <= t + 1e-9) i++;
+      showIdx(i);
+    }
+    function showAtX(x) {
+      const h = carts[sel()].hist, cur = shown().t; let best = 0, bc = 1e9;
+      h.forEach((p, i) => { const c = Math.abs(p.x - x) + 1e-4 * Math.abs(p.t - cur); if (c < bc) { bc = c; best = i; } });
+      showIdx(best);
+    }
+    function returnToLive() { sim.view = null; }
+    const idxShown = () => sim.view === null ? carts[0].hist.length - 1 : sim.view;
+    const shown = (k) => carts[k === undefined ? sel() : k].hist[idxShown()];
+
+    /* ---------------- readouts and status ---------------- */
+    function updateReadout() {
+      const c = carts[sel()], s = shown(), tag = carts.length > 1 ? ' (' + (sel() ? 'B' : 'A') + ')' : '';
+      let thSub = 'no friction';
+      if (P.fm === 'const') thSub = '<i>f</i> &times; <i>d</i> = ' + sf(P.fv) + ' N &times; ' + sf(s.dist) + ' m';
+      else if (P.fm === 'mu') thSub = 'distance <i>d</i> = ' + sf(s.dist) + ' m';
+      const cards = [
+        ['rT', 'Time <i>t</i>', sf(s.t) + ' s', ''],
+        ['rH', 'Height <i>h</i>' + tag, sf(s.h) + ' m', ''],
+        ['rV', 'Speed <i>v</i>' + tag, sf(Math.abs(s.v)) + ' m/s', ''],
+        ['rK', 'Kinetic <i>E</i><sub>k</sub>', sf(s.ke) + ' J', 'share of <i>E</i><sub>0</sub>: ' + sf(100 * s.ke / c.E0) + ' %'],
+        ['rG', 'Potential <i>E</i><sub>p</sub>', sf(s.gp) + ' J', '<i>mgh</i>'],
+        ['rTh', 'Thermal', sf(s.th) + ' J', thSub],
+        ['rTot', 'Total energy', sf(s.tot) + ' J', '<i>E</i><sub>0</sub> = ' + sf(c.E0) + ' J'],
+        ['rP', 'Thermal power', sf(s.Pth) + ' W', 'd<i>E</i><sub>p</sub>/d<i>t</i> = ' + sf(s.Pg) + ' W']
+      ];
+      $('readout').innerHTML = cards.map(([id, h, v, sub]) => '<div class="readout-card" id="' + id + '"><div class="title">' + h + '</div><div class="value">' + v + '</div><div class="sub">' + sub + '</div></div>').join('');
+    }
+    function statusText() {
+      const c = carts[sel()], s = shown();
+      let txt;
+      if (P.fm === 'off') txt = 'No friction: no energy goes to thermal, so <i>E</i><sub>k</sub> + <i>E</i><sub>p</sub> = ' + sf(c.E0) + ' J at every point. The speed depends on the height fallen, not on the track shape or the mass.';
+      else if (P.fm === 'const') txt = 'Friction does work on the cart, which becomes thermal energy: <i>f</i> &times; <i>d</i> = ' + sf(P.fv) + ' N &times; ' + sf(s.dist) + ' m = ' + sf(s.th) + ' J. The total is still ' + sf(c.E0) + ' J.';
+      else txt = 'Friction does work on the cart, which becomes thermal energy (' + sf(s.th) + ' J so far). Nothing is lost: <i>E</i><sub>k</sub> + <i>E</i><sub>p</sub> + thermal = ' + sf(c.E0) + ' J.';
+      if (carts.length > 1) txt += ' A: <i>h</i> = ' + sf(shown(0).h) + ' m, <i>v</i> = ' + sf(Math.abs(shown(0).v)) + ' m/s. B: <i>h</i> = ' + sf(shown(1).h) + ' m, <i>v</i> = ' + sf(Math.abs(shown(1).v)) + ' m/s.';
+      if (carts.every(k => k.stuck) && sim.t > 0) txt = 'Friction has brought the cart to rest. ' + txt;
+      if (sim.view !== null) txt = 'Replaying <i>t</i> = ' + sf(s.t) + ' s. ' + txt;
+      return txt;
+    }
+
+    /* ---------------- drawing helpers ---------------- */
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (!w || !h) return null;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function richText(ctx, s, x, y, measureOnly) {
+      const base = ctx.font, m = base.match(/([\d.]+)px/), size = m ? +m[1] : 12;
+      const runs = []; let it = false, sub = 0;
+      for (const tok of String(s).split(/(<\/?(?:i|sub|sup)>)/)) {
+        if (tok === '<i>') it = true; else if (tok === '</i>') it = false;
+        else if (tok === '<sub>') sub = 1; else if (tok === '<sup>') sub = -1;
+        else if (tok === '</sub>' || tok === '</sup>') sub = 0;
+        else if (tok) {
+          let f = sub ? base.replace(/[\d.]+px/, (size * 0.75).toFixed(1) + 'px') : base;
+          if (it) f = 'italic ' + f;
+          ctx.font = f; runs.push({ t: tok, f, sub, w: ctx.measureText(tok).width });
+        }
+      }
+      ctx.font = base;
+      const w = runs.reduce((a, r) => a + r.w, 0);
+      if (measureOnly) return w;
+      const align = ctx.textAlign;
+      let cx = align === 'center' ? x - w / 2 : (align === 'right' || align === 'end') ? x - w : x;
+      ctx.textAlign = 'left';
+      for (const r of runs) { ctx.font = r.f; ctx.fillText(r.t, cx, y + (r.sub === 1 ? size * 0.3 : r.sub === -1 ? -size * 0.4 : 0)); cx += r.w; }
+      ctx.textAlign = align; ctx.font = base;
+      return w;
+    }
+    const textW = (ctx, s) => richText(ctx, s, 0, 0, true);
+    function arrow(ctx, x1, y1, x2, y2, color, lw = 3, head = 10) {
+      const len = Math.hypot(x2 - x1, y2 - y1); if (len < 1.5) return;
+      const a = Math.atan2(y2 - y1, x2 - x1), hd = Math.min(head, len * 0.6);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hd * 0.8, y2 - Math.sin(a) * hd * 0.8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - hd * Math.cos(a - 0.45), y2 - hd * Math.sin(a - 0.45)); ctx.lineTo(x2 - hd * Math.cos(a + 0.45), y2 - hd * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+    }
+    let CW = 800;
+    function label(ctx, html, x, y, color, align = 'center', size = 12) {
+      ctx.font = 'bold ' + size + 'px Arial'; ctx.textBaseline = 'middle'; ctx.textAlign = align;
+      const w = textW(ctx, html);
+      const x0 = Math.max(4, Math.min(CW - w - 4, align === 'center' ? x - w / 2 : align === 'right' ? x - w : x));
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x0 - 2, y - size / 2 - 2, w + 4, size + 4);
+      ctx.fillStyle = color; ctx.textAlign = 'left'; richText(ctx, html, x0, y);
+    }
+    function niceStep(r, n) { const raw = r / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+
+    /* ---------------- scene: one lane per cart ---------------- */
+    function drawScene() {
+      const c = setup(scene); if (!c) return;
+      const { ctx, W, H } = c; CW = W;
+      const n = carts.length, laneH = H / n;
+      carts.forEach((cart, idx) => {
+        const s = cart.hist[idxShown()], T = cart.T, col = COL.cart[idx], name = idx ? 'B' : 'A';
+        const top = idx * laneH, gy = top + laneH - 10;
+        const k = Math.min((W - 30) / XMAX, (laneH - 16 - 10 - 26) / HMAX), x0 = (W - XMAX * k) / 2;
+        const X = x => x0 + x * k, Y = h => gy - h * k;
+        if (idx) { ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(W, top); ctx.stroke(); }
+        // ground under the track
+        ctx.beginPath(); ctx.moveTo(X(0), gy);
+        for (let i = 0; i < T.xs.length; i += 4) ctx.lineTo(X(T.xs[i]), Y(T.hs[i]));
+        ctx.lineTo(X(XMAX), Y(T.hs[T.hs.length - 1])); ctx.lineTo(X(XMAX), gy); ctx.closePath();
+        ctx.fillStyle = '#e2e8f0'; ctx.fill();
+        ctx.beginPath(); for (let i = 0; i < T.xs.length; i += 4) { const px = X(T.xs[i]), py = Y(T.hs[i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.stroke();
+        // start height line and h = 0
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(X(0), Y(P.h0)); ctx.lineTo(X(XMAX), Y(P.h0)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = '11px Arial'; ctx.fillStyle = '#475569'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right';
+                ctx.textAlign = 'left'; ctx.fillText('h = 0', X(0) + 2, gy - 3);
+        // lane title
+        ctx.font = 'bold 12px Arial'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        richText(ctx, 'Cart ' + name + ': ' + TRACKS[cart.track].name + ', <i>m</i> = ' + sf(cart.m) + ' kg. Dashed line: start height <i>h</i><sub>0</sub> = ' + sf(P.h0) + ' m', 10, top + 12);
+        // cart
+        const px = X(s.x), py = Y(s.h), ang = Math.atan2(-s.sn, s.cs);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+        ctx.fillStyle = col; ctx.fillRect(-15, -17, 30, 13);
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-9, -4, 4, 0, 7); ctx.arc(9, -4, 4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, 0, -10.5);
+        ctx.restore();
+        // height marker
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(px, py + 1); ctx.lineTo(px, gy); ctx.stroke(); ctx.setLineDash([]);
+        if (s.h * k > 22) label(ctx, '<i>h</i> = ' + sf(s.h) + ' m', px + 4, (py + gy) / 2, col, 'left', 11);
+        // velocity arrow, along the track
+        const tx = s.cs, ty = -s.sn, nx = ty, ny = -tx;   // tangent and upward normal on screen
+        if (Math.abs(s.v) > 1e-3) {
+          const d = Math.sign(s.v), L = 10 + Math.min(60, Math.abs(s.v) * 6), ox = px + nx * 26, oy = py + ny * 26;
+          arrow(ctx, ox, oy, ox + d * tx * L, oy + d * ty * L, COL.v, 3, 9);
+          label(ctx, '<i>v</i> = ' + sf(Math.abs(s.v)) + ' m/s', ox + d * tx * (L + 6) + (d > 0 ? 0 : 0), oy + d * ty * (L + 6) - 4, COL.v, d > 0 ? 'left' : 'right', 11);
+        } else label(ctx, '<i>v</i> = 0', px, py + ny * 28, COL.v, 'center', 11);
+      });
+      scene.setAttribute('aria-label', carts.map((cart, i) => 'Cart ' + (i ? 'B' : 'A') + ', ' + sf(cart.m) + ' kg, on a ' + TRACKS[cart.track].name.toLowerCase() + ': at t = ' + sf(shown(i).t) + ' s, height ' + sf(shown(i).h) + ' m, speed ' + sf(Math.abs(shown(i).v)) + ' m/s, kinetic ' + sf(shown(i).ke) + ' J, potential ' + sf(shown(i).gp) + ' J, thermal ' + sf(shown(i).th) + ' J.').join(' '));
+    }
+
+    /* ---------------- energy bars, stacked bar or pie, one block per cart ---------------- */
+    function drawBars() {
+      const c = setup(barsCv); if (!c) return;
+      const { ctx, W, H } = c, n = carts.length, mode = modeEl.value, cw = W / n;
+      const names = [['KE', 'ke', COL.ke], ['GPE', 'gp', COL.gp], ['Thermal', 'th', COL.th], ['Total', 'tot', COL.tot]];
+      carts.forEach((cart, i) => {
+        const s = cart.hist[idxShown()], E0 = cart.E0, x0 = i * cw, top = 38, bot = H - 24;
+        if (i) { ctx.strokeStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(x0, 6); ctx.lineTo(x0, H - 6); ctx.stroke(); }
+        ctx.font = 'bold 12px Arial'; ctx.fillStyle = COL.cart[i]; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        richText(ctx, 'Cart ' + (i ? 'B' : 'A') + ': <i>E</i><sub>0</sub> = ' + sf(E0) + ' J', x0 + 10, 14);
+        if (mode === 'bars') {
+          const gap = (cw - 20) / 4, bw = Math.min(54, gap * 0.7);
+          ctx.setLineDash([4, 3]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 10, top); ctx.lineTo(x0 + cw - 10, top); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(x0 + 10, bot); ctx.lineTo(x0 + cw - 10, bot); ctx.stroke();
+          names.forEach(([nm, key, colr], j) => {
+            const cx = x0 + 10 + gap * (j + 0.5), v = Math.max(0, s[key]), bh = (bot - top) * Math.min(1.02, v / E0);
+            ctx.fillStyle = colr; ctx.fillRect(cx - bw / 2, bot - bh, bw, bh);
+            ctx.font = '11px Arial'; ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+            ctx.fillText(sf(v) + ' J', cx, Math.max(top - 4, bot - bh - 4));
+            ctx.fillText(nm, cx, bot + 14);
+          });
+          ctx.font = '11px Arial'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText('dashed line = 100 %', x0 + cw - 10, 14);
+          return;
+        }
+        const vals = [['KE', s.ke, COL.ke], ['GPE', s.gp, COL.gp], ['Thermal', s.th, COL.th]];
+        const cxm = x0 + cw * 0.27, lx = x0 + cw * 0.27 + 62;
+        if (mode === 'stack') {
+          const bw = 64, hh = bot - top; let y = bot;
+          vals.forEach(([nm, v, colr]) => { const bh = hh * v / E0; ctx.fillStyle = colr; ctx.fillRect(cxm - bw / 2, y - bh, bw, bh); y -= bh; });
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.strokeRect(cxm - bw / 2, top, bw, hh);
+        } else {
+          const r = Math.min((bot - top) / 2 + 6, cw * 0.2), cy = (top + bot) / 2; let a = -Math.PI / 2;
+          vals.forEach(([nm, v, colr]) => { const da = 2 * Math.PI * v / E0; if (da > 1e-6) { ctx.fillStyle = colr; ctx.beginPath(); ctx.moveTo(cxm, cy); ctx.arc(cxm, cy, r, a, a + da); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); } a += da; });
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cxm, cy, r, 0, 7); ctx.stroke();
+        }
+        vals.concat([['Total', s.tot, COL.tot]]).forEach(([nm, v, colr], j) => {
+          const y = top + 14 + j * 24;
+          ctx.fillStyle = colr; ctx.fillRect(lx, y - 7, 14, 14);
+          ctx.fillStyle = '#0f172a'; ctx.font = '12px Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(nm + ': ' + sf(v) + ' J (' + sf(100 * v / E0) + ' %)', lx + 20, y);
+        });
+      });
+      const s0 = shown(0);
+      barsCv.setAttribute('aria-label', 'Energy stores. ' + carts.map((cart, i) => { const s = shown(i); return 'Cart ' + (i ? 'B' : 'A') + ': kinetic ' + sf(s.ke) + ' J, potential ' + sf(s.gp) + ' J, thermal ' + sf(s.th) + ' J, total ' + sf(s.tot) + ' J of ' + sf(cart.E0) + ' J.'; }).join(' '));
+    }
+
+    /* ---------------- graphs ---------------- */
+    function drawEG(cv, kind) {
+      const c = setup(cv); if (!c) return;
+      const { ctx, W, H } = c, cart = carts[sel()], E0 = cart.E0;
+      const m = { l: 50, r: 12, t: 24, b: 32 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const xmax = kind === 'pos' ? XMAX : MAX_TIME, ys = niceStep(E0 * 1.1, 5), ymax = Math.ceil(E0 * 1.05 / ys - 1e-9) * ys;
+      const tx = v => m.l + v / xmax * pw, ty = e => m.t + (1 - e / ymax) * ph;
+      cv._map = { l: m.l, pw, xmax, kind };
+      ctx.font = '11px Arial'; ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
+      for (let v = 0; v <= ymax + 1e-9; v += ys) {
+        const y = ty(v); ctx.strokeStyle = v === 0 ? '#64748b' : '#e5e7eb';
+        ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'right'; ctx.fillText(sf(v), m.l - 6, y + 4);
+      }
+      for (let t = 0; t <= xmax + 1e-9; t += 2) {
+        const x = tx(t); ctx.strokeStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.fillText(String(t), x, m.t + ph + 15);
+      }
+      ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.fillText(kind === 'pos' ? 'x (m)' : 't (s)', m.l + pw / 2, H - 4);
+      ctx.save(); ctx.translate(12, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('energy (J)', 0, 0); ctx.restore();
+      const series = [['ke', COL.ke, 'KE'], ['gp', COL.gp, 'GPE'], ['th', COL.th, 'Thermal'], ['tot', COL.tot, 'Total']];
+      series.forEach(([key, colr]) => {
+        ctx.strokeStyle = colr; ctx.lineWidth = key === 'tot' ? 2 : 2.5; ctx.setLineDash(key === 'tot' ? [6, 4] : []); ctx.beginPath();
+        cart.hist.forEach((p, i) => { const x = tx(kind === 'pos' ? p.x : p.t), y = ty(Math.min(ymax, p[key])); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+        ctx.stroke(); ctx.setLineDash([]);
+      });
+      // legend
+      ctx.font = '11px Arial'; ctx.textAlign = 'left'; let lx = m.l + 4;
+      series.forEach(([key, colr, nm]) => { ctx.fillStyle = colr; ctx.fillRect(lx, 7, 14, 4); ctx.fillStyle = '#0f172a'; ctx.fillText(nm, lx + 18, 13); lx += 28 + ctx.measureText(nm).width; });
+      const s = shown(), xv = kind === 'pos' ? s.x : s.t;
+      ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx(xv), m.t); ctx.lineTo(tx(xv), m.t + ph); ctx.stroke(); ctx.setLineDash([]);
+      series.forEach(([key, colr]) => { ctx.fillStyle = colr; ctx.beginPath(); ctx.arc(tx(xv), ty(Math.min(ymax, s[key])), 4, 0, 7); ctx.fill(); });
+      const sc = shown();
+      cv.setAttribute('aria-label', 'Energy–' + (kind === 'pos' ? 'position' : 'time') + ' graph of cart ' + (sel() ? 'B' : 'A') + '. At x = ' + sf(sc.x) + ' m, t = ' + sf(sc.t) + ' s: kinetic ' + sf(sc.ke) + ' J, potential ' + sf(sc.gp) + ' J, thermal ' + sf(sc.th) + ' J. Focus here and use the left and right arrow keys to replay the motion.');
+    }
+
+    function redrawAll() { drawScene(); drawBars(); drawEG(egPos, 'pos'); drawEG(egTime, 'time'); }
+    function updateAll() { updateReadout(); $('status').innerHTML = statusText(); redrawAll(); }
+
+    /* ---------------- presets ---------------- */
+    const PRESETS = {
+      pipe:  { name: 'Half-pipe, no friction: GPE and KE swap, total constant', a: 'pipe', b: 'none', mA: 2, mB: 2, h0: 2, fm: 'off', fv: 2 },
+      steepshallow: { name: 'Steep vs shallow slope, no friction: same bottom speed', a: 'steep', b: 'shallow', mA: 2, mB: 2, h0: 2, fm: 'off', fv: 2 },
+      heavylight: { name: 'Heavy vs light (10 kg, 1 kg), no friction: same speed', a: 'slope', b: 'slope', mA: 10, mB: 1, h0: 2, fm: 'off', fv: 2 },
+      shapes: { name: 'Curved hill vs dip and bump, no friction: same v at same h', a: 'hill', b: 'bump', mA: 2, mB: 2, h0: 3, fm: 'off', fv: 2 },
+      pipefric: { name: 'Half-pipe with friction (μ = 0.10): stops lower each time', a: 'pipe', b: 'none', mA: 2, mB: 2, h0: 3, fm: 'mu', fv: 0.1 },
+      constf: { name: 'Slope with constant friction 2.0 N: thermal = f × d', a: 'slope', b: 'none', mA: 2, mB: 2, h0: 2, fm: 'const', fv: 2 },
+      custom: { name: 'Custom (your own values)' }
+    };
+    function fillPresets() {
+      Object.entries(PRESETS).forEach(([id, p]) => { const o = document.createElement('option'); o.value = id; o.textContent = p.name; presetEl.appendChild(o); });
+      Object.entries(TRACKS).forEach(([id, t]) => { [tAEl, tBEl].forEach(el => { const o = document.createElement('option'); o.value = id; o.textContent = t.name; el.appendChild(o); }); });
+      const o = document.createElement('option'); o.value = 'none'; o.textContent = 'None (one cart only)'; tBEl.insertBefore(o, tBEl.firstChild);
+      presetEl.value = 'pipe';
+    }
+    function setFricRange() {
+      const mu = fmEl.value === 'mu';
+      fvREl.max = fvEl.max = mu ? 0.5 : 20; fvREl.step = fvEl.step = mu ? 0.01 : 0.1;
+    }
+    function syncSliders() { h0REl.value = h0El.value; mAREl.value = mAEl.value; mBREl.value = mBEl.value; fvREl.value = fvEl.value; }
+    function applyPreset() {
+      const p = PRESETS[presetEl.value]; if (!p || presetEl.value === 'custom') return;
+      tAEl.value = p.a; tBEl.value = p.b; mAEl.value = p.mA.toFixed(1); mBEl.value = p.mB.toFixed(1); h0El.value = p.h0.toFixed(1);
+      fmEl.value = p.fm; setFricRange(); fvEl.value = p.fm === 'mu' ? p.fv.toFixed(2) : p.fv.toFixed(1);
+      syncSliders();
+    }
+    const toCustom = () => { presetEl.value = 'custom'; };
+
+    /* ---------------- events ---------------- */
+    [h0El, mAEl, mBEl, fvEl].forEach(el => el.addEventListener('input', () => { toCustom(); syncSliders(); resetSimulation(); }));
+    [[h0REl, h0El], [mAREl, mAEl], [mBREl, mBEl], [fvREl, fvEl]].forEach(([r, nEl]) => r.addEventListener('input', () => { nEl.value = r.value; toCustom(); resetSimulation(); }));
+    [tAEl, tBEl].forEach(el => el.addEventListener('change', () => { toCustom(); resetSimulation(); }));
+    fmEl.addEventListener('change', () => { toCustom(); setFricRange(); fvEl.value = fmEl.value === 'mu' ? '0.10' : '2.0'; syncSliders(); resetSimulation(); });
+    selEl.addEventListener('change', updateAll);
+    modeEl.addEventListener('change', updateAll);
+    presetEl.addEventListener('change', () => { applyPreset(); resetSimulation(); });
+    startBtn.addEventListener('click', startSimulation);
+    pauseBtn.addEventListener('click', () => {
+      if (sim.running) { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; }
+      else if (sim.view !== null) { returnToLive(); if (!sim.ended) startSimulation(); else updateAll(); }
+      else if (sim.t > 0 && !sim.ended) startSimulation();
+    });
+    resetBtn.addEventListener('click', resetSimulation);
+    // drag across a graph to replay a moment
+    [egPos, egTime].forEach(cv => {
+      let scrubbing = false;
+      const scrub = e => { const r = cv.getBoundingClientRect(), M = cv._map; if (!M || carts[0].hist.length < 2) return; const v = (e.clientX - r.left - M.l) / M.pw * M.xmax; if (M.kind === 'time') showAt(v); else showAtX(v); };
+      cv.addEventListener('pointerdown', e => { if (carts[0].hist.length < 2) return; scrubbing = true; cv.setPointerCapture(e.pointerId); scrub(e); e.preventDefault(); });
+      cv.addEventListener('pointermove', e => { cv.style.cursor = 'ew-resize'; if (scrubbing) scrub(e); });
+      cv.addEventListener('pointerup', () => { scrubbing = false; });
+      cv.addEventListener('pointercancel', () => { scrubbing = false; });
+      cv.setAttribute('role', 'img'); cv.setAttribute('tabindex', '0');
+      cv.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (carts[0].hist.length > 1) showAt(shown().t + (e.key === 'ArrowRight' ? 0.1 : -0.1)); } });
+    });
+    barsCv.setAttribute('tabindex', '0');
+
+    const atEnd = () => sim.ended;
+    const CTL_IDS = ['startBtn', 'pauseBtn', 'resetBtn'];
+    function appToggle() { if (sim.running) pauseBtn.click(); else if (atEnd() && sim.view === null) { resetBtn.click(); startBtn.click(); } else if (sim.t > 0 || sim.view !== null) pauseBtn.click(); else startBtn.click(); }
+    function appReset() { resetBtn.click(); }
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(CTL_IDS);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); appToggle();
+        } else if (e.key === 'r' || e.key === 'R') { appReset(); }
+      });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', redrawAll);
+    fillPresets(); applyPreset(); setFricRange(); syncSliders(); resetSimulation();
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refraction and Total Internal Reflection</title>
+  <meta name="description" content="Interactive simulation of refraction at a boundary between two media, glass blocks and an optical fibre: angles measured from the normal, Snell's law, critical angle and total internal reflection." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar {display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;}
+.topbar h1 {flex: 1 1 220px; font-size: 1.2rem; margin: 0;}
+.modes, .gbtns {display: inline-flex; gap: 4px; flex-wrap: wrap;}
+.modes button, .gbtns button {flex: none; background: #e2e8f0; color: #1e293b; padding: 6px 12px;}
+.modes button:hover, .gbtns button:hover {background: #cbd5e1;}
+.modes button[aria-pressed="true"], .gbtns button[aria-pressed="true"] {background: #a3306b; color: #fff;}
+.howto {margin: 0 0 8px; font-size: 0.86rem; color: #334155;}
+.howto kbd {background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700;}
+.controls {display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 105px;}
+.control-group.scen-group {flex: 2.4 1 270px;}
+.control-group.button-group {flex: 1.5 1 230px;}
+.control-group select {width: 100%;}
+.controls input, .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600; line-height: 1.2;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1; color: #111827; background: #fff;}
+input[type=number] {width: 100%; max-width: 120px;}
+.buttons {display: flex; gap: 6px;}
+button {cursor: pointer; background: #a3306b; color: white; border: none; flex: 1;}
+button:hover {background: #852658;}
+button.secondary {background: #475569;} button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
+.slr {display: flex; gap: 6px; align-items: center; height: 34px;}
+.slr input[type=range] {flex: 1; min-width: 60px; height: 22px; padding: 0;}
+.slr input[type=number] {max-width: 68px; padding: 4px 6px;}
+.row2 {display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 8px; font-size: 0.84rem;}
+.row2 .lbl {font-weight: 600;}
+.row2 label {font-weight: 600; display: inline-flex; gap: 5px; align-items: center; cursor: pointer;}
+.readout {display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #fbeff5; border-radius: 8px; padding: 5px 8px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; margin-top: 1px;}
+.readout-card.tir {background: #fef2f2; box-shadow: inset 3px 0 0 #dc2626;}
+.readout-card.tir .value {color: #b91c1c;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 8px; margin-top: 8px; align-items: start;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 392px; border: 1px solid #efd0e0; touch-action: pan-y;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px; margin-bottom: 8px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 160px;}
+.key {font-size: 0.78rem; color: #334155; display: flex; gap: 14px; margin-bottom: 2px; flex-wrap: wrap;}
+.sw {display: inline-block; width: 18px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 4px;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+:focus-visible {outline: 3px solid #a3306b; outline-offset: 2px;}
+canvas:focus-visible {outline-offset: -3px;}
+@media (max-width: 900px) {.sim-grid {grid-template-columns: 1fr;} .readout {grid-template-columns: repeat(3, minmax(0, 1fr));}}
+@media (max-width: 520px) {.readout {grid-template-columns: 1fr 1fr;} #scene {height: 320px;}}
+@media (pointer: coarse) {input:not([type=checkbox]):not([type=radio]), select {font-size: 16px;} button {min-height: 36px;}}
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #a3306b; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #a3306b !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #a3306b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Refraction and Total Internal Reflection</h1>
+      <div class="modes" role="group" aria-label="Simulation mode">
+        <button id="modeBd" type="button" aria-pressed="true">Boundary</button>
+        <button id="modeBlk" type="button" aria-pressed="false">Glass blocks</button>
+        <button id="modeFib" type="button" aria-pressed="false">Optical fibre</button>
+      </div>
+    </div>
+    <p class="howto" id="howto"></p>
+
+    <section class="panel" aria-label="Refraction simulation">
+      <div class="controls">
+        <div class="control-group scen-group"><label for="preset">Scenario</label><select id="preset"></select></div>
+
+        <div class="control-group" data-m="bd" style="flex:1.1 1 120px"><label for="m1">Medium 1 (incident side)</label>
+          <select id="m1"></select></div>
+        <div class="control-group" data-m="bd" data-c="n1c"><label for="n1c">Custom <i>n</i><sub>1</sub></label><input id="n1c" type="number" min="1" max="3" step="0.01" value="1.40" /></div>
+        <div class="control-group" data-m="bd" style="flex:1.1 1 120px"><label for="m2">Medium 2</label>
+          <select id="m2"></select></div>
+        <div class="control-group" data-m="bd" data-c="n2c"><label for="n2c">Custom <i>n</i><sub>2</sub></label><input id="n2c" type="number" min="1" max="3" step="0.01" value="1.40" /></div>
+
+        <div class="control-group" data-m="blk" style="flex:1.3 1 150px"><label for="blkType">Block</label>
+          <select id="blkType"><option value="rect">Rectangular block</option><option value="semi">Semicircular block</option></select></div>
+        <div class="control-group" data-m="blk" style="flex:1.1 1 120px"><label for="mB">Block material</label>
+          <select id="mB"></select></div>
+        <div class="control-group" data-m="blk" data-c="nBc"><label for="nBc">Custom <i>n</i></label><input id="nBc" type="number" min="1" max="3" step="0.01" value="1.40" /></div>
+
+        <div class="control-group" data-m="fib"><label for="nCore">Core <i>n</i></label><input id="nCore" type="number" min="1.3" max="2" step="0.01" value="1.50" /></div>
+        <div class="control-group" data-m="fib"><label for="nClad">Cladding <i>n</i></label><input id="nClad" type="number" min="1" max="2" step="0.01" value="1.46" /></div>
+        <div class="control-group" data-m="fib" style="flex:1.2 1 140px"><label for="fibShape">Fibre shape</label>
+          <select id="fibShape"><option value="straight">Straight</option><option value="bent">Bent</option></select></div>
+
+        <div class="control-group" style="flex:1.9 1 210px"><label for="iS" id="iLbl">Angle of incidence <i>i</i> (&deg;)</label>
+          <div class="slr"><input id="iS" type="range" min="0" max="89.5" step="0.01" value="40" aria-label="Angle of incidence, slider" /><input id="iN" type="number" min="0" max="89.5" step="0.1" value="40.0" aria-label="Angle of incidence in degrees" /></div></div>
+
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="sweepBtn" type="button">Sweep <i>i</i></button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2" data-m="bd">
+        <label><input type="checkbox" id="wfOn" /> Wavefront view (wavelength and speed change)</label>
+        <label><input type="checkbox" id="reflOn" checked /> Show the partially reflected ray</label>
+        <label><input type="checkbox" id="surfOn" /> Mark the angles from the surface too</label>
+      </div>
+      <div class="row2" data-m="blk">
+        <label id="shiftLbl"><input type="checkbox" id="shiftOn" checked /> Show the lateral shift</label>
+        <label><input type="checkbox" id="reflBlk" checked /> Show the partially reflected rays</label>
+      </div>
+      <div class="row2" data-m="fib">
+        <span class="lbl">Cladding:</span>
+        <span class="gbtns" role="group" aria-label="Cladding" id="cladBtns">
+          <button type="button" data-v="clad" aria-pressed="true">With cladding</button>
+          <button type="button" data-v="air" aria-pressed="false">No cladding (air around core, n = 1.00)</button>
+        </span>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div>
+          <canvas id="scene" tabindex="0" role="img" aria-label="Ray diagram"></canvas>
+          <div class="note" id="sceneNote"></div>
+        </div>
+        <div>
+          <div class="graph-box">
+            <div class="graph-title" id="g1T"></div>
+            <div class="key" id="g1K"></div>
+            <canvas id="g1" class="graph-canvas" role="img" aria-label="Graph"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title" id="g2T"></div>
+            <div class="key" id="g2K"></div>
+            <canvas id="g2" class="graph-canvas" role="img" aria-label="Graph"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const TAU = Math.PI * 2, D2R = Math.PI / 180, C0 = 3.00e8;
+    const COL = { inc: '#dc2626', refr: '#1d4ed8', refl: '#c2410c', norm: '#475569', fib: '#dc2626', leak: '#ea580c', wf1: '#0f766e', wf2: '#7c3aed' };
+    const MED = { air: ['Air', 1.00], water: ['Water', 1.33], glass: ['Glass', 1.50], diamond: ['Diamond', 2.42], custom: ['Custom', NaN] };
+    const FILL = { air: '#f8fafc', water: '#dbeafe', glass: '#d9f1f7', diamond: '#ece7fb', custom: '#eef2f7' };
+    const STROKE = { air: '#cbd5e1', water: '#93c5fd', glass: '#7cc4d8', diamond: '#b5a6e8', custom: '#cbd5e1' };
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+    function sf(v) { // 3 significant figures
+      if (!isFinite(v)) return '\u2013'; if (Math.abs(v) < 1e-12) return '0';
+      const a = Math.abs(v); if (a >= 100 && a < 1e5) return String(Math.round(v));
+      if (a >= 1e5 || a < 1e-3) return v.toExponential(2).replace('e+', '\u00d710^').replace('e-', '\u00d710^\u2212');
+      return v.toPrecision(3);
+    }
+    const deg = v => isFinite(v) ? v.toFixed(1) + '\u00b0' : '\u2013';
+    const n2s = v => v.toFixed(2);
+    const pct = v => (v * 100).toFixed(v < 0.1 ? 1 : 0) + ' %';
+
+    /* ---------------- optics ---------------- */
+    // refraction from n1 to n2 at angle i (rad); returns angle r, or NaN for TIR
+    function refr(n1, n2, i) { const s = n1 / n2 * Math.sin(i); return s > 1 + 1e-12 ? NaN : Math.asin(Math.min(1, s)); }
+    const crit = (n1, n2) => n1 > n2 + 1e-12 ? Math.asin(n2 / n1) : NaN;
+    // unpolarised Fresnel reflectance; 1 for TIR
+    function fresnel(n1, n2, i) {
+      const r = refr(n1, n2, i); if (!isFinite(r)) return 1;
+      const ci = Math.cos(i), cr = Math.cos(r);
+      const rs = (n1 * ci - n2 * cr) / (n1 * ci + n2 * cr), rp = (n1 * cr - n2 * ci) / (n1 * cr + n2 * ci);
+      return (rs * rs + rp * rp) / 2;
+    }
+    const medN = (sel, cust) => sel === 'custom' ? clamp(num(cust, 1.4), 1, 3) : MED[sel][1];
+    const medName = (sel, n) => sel === 'custom' ? 'Custom medium' : MED[sel][0];
+
+    const S = { mode: 'bd', i0: { bd: 40, blk: 40, fib: 6 }, i: 40, sweeping: false, last: null, dir: 1, wfT: 0, rayOn: true, clad: 'clad' };
+
+    /* ---------------- scenarios ---------------- */
+    const PRE = [
+      { n: 'Air to glass, i = 40\u00b0', m: 'bd', m1: 'air', m2: 'glass', i: 40 },
+      { n: 'Glass to air, below c (i = 30\u00b0)', m: 'bd', m1: 'glass', m2: 'air', i: 30 },
+      { n: 'Glass to air, at c (41.8\u00b0)', m: 'bd', m1: 'glass', m2: 'air', i: Math.asin(1 / 1.5) / D2R },
+      { n: 'Glass to air, above c (i = 60\u00b0)', m: 'bd', m1: 'glass', m2: 'air', i: 60 },
+      { n: 'Water to air, at c (48.8\u00b0)', m: 'bd', m1: 'water', m2: 'air', i: Math.asin(1 / 1.33) / D2R },
+      { n: 'Diamond to air, at c (24.4\u00b0)', m: 'bd', m1: 'diamond', m2: 'air', i: Math.asin(1 / 2.42) / D2R },
+      { n: 'Rectangular glass block, i = 50\u00b0', m: 'blk', blk: 'rect', mB: 'glass', i: 50 },
+      { n: 'Semicircular glass block, at c (41.8\u00b0)', m: 'blk', blk: 'semi', mB: 'glass', i: Math.asin(1 / 1.5) / D2R },
+      { n: 'Optical fibre: core 1.50, cladding 1.46, entry 6\u00b0', m: 'fib', nCore: 1.5, nClad: 1.46, clad: 'clad', shape: 'straight', i: 6 },
+      { n: 'Bent optical fibre, no cladding: entry 4\u00b0', m: 'fib', nCore: 1.5, nClad: 1.46, clad: 'air', shape: 'bent', i: 4 },
+      { n: 'Custom (your own values)', m: null }
+    ];
+    const HOW = {
+      bd: 'Pick a scenario or choose the two media, then drag the ray box (or move the slider) to change the angle of incidence <i>i</i>. <kbd>Space</kbd> sweeps <i>i</i>; <kbd>R</kbd> resets.',
+      blk: 'Pick a block and change the angle of incidence <i>i</i> with the slider (arrow keys on the diagram). <kbd>Space</kbd> sweeps <i>i</i>; <kbd>R</kbd> resets.',
+      fib: 'Set the entry angle and the core and cladding refractive indices. <kbd>Space</kbd> sweeps the entry angle; <kbd>R</kbd> resets.'
+    };
+    const NOTE = {
+      bd: 'Angles <i>i</i> and <i>r</i> are measured from the normal (dashed), not from the boundary. Ray brightness shows the fraction of the light energy in each ray (Fresnel equations, unpolarised light).',
+      rect: 'The two faces are parallel, so the ray leaves at the same angle <i>i</i> as it entered: the emergent ray is parallel to the incident ray, shifted sideways (lateral shift <i>d</i>).',
+      semi: 'The ray is aimed at the centre O of the flat face, so it enters the curved surface along a radius (normal to it) without bending. At the flat face it meets glass\u2013air; at <i>i</i> = <i>c</i> the refracted ray leaves along the flat face.',
+      fib: 'The core is drawn much thicker than a real fibre, and the bend is drawn tighter. At the core\u2013cladding boundary, light with angle of incidence greater than <i>c</i> is totally internally reflected; some light is also reflected at the entry face.'
+    };
+
+    /* ---------------- canvas helpers ---------------- */
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return null;
+      const dpr = window.devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function line(ctx, pts, col, lw, dash) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.setLineDash([]); }
+    function dot(ctx, x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); } }
+    function txt(ctx, s, x, y, col, font, al) { ctx.fillStyle = col || '#334155'; ctx.font = font || '12px Arial'; ctx.textAlign = al || 'left'; ctx.fillText(s, x, y); }
+    function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+    // ray from (x, y) in direction (dx, dy), length L, with an arrowhead partway along; alpha = brightness
+    function ray(ctx, x, y, dx, dy, L, col, lw, alpha, headAt) {
+      const x2 = x + dx * L, y2 = y + dy * L;
+      ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+      line(ctx, [[x, y], [x2, y2]], col, lw);
+      if (headAt != null && L > 24) {
+        const f = Math.min(headAt, L - 10), hx = x + dx * f, hy = y + dy * f, px = -dy, py = dx, s = 5 + 2 * lw;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(hx + dx * s, hy + dy * s); ctx.lineTo(hx - dx * s * 0.6 + px * s * 0.6, hy - dy * s * 0.6 + py * s * 0.6); ctx.lineTo(hx - dx * s * 0.6 - px * s * 0.6, hy - dy * s * 0.6 - py * s * 0.6); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      return [x2, y2];
+    }
+    // arc at (cx, cy) between the directions given by angles a0, a1 (canvas radians), with a label
+    function arcLabel(ctx, cx, cy, a0, a1, R, label, col, labR) {
+      let d = a1 - a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, R, a0, a0 + d, d < 0); ctx.stroke();
+      if (label && Math.abs(d) > 0.06) { const am = a0 + d / 2, rr = labR || R + 13; txt(ctx, label, cx + rr * Math.cos(am), cy + rr * Math.sin(am) + 4, col, 'bold 14px Arial', 'center'); }
+    }
+    const ang = (x, y) => Math.atan2(y, x);
+
+    /* ---------------- boundary mode ---------------- */
+    let BOX = null; // ray-box geometry for dragging
+    function bdCalc() {
+      const s1 = $('m1').value, s2 = $('m2').value, n1 = medN(s1, 'n1c'), n2 = medN(s2, 'n2c'), i = S.i * D2R;
+      let r = refr(n1, n2, i); const c = crit(n1, n2), atC = isFinite(c) && Math.abs(S.i - c / D2R) < 0.05; if (atC) r = Math.PI / 2;
+      const tir = !isFinite(r), R = atC ? 1 : fresnel(n1, n2, i);
+      return { s1, s2, n1, n2, i, r, tir, R, T: 1 - R, c, atC };
+    }
+    function drawBoundary() {
+      const cv = $('scene'), c = setup(cv); if (!c) return; const { ctx, W, H } = c, g = bdCalc();
+      const cy = Math.round(H * 0.47), cx = Math.round(W * 0.5), L = Math.min(cy - 34, W * 0.42), Lb = Math.min(H - cy - 30, W * 0.42);
+      // media
+      ctx.fillStyle = FILL[g.s1]; ctx.fillRect(0, 0, W, cy); ctx.fillStyle = FILL[g.s2]; ctx.fillRect(0, cy, W, H - cy);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+      txt(ctx, medName(g.s1) + ', n\u2081 = ' + n2s(g.n1), 10, 20, '#334155', 'bold 13px Arial');
+      txt(ctx, medName(g.s2) + ', n\u2082 = ' + n2s(g.n2), 10, H - 10, '#334155', 'bold 13px Arial');
+      // normal
+      line(ctx, [[cx, 8], [cx, H - 8]], COL.norm, 1.4, [6, 5]);
+      txt(ctx, 'normal', cx + 5, 20, COL.norm, '12px Arial');
+      const si = Math.sin(g.i), ci = Math.cos(g.i);
+      const src = [cx - L * si, cy - L * ci];
+      BOX = { cx, cy, L, src };
+      // wavefront view
+      if ($('wfOn').checked) drawWavefronts(ctx, g, cx, cy, W, H, L, Lb);
+      if (!S.rayOn) { txt(ctx, 'Ray off', src[0], src[1] - 12, '#64748b', '12px Arial', 'center'); return; }
+      // incident ray and ray box
+      ray(ctx, src[0], src[1], si, ci, L, COL.inc, 3, 1, 0.62);
+      ctx.save(); ctx.translate(src[0], src[1]); ctx.rotate(g.i);
+      ctx.fillStyle = '#334155'; ctx.fillRect(-11, -34, 22, 34); ctx.fillStyle = COL.inc; ctx.fillRect(-4, -3, 8, 4);
+      ctx.restore();
+      txt(ctx, 'ray box', src[0] - 18 * ci - 10, src[1] + 18 * si - 22, '#334155', '12px Arial', 'center');
+      dot(ctx, src[0], src[1], 5, '#fff', '#334155');
+      // reflected ray (partial, or all in TIR)
+      const showRefl = $('reflOn').checked || g.tir;
+      if (showRefl) ray(ctx, cx, cy, si, -ci, L, COL.refl, g.tir ? 3 : 2.5, g.tir ? 1 : 0.25 + 0.75 * Math.sqrt(g.R), 0.62);
+      // refracted ray
+      if (!g.tir) { const sr = Math.sin(g.r), cr = Math.cos(g.r); ray(ctx, cx, cy, sr, cr, Lb, COL.refr, 3, 0.2 + 0.8 * Math.sqrt(g.T), 0.62);
+        const ex = cx + sr * Lb, ey = cy + cr * Lb; txt(ctx, 'refracted', clamp(ex + 8, 0, W - 64), Math.min(ey + 14, H - 6), COL.refr, 'bold 12px Arial'); }
+      if (showRefl) { const ex = cx + si * L, ey = cy - ci * L; txt(ctx, g.tir ? 'reflected' : 'reflected (partial)', clamp(ex + 8, 0, W - 100), Math.max(ey - 6, 14), COL.refl, 'bold 12px Arial'); }
+      dot(ctx, cx, cy, 3.5, '#0f172a');
+      // angle arcs, measured from the normal
+      const Ra = 50;
+      arcLabel(ctx, cx, cy, -Math.PI / 2, -Math.PI / 2 - g.i, Ra, 'i', COL.inc);
+      if (!g.tir) arcLabel(ctx, cx, cy, Math.PI / 2, Math.PI / 2 - g.r, Ra, 'r', COL.refr);
+      if (showRefl && g.i > 0.02) arcLabel(ctx, cx, cy, -Math.PI / 2, -Math.PI / 2 + g.i, Ra + 14, '', COL.refl);
+      // optional: angles from the surface, to compare
+      if ($('surfOn').checked) {
+        ctx.save(); ctx.globalAlpha = 0.9;
+        arcLabel(ctx, cx, cy, Math.PI, Math.PI + (Math.PI / 2 - g.i), 92, '', '#64748b');
+        txt(ctx, '90\u00b0 \u2212 i = ' + deg(90 - S.i), cx - 100, cy - 64, '#475569', '12px Arial', 'right');
+        if (!g.tir) { arcLabel(ctx, cx, cy, 0, Math.PI / 2 - g.r, 92, '', '#64748b'); txt(ctx, '90\u00b0 \u2212 r = ' + deg(90 - g.r / D2R), cx + 100, cy + 70, '#475569', '12px Arial', 'left'); }
+        ctx.restore();
+      }
+      if (g.tir) { txt(ctx, 'Total internal reflection', cx + 90, cy + 40, '#b91c1c', 'bold 15px Arial'); }
+      else if (g.atC) { txt(ctx, 'i = c: refracted ray along the boundary', cx + 90, cy + 40, '#b91c1c', 'bold 14px Arial'); }
+      cv.setAttribute('aria-label', 'Ray from ' + medName(g.s1) + ' to ' + medName(g.s2) + ': angle of incidence ' + deg(S.i) + (g.tir ? ', total internal reflection' : ', angle of refraction ' + deg(g.r / D2R)) + '. Left and right arrow keys change the angle.');
+    }
+    function drawWavefronts(ctx, g, cx, cy, W, H, L, Lb) {
+      // wavefronts perpendicular to each ray, spaced by the wavelength in that medium; they move at the wave speed
+      const lam0 = 46, l1 = lam0 / g.n1, l2 = lam0 / g.n2, ph = (S.wfT * 0.35) % 1;
+      const si = Math.sin(g.i), ci = Math.cos(g.i), dx = si, dy = ci; // incident direction
+      const seg = (px, py, nx, ny, half, col) => line(ctx, [[px - ny * half, py + nx * half], [px + ny * half, py - nx * half]], col, 2);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, cy); ctx.clip(); ctx.globalAlpha = 0.75;
+      for (let k = -12; k <= 12; k++) { const s = (k + ph) * l1; if (s > -4 || s < -L - 30) continue; seg(cx + dx * s, cy + dy * s, dx, dy, 26, COL.wf1); }
+      if ($('reflOn').checked || g.tir) { const rx = si, ry = -ci; for (let k = 0; k <= 12; k++) { const s = (k + (1 - ph) % 1) * l1; if (s < 10 || s > L + 20) continue; seg(cx + rx * s, cy + ry * s, rx, ry, 18, COL.refl); } }
+      ctx.restore();
+      if (!g.tir) {
+        const sr = Math.sin(g.r), cr = Math.cos(g.r); ctx.save(); ctx.beginPath(); ctx.rect(0, cy, W, H - cy); ctx.clip(); ctx.globalAlpha = 0.75;
+        for (let k = 0; k <= 14; k++) { const s = (k + ph) * l2; if (s < 4 || s > Lb + 20) continue; seg(cx + sr * s, cy + cr * s, sr, cr, 26, COL.wf2); }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      const v1 = C0 / g.n1, v2 = C0 / g.n2;
+      txt(ctx, 'Wavefronts: \u03bb\u2081 = \u03bb\u2080/n\u2081, v\u2081 = c/n\u2081 = ' + sf(v1 / 1e8) + '\u00d710\u2078 m/s', W - 10, 20, COL.wf1, 'bold 12px Arial', 'right');
+      txt(ctx, g.tir ? 'No transmitted wave: all the light is reflected' : 'Wavefronts: \u03bb\u2082 = \u03bb\u2080/n\u2082, v\u2082 = c/n\u2082 = ' + sf(v2 / 1e8) + '\u00d710\u2078 m/s', W - 10, H - 10, g.tir ? '#b91c1c' : COL.wf2, 'bold 12px Arial', 'right');
+    }
+
+    /* ---------------- glass blocks ---------------- */
+    function blkCalc() {
+      const type = $('blkType').value, sB = $('mB').value, n = medN(sB, 'nBc'), i = S.i * D2R;
+      const r = refr(1, n, i), c = crit(n, 1);
+      const out = { type, sB, n, i, r, c };
+      if (type === 'rect') {
+        const t = 6.0; // block thickness, cm
+        out.t = t; out.shift = t * Math.sin(i - r) / Math.cos(r);
+        out.R1 = fresnel(1, n, i); out.R2 = fresnel(n, 1, r);
+      } else {
+        let rr = refr(n, 1, i); const atC = Math.abs(S.i - c / D2R) < 0.05; if (atC) rr = Math.PI / 2; const tir = !isFinite(rr);
+        out.rr = rr; out.tir = tir; out.R = atC ? 1 : fresnel(n, 1, i); out.atC = atC;
+      }
+      return out;
+    }
+    function drawBlock() {
+      const g = blkCalc(); if (g.type === 'rect') drawRect(g); else drawSemi(g);
+    }
+    function drawRect(g) {
+      const cv = $('scene'), c = setup(cv); if (!c) return; const { ctx, W, H } = c;
+      const sc = Math.min(W / 26, H / 15), t = g.t * sc, halfL = 6.5 * sc;  // block 13 cm long, 6 cm thick
+      const cyT = H * 0.5 - t / 2, cyB = cyT + t, x0 = W / 2 - halfL, x1 = W / 2 + halfL;
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = FILL[g.sB]; ctx.fillRect(x0, cyT, x1 - x0, t); ctx.strokeStyle = STROKE[g.sB]; ctx.lineWidth = 2; ctx.strokeRect(x0, cyT, x1 - x0, t);
+      txt(ctx, 'air, n = 1.00', 10, 20, '#334155', 'bold 13px Arial');
+      txt(ctx, medName(g.sB) + ', n = ' + n2s(g.n), x0 + 8, cyB - 8, '#334155', 'bold 13px Arial');
+      // point of entry A on the top face, chosen so the ray leaves through the bottom face
+      const dxIn = t * Math.tan(g.r), Ax = clamp(W / 2 - dxIn / 2, x0 + 20, x1 - 20), Bx = Ax + dxIn;
+      line(ctx, [[Ax, cyT - 80], [Ax, cyB + 20]], COL.norm, 1.3, [6, 5]);
+      line(ctx, [[Bx, cyT - 20], [Bx, cyB + 80]], COL.norm, 1.3, [6, 5]);
+      const si = Math.sin(g.i), ci = Math.cos(g.i), sr = Math.sin(g.r), cr = Math.cos(g.r), L = Math.min(150, cyT - 26);
+      const src = [Ax - L * si, cyT - L * ci];
+      ray(ctx, src[0], src[1], si, ci, L, COL.inc, 3, 1, 0.6);
+      ctx.save(); ctx.translate(src[0], src[1]); ctx.rotate(g.i); ctx.fillStyle = '#334155'; ctx.fillRect(-11, -30, 22, 30); ctx.restore();
+      if ($('reflBlk').checked) ray(ctx, Ax, cyT, si, -ci, L * 0.8, COL.refl, 2, 0.25 + 0.75 * Math.sqrt(g.R1), 0.6);
+      // inside the block
+      ray(ctx, Ax, cyT, sr, cr, t / cr, COL.refr, 3, 1, 0.55);
+      // bottom face: emerges at angle i; partial internal reflection
+      const Le = Math.min(150, H - cyB - 24);
+      ray(ctx, Bx, cyB, si, ci, Le, COL.inc, 3, 0.3 + 0.7 * Math.sqrt((1 - g.R1) * (1 - g.R2)), 0.6);
+      if ($('reflBlk').checked && g.R2 > 0.001) {
+        const Cx = Bx + dxIn; if (Cx < x1) ray(ctx, Bx, cyB, sr, -cr, Math.min(t / cr, (x1 - Bx) / Math.max(sr, 1e-6)), COL.refl, 1.8, 0.2 + 0.6 * Math.sqrt(g.R2), 0.6);
+      }
+      // lateral shift: incident line extended, perpendicular distance to emergent line
+      if ($('shiftOn').checked) {
+        const ext = Le + 10; line(ctx, [[Ax, cyT], [Ax + si * ext, cyT + ci * ext]], '#64748b', 1.3, [5, 4]);
+        // foot of perpendicular from a point on the emergent ray to the extended incident line
+        const P = [Bx + si * Le * 0.55, cyB + ci * Le * 0.55], u = [si, ci], A = [Ax, cyT];
+        const tt = (P[0] - A[0]) * u[0] + (P[1] - A[1]) * u[1], F = [A[0] + tt * u[0], A[1] + tt * u[1]];
+        line(ctx, [F, P], '#0f172a', 1.6);
+        [F, P].forEach(q => dot(ctx, q[0], q[1], 2.5, '#0f172a'));
+        txt(ctx, 'd = ' + sf(g.shift) + ' cm', (F[0] + P[0]) / 2 + 8, (F[1] + P[1]) / 2 + 14, '#0f172a', 'bold 12px Arial');
+      }
+      const Ra = 40;
+      arcLabel(ctx, Ax, cyT, -Math.PI / 2, -Math.PI / 2 - g.i, Ra, 'i', COL.inc);
+      arcLabel(ctx, Ax, cyT, Math.PI / 2, Math.PI / 2 - g.r, Ra, 'r', COL.refr);
+      arcLabel(ctx, Bx, cyB, -Math.PI / 2, -Math.PI / 2 + g.r, Ra, 'r', COL.refr);
+      arcLabel(ctx, Bx, cyB, Math.PI / 2, Math.PI / 2 + g.i, Ra, 'i', COL.inc);
+      txt(ctx, 'A', Ax - 14, cyT - 6, '#0f172a', 'bold 13px Arial'); txt(ctx, 'B', Bx + 8, cyB + 16, '#0f172a', 'bold 13px Arial');
+      dot(ctx, Ax, cyT, 3, '#0f172a'); dot(ctx, Bx, cyB, 3, '#0f172a');
+      cv.setAttribute('aria-label', 'Rectangular block: angle of incidence ' + deg(S.i) + ', angle of refraction ' + deg(g.r / D2R) + ', lateral shift ' + sf(g.shift) + ' cm. The emergent ray is parallel to the incident ray.');
+    }
+    function drawSemi(g) {
+      const cv = $('scene'), c = setup(cv); if (!c) return; const { ctx, W, H } = c;
+      const Ox = W * 0.56, Oy = H * 0.52, R = Math.min(H * 0.36, W * 0.24);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = FILL[g.sB]; ctx.beginPath(); ctx.arc(Ox, Oy, R, Math.PI / 2, 3 * Math.PI / 2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = STROKE[g.sB]; ctx.lineWidth = 2; ctx.stroke();
+      txt(ctx, 'air, n = 1.00', 10, 20, '#334155', 'bold 13px Arial');
+      txt(ctx, medName(g.sB) + ', n = ' + n2s(g.n), Ox - R * 0.62, Oy + R * 0.62, '#334155', 'bold 13px Arial', 'center');
+      // normal to the flat face is horizontal
+      line(ctx, [[Ox - R - 40, Oy], [Ox + Math.min(W - Ox - 10, R + 150), Oy]], COL.norm, 1.3, [6, 5]);
+      txt(ctx, 'normal', Ox + Math.min(W - Ox - 50, R + 110), Oy - 6, COL.norm, '12px Arial');
+      const si = Math.sin(g.i), ci = Math.cos(g.i);
+      // incident ray from lower left towards O, hitting the curved surface at P
+      const P = [Ox - R * ci, Oy + R * si], Ls = Math.min(120, Ox - R - 40);
+      const src = [P[0] - Ls * ci, P[1] + Ls * si];
+      ray(ctx, src[0], src[1], ci, -si, Ls, COL.inc, 3, 1, 0.55);
+      ctx.save(); ctx.translate(src[0], src[1]); ctx.rotate(Math.PI / 2 - g.i); ctx.fillStyle = '#334155'; ctx.fillRect(-11, -30, 22, 30); ctx.restore();
+      ray(ctx, P[0], P[1], ci, -si, R, COL.inc, 3, 1, 0.55);
+      const Lo = Math.min(170, W - Ox - 20, H - Oy - 20);
+      if (!g.tir) {
+        const s2 = Math.sin(g.rr), c2 = Math.cos(g.rr);
+        ray(ctx, Ox, Oy, c2, s2, Lo, COL.refr, 3, 0.2 + 0.8 * Math.sqrt(1 - g.R), 0.65);
+        arcLabel(ctx, Ox, Oy, 0, g.rr, 56, 'r', COL.refr);
+        if ($('reflBlk').checked) ray(ctx, Ox, Oy, -ci, -si, R, COL.refl, 2, 0.25 + 0.75 * Math.sqrt(g.R), 0.6);
+      } else {
+        // TIR: reflected back into the block, along a radius, leaves the curved surface normally
+        ray(ctx, Ox, Oy, -ci, -si, R, COL.refl, 3, 1, 0.6);
+        const Q = [Ox - R * ci, Oy - R * si]; ray(ctx, Q[0], Q[1], -ci, -si, Math.min(90, Q[1] - 20 > 40 ? Q[1] - 20 : 40), COL.refl, 3, 1, 0.6);
+        arcLabel(ctx, Ox, Oy, Math.PI, Math.PI - g.i, 56, 'i', COL.refl);
+        txt(ctx, 'Total internal reflection', Ox + 16, Oy - R * 0.55, '#b91c1c', 'bold 15px Arial');
+      }
+      if (g.tir || $('reflBlk').checked) { /* reflection angle inside */ if (!g.tir && g.i > 0.02) arcLabel(ctx, Ox, Oy, Math.PI, Math.PI - g.i, 38, '', COL.refl); }
+      arcLabel(ctx, Ox, Oy, Math.PI, Math.PI + g.i, 46, 'i', COL.inc, 60);
+      dot(ctx, Ox, Oy, 3.5, '#0f172a'); txt(ctx, 'O', Ox - 6, Oy + 18, '#0f172a', 'bold 13px Arial', 'right');
+      if (g.atC && !g.tir) txt(ctx, 'i = c: refracted ray along the flat face', Ox + 16, Oy + R * 0.5, '#b91c1c', 'bold 14px Arial');
+      cv.setAttribute('aria-label', 'Semicircular block: angle of incidence at the flat face ' + deg(S.i) + (g.tir ? ', total internal reflection' : ', angle of refraction ' + deg(g.rr / D2R)) + '.');
+    }
+
+    /* ---------------- optical fibre ---------------- */
+    function fibCalc() {
+      const nc = clamp(num('nCore', 1.5), 1.3, 2), clad = S.clad === 'clad', ncl = clad ? clamp(num('nClad', 1.46), 1, 2) : 1;
+      const th = S.i * D2R, beta = Math.asin(Math.sin(th) / nc), c = crit(nc, ncl);
+      return { nc, ncl, clad, th, beta, c, cEnd: crit(nc, 1), R0: fresnel(1, nc, th), shape: $('fibShape').value };
+    }
+    // trace a ray inside the core; walls: straight (two lines) or bent (two circles). Returns segments with flags.
+    function traceFibre(g, start, dir, walls, maxB) {
+      const segs = []; let p = start.slice(), d = dir.slice(), leaks = [], lost = false;
+      for (let b = 0; b < maxB; b++) {
+        let best = null;
+        walls.forEach((w, wi) => { (w.hits ? w.hits(p, d) : [w.hit(p, d)]).forEach(t => { if (t != null && t > 1e-6 && (!best || t < best.t)) best = { t, w, wi }; }); });
+        const tEnd = walls.endT(p, d);
+        if (tEnd != null && (!best || tEnd < best.t)) { segs.push({ a: p, b: [p[0] + d[0] * tEnd, p[1] + d[1] * tEnd], end: true }); return { segs, leaks, lost }; }
+        if (!best) break;
+        const q = [p[0] + d[0] * best.t, p[1] + d[1] * best.t];
+        let nrm = best.w.normal(q); if (nrm[0] * d[0] + nrm[1] * d[1] < 0) nrm = [-nrm[0], -nrm[1]];
+        const cosi = d[0] * nrm[0] + d[1] * nrm[1], ai = Math.acos(clamp(cosi, -1, 1));
+        const tir = isFinite(g.c) && ai > g.c + 1e-9, Rf = fresnel(g.nc, g.ncl, ai);
+        segs.push({ a: p, b: q, ai, tir });
+        if (!tir) { // refracted (leaked) ray into the cladding, plus partial reflection
+          const rr = refr(g.nc, g.ncl, ai), dt = d[0] * -nrm[1] + d[1] * nrm[0], tx = -nrm[1] * Math.sign(dt || 1), ty = nrm[0] * Math.sign(dt || 1);
+          leaks.push({ q, dir: [Math.sin(rr) * tx + Math.cos(rr) * nrm[0], Math.sin(rr) * ty + Math.cos(rr) * nrm[1]], T: 1 - Rf, ai });
+        }
+        const refl = [d[0] - 2 * cosi * nrm[0], d[1] - 2 * cosi * nrm[1]];
+        p = q; d = refl;
+        if (!tir && 1 - Rf < 0.02) { lost = true; break; }
+      }
+      return { segs, leaks, lost };
+    }
+    function drawFibre() {
+      const cv = $('scene'), c = setup(cv); if (!c) return; const { ctx, W, H } = c, g = fibCalc();
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+      const cladFill = g.clad ? '#e2e8f0' : '#f8fafc', coreFill = '#d9f1f7';
+      const bent = g.shape === 'bent';
+      let start, dir, walls, entryFace;
+      if (!bent) {
+        const yc = H * 0.5, a = 22, x0 = 120, x1 = W - 30, cT = a + 20;
+        if (g.clad) { ctx.fillStyle = cladFill; ctx.fillRect(x0, yc - cT, x1 - x0, 2 * cT); }
+        ctx.fillStyle = coreFill; ctx.fillRect(x0, yc - a, x1 - x0, 2 * a);
+        ctx.strokeStyle = '#7cc4d8'; ctx.lineWidth = 2; ctx.strokeRect(x0, yc - a, x1 - x0, 2 * a);
+        if (g.clad) { ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; line(ctx, [[x0, yc - cT], [x1, yc - cT]], '#94a3b8', 1.5); line(ctx, [[x0, yc + cT], [x1, yc + cT]], '#94a3b8', 1.5);
+          txt(ctx, 'cladding, n = ' + n2s(g.ncl), x1 - 8, yc - a - 6, '#475569', '12px Arial', 'right'); txt(ctx, 'cladding, n = ' + n2s(g.ncl), x1 - 8, yc + a + 16, '#475569', '12px Arial', 'right'); }
+        else txt(ctx, 'air, n = 1.00', x1 - 8, yc - a - 8, '#475569', '12px Arial', 'right');
+        txt(ctx, 'core, n = ' + n2s(g.nc), x0 + 10, yc + a - 8, '#334155', 'bold 13px Arial');
+        line(ctx, [[x0, yc], [x1, yc]], '#94a3b8', 1, [6, 5]);
+        start = [x0, yc + a * 0.0]; dir = [Math.cos(g.beta), -Math.sin(g.beta)]; entryFace = { x: x0, yc };
+        const wall = yw => ({ hit: (p, d) => Math.abs(d[1]) < 1e-12 ? null : (yw - p[1]) / d[1], normal: () => [0, yw > yc ? -1 : 1] });
+        walls = [wall(yc - a), wall(yc + a)]; walls.endT = (p, d) => d[0] > 1e-12 ? (x1 - p[0]) / d[0] : null;
+      } else {
+        // bent fibre: straight, quarter-circle bend downwards, straight; centre of curvature C = (xc, ycB), below the fibre
+        const a = 20, cT = a + 14, Rb = 150, x0 = 90, xc = x0 + 270, ycB = 84 + Rb, yEnd = H - 14;
+        const yT = ycB - Rb; // centreline of the straight part
+        const ring = (rin, rout, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x0, ycB - rout); ctx.lineTo(xc, ycB - rout); ctx.arc(xc, ycB, rout, -Math.PI / 2, 0); ctx.lineTo(xc + rout, yEnd); ctx.lineTo(xc + rin, yEnd); ctx.lineTo(xc + rin, ycB); ctx.arc(xc, ycB, rin, 0, -Math.PI / 2, true); ctx.lineTo(x0, ycB - rin); ctx.closePath(); ctx.fill(); };
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+        if (g.clad) ring(Rb - cT, Rb + cT, cladFill);
+        ring(Rb - a, Rb + a, coreFill);
+        const edge = rr => { ctx.beginPath(); ctx.moveTo(x0, ycB - rr); ctx.lineTo(xc, ycB - rr); ctx.arc(xc, ycB, rr, -Math.PI / 2, 0); ctx.lineTo(xc + rr, yEnd); };
+        ctx.strokeStyle = '#7cc4d8'; ctx.lineWidth = 2; edge(Rb - a); ctx.stroke(); edge(Rb + a); ctx.stroke();
+        if (g.clad) { ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; edge(Rb - cT); ctx.stroke(); edge(Rb + cT); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(x0, yT); ctx.lineTo(xc, yT); ctx.arc(xc, ycB, Rb, -Math.PI / 2, 0); ctx.lineTo(xc + Rb, yEnd); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+        txt(ctx, 'core, n = ' + n2s(g.nc), x0 + 8, yT + a - 6, '#334155', 'bold 13px Arial');
+        if (g.clad) txt(ctx, 'cladding, n = ' + n2s(g.ncl), x0 + 8, yT - a - 5, '#475569', '12px Arial'); else txt(ctx, 'air, n = 1.00', x0 + 8, yT - a - 5, '#475569', '12px Arial');
+        start = [x0, yT]; dir = [Math.cos(g.beta), -Math.sin(g.beta)]; entryFace = { x: x0, yc: yT };
+        const circHit = (p, d, rr) => { const fx = p[0] - xc, fy = p[1] - ycB, B = 2 * (fx * d[0] + fy * d[1]), C = fx * fx + fy * fy - rr * rr, D = B * B - 4 * C; if (D < 0) return []; const q = Math.sqrt(D); return [(-B - q) / 2, (-B + q) / 2].filter(t => t > 1e-6); };
+        const inArc = q => q[0] >= xc - 1e-6 && q[1] <= ycB + 1e-6;
+        const arcW = rr => ({ hits: (p, d) => circHit(p, d, rr).filter(t => inArc([p[0] + d[0] * t, p[1] + d[1] * t])), normal: q => { const l = Math.hypot(q[0] - xc, q[1] - ycB); return [(q[0] - xc) / l, (q[1] - ycB) / l]; } });
+        const horizW = (yw, nsign) => ({ hits: (p, d) => { if (Math.abs(d[1]) < 1e-12) return []; const t = (yw - p[1]) / d[1]; return t > 1e-6 && p[0] + d[0] * t <= xc + 1e-6 ? [t] : []; }, normal: () => [0, nsign] });
+        const vertW = (xw, nsign) => ({ hits: (p, d) => { if (Math.abs(d[0]) < 1e-12) return []; const t = (xw - p[0]) / d[0]; return t > 1e-6 && p[1] + d[1] * t >= ycB - 1e-6 ? [t] : []; }, normal: () => [nsign, 0] });
+        // outer side of the bend (away from C): radius Rb + a; inner side: Rb - a
+        walls = [horizW(yT - a, 1), horizW(yT + a, -1), arcW(Rb + a), arcW(Rb - a), vertW(xc + Rb + a, -1), vertW(xc + Rb - a, 1)];
+        walls.endT = (p, d) => d[1] > 1e-12 ? (yEnd - p[1]) / d[1] : null;
+      }
+      // ray before entry, from air
+      const Ls = 80, sa = Math.sin(g.th), ca = Math.cos(g.th);
+      const src = [entryFace.x - Ls * ca, entryFace.yc + Ls * sa];
+      ray(ctx, src[0], src[1], ca, -sa, Ls, COL.inc, 3, 1, 0.55);
+      ctx.save(); ctx.translate(src[0], src[1]); ctx.rotate(-g.th); ctx.fillStyle = '#334155'; ctx.fillRect(-30, -11, 30, 22); ctx.restore();
+      line(ctx, [[entryFace.x - 50, entryFace.yc], [entryFace.x + 50, entryFace.yc]], COL.norm, 1.2, [5, 4]);
+      if (g.th > 0.01) arcLabel(ctx, entryFace.x, entryFace.yc, Math.PI, Math.PI + g.th, 40, '', COL.inc);
+      txt(ctx, 'entry ' + deg(S.i), entryFace.x - 56, entryFace.yc + 44, COL.inc, 'bold 12px Arial', 'right');
+      if (g.R0 > 0.005) ray(ctx, entryFace.x, entryFace.yc, -ca, -sa, Ls * 0.8, COL.refl, 1.6, 0.2 + 0.6 * Math.sqrt(g.R0), 0.6);
+      const T = traceFibre(g, start, dir, walls, 40);
+      let allTir = true, hits = 0, minAi = Infinity;
+      T.segs.forEach(s => { line(ctx, [s.a, s.b], COL.fib, 3); if (s.ai != null) { hits++; if (!s.tir) allTir = false; minAi = Math.min(minAi, s.ai); dot(ctx, s.b[0], s.b[1], 3, s.tir ? '#0f172a' : '#fff', s.tir ? null : '#b91c1c'); } });
+      T.leaks.forEach(l => ray(ctx, l.q[0], l.q[1], l.dir[0], l.dir[1], 46, COL.leak, 2, 0.3 + 0.7 * Math.sqrt(l.T), 0.7));
+      const last = T.segs[T.segs.length - 1];
+      if (last && last.end) { const d = [last.b[0] - last.a[0], last.b[1] - last.a[1]], l = Math.hypot(d[0], d[1]) || 1; ray(ctx, last.b[0], last.b[1], d[0] / l, d[1] / l, 0.1, COL.fib, 3); if (bent) txt(ctx, 'emerges', last.b[0] + 10, last.b[1] + 4, COL.fib, 'bold 12px Arial'); else txt(ctx, 'emerges', last.b[0] - 6, H - 10, COL.fib, 'bold 12px Arial', 'right'); }
+      S.fibRes = { hits, allTir: hits > 0 && allTir, minAi, leaks: T.leaks.length, firstAi: (T.segs.find(s => s.ai != null) || {}).ai };
+      if (T.leaks.length) txt(ctx, 'Light escapes into the ' + (g.clad ? 'cladding' : 'air') + ': angle at the wall < c', 10, H - 10, '#c2410c', 'bold 13px Arial');
+      else if (hits) txt(ctx, 'Total internal reflection at every bounce', 10, H - 10, '#0f172a', 'bold 13px Arial');
+      cv.setAttribute('aria-label', (bent ? 'Bent' : 'Straight') + ' optical fibre, entry angle ' + deg(S.i) + ', ' + hits + ' bounces, ' + (T.leaks.length ? T.leaks.length + ' places where light escapes' : 'total internal reflection at every bounce') + '.');
+    }
+
+    /* ---------------- graphs ---------------- */
+    function plot(cv, o) {
+      const c = setup(cv); if (!c) return null; const { ctx, W, H } = c, l = 46, r = 10, t = 8, b = 26;
+      const X = x => l + (x - o.x0) / (o.x1 - o.x0) * (W - l - r), Y = y => t + (1 - (y - o.y0) / (o.y1 - o.y0)) * (H - t - b);
+      ctx.font = '11px Arial'; ctx.fillStyle = '#334155'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.textAlign = 'center';
+      (o.xticks || []).forEach(x => { ctx.beginPath(); ctx.moveTo(X(x), t); ctx.lineTo(X(x), H - b); ctx.stroke(); ctx.fillText(String(x), X(x), H - b + 13); });
+      ctx.textAlign = 'right';
+      (o.yticks || []).forEach(y => { ctx.beginPath(); ctx.moveTo(l, Y(y)); ctx.lineTo(W - r, Y(y)); ctx.stroke(); ctx.fillText(o.yfmt ? o.yfmt(y) : String(y), l - 4, Y(y) + 4); });
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(l, t); ctx.lineTo(l, H - b); ctx.lineTo(W - r, H - b); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.fillText(o.xlab || '', W - r, H - 2);
+      ctx.save(); ctx.translate(11, (t + H - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(o.ylab || '', 0, 0); ctx.restore();
+      ctx.textAlign = 'left'; return { ctx, W, H, X, Y, l, r, t, b };
+    }
+    const ANG = { x0: 0, x1: 90, xticks: [0, 15, 30, 45, 60, 75, 90], xlab: 'angle of incidence i (\u00b0)' };
+    function curve(p, f, col, lw, dash) { const pts = []; for (let k = 0; k <= 360; k++) { const x = 90 * k / 360, y = f(x); if (isFinite(y)) pts.push([p.X(x), p.Y(y)]); else if (pts.length) { line(p.ctx, pts.splice(0), col, lw, dash); } } if (pts.length) line(p.ctx, pts, col, lw, dash); }
+    function marker(p, x, y, col) { if (!isFinite(y)) return; dot(p.ctx, p.X(x), p.Y(y), 5.5, col, '#fff'); }
+    function vline(p, x, col, label) { if (!isFinite(x)) return; p.ctx.strokeStyle = col; p.ctx.setLineDash([4, 3]); p.ctx.lineWidth = 1.3; p.ctx.beginPath(); p.ctx.moveTo(p.X(x), p.t); p.ctx.lineTo(p.X(x), p.H - p.b); p.ctx.stroke(); p.ctx.setLineDash([]); if (label) txt(p.ctx, label, p.X(x) + 4, p.t + 12, col, 'bold 11px Arial'); }
+    function drawG1() {
+      if (S.mode === 'fib') return drawG1Fib();
+      let n1, n2, iNow, rNow;
+      if (S.mode === 'bd') { const g = bdCalc(); n1 = g.n1; n2 = g.n2; iNow = S.i; rNow = g.r / D2R; }
+      else { const g = blkCalc(); if (g.type === 'rect') { n1 = 1; n2 = g.n; iNow = S.i; rNow = g.r / D2R; } else { n1 = g.n; n2 = 1; iNow = S.i; rNow = g.rr / D2R; } }
+      const p = plot($('g1'), Object.assign({ y0: 0, y1: 90, yticks: [0, 30, 60, 90], ylab: 'angle of refraction r (\u00b0)' }, ANG)); if (!p) return;
+      line(p.ctx, [[p.X(0), p.Y(0)], [p.X(90), p.Y(90)]], '#94a3b8', 1.4, [5, 4]);
+      curve(p, x => { const r = refr(n1, n2, x * D2R); return isFinite(r) ? r / D2R : NaN; }, COL.refr, 2.6);
+      const c = crit(n1, n2); if (isFinite(c)) vline(p, c / D2R, '#b91c1c', 'c');
+      marker(p, iNow, rNow, COL.refr);
+      $('g1').setAttribute('aria-label', 'Angle of refraction against angle of incidence');
+    }
+    function drawG2() {
+      if (S.mode === 'fib') return drawG2Fib();
+      let n1, n2, iNow;
+      if (S.mode === 'bd') { const g = bdCalc(); n1 = g.n1; n2 = g.n2; iNow = S.i; }
+      else { const g = blkCalc(); if (g.type === 'rect') { n1 = 1; n2 = g.n; } else { n1 = g.n; n2 = 1; } iNow = S.i; }
+      const p = plot($('g2'), Object.assign({ y0: 0, y1: 100, yticks: [0, 25, 50, 75, 100], ylab: 'percentage of light energy' }, ANG)); if (!p) return;
+      curve(p, x => 100 * fresnel(n1, n2, x * D2R), COL.refl, 2.6);
+      curve(p, x => 100 * (1 - fresnel(n1, n2, x * D2R)), COL.refr, 2.6);
+      const c = crit(n1, n2); if (isFinite(c)) vline(p, c / D2R, '#b91c1c', 'c');
+      marker(p, iNow, 100 * fresnel(n1, n2, iNow * D2R), COL.refl);
+      $('g2').setAttribute('aria-label', 'Percentages reflected and transmitted against angle of incidence');
+    }
+    function drawG1Fib() {
+      // angle at the wall for the first bounce against entry angle
+      const g = fibCalc(), p = plot($('g1'), { x0: 0, x1: 30, xticks: [0, 5, 10, 15, 20, 25, 30], xlab: 'entry angle (\u00b0)', y0: 0, y1: 90, yticks: [0, 30, 60, 90], ylab: 'angle at the wall (\u00b0)' }); if (!p) return;
+      curve(p, x => 90 - Math.asin(Math.sin(x * D2R) / g.nc) / D2R, COL.refr, 2.6);
+      if (isFinite(g.c)) { p.ctx.strokeStyle = '#b91c1c'; p.ctx.setLineDash([4, 3]); p.ctx.lineWidth = 1.3; p.ctx.beginPath(); p.ctx.moveTo(p.l, p.Y(g.c / D2R)); p.ctx.lineTo(p.W - p.r, p.Y(g.c / D2R)); p.ctx.stroke(); p.ctx.setLineDash([]); txt(p.ctx, 'c = ' + deg(g.c / D2R), p.W - p.r - 4, p.Y(g.c / D2R) - 5, '#b91c1c', 'bold 11px Arial', 'right'); }
+      const f = S.fibRes && isFinite(S.fibRes.firstAi) ? S.fibRes.firstAi / D2R : NaN; marker(p, S.i, f, COL.refr);
+      $('g1').setAttribute('aria-label', 'Angle of incidence at the fibre wall at the first bounce, against entry angle');
+    }
+    function drawG2Fib() {
+      // acceptance: entry angles that give TIR at the wall of a straight fibre
+      const g = fibCalc(), p = plot($('g2'), { x0: 1.3, x1: 2.0, xticks: [1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0], xlab: 'core refractive index n(core)', y0: 0, y1: 90, yticks: [0, 30, 60, 90], ylab: 'critical angle at wall (\u00b0)' }); if (!p) return;
+      curve(p, x => { const c = crit(x, g.ncl); return isFinite(c) ? c / D2R : NaN; }, '#b91c1c', 2.6);
+      if (g.nc >= 1.3 && g.nc <= 2 && isFinite(g.c)) marker(p, g.nc, g.c / D2R, '#b91c1c');
+      $('g2').setAttribute('aria-label', 'Critical angle at the core boundary against core refractive index');
+    }
+
+    /* ---------------- readouts ---------------- */
+    function renderRead(cards) {
+      $('readout').style.gridTemplateColumns = 'repeat(' + cards.length + ', minmax(0, 1fr))';
+      $('readout').innerHTML = cards.map(c => '<div class="readout-card ' + (c[3] || '') + '"><div class="title">' + c[0] + '</div><div class="value">' + c[1] + '</div><div class="sub">' + (c[2] || '&nbsp;') + '</div></div>').join('');
+    }
+    const cCard = (n1, n2) => { const c = crit(n1, n2); return isFinite(c) ? ['Critical angle, sin c = n\u2082/n\u2081', deg(c / D2R), 'n\u2081 > n\u2082, so TIR is possible', ''] : ['Critical angle', 'none', 'n\u2081 \u2264 n\u2082: no TIR going into a denser medium', '']; };
+    function readBd() {
+      const g = bdCalc();
+      const ratio = g.tir ? NaN : (g.i < 1e-6 || g.atC ? g.n2 / g.n1 : Math.sin(g.i) / Math.sin(g.r));
+      const cards = [
+        ['Angle of incidence <i>i</i>', deg(S.i), 'from the normal', ''],
+        ['Angle of refraction <i>r</i>', g.tir ? 'none' : deg(g.r / D2R), g.tir ? 'total internal reflection' : (g.r < g.i - 1e-6 ? 'bent towards the normal' : g.r > g.i + 1e-6 ? 'bent away from the normal' : 'no bending'), g.tir ? 'tir' : ''],
+        ['sin <i>i</i> / sin <i>r</i>', g.tir ? '\u2013' : sf(ratio), '= n\u2082 / n\u2081 = ' + sf(g.n2 / g.n1), ''],
+        ['Refractive indices', n2s(g.n1) + ' \u2192 ' + n2s(g.n2), 'n\u2081 sin i = n\u2082 sin r', ''],
+        cCard(g.n1, g.n2),
+        ['Light reflected / transmitted', pct(g.R) + ' / ' + pct(g.T), g.tir ? 'TIR: all reflected' : 'at this angle', g.tir ? 'tir' : '']
+      ];
+      if (g.tir) cards[5][3] = 'tir';
+      return cards;
+    }
+    function readBlk() {
+      const g = blkCalc();
+      if (g.type === 'rect') return [
+        ['Angle of incidence <i>i</i> (at A)', deg(S.i), 'from the normal', ''],
+        ['Angle of refraction <i>r</i> (at A)', deg(g.r / D2R), '= angle inside at B', ''],
+        ['sin <i>i</i> / sin <i>r</i>', g.i < 1e-6 ? sf(g.n) : sf(Math.sin(g.i) / Math.sin(g.r)), '= n = ' + n2s(g.n), ''],
+        ['Emergent angle (at B)', deg(S.i), 'parallel to the incident ray', ''],
+        ['Lateral shift <i>d</i>', sf(g.shift) + ' cm', 'block thickness 6.0 cm', '']
+      ];
+      return [
+        ['Angle of incidence <i>i</i> (flat face)', deg(S.i), 'from the normal', ''],
+        ['Angle of refraction <i>r</i>', g.tir ? 'none' : deg(g.rr / D2R), g.tir ? 'total internal reflection' : (g.atC ? 'along the flat face' : 'bent away from the normal'), g.tir ? 'tir' : ''],
+        ['Refractive index of block, n', n2s(g.n), g.tir || g.atC || g.i < 1e-6 ? 'n = 1 / sin c' : 'n = sin r / sin i = ' + sf(Math.sin(g.rr) / Math.sin(g.i)), ''],
+        cCard(g.n, 1),
+        ['Light reflected at flat face', pct(g.R), g.tir ? 'TIR: all reflected' : (g.atC ? 'at the critical angle' : 'partial reflection'), g.tir ? 'tir' : '']
+      ];
+    }
+    function readFib() {
+      const g = fibCalc(), F = S.fibRes || {};
+      return [
+        ['Entry angle (in air)', deg(S.i), 'from the fibre axis', ''],
+        ['Angle inside core', deg(g.beta / D2R), 'from the axis', ''],
+        ['Angle at wall, first bounce', isFinite(F.firstAi) ? deg(F.firstAi / D2R) : '\u2013', 'from the normal to the wall', ''],
+        ['Critical angle, core \u2192 ' + (g.clad ? 'cladding' : 'air'), isFinite(g.c) ? deg(g.c / D2R) : 'none', 'sin c = ' + n2s(g.ncl) + ' / ' + n2s(g.nc), ''],
+        ['Bounces', String(F.hits || 0), F.hits ? (F.allTir ? 'all total internal reflection' : F.leaks + ' with light escaping') : 'none before the end', F.hits && !F.allTir ? 'tir' : '']
+      ];
+    }
+
+    /* ---------------- UI plumbing ---------------- */
+    function showFor() { document.querySelectorAll('[data-m]').forEach(e => { e.hidden = !e.dataset.m.split(' ').includes(S.mode); });
+      document.querySelectorAll('[data-c]').forEach(e => { if (({ n1c: 'm1', n2c: 'm2', nBc: 'mB' })[e.dataset.c].value !== 'custom') e.hidden = true; });
+      $('shiftLbl').hidden = $('blkType').value !== 'rect'; }
+    function updateAll() {
+      if (S.mode === 'bd') { drawBoundary(); renderRead(readBd()); $('sceneNote').innerHTML = NOTE.bd; }
+      else if (S.mode === 'blk') { drawBlock(); renderRead(readBlk()); $('sceneNote').innerHTML = NOTE[$('blkType').value]; }
+      else { drawFibre(); renderRead(readFib()); $('sceneNote').innerHTML = NOTE.fib; }
+      drawG1(); drawG2();
+      $('sweepBtn').disabled = false;
+    }
+    function setI(v, keepSweep) {
+      const m = S.mode, lo = 0, hi = m === 'fib' ? 30 : 89.5;
+      S.i = clamp(Math.round(v * 100) / 100, lo, hi); $('iS').value = S.i; $('iN').value = S.i.toFixed(1);
+      if (!keepSweep) stopSweep();
+      updateAll();
+    }
+    const K = (c, d, s) => '<span><span class="sw" style="border-color:' + c + ';border-top-style:' + (d || 'solid') + '"></span>' + s + '</span>';
+    function setMode(m, keepPreset) {
+      S.mode = m; stopSweep();
+      [['modeBd', 'bd'], ['modeBlk', 'blk'], ['modeFib', 'fib']].forEach(a => $(a[0]).setAttribute('aria-pressed', String(a[1] === m)));
+      showFor(); $('howto').innerHTML = HOW[m];
+      const fib = m === 'fib'; $('iS').max = fib ? 30 : 89.5; $('iN').max = fib ? 30 : 89.5;
+      $('iLbl').innerHTML = fib ? 'Entry angle (&deg;)' : 'Angle of incidence <i>i</i> (&deg;)';
+      $('g1T').textContent = fib ? 'Angle of incidence at the wall (first bounce)' : 'Angle of refraction against angle of incidence';
+      $('g2T').textContent = fib ? 'Critical angle at the wall against core n' : 'Light reflected and transmitted';
+      $('g1K').innerHTML = fib ? K(COL.refr, '', 'angle at wall') + K('#b91c1c', 'dashed', 'critical angle c') : K(COL.refr, '', 'r') + K('#94a3b8', 'dashed', 'r = i (no bending)') + K('#b91c1c', 'dashed', 'critical angle c');
+      $('g2K').innerHTML = fib ? K('#b91c1c', '', 'c = sin\u207b\u00b9(n(cladding) / n(core))') : K(COL.refl, '', 'reflected') + K(COL.refr, '', 'transmitted (refracted)');
+      if (!keepPreset) S.i = S.i0[m];
+      setI(S.i);
+    }
+    function applyPreset(k) {
+      const p = PRE[k]; $('preset').value = k; if (!p || p.m == null) return;
+      if (p.m === 'bd') { $('m1').value = p.m1; $('m2').value = p.m2; }
+      if (p.m === 'blk') { $('blkType').value = p.blk; $('mB').value = p.mB; }
+      if (p.m === 'fib') { $('nCore').value = p.nCore.toFixed(2); $('nClad').value = p.nClad.toFixed(2); $('fibShape').value = p.shape; S.clad = p.clad; setGroup('cladBtns', 'v', S.clad); $('nClad').disabled = S.clad !== 'clad'; }
+      S.rayOn = true; S.i = p.i; S.i0[p.m] = p.i; setMode(p.m, true);
+    }
+    function setGroup(id, attr, val) { $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val)))); }
+    function custom() { $('preset').value = PRE.length - 1; }
+
+    /* sweep */
+    function startSweep() { if (S.sweeping) return; S.sweeping = true; S.last = null; $('pauseBtn').textContent = 'Pause'; requestAnimationFrame(frame); }
+    function stopSweep() { S.sweeping = false; S.last = null; }
+    function frame(ts) {
+      const anim = S.mode === 'bd' && $('wfOn').checked;
+      if (!S.sweeping && !anim) return;
+      if (S.last == null) S.last = ts; const dt = Math.min(0.1, (ts - S.last) / 1000); S.last = ts;
+      if (anim) S.wfT += dt;
+      if (S.sweeping) {
+        const hi = S.mode === 'fib' ? 30 : 89.5, sp = S.mode === 'fib' ? 4 : 12;
+        let v = S.i + S.dir * sp * dt; if (v >= hi) { v = hi; S.dir = -1; } else if (v <= 0) { v = 0; S.dir = 1; }
+        setI(v, true);
+      } else updateAll();
+      if (S.sweeping || anim) requestAnimationFrame(frame);
+    }
+    function resetSim() { stopSweep(); S.dir = 1; S.wfT = 0; S.rayOn = true; const k = +$('preset').value; if (PRE[k] && PRE[k].m) applyPreset(k); else { S.i = S.i0[S.mode]; setI(S.i); } }
+
+    /* ---------------- events ---------------- */
+    ['m1', 'm2', 'mB'].forEach(id => { const sel = $(id); Object.keys(MED).forEach(k => { if (id === 'mB' && k === 'air') return; const o = document.createElement('option'); o.value = k; o.textContent = MED[k][0] + (isFinite(MED[k][1]) ? ' (' + n2s(MED[k][1]) + ')' : ''); sel.appendChild(o); }); });
+    $('m1').value = 'air'; $('m2').value = 'glass'; $('mB').value = 'glass';
+    PRE.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.n; $('preset').appendChild(o); });
+    $('modeBd').onclick = () => { custom(); setMode('bd'); }; $('modeBlk').onclick = () => { custom(); setMode('blk'); }; $('modeFib').onclick = () => { custom(); setMode('fib'); };
+    $('preset').onchange = e => applyPreset(+e.target.value);
+    ['m1', 'm2', 'n1c', 'n2c', 'blkType', 'mB', 'nBc', 'nCore', 'nClad', 'fibShape', 'wfOn', 'reflOn', 'surfOn', 'shiftOn', 'reflBlk'].forEach(id => {
+      $(id).addEventListener('input', () => { if (!['wfOn', 'reflOn', 'surfOn', 'shiftOn', 'reflBlk'].includes(id)) custom(); updateAll(); if (id === 'wfOn') { S.last = null; requestAnimationFrame(frame); } });
+    });
+    const syncCustom = () => { showFor(); };
+    ['m1', 'm2', 'mB', 'blkType'].forEach(id => $(id).addEventListener('change', syncCustom));
+    $('iS').addEventListener('input', () => { custom(); setI(+$('iS').value); });
+    $('iN').addEventListener('input', () => { const v = parseFloat($('iN').value); if (isFinite(v)) { custom(); const keep = $('iN').value; setI(v); $('iN').value = keep; } });
+    $('iN').addEventListener('change', () => setI(S.i));
+    $('cladBtns').querySelectorAll('button').forEach(b => b.onclick = () => { S.clad = b.dataset.v; setGroup('cladBtns', 'v', S.clad); $('nClad').disabled = S.clad !== 'clad'; custom(); updateAll(); });
+    $('sweepBtn').onclick = startSweep;
+    $('pauseBtn').onclick = () => { stopSweep(); };
+    $('resetBtn').onclick = resetSim;
+
+    /* dragging the ray box (boundary mode); arrow keys change i */
+    (function () {
+      const cv = $('scene'); let drag = false;
+      function move(e) {
+        if (S.mode !== 'bd' || !BOX) return;
+        const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        if (y > BOX.cy - 4) return;
+        const a = Math.abs(Math.atan2(BOX.cx - x, BOX.cy - y) / D2R); custom(); setI(a);
+      }
+      cv.addEventListener('pointerdown', e => { if (S.mode !== 'bd') return; drag = true; cv.setPointerCapture(e.pointerId); move(e); });
+      cv.addEventListener('pointermove', e => { cv.style.cursor = S.mode === 'bd' ? 'grab' : 'default'; if (drag) move(e); });
+      cv.addEventListener('pointerup', () => { drag = false; }); cv.addEventListener('pointercancel', () => { drag = false; });
+      cv.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); custom();
+        setI(S.i + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 1));
+      });
+    })();
+
+    /* keyboard: Space = sweep i / pause, R = reset */
+    (function () {
+      const ctl = new Set(['sweepBtn', 'pauseBtn', 'resetBtn']);
+      const typing = t => t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button' && t.type !== 'range') || t.isContentEditable);
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !ctl.has(e.target.id)) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); if (S.sweeping) stopSweep(); else startSweep();
+        } else if (e.key === 'r' || e.key === 'R') { resetSim(); }
+      });
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.modes button, .gbtns button'); if (b && e.detail > 0) b.blur(); });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', updateAll);
+    window.__sim = { S, bdCalc, blkCalc, fibCalc, refr, crit, fresnel, setMode, applyPreset, setI, updateAll };
+    syncCustom(); setMode('bd'); applyPreset(0);
+  })();
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>
