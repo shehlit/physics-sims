@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radioactive Decay and Half-Life</title>
+  <meta name="description" content="Interactive radioactive decay simulation: a grid of nuclei, each decaying at random with a probability set by the half-life. Compare the count with the exponential curve, and with coins and dice." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; grid-template-columns: 2.2fr 1.5fr 1.3fr 1.9fr; gap: 6px 12px; align-items: start;}
+.control-group {display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls input[type=number], .controls select, .controls button {height: 32px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 50px; min-width: 40px; padding: 0; height: 32px; border: none;}
+.pair input[type=number] {flex: 0 0 70px; max-width: 70px; padding: 5px 4px;}
+.dirnote {font-size: 0.78rem; color: #475569; font-weight: 400;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+.row2 {display: flex; gap: 6px; align-items: center;}
+.row2 select {flex: 0 0 82px; width: 82px;}
+button {cursor: pointer; background: #475467; color: white; border: none; min-width: 0; flex: 1; padding: 5px 2px;}
+button:hover {background: #344054;}
+button.secondary {background: #667085;}
+button.secondary:hover {background: #475467;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.readout {display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 6px;}
+.readout-card {background: #eef1f5; border-radius: 8px; padding: 5px 4px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.7rem; color: #475569; min-height: 0.9rem;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px; margin-top: 6px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.78rem; color: #334155;}
+#status {min-height: 2.4em;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+.scene-wrap {position: relative;}
+#scene {height: 430px; border: 1px solid #d0d5dd; touch-action: pan-y; background: linear-gradient(to bottom, #fbfcfe 0%, #f3f6fb 100%);}
+.overlay {position: absolute; top: 6px; left: 6px; right: 6px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; align-items: center;}
+.overlay .lab {pointer-events: none; font-size: 0.76rem; font-weight: 700; color: #334155; padding: 0 2px 0 4px;}
+.overlay button {pointer-events: auto; flex: 0 0 auto; height: 26px; padding: 0 9px; font-size: 0.76rem; font-weight: 600; background: rgba(255,255,255,0.94); color: #1f2937; border: 1px solid #94a3b8; border-radius: 13px;}
+.overlay button:hover {background: #eef1f5;}
+.overlay button[aria-pressed="true"] {background: #475467; color: #fff; border-color: #344054;}
+.overlay button[aria-pressed="true"]:hover {background: #344054;}
+.graphs {display: flex; flex-direction: column; gap: 8px; height: 430px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 5px 6px; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; position: relative;}
+.graph-box.big {flex: 1.5 1 0;}
+.graph-title {font-weight: 700; margin: 0 0 3px; font-size: 0.84rem;}
+.graph-canvas {flex: 1 1 0; min-height: 0; height: 0; touch-action: pan-y; border-radius: 4px;}
+.gov {position: absolute; top: 4px; right: 8px; display: flex; gap: 4px;}
+.gov button {flex: 0 0 auto; height: 24px; padding: 0 9px; font-size: 0.74rem; font-weight: 600; background: rgba(255,255,255,0.94); color: #1f2937; border: 1px solid #94a3b8; border-radius: 12px;}
+.gov button:hover {background: #eef1f5;}
+.gov button[aria-pressed="true"] {background: #475467; color: #fff; border-color: #344054;}
+:focus-visible { outline: 3px solid #475467; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled, select:disabled { opacity: 0.55; }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: #475467; }
+.topbar { border-bottom: 3px solid #475467; padding-bottom: 4px; }
+.topbar h1 { color: #475467; }
+@media (max-width: 1100px) {
+  .controls {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .readout {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .sim-grid {grid-template-columns: 1fr;}
+  #scene {height: 420px;}
+  .readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Radioactive Decay and Half-Life</h1></div>
+    <p class="howto">Choose <i>N</i><sub>0</sub> and the half-life, then press <kbd>Start</kbd> (or the space bar). Click a nucleus to mark it and follow it; switch to coins or dice to compare. <kbd>R</kbd> resets with a new random seed.</p>
+
+    <section class="panel sim-panel" aria-label="Radioactive decay simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+          <label for="n0">Starting number <i>N</i><sub>0</sub></label>
+          <select id="n0"><option value="10">10</option><option value="100">100</option><option value="400">400</option><option value="1000">1000</option><option value="10000">10 000</option></select>
+        </div>
+        <div class="control-group">
+          <label for="thRange">Half-life <i>T</i><sub>&frac12;</sub> (s)</label>
+          <div class="pair"><input id="thRange" type="range" min="2" max="60" step="1" value="10" aria-label="Half-life slider, in seconds" /><input id="thNum" type="number" step="1" min="2" max="60" value="10" /></div>
+          <div class="dirnote" id="thNote">Changing <i>N</i><sub>0</sub> or <i>T</i><sub>&frac12;</sub> restarts.</div>
+          <label for="seed">Random seed</label>
+          <input id="seed" type="number" step="1" min="1" max="999999" value="1" />
+        </div>
+        <div class="control-group">
+          <label for="speed">Playback speed</label>
+          <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10×</option></select>
+          <div class="dirnote" id="stepNote">1 step = 0.1 s</div>
+          <button id="stepBtn" class="secondary" type="button">Step</button>
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+          <button id="replayBtn" class="secondary" type="button">Run again with the same seed</button>
+          <div class="dirnote">Reset picks a new random seed.</div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="scene-wrap">
+            <canvas id="scene" tabindex="0" role="img" aria-label="Grid of nuclei"></canvas>
+            <div class="overlay" role="group" aria-label="Analogy">
+              <span class="lab">Analogy:</span>
+              <button id="mNuc" type="button" aria-pressed="true" title="Radioactive nuclei">Nuclei</button>
+              <button id="mCoin" type="button" aria-pressed="false" title="Coins: heads means decayed">Coins</button>
+              <button id="mDice" type="button" aria-pressed="false" title="Dice: a six means decayed">Dice</button>
+            </div>
+          </div>
+          <div class="note" id="modeNote"></div>
+        </div>
+        <div>
+          <div class="graphs">
+            <div class="graph-box big">
+              <div class="graph-title">Number undecayed against time</div>
+              <canvas id="ntime" class="graph-canvas" role="img" aria-label="Number of undecayed nuclei against time, with the exponential curve"></canvas>
+              <div class="gov"><button id="optLog" type="button" aria-pressed="false" title="Logarithmic vertical axis">Log scale</button><button id="optBand" type="button" aria-pressed="false" title="Show the expected spread, plus or minus one standard deviation">±1σ band</button></div>
+            </div>
+            <div class="graph-box">
+              <div class="graph-title">Activity against time</div>
+              <canvas id="atime" class="graph-canvas" role="img" aria-label="Activity against time, with the exponential curve"></canvas>
+            </div>
+          </div>
+          <div class="note" id="status"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const sf = x => { if (!Number.isFinite(x)) return '\u2014'; if (Math.abs(x) < 1e-12) return '0.00'; let s = Math.abs(x) >= 999.5 ? Math.round(x).toString() : Number(x).toPrecision(3); if (/e/.test(s)) s = Math.round(x).toString(); return s.replace('-', '\u2212'); };
+    const tk = x => String(+x.toPrecision(4));
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const GRID = { 10: [2, 5], 100: [10, 10], 400: [20, 20], 1000: [25, 40], 10000: [100, 100] };
+    const DT = 0.1, TMAXH = 6;                                   // step (s) for nuclei; run stops after 6 half-lives
+    const scene = $('scene'), ntCv = $('ntime'), atCv = $('atime');
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn'), stepBtn = $('stepBtn'), replayBtn = $('replayBtn');
+    const E = { preset: $('preset'), n0: $('n0'), thR: $('thRange'), thN: $('thNum'), seed: $('seed'), speed: $('speed') };
+
+    /* ---------------- state ---------------- */
+    let mode = 'nuc', N0 = 1000, TH = 10, seed = 1, rnd = null, running = false, speedMul = 2;
+    let alive, decT, face, nAlive, steps = 0, histN = [], histD = [], marked = new Set(), cursor = 0, showLog = false, showBand = false, acc = 0;
+    const stepLen = () => mode === 'nuc' ? DT : 1;                 // time per step: 0.1 s, or one toss / throw
+    const halfLife = () => mode === 'nuc' ? TH : mode === 'coin' ? 1 : Math.LN2 / -Math.log(5 / 6);   // in time units
+    const pStep = () => mode === 'nuc' ? 1 - Math.pow(2, -DT / TH) : mode === 'coin' ? 0.5 : 1 / 6;
+    const unit = () => mode === 'nuc' ? 's' : mode === 'coin' ? 'tosses' : 'throws';
+    const T_NOW = () => steps * stepLen();
+    const Nth = t => N0 * Math.pow(2, -t / halfLife());
+    const ended = () => T_NOW() >= TMAXH * halfLife() - 1e-9;
+    const binSteps = () => mode === 'nuc' ? Math.max(1, Math.round(TH / 5 / DT)) : 1;
+    const winSteps = () => mode === 'nuc' ? Math.max(2, Math.round(TH / 4 / DT)) : mode === 'coin' ? 2 : 3;
+    function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+    function resetRun() {
+      rnd = mulberry(seed); alive = new Uint8Array(N0).fill(1); decT = new Float32Array(N0).fill(-1); face = new Uint8Array(N0);
+      nAlive = N0; steps = 0; histN = [N0]; histD = []; acc = 0; cursor = 0; running = false;
+      sync(); draw(); readouts();
+    }
+    function stepOnce() {
+      if (ended()) return;
+      const p = pStep(), tNext = (steps + 1) * stepLen(); let d = 0;
+      for (let i = 0; i < N0; i++) {
+        if (!alive[i]) continue;
+        let dec;
+        if (mode === 'nuc') dec = rnd() < p;
+        else if (mode === 'coin') { const heads = rnd() < 0.5; face[i] = heads ? 2 : 1; dec = heads; }
+        else { const f = 1 + Math.floor(rnd() * 6); face[i] = f; dec = f === 6; }
+        if (dec) { alive[i] = 0; decT[i] = tNext; d++; }
+      }
+      nAlive -= d; steps++; histN.push(nAlive); histD.push(d);
+      if (ended()) { running = false; sync(); }
+    }
+
+    /* ---------------- controls ---------------- */
+    const PRESETS = [
+      { name: 'Radioactive nuclei: N\u2080 = 1000, half-life 10 s', m: 'nuc', n: 1000, th: 10 },
+      { name: 'Radioactive nuclei: N\u2080 = 100, half-life 10 s', m: 'nuc', n: 100, th: 10 },
+      { name: 'Very small sample: N\u2080 = 10, half-life 10 s', m: 'nuc', n: 10, th: 10 },
+      { name: 'Large sample: N\u2080 = 10 000, half-life 10 s', m: 'nuc', n: 10000, th: 10 },
+      { name: 'Coin analogy: heads = decay (p = 1/2 per toss)', m: 'coin', n: 100, th: 10 },
+      { name: 'Dice analogy: a six = decay (p = 1/6 per throw)', m: 'dice', n: 100, th: 10 }
+    ];
+    PRESETS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.name; E.preset.appendChild(o); });
+    { const o = document.createElement('option'); o.value = 'custom'; o.textContent = 'Custom settings'; E.preset.appendChild(o); }
+    function newSeed() { seed = 1 + Math.floor(Math.random() * 999999); }
+    function setup(m, n, th, keepSeed) { mode = m; N0 = n; TH = th; if (!keepSeed) newSeed(); resetRun(); }
+    function sync() {
+      { const ix = PRESETS.findIndex(p => p.m === mode && p.n === N0 && (mode !== 'nuc' || p.th === TH)); E.preset.value = ix >= 0 ? String(ix) : 'custom'; }
+      E.n0.value = String(N0); E.thR.value = TH; E.thN.value = TH; E.seed.value = seed;
+      const nuc = mode === 'nuc'; E.thR.disabled = E.thN.disabled = !nuc;
+      $('thNote').innerHTML = nuc ? 'Changing <i>N</i><sub>0</sub> or <i>T</i><sub>&frac12;</sub> restarts.' : (mode === 'coin' ? 'Coin: <i>T</i><sub>&frac12;</sub> = 1 toss (<i>p</i> = 1/2).' : 'Dice: <i>T</i><sub>&frac12;</sub> = ln 2 / ln(6/5) = 3.80 throws.');
+      $('stepNote').textContent = nuc ? '1 step = 0.1 s; probability per step p = ' + sf(pStep() * 100) + ' %' : '1 step = 1 ' + (mode === 'coin' ? 'toss' : 'throw') + ' of every undecayed ' + (mode === 'coin' ? 'coin' : 'die');
+      $('mNuc').setAttribute('aria-pressed', mode === 'nuc'); $('mCoin').setAttribute('aria-pressed', mode === 'coin'); $('mDice').setAttribute('aria-pressed', mode === 'dice');
+      $('optLog').setAttribute('aria-pressed', showLog); $('optBand').setAttribute('aria-pressed', showBand);
+      $('modeNote').innerHTML = mode === 'nuc'
+        ? 'Every undecayed nucleus has the same probability <i>p</i> = 1 \u2212 2<sup>\u2212\u0394<i>t</i>/<i>T</i><sub>&frac12;</sub></sup> = ' + sf(pStep() * 100) + ' % of decaying in each 0.1 s step, however long it has existed. Click a nucleus to mark it.'
+        : (mode === 'coin' ? 'Each step every undecayed coin is tossed once; heads (H) means it has decayed. Probability 1/2 per toss, whatever its history.' : 'Each step every undecayed die is thrown once; a six means it has decayed. Probability 1/6 per throw, whatever its history.');
+      startBtn.disabled = running; pauseBtn.disabled = !running; stepBtn.disabled = running || ended();
+      requestAnimationFrame(draw);
+    }
+    E.preset.addEventListener('change', () => { if (E.preset.value === 'custom') return; const p = PRESETS[+E.preset.value]; setup(p.m, p.n, p.th, false); E.preset.blur(); });
+    E.n0.addEventListener('change', () => { setup(mode, +E.n0.value, TH, true); E.n0.blur(); });
+    E.thR.addEventListener('change', () => setup(mode, N0, +E.thR.value, true));
+    E.thR.addEventListener('input', () => { E.thN.value = E.thR.value; });
+    E.thN.addEventListener('change', () => { const v = parseFloat(E.thN.value); if (Number.isFinite(v)) setup(mode, N0, clamp(Math.round(v), 2, 60), true); else sync(); });
+    E.seed.addEventListener('change', () => { const v = parseInt(E.seed.value, 10); if (Number.isFinite(v)) { seed = clamp(v, 1, 999999); resetRun(); } else sync(); });
+    E.speed.addEventListener('change', () => { speedMul = parseFloat(E.speed.value); E.speed.blur(); });
+    startBtn.addEventListener('click', () => { if (ended()) { newSeed(); resetRun(); } running = true; sync(); });
+    pauseBtn.addEventListener('click', () => { running = false; sync(); });
+    stepBtn.addEventListener('click', () => { stepOnce(); sync(); draw(); readouts(); });
+    resetBtn.addEventListener('click', () => { newSeed(); resetRun(); });
+    replayBtn.addEventListener('click', () => { resetRun(); });
+    const switchMode = m => () => { if (m !== mode) { mode = m; if (m !== 'nuc') TH = TH; resetRun(); } };
+    $('mNuc').addEventListener('click', switchMode('nuc')); $('mCoin').addEventListener('click', switchMode('coin')); $('mDice').addEventListener('click', switchMode('dice'));
+    $('optLog').addEventListener('click', () => { showLog = !showLog; sync(); }); $('optBand').addEventListener('click', () => { showBand = !showBand; sync(); });
+
+    /* ---------------- drawing ---------------- */
+    const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+    function fit(cv) { const w = Math.max(10, cv.clientWidth), h = Math.max(10, cv.clientHeight), d = dpr(); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return { c: c, w: w, h: h }; }
+    function niceStep(range, target) { const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    function niceCeil(v) { const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+    function axes(c, w, h, o) {
+      const m = { l: 50, r: 12, t: 10, b: 30 }, pw = w - m.l - m.r, ph = h - m.t - m.b;
+      const X = x => m.l + (x - o.x0) / (o.x1 - o.x0) * pw;
+      const Y = o.ylog ? (y => m.t + ph - (Math.log(Math.max(y, o.y0)) - Math.log(o.y0)) / (Math.log(o.y1) - Math.log(o.y0)) * ph) : (y => m.t + ph - (y - o.y0) / (o.y1 - o.y0) * ph);
+      c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.font = '11px Arial'; c.lineWidth = 1;
+      const sx = niceStep(o.x1 - o.x0, 6), sy = niceStep(o.y1 - o.y0, 4);
+      c.strokeStyle = '#e5e7eb'; c.fillStyle = '#475569'; c.textAlign = 'center'; c.textBaseline = 'top';
+      for (let x = Math.ceil(o.x0 / sx - 1e-9) * sx; x <= o.x1 + 1e-9; x += sx) { const xx = X(x); c.beginPath(); c.moveTo(xx, m.t); c.lineTo(xx, m.t + ph); c.stroke(); c.fillText(tk(x), xx, m.t + ph + 3); }
+      c.textAlign = 'right'; c.textBaseline = 'middle';
+      const yt = []; if (o.ylog) { for (let d = 1; d <= o.y1 * 1.0001; d *= 10) { yt.push(d); if (d * 2 <= o.y1) yt.push(d * 2); if (d * 5 <= o.y1) yt.push(d * 5); } } else { for (let y = Math.ceil(o.y0 / sy - 1e-9) * sy; y <= o.y1 + 1e-9; y += sy) yt.push(y); }
+      yt.forEach(y => { const yy = Y(y); c.beginPath(); c.moveTo(m.l, yy); c.lineTo(m.l + pw, yy); c.stroke(); c.fillText(tk(y), m.l - 4, yy); });
+      c.strokeStyle = '#64748b'; c.beginPath(); c.moveTo(m.l, m.t); c.lineTo(m.l, m.t + ph); c.lineTo(m.l + pw, m.t + ph); c.stroke();
+      c.fillStyle = '#334155'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(o.xl, m.l + pw / 2, h - 1);
+      c.save(); c.translate(11, m.t + ph / 2); c.rotate(-Math.PI / 2); c.textBaseline = 'top'; c.fillText(o.yl, 0, -3); c.restore();
+      return { X: X, Y: Y, m: m, pw: pw, ph: ph };
+    }
+    function path(c, X, Y, xs, ys, col, w, dash) {
+      c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); let pen = false;
+      for (let i = 0; i < xs.length; i++) { if (!Number.isFinite(ys[i]) || ys[i] <= 0 && showLog) { pen = false; continue; } const a = X(xs[i]), b = Y(ys[i]); if (pen) c.lineTo(a, b); else { c.moveTo(a, b); pen = true; } }
+      c.stroke(); c.setLineDash([]);
+    }
+    function legend(c, x, y, items) { c.font = '11px Arial'; c.textAlign = 'left'; c.textBaseline = 'middle'; items.forEach((it, i) => { const yy = y + i * 14; c.strokeStyle = it[1]; c.lineWidth = 2; c.setLineDash(it[2] || []); c.beginPath(); c.moveTo(x, yy); c.lineTo(x + 18, yy); c.stroke(); c.setLineDash([]); c.fillStyle = '#334155'; c.fillText(it[0], x + 22, yy); }); }
+
+    const COL = { alive: '#2563eb', flash: '#f59e0b', dead: '#e2e8f0', deadLine: '#cbd5e1', ring: '#111827' };
+    let geo = null;
+    const PIPS = { 1: [[0.5, 0.5]], 2: [[0.28, 0.28], [0.72, 0.72]], 3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]], 4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]], 5: [[0.28, 0.28], [0.72, 0.28], [0.5, 0.5], [0.28, 0.72], [0.72, 0.72]], 6: [[0.28, 0.25], [0.72, 0.25], [0.28, 0.5], [0.72, 0.5], [0.28, 0.75], [0.72, 0.75]] };
+    function drawScene() {
+      const f = fit(scene), c = f.c, w = f.w, h = f.h; c.clearRect(0, 0, w, h);
+      const g = GRID[N0], rows = g[0], cols = g[1], top = 44, bot = 46, aw = w - 24, ah = h - top - bot;
+      const cs = Math.floor(Math.min(aw / cols, ah / rows) * 4) / 4, gw = cs * cols, gh = cs * rows, gx = (w - gw) / 2, gy = top + (ah - gh) / 2;
+      geo = { gx: gx, gy: gy, cs: cs, cols: cols, rows: rows };
+      const t = T_NOW(), flashT = mode === 'nuc' ? 0.5 : 1, pad = cs > 8 ? 1 : cs > 4 ? 0.5 : 0;
+      const detail = cs >= 18 && mode !== 'nuc';
+      for (let k = 0; k < N0; k++) {
+        const x = gx + (k % cols) * cs, y = gy + Math.floor(k / cols) * cs, a = alive[k] === 1, fl = !a && decT[k] > t - flashT - 1e-6;
+        const col = a ? COL.alive : fl ? COL.flash : COL.dead;
+        if (mode === 'nuc') { if (cs > 8) { c.fillStyle = col; c.beginPath(); c.arc(x + cs / 2, y + cs / 2, cs / 2 - pad - 0.5, 0, 6.2832); c.fill(); } else { c.fillStyle = col; c.fillRect(x + pad, y + pad, cs - 2 * pad, cs - 2 * pad); } }
+        else if (mode === 'coin') {
+          c.fillStyle = col; c.beginPath(); c.arc(x + cs / 2, y + cs / 2, cs / 2 - pad - 0.5, 0, 6.2832); c.fill();
+          if (detail && (a || fl) && face[k]) { c.fillStyle = '#fff'; c.font = 'bold ' + Math.round(cs * 0.45) + 'px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(face[k] === 2 ? 'H' : 'T', x + cs / 2, y + cs / 2 + 1); }
+        } else {
+          c.fillStyle = col; const r = Math.max(1, cs * 0.16); c.beginPath(); c.roundRect(x + pad, y + pad, cs - 2 * pad, cs - 2 * pad, r); c.fill();
+          if (detail && (a || fl) && face[k]) { c.fillStyle = '#fff'; PIPS[face[k]].forEach(q => { c.beginPath(); c.arc(x + q[0] * cs, y + q[1] * cs, cs * 0.075, 0, 6.2832); c.fill(); }); }
+        }
+        if (marked.has(k)) { c.strokeStyle = COL.ring; c.lineWidth = cs > 8 ? 2.5 : 1.5; c.beginPath(); if (mode === 'dice') c.rect(x + 0.5, y + 0.5, cs - 1, cs - 1); else c.arc(x + cs / 2, y + cs / 2, cs / 2 - 0.5, 0, 6.2832); c.stroke(); }
+      }
+      if (document.activeElement === scene) { const x = gx + (cursor % cols) * cs, y = gy + Math.floor(cursor / cols) * cs; c.strokeStyle = '#b42318'; c.lineWidth = 2; c.setLineDash([4, 2]); c.strokeRect(x - 1, y - 1, cs + 2, cs + 2); c.setLineDash([]); }
+      // legend
+      c.font = '12px Arial'; c.textBaseline = 'middle'; c.textAlign = 'left'; const ly = h - 22; let lx = 14;
+      const items = [[COL.alive, mode === 'coin' ? 'tails (undecayed)' : mode === 'dice' ? '1 to 5 (undecayed)' : 'undecayed'], [COL.flash, mode === 'coin' ? 'heads (just decayed)' : mode === 'dice' ? 'six (just decayed)' : 'just decayed'], [COL.dead, 'decayed']];
+      items.forEach(q => { c.fillStyle = q[0]; c.strokeStyle = COL.deadLine; c.lineWidth = 1; c.beginPath(); c.arc(lx + 6, ly, 6, 0, 6.2832); c.fill(); if (q[0] === COL.dead) c.stroke(); c.fillStyle = '#334155'; c.fillText(q[1], lx + 16, ly); lx += 26 + c.measureText(q[1]).width; });
+      c.strokeStyle = COL.ring; c.lineWidth = 2; c.beginPath(); c.arc(lx + 6, ly, 6, 0, 6.2832); c.stroke(); c.fillStyle = '#334155'; c.fillText('marked', lx + 16, ly);
+      c.textAlign = 'right'; c.fillStyle = '#475569'; c.fillText(N0 + ' ' + (mode === 'nuc' ? 'nuclei' : mode === 'coin' ? 'coins' : 'dice'), w - 12, top - 8);
+    }
+    function drawN() {
+      const f = fit(ntCv), c = f.c, th = halfLife(), tmax = TMAXH * th, tt = steps * stepLen();
+      const unitLab = mode === 'nuc' ? 'time (s)' : mode === 'coin' ? 'tosses' : 'throws';
+      const A = axes(c, f.w, f.h, { x0: 0, x1: tmax, y0: showLog ? 1 : 0, y1: N0, ylog: showLog, xl: unitLab, yl: 'N (undecayed)' });
+      c.save(); c.beginPath(); c.rect(A.m.l, A.m.t - 4, A.pw + 6, A.ph + 8); c.clip();
+      // half-life markers
+      c.font = '11px Arial';
+      for (let k = 1; k <= TMAXH; k++) {
+        const x = A.X(k * th), y = A.Y(Math.max(Nth(k * th), showLog ? 1 : 0));
+        c.strokeStyle = '#6d28d9'; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, A.Y(showLog ? 1 : 0)); c.lineTo(x, A.m.t); c.stroke();
+        if (k <= 3 && Nth(k * th) >= (showLog ? 1 : 0)) { c.beginPath(); c.moveTo(A.m.l, y); c.lineTo(x, y); c.stroke(); }
+        c.setLineDash([]); c.fillStyle = '#6d28d9'; c.textAlign = k === TMAXH ? 'right' : 'left'; c.textBaseline = 'top'; c.fillText((k === 1 ? '' : k) + 'T\u00BD', k === TMAXH ? x - 3 : x + 3, A.m.t + 1);
+        if (k <= 3) { c.textBaseline = 'bottom'; c.fillText('N\u2080/' + Math.pow(2, k), A.m.l + 4, y - 1); }
+      }
+      // sigma band
+      const ts = [], th2 = [], lo = [], hi = [];
+      for (let i = 0; i <= 160; i++) { const t = tmax * i / 160, q = Math.pow(2, -t / th), s = Math.sqrt(N0 * q * (1 - q)); ts.push(t); th2.push(Nth(t)); lo.push(Math.max(Nth(t) - s, showLog ? 0.5 : 0)); hi.push(Nth(t) + s); }
+      if (showBand) { c.fillStyle = 'rgba(100,116,139,0.22)'; c.beginPath(); for (let i = 0; i < ts.length; i++) { const x = A.X(ts[i]), y = A.Y(hi[i]); if (i === 0) c.moveTo(x, y); else c.lineTo(x, y); } for (let i = ts.length - 1; i >= 0; i--) c.lineTo(A.X(ts[i]), A.Y(lo[i])); c.closePath(); c.fill(); }
+      path(c, A.X, A.Y, ts, th2, '#111827', 1.8, [5, 3]);
+      const xs = histN.map((_, i) => i * stepLen()); path(c, A.X, A.Y, xs, histN, '#2563eb', 2.2);
+      if (histN.length) { const i = histN.length - 1; if (histN[i] > 0 || !showLog) { c.fillStyle = '#2563eb'; c.beginPath(); c.arc(A.X(xs[i]), A.Y(histN[i]), 3.5, 0, 6.2832); c.fill(); } }
+      c.restore();
+      legend(c, A.m.l + A.pw * 0.45, A.m.t + 26, [['simulated N', '#2563eb'], ['theory: N\u2080 \u00D7 2\u207B\u1D57\u2215\u1D40\u00BD', '#111827', [5, 3]]].concat(showBand ? [['\u00B11\u03C3 (expected spread)', '#94a3b8']] : []));
+    }
+    function binned() {
+      const bs = binSteps(), out = []; for (let b = 0; (b + 1) * bs <= histD.length; b++) { let s = 0; for (let i = b * bs; i < (b + 1) * bs; i++) s += histD[i]; out.push({ t: (b + 0.5) * bs * stepLen(), a: s / (bs * stepLen()) }); }
+      return out;
+    }
+    function drawA() {
+      const f = fit(atCv), c = f.c, th = halfLife(), tmax = TMAXH * th, lam = Math.LN2 / th, bins = binned();
+      let mx = lam * N0 * 1.1; bins.forEach(b => { mx = Math.max(mx, b.a * 1.05); });
+      const A = axes(c, f.w, f.h, { x0: 0, x1: tmax, y0: 0, y1: niceCeil(mx), xl: mode === 'nuc' ? 'time (s)' : mode === 'coin' ? 'tosses' : 'throws', yl: mode === 'nuc' ? 'A (Bq)' : 'A (decays per ' + (mode === 'coin' ? 'toss)' : 'throw)') });
+      c.save(); c.beginPath(); c.rect(A.m.l, A.m.t - 4, A.pw + 6, A.ph + 8); c.clip();
+      const ts = [], ys = []; for (let i = 0; i <= 160; i++) { const t = tmax * i / 160; ts.push(t); ys.push(lam * Nth(t)); }
+      path(c, A.X, A.Y, ts, ys, '#111827', 1.8, [5, 3]);
+      c.fillStyle = '#2563eb'; bins.forEach(b => { c.beginPath(); c.arc(A.X(b.t), A.Y(b.a), 3, 0, 6.2832); c.fill(); });
+      c.restore();
+      legend(c, A.m.l + A.pw * 0.45, A.m.t + 12, [['measured (decays per bin \u00F7 bin time)', '#2563eb'], ['theory: \u03BBN\u2080 \u00D7 2\u207B\u1D57\u2215\u1D40\u00BD', '#111827', [5, 3]]]);
+      c.fillStyle = '#2563eb'; c.beginPath(); c.arc(A.m.l + A.pw * 0.45 + 9, A.m.t + 12, 3, 0, 6.2832); c.fill();
+    }
+    function readouts() {
+      const th = halfLife(), t = T_NOW(), lam = Math.LN2 / th, u = unit(), nth = Nth(t), w = winSteps(), cnt = Math.min(w, histD.length);
+      let dsum = 0; for (let i = histD.length - cnt; i < histD.length; i++) dsum += histD[i];
+      const win = cnt * stepLen(), aMeas = cnt > 0 ? dsum / win : NaN, aTh = cnt > 0 ? (Nth(t - win) - Nth(t)) / win : lam * N0;
+      const au = mode === 'nuc' ? ' Bq' : '/' + (mode === 'coin' ? 'toss' : 'throw');
+      const cards = [
+        ['Time <i>t</i>', sf(t) + ' ' + u, 'step ' + steps],
+        ['Half-lives elapsed', sf(t / th), '<i>t</i> / <i>T</i><sub>&frac12;</sub>'],
+        ['Undecayed <i>N</i>', String(nAlive), 'theory ' + sf(nth)],
+        ['Decayed', String(N0 - nAlive), sf((N0 - nAlive) / N0 * 100) + ' % of <i>N</i><sub>0</sub>'],
+        ['Fraction left <i>N</i>/<i>N</i><sub>0</sub>', sf(nAlive / N0 * 100) + ' %', 'theory ' + sf(nth / N0 * 100) + ' %'],
+        ['Activity, measured', sf(aMeas) + au, cnt > 0 ? 'last ' + sf(win) + ' ' + u : 'no data yet'],
+        ['Activity, theory', sf(aTh) + au, cnt > 0 ? 'same window' : '\u03BB<i>N</i>\u2080'],
+        ['Half-life <i>T</i><sub>&frac12;</sub>', sf(th) + ' ' + u, '\u03BB = ln 2 / <i>T</i><sub>&frac12;</sub> = ' + sf(lam) + ' /' + (mode === 'nuc' ? 's' : mode === 'coin' ? 'toss' : 'throw')]
+      ];
+      $('readout').innerHTML = cards.map(q => '<div class="readout-card"><div class="title">' + q[0] + '</div><div class="value">' + q[1] + '</div><div class="sub">' + q[2] + '</div></div>').join('');
+      const items = Array.from(marked).sort((a, b) => a - b).map(k => '#' + (k + 1) + (alive[k] ? ' undecayed' : ' decayed at ' + sf(decT[k]) + ' ' + u));
+      $('status').innerHTML = (items.length ? '<b>Marked:</b> ' + items.slice(0, 6).join('; ') + (items.length > 6 ? '; \u2026' : '') + '. ' : 'Click a nucleus (or press Enter on the grid) to mark it. ') + (ended() ? 'Run finished after 6 half-lives (' + sf(nAlive) + ' left).' : '');
+      scene.setAttribute('aria-label', 'Grid of ' + N0 + (mode === 'nuc' ? ' nuclei' : mode === 'coin' ? ' coins' : ' dice') + ': ' + nAlive + ' undecayed after ' + sf(t) + ' ' + u + ' (theory ' + sf(nth) + '). Arrow keys move the cursor; Enter marks the item.');
+    }
+    function draw() { drawScene(); drawN(); drawA(); }
+
+    /* ---------------- marking ---------------- */
+    function toggleMark(k) { if (k < 0 || k >= N0) return; if (marked.has(k)) marked.delete(k); else marked.add(k); readouts(); draw(); }
+    scene.addEventListener('pointerdown', e => {
+      if (!geo) return; const r = scene.getBoundingClientRect(), x = e.clientX - r.left - geo.gx, y = e.clientY - r.top - geo.gy;
+      const cx = Math.floor(x / geo.cs), cy = Math.floor(y / geo.cs);
+      if (cx >= 0 && cx < geo.cols && cy >= 0 && cy < geo.rows) { cursor = cy * geo.cols + cx; toggleMark(cursor); scene.focus(); }
+    });
+    scene.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || !geo) return; const k = e.key; let moved = true;
+      if (k === 'ArrowLeft') cursor = Math.max(0, cursor - 1); else if (k === 'ArrowRight') cursor = Math.min(N0 - 1, cursor + 1);
+      else if (k === 'ArrowUp') cursor = Math.max(0, cursor - geo.cols); else if (k === 'ArrowDown') cursor = Math.min(N0 - 1, cursor + geo.cols);
+      else moved = false;
+      if (moved) { e.preventDefault(); draw(); } else if (k === 'Enter' || k === 'm' || k === 'M') { e.preventDefault(); toggleMark(cursor); }
+    });
+    scene.addEventListener('focus', draw); scene.addEventListener('blur', draw);
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(['startBtn', 'pauseBtn', 'resetBtn', 'stepBtn', 'replayBtn']);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); if (running) pauseBtn.click(); else startBtn.click();
+        } else if (e.key === 'r' || e.key === 'R') { resetBtn.click(); }
+      });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    /* ---------------- main loop ---------------- */
+    let lastTs = 0, lastRead = 0;
+    function frame(ts) {
+      const dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 0; lastTs = ts;
+      if (running && !document.hidden) {
+        acc += dt * speedMul * (mode === 'nuc' ? 10 : 2); let k = 0;
+        while (acc >= 1 && k < 60 && running) { stepOnce(); acc -= 1; k++; }
+        if (acc > 60) acc = 0;
+      }
+      draw(); if (ts - lastRead > 100) { lastRead = ts; readouts(); }
+      requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', draw);
+    // test hooks (no effect on the page)
+    window.__dk = {
+      trial: (m, n, th, sd, nsteps) => { mode = m; N0 = n; TH = th; seed = sd; resetRun(); const out = [N0]; for (let i = 0; i < nsteps; i++) { stepOnce(); out.push(nAlive); } return out; },
+      get steps() { return steps; }, get N() { return nAlive; }, halfLife: halfLife, stepOnce: stepOnce
+    };
+    newSeed(); sync(); resetRun(); requestAnimationFrame(frame);
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standing Waves: Strings and Air Columns</title>
+  <meta name="description" content="Standing waves on a string fixed at both ends and in open&ndash;open and closed&ndash;open air columns: harmonics, nodes and antinodes. Nodes do not move, and adjacent nodes are half a wavelength apart." />
+  <link rel="icon" href="data:," />
+  <style>
+
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar {display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;}
+.topbar h1 {flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; margin: 0;}
+.howto {margin: 0 0 8px; font-size: 0.86rem; color: #334155;}
+.howto kbd {background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700;}
+.controls {display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 105px;}
+.control-group select {width: 100%;}
+.controls input, .controls select, .controls button {height: 34px;}
+.controls input[type=range] {padding: 0; height: 24px;}
+label {font-size: 0.82rem; font-weight: 600; line-height: 1.2;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1; color: #111827; background: #fff;}
+input[type=number] {width: 100%; max-width: 120px;}
+.buttons {display: flex; gap: 6px;}
+button {cursor: pointer; background: #6b3fa0; color: white; border: none; flex: 1;}
+button:hover {background: #58337f;}
+button.secondary {background: #475569;} button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
+.sl {display: flex; gap: 6px; align-items: center;}
+.sl input {flex: 1; min-width: 50px; width: 100%;}
+.sl output {font-weight: 700; font-size: 0.86rem; min-width: 74px; text-align: right; white-space: nowrap;}
+.readout {display: grid; gap: 6px; margin-top: 8px;}
+.readout-card {background: #f3eef9; border-radius: 8px; padding: 5px 8px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; margin-top: 1px;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+.stage {position: relative; margin-top: 8px;}
+#scene {border: 1px solid #dcd0ea; touch-action: pan-y;}
+.ov {position: absolute; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; z-index: 2;}
+.ov.tl {top: 8px; left: 8px;} .ov.tr {top: 8px; right: 8px; justify-content: flex-end;} .ov.bl {bottom: 8px; left: 8px;} .ov.br {bottom: 8px; right: 8px;}
+.seg {display: inline-flex; gap: 2px; padding: 2px; background: rgba(255,255,255,0.94); border: 1px solid #94a3b8; border-radius: 8px;}
+.seg button {flex: none; height: 26px !important; padding: 2px 10px; font-size: 0.8rem; background: transparent; color: #1e293b; border-radius: 6px;}
+.seg button:hover {background: #e2e8f0;}
+.seg button[aria-pressed="true"] {background: #6b3fa0; color: #fff;}
+.tog {display: inline-flex; gap: 5px; align-items: center; padding: 4px 8px; background: rgba(255,255,255,0.94); border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #1e293b;}
+.tog input {margin: 0;}
+.tdisp {padding: 4px 8px; background: rgba(255,255,255,0.94); border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: #0f172a;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 2px; font-size: 0.86rem;}
+.graph-canvas {touch-action: pan-y; height: 140px;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+:focus-visible {outline: 3px solid #6b3fa0; outline-offset: 2px;}
+canvas:focus-visible {outline-offset: -3px;}
+@media (max-width: 900px) {.grid2 {grid-template-columns: 1fr !important;} .readout {grid-template-columns: repeat(3, minmax(0, 1fr)) !important;}}
+@media (max-width: 520px) {.readout {grid-template-columns: 1fr 1fr !important;}}
+@media (pointer: coarse) {input:not([type=checkbox]):not([type=radio]), select {font-size: 16px;} button {min-height: 36px;}}
+/* topic accent */
+.topbar { border-bottom: 3px solid #6b3fa0; padding-bottom: 4px; }
+.topbar h1, h1 { color: #6b3fa0 !important; }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: #6b3fa0; }
+
+#scene {height: 470px;}
+.readout {grid-template-columns: repeat(6, minmax(0, 1fr));}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Standing Waves: Strings and Air Columns</h1>
+    </div>
+    <p class="howto">Choose a scenario or set the harmonic <i>n</i>, then press <kbd>Space</kbd> to start or pause. With the scene focused, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> change <i>n</i>. <kbd>R</kbd> resets.</p>
+
+    <section class="panel" aria-label="Standing waves simulation">
+      <div class="controls">
+        <div class="control-group" style="flex:2.4 1 220px"><label for="preset">Scenario</label><select id="preset"></select></div>
+        <div class="control-group" style="flex:1.8 1 170px"><label for="nSel">Harmonic <i>n</i></label><select id="nSel"></select></div>
+        <div class="control-group" style="flex:1 1 90px"><label for="Lin">Length <i>L</i> (m)</label><input id="Lin" type="number" min="0.1" max="10" step="0.05" /></div>
+        <div class="control-group" style="flex:1 1 100px"><label for="vIn">Wave speed <i>v</i> (m/s)</label><input id="vIn" type="number" min="1" max="5000" step="1" /></div>
+        <div class="control-group" style="flex:1.5 1 170px"><label for="aR" id="aLbl">Antinode amplitude</label><div class="sl"><input type="range" id="aR" /><output id="aO" for="aR"></output></div></div>
+        <div class="control-group" style="flex:1.3 1 200px"><label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="readout" aria-label="Standing wave quantities">
+        <div class="readout-card"><div class="title">Harmonic</div><div class="value" id="rN"></div><div class="sub" id="rNs"></div></div>
+        <div class="readout-card"><div class="title">Frequency <i>f</i></div><div class="value" id="rF"></div><div class="sub" id="rFs"></div></div>
+        <div class="readout-card"><div class="title">Wavelength <i>&lambda;</i></div><div class="value" id="rL"></div><div class="sub" id="rLs"></div></div>
+        <div class="readout-card" style="background:#ecfdf5"><div class="title">Wave speed <i>v</i> = <i>f&lambda;</i></div><div class="value" id="rV"></div><div class="sub" id="rVs"></div></div>
+        <div class="readout-card" style="background:#fef2f2"><div class="title">Adjacent nodes</div><div class="value" id="rD"></div><div class="sub" id="rDs"></div></div>
+        <div class="readout-card" style="background:#f1f5f9"><div class="title">Length <i>L</i></div><div class="value" id="rLen" style="font-size:0.9rem"></div><div class="sub" id="rLens"></div></div>
+      </div>
+
+      <div class="stage">
+        <canvas id="scene" tabindex="0" role="img" aria-label="Standing wave simulation"></canvas>
+        <div class="ov tl"><span class="seg" role="group" aria-label="System">
+          <button type="button" data-med="string" aria-pressed="true">String, fixed ends</button>
+          <button type="button" data-med="open" aria-pressed="false">Air column, open&ndash;open</button>
+          <button type="button" data-med="closed" aria-pressed="false">Air column, closed&ndash;open</button></span></div>
+        <div class="ov tr">
+          <label class="tog"><input type="checkbox" id="tTrav" /> Travelling waves</label>
+          <label class="tog"><input type="checkbox" id="tGhost" /> Earlier snapshots</label>
+          <label class="tog"><input type="checkbox" id="tNA" checked /> Nodes and antinodes</label>
+          <label class="tog"><input type="checkbox" id="tLab" checked /> Labels</label>
+        </div>
+        <div class="ov bl">
+          <span class="seg" role="group" aria-label="Quantity plotted" id="gqBtns" hidden>
+            <button type="button" data-q="d" aria-pressed="true">Displacement</button>
+            <button type="button" data-q="p" aria-pressed="false">Pressure change</button></span>
+          <span class="seg" role="group" aria-label="Playback speed" id="spdBtns">
+            <button type="button" data-spd="1" aria-pressed="true">1&times;</button>
+            <button type="button" data-spd="0.25" aria-pressed="false">0.25&times;</button></span>
+          <span class="tdisp" id="tdisp" aria-live="off"></span></div>
+      </div>
+      <div class="note" id="sceneNote"></div>
+    </section>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const TAU = Math.PI * 2;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    function sf(v) { // 3 significant figures
+      if (!isFinite(v)) return '\u2013'; if (Math.abs(v) < 1e-12) return '0';
+      const a = Math.abs(v); if (a >= 1000 && a < 1e5) return String(Math.round(v)); if (a >= 1e5 || a < 1e-3) return v.toExponential(2).replace('e+', '\u00d710^').replace('e-', '\u00d710^-');
+      return v.toPrecision(3);
+    }
+    const tStr = T => T === 0 ? '0 s' : T >= 1 ? sf(T) + ' s' : T >= 1e-3 ? sf(T * 1e3) + ' ms' : sf(T * 1e6) + ' \u00b5s';
+    const lenStr = y => Math.abs(y) < 0.1 && y !== 0 ? sf(y * 1e3) + ' mm' : sf(y) + ' m';
+    const spdStr = y => Math.abs(y) < 1 && y !== 0 ? sf(y * 1e3) + ' mm/s' : sf(y) + ' m/s';
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return null;
+      const dpr = window.devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function niceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    function plot(cv, o) { // axes box; o: x0,x1,y0,y1, xt, yt, xlab, ylab, xfmt, yfmt
+      const c = setup(cv); if (!c) return null; const { ctx, W, H } = c, l = 50, r = 12, t = 8, b = 24;
+      const X = x => l + (x - o.x0) / (o.x1 - o.x0) * (W - l - r), Y = y => t + (1 - (y - o.y0) / (o.y1 - o.y0)) * (H - t - b);
+      ctx.font = '11px Arial'; ctx.fillStyle = '#334155'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.textAlign = 'center';
+      if (o.xt) for (let x = Math.ceil(o.x0 / o.xt - 1e-9) * o.xt; x <= o.x1 + 1e-9; x += o.xt) { ctx.beginPath(); ctx.moveTo(X(x), t); ctx.lineTo(X(x), H - b); ctx.stroke(); ctx.fillText(o.xfmt ? o.xfmt(x) : String(+x.toFixed(6)), X(x), H - b + 12); }
+      ctx.textAlign = 'right';
+      if (o.yt) for (let y = Math.ceil(o.y0 / o.yt - 1e-9) * o.yt; y <= o.y1 + 1e-9; y += o.yt) { ctx.beginPath(); ctx.moveTo(l, Y(y)); ctx.lineTo(W - r, Y(y)); ctx.stroke(); ctx.fillText(o.yfmt ? o.yfmt(y) : String(+y.toFixed(4)), l - 4, Y(y) + 4); }
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(l, t); ctx.lineTo(l, H - b); ctx.lineTo(W - r, H - b); ctx.stroke();
+      if (o.y0 < 0 && o.y1 > 0) { ctx.beginPath(); ctx.moveTo(l, Y(0)); ctx.lineTo(W - r, Y(0)); ctx.stroke(); }
+      ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.fillText(o.xlab || '', W - r, H - 2);
+      ctx.save(); ctx.translate(11, (t + H - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(o.ylab || '', 0, 0); ctx.restore();
+      ctx.textAlign = 'left'; return { ctx, W, H, X, Y, l, r, t, b };
+    }
+    function arrowH(ctx, x1, x2, y, col, lw) { // double-headed horizontal arrow
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 1.6; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+      const d = x2 >= x1 ? 1 : -1; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 + 6 * d, y - 3.5); ctx.lineTo(x1 + 6 * d, y + 3.5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 6 * d, y - 3.5); ctx.lineTo(x2 - 6 * d, y + 3.5); ctx.fill();
+    }
+    function arrowV(ctx, x, y1, y2, col, lw) {
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 1.6; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+      const d = y2 >= y1 ? 1 : -1; if (Math.abs(y2 - y1) < 8) return;
+      ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x - 3.5, y1 + 6 * d); ctx.lineTo(x + 3.5, y1 + 6 * d); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - 3.5, y2 - 6 * d); ctx.lineTo(x + 3.5, y2 - 6 * d); ctx.fill();
+    }
+    function tag(ctx, txt, x, y, col, align) { // text with a white halo so it stays readable over drawings
+      ctx.textAlign = align || 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y);
+    }
+
+    const RHO = 1.20; // kg/m^3, air at about 20 C (used for the pressure graph: B = rho v^2)
+    const COL = { R: '#2563eb', Lw: '#ea580c', sum: '#0f172a', N: '#dc2626', A: '#059669', lam: '#0e7490', ghost: '#64748b' };
+    const MED = {
+      string: { name: 'string', p0: 0, odd: false, aU: 'mm', aK: 1e-3, Amin: 1, Amax: 30, Astep: 1, A: 15 },
+      open: { name: 'open\u2013open air column', p0: Math.PI / 2, odd: false, aU: '\u00b5m', aK: 1e-6, Amin: 5, Amax: 100, Astep: 5, A: 50 },
+      closed: { name: 'closed\u2013open air column', p0: 0, odd: true, aU: '\u00b5m', aK: 1e-6, Amin: 5, Amax: 100, Astep: 5, A: 50 }
+    };
+    const PRE = [
+      { name: 'String: fundamental, L = 1.00 m, v = 100 m/s', med: 'string', n: 1, L: 1, v: 100 },
+      { name: 'String: 3rd harmonic, L = 1.00 m, v = 100 m/s', med: 'string', n: 3, L: 1, v: 100 },
+      { name: 'Guitar string: L = 0.650 m, v = 429 m/s', med: 'string', n: 1, L: 0.65, v: 429 },
+      { name: 'Open pipe: fundamental, L = 0.500 m, v = 343 m/s', med: 'open', n: 1, L: 0.5, v: 343 },
+      { name: 'Open pipe: 3rd harmonic, L = 0.500 m', med: 'open', n: 3, L: 0.5, v: 343 },
+      { name: 'Closed pipe: fundamental, L = 0.250 m, v = 343 m/s', med: 'closed', n: 1, L: 0.25, v: 343 },
+      { name: 'Closed pipe: 3rd harmonic, L = 0.250 m', med: 'closed', n: 3, L: 0.25, v: 343 },
+      { name: 'Closed pipe: 5th harmonic, L = 0.250 m', med: 'closed', n: 5, L: 0.25, v: 343 }
+    ];
+    const DEF = { string: 0, open: 3, closed: 5 };
+    const S = { med: 'string', n: 1, L: 1, v: 100, A: 15, th: 0, t: 0, running: false, last: null, spd: 1, trav: false, ghost: false, na: true, lab: true, q: 'd' };
+    const cv = $('scene'), aR = $('aR');
+    const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+
+    function calc() {
+      const M = MED[S.med], d = M.odd ? 4 : 2, lam = d * S.L / S.n, k = TAU / lam;
+      return { M: M, d: d, lam: lam, k: k, f: S.v / lam, T: lam / S.v, f1: S.v / (d * S.L), Ap: S.A * M.aK, p0: M.p0, B: RHO * S.v * S.v };
+    }
+    function marks(g, ph) { // x in [0, L] where k x + p0 = ph + m pi
+      const out = []; for (let m = -3; m <= 80; m++) { const x = (ph + m * Math.PI - g.p0) / g.k; if (x >= -1e-9 && x <= S.L + 1e-9) out.push(clamp(x, 0, S.L)); } return out.sort((a, b) => a - b);
+    }
+    // displacement (q = 'd', m) or pressure change (q = 'p', Pa) at x. w: 'tot' standing wave, 'R' right-moving, 'L' left-moving component. th: phase omega t
+    function val(g, q, x, w, th) {
+      const a = g.k * x + g.p0;
+      if (w === 'tot') { const c = Math.cos(th); return q === 'd' ? g.Ap * Math.sin(a) * c : -g.B * g.Ap * g.k * Math.cos(a) * c; }
+      const s = w === 'R' ? -th : th, h = g.Ap / 2; return q === 'd' ? h * Math.sin(a + s) : -g.B * h * g.k * Math.cos(a + s);
+    }
+
+    /* ---------------- drawing ---------------- */
+    function drawLane(ctx, g, X, yc, half, q, air) {
+      const M = g.M, scale = q === 'd' ? M.Amax * M.aK : g.B * g.k * M.Amax * M.aK, Ys = v => yc - v / scale * half;
+      const env = q === 'd' ? g.Ap : g.B * g.k * g.Ap, x0 = X(0), x1 = X(S.L);
+      const curve = (w, th, col, lw, alpha) => { ctx.globalAlpha = alpha || 1; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); for (let j = 0; j <= 400; j++) { const x = S.L * j / 400, y = Ys(val(g, q, x, w, th)); if (j) ctx.lineTo(X(x), y); else ctx.moveTo(X(x), y); } ctx.stroke(); ctx.globalAlpha = 1; };
+      // axis
+      ctx.strokeStyle = air ? '#64748b' : '#94a3b8'; ctx.lineWidth = 1.2; ctx.setLineDash(air ? [] : [5, 4]); ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke(); ctx.setLineDash([]);
+      if (air) { ctx.beginPath(); ctx.moveTo(x0, yc - half); ctx.lineTo(x0, yc + half); ctx.stroke(); ctx.font = '11px Arial'; ctx.fillStyle = '#334155'; ctx.textAlign = 'right';
+        const u = q === 'd' ? M.aU : 'Pa', sc = q === 'd' ? M.Amax : scale; const lab = v => String(+v.toPrecision(3));
+        ctx.fillText(lab(q === 'd' ? scale / M.aK : scale), x0 - 6, yc - half + 4); ctx.fillText('0', x0 - 6, yc + 4); ctx.fillText('\u2212' + lab(q === 'd' ? scale / M.aK : scale), x0 - 6, yc + half + 4); void sc;
+        ctx.save(); ctx.translate(x0 - 44, yc); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(q === 'd' ? '\u03c8 (' + u + ')' : '\u0394p (' + u + ')', 0, 0); ctx.restore(); }
+      // envelope
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; [env, -env].forEach(e => { ctx.beginPath(); ctx.moveTo(x0, Ys(e)); ctx.lineTo(x1, Ys(e)); ctx.stroke(); }); ctx.setLineDash([]);
+      if (S.ghost) for (let j = 5; j >= 1; j--) curve('tot', S.th - j * Math.PI / 6, COL.ghost, 1.5, 0.45 - j * 0.07);
+      if (S.trav) { curve('R', S.th, COL.R, 2); curve('Lw', S.th, COL.Lw, 2); }
+      curve('tot', S.th, COL.sum, 3.2);
+      return { Ys: Ys, env: env };
+    }
+    function brackets(ctx, g, X, yl2, yl, nodes, antis) {
+      ctx.font = '12px Arial'; const lamTxt = '\u03bb = ' + lenStr(g.lam);
+      const br = (a, b, y, txt) => { ctx.setLineDash([2, 3]); ctx.strokeStyle = COL.lam; ctx.lineWidth = 1; [a, b].forEach(x => { ctx.beginPath(); ctx.moveTo(X(x), y); ctx.lineTo(X(x), y + 14); ctx.stroke(); }); ctx.setLineDash([]); arrowH(ctx, X(a), X(b), y, COL.lam); tag(ctx, txt, (X(a) + X(b)) / 2, y - 6, COL.lam); };
+      if (nodes.length >= 2) br(nodes[0], nodes[1], yl2, 'node to node = \u03bb/2 = ' + lenStr(g.lam / 2));
+      else if (antis.length >= 2) br(antis[0], antis[1], yl2, 'antinode to antinode = \u03bb/2 = ' + lenStr(g.lam / 2));
+      else if (nodes.length === 1 && antis.length >= 1) { const a = antis.reduce((p, c) => Math.abs(c - nodes[0]) < Math.abs(p - nodes[0]) ? c : p); br(Math.min(a, nodes[0]), Math.max(a, nodes[0]), yl2, 'node to antinode = \u03bb/4 = ' + lenStr(g.lam / 4)); }
+      if (nodes.length >= 3) br(nodes[0], nodes[2], yl, lamTxt + ' (every other node)');
+      else if (antis.length >= 3) br(antis[0], antis[2], yl, lamTxt + ' (every other antinode)');
+      else tag(ctx, lamTxt + ' (longer than the ' + (S.med === 'string' ? 'string' : 'column') + ' shown)', (X(0) + X(S.L)) / 2, yl - 6, COL.lam);
+    }
+    function drawScene() {
+      const c = setup(cv); if (!c) return; const ctx = c.ctx, W = c.W, H = c.H, g = calc(), pad = 56, ppm = (W - 2 * pad) / S.L, X = x => pad + ppm * x, air = S.med !== 'string';
+      const nodes = marks(g, 0), antis = marks(g, Math.PI / 2);
+      ctx.font = '12px Arial'; ctx.textBaseline = 'alphabetic';
+      if (!air) {
+        const yc = Math.round(H * 0.52), half = 105, r = drawLane(ctx, g, X, yc, half, 'd', false);
+        // fixed ends
+        [X(0), X(S.L)].forEach((x, i) => { ctx.fillStyle = '#475569'; ctx.fillRect(i ? x : x - 8, yc - 40, 8, 80); ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; for (let y = yc - 40; y < yc + 40; y += 10) { ctx.beginPath(); ctx.moveTo(i ? x + 8 : x - 8, y + 10); ctx.lineTo(i ? x + 15 : x - 15, y); ctx.stroke(); } });
+        if (S.na) { nodes.forEach(x => { ctx.fillStyle = '#fff'; ctx.strokeStyle = COL.N; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(x), yc, 6, 0, TAU); ctx.fill(); ctx.stroke(); if (S.lab) tag(ctx, 'N', X(x), yc + 24, COL.N); });
+          antis.forEach(x => { ctx.fillStyle = COL.A; ctx.beginPath(); ctx.arc(X(x), r.Ys(r.env), 4, 0, TAU); ctx.arc(X(x), r.Ys(-r.env), 4, 0, TAU); ctx.fill(); if (S.lab) tag(ctx, 'A', X(x), r.Ys(r.env) - 9, COL.A); }); }
+        if (S.lab) brackets(ctx, g, X, 100, 72, nodes, antis);
+      } else {
+        const LC = H - 128, LH = 66, tt = 124, tb = 224, rows = [tt + 25, (tt + tb) / 2, tb - 25], ex = X(0), ey = X(S.L), M = g.M, rel = S.A / M.Amax;
+        const dm = rel * Math.min(0.7 / g.k * ppm, 34) / ppm, psi = (x, th) => dm * Math.sin(g.k * x + g.p0) * Math.cos(th);
+        // pressure shading in the tube: red = above atmospheric, blue = below
+        const ns = 200, pm = g.B * g.k * M.Amax * M.aK;
+        for (let j = 0; j < ns; j++) { const x = S.L * (j + 0.5) / ns, p = val(g, 'p', x, 'tot', S.th) / pm * 3.2, a = clamp(Math.abs(p), 0, 0.85); ctx.fillStyle = p > 0 ? 'rgba(220,38,38,' + a.toFixed(3) + ')' : 'rgba(37,99,235,' + a.toFixed(3) + ')'; ctx.fillRect(X(S.L * j / ns), tt, ppm * S.L / ns + 0.6, tb - tt); }
+        // tube walls
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ex - 14, tt); ctx.lineTo(ey + 14, tt); ctx.moveTo(ex - 14, tb); ctx.lineTo(ey + 14, tb); ctx.stroke();
+        if (S.med === 'closed') { ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(ex - 3, tt - 1); ctx.lineTo(ex - 3, tb + 1); ctx.stroke(); }
+        ctx.fillStyle = '#334155'; ctx.font = '11px Arial'; ctx.textAlign = 'center';
+        if (S.med === 'closed') ctx.fillText('closed end', ex, tb + 36); else ctx.fillText('open end', ex, tb + 36);
+        ctx.fillText('open end', ey, tb + 36); ctx.font = '12px Arial';
+        // guides at displacement nodes and antinodes, then particles
+        if (S.na && S.q === 'd') { nodes.forEach(x => { ctx.setLineDash([3, 3]); ctx.strokeStyle = COL.N; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(x), tt); ctx.lineTo(X(x), tb + 4); ctx.stroke(); ctx.setLineDash([]); if (S.lab) tag(ctx, 'N', X(x), tb + 16, COL.N); }); antis.forEach(x => { ctx.setLineDash([3, 3]); ctx.strokeStyle = COL.A; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(x), tt); ctx.lineTo(X(x), tb + 4); ctx.stroke(); ctx.setLineDash([]); if (S.lab) tag(ctx, 'A', X(x), tb + 16, COL.A); }); }
+        const NP = 91; ctx.fillStyle = '#1e293b'; rows.forEach(ry => { for (let i = 0; i < NP; i++) { const x = S.L * i / (NP - 1); ctx.beginPath(); ctx.arc(X(x + psi(x, S.th)), ry, 2.6, 0, TAU); ctx.fill(); } });
+        const qq = S.q, ln = drawLane(ctx, g, X, LC, LH, qq, true);
+        const nn = qq === 'd' ? nodes : antis, aa = qq === 'd' ? antis : nodes;
+        if (S.na) { nn.forEach(x => { ctx.fillStyle = '#fff'; ctx.strokeStyle = COL.N; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(x), LC, 5.5, 0, TAU); ctx.fill(); ctx.stroke(); if (S.lab) tag(ctx, 'N', X(x), LC + 20, COL.N); });
+          aa.forEach(x => { ctx.fillStyle = COL.A; ctx.beginPath(); ctx.arc(X(x), ln.Ys(ln.env), 4, 0, TAU); ctx.arc(X(x), ln.Ys(-ln.env), 4, 0, TAU); ctx.fill(); if (S.lab) tag(ctx, 'A', X(x), ln.Ys(ln.env) - 8, COL.A); }); }
+        if (S.lab) { ctx.font = '12px Arial'; tag(ctx, qq === 'd' ? 'Graph of displacement \u03c8 (N and A refer to \u03c8)' : 'Graph of pressure change \u0394p (N and A refer to \u0394p)', (X(0) + X(S.L)) / 2, LC - LH - 10, '#334155', 'center'); brackets(ctx, g, X, 100, 72, nodes, antis); }
+      }
+      if (S.trav) { ctx.font = '12px Arial'; const y = H - 44; ctx.lineWidth = 3;
+        [['Right-moving wave', COL.R, 0], ['Left-moving wave', COL.Lw, 150], ['Sum: standing wave', COL.sum, 295]].forEach(a => { ctx.strokeStyle = a[1]; ctx.beginPath(); ctx.moveTo(W - 460 + a[2], y); ctx.lineTo(W - 440 + a[2], y); ctx.stroke(); ctx.fillStyle = '#1f2937'; ctx.textAlign = 'left'; ctx.fillText(a[0], W - 434 + a[2], y + 4); }); }
+    }
+
+    /* ---------------- readouts and state ---------------- */
+    const last = {};
+    function setTxt(id, s) { if (last[id] !== s) { last[id] = s; $(id).textContent = s; } }
+    const fHz = f => f >= 1000 ? sf(f / 1000) + ' kHz' : sf(f) + ' Hz';
+    function readouts() {
+      const g = calc(), M = g.M, inv = g.d === 2 ? '2L' : '4L', ot = M.odd ? (S.n - 1) / 2 : S.n - 1;
+      setTxt('rN', 'n = ' + S.n); setTxt('rNs', S.n === 1 ? 'fundamental' : ord(S.n) + ' harmonic, ' + (ot === 1 ? '1st' : ot === 2 ? '2nd' : ot === 3 ? '3rd' : ot + 'th') + ' overtone');
+      setTxt('rF', fHz(g.f)); setTxt('rFs', 'f = n v / ' + inv + (M.odd ? ', n odd' : ''));
+      setTxt('rL', lenStr(g.lam)); setTxt('rLs', '\u03bb = ' + inv + ' / n');
+      setTxt('rV', sf(g.f * g.lam) + ' m/s'); setTxt('rVs', fHz(g.f) + ' \u00d7 ' + lenStr(g.lam));
+      setTxt('rD', lenStr(g.lam / 2)); setTxt('rDs', '= \u03bb/2, not \u03bb');
+            setTxt('rLen', lenStr(S.L) + ' = ' + S.n + ' \u00d7 ' + lenStr(g.lam / g.d)); setTxt('rLens', 'L = ' + S.n + ' \u00d7 \u03bb/' + g.d);
+      setTxt('tdisp', 't = ' + tStr(S.t) + ' (real time)');
+      $('aO').textContent = sf(S.A) + ' ' + M.aU;
+    }
+    function notes() {
+      const g = calc(), M = g.M, slow = 0.3 / g.f1; let s;
+      if (S.med === 'string') s = 'String drawn with the vertical scale enlarged. Nodes (N) stay fixed; antinodes (A) swing between +' + sf(S.A) + ' mm and \u2212' + sf(S.A) + ' mm.';
+      else s = 'Particle displacement is greatly exaggerated (real amplitude ' + sf(S.A) + ' \u00b5m). Tube shading: red = pressure above atmospheric, blue = below. Displacement nodes are pressure antinodes.';
+      s += ' Slow motion: 1 s on screen = ' + tStr(slow * S.spd) + ' real.';
+      $('sceneNote').textContent = s;
+      const nodes = marks(g, 0).length, antis = marks(g, Math.PI / 2).length;
+      cv.setAttribute('aria-label', 'Standing wave on a ' + M.name + ', harmonic n = ' + S.n + ', f = ' + sf(g.f) + ' Hz, wavelength ' + lenStr(g.lam) + ', ' + nodes + ' nodes and ' + antis + ' antinodes. Up and down arrow keys change the harmonic.');
+    }
+    function fillN() {
+      const M = MED[S.med], sel = $('nSel'); sel.innerHTML = '';
+      const list = M.odd ? [1, 3, 5, 7, 9] : [1, 2, 3, 4, 5, 6, 7, 8];
+      list.forEach(n => { const o = document.createElement('option'), ot = M.odd ? (n - 1) / 2 : n - 1; o.value = String(n); o.textContent = n === 1 ? 'n = 1 (fundamental)' : 'n = ' + n + ' (' + ord(n) + ' harmonic, ' + (ot === 1 ? '1st' : ot === 2 ? '2nd' : ot === 3 ? '3rd' : ot + 'th') + ' overtone)'; sel.appendChild(o); });
+      sel.value = String(S.n);
+    }
+    function syncUi() {
+      const M = MED[S.med]; aR.min = M.Amin; aR.max = M.Amax; aR.step = M.Astep; aR.value = S.A;
+      $('aLbl').textContent = 'Antinode amplitude (' + M.aU + ')'; $('Lin').value = sf(S.L); $('vIn').value = sf(S.v); $('nSel').value = String(S.n);
+      document.querySelectorAll('[data-med]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.med === S.med)));
+      document.querySelectorAll('#gqBtns button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q === S.q)));
+      $('gqBtns').hidden = S.med === 'string';
+          }
+    function drawAll() { drawScene(); readouts(); }
+    function updateAll() { notes(); drawAll(); }
+    function setMed(m, n) { S.med = m; const M = MED[m]; S.A = M.A; if (M.odd && S.n % 2 === 0) S.n = Math.max(1, S.n - 1); if (n) S.n = n; fillN(); }
+    function loadPreset(i) {
+      const p = PRE[i]; S.med = p.med; S.n = p.n; S.L = p.L; S.v = p.v; S.A = MED[p.med].A; S.th = 0; S.t = 0; S.q = 'd';
+      $('preset').value = String(i); fillN(); syncUi(); setRunning(false); updateAll();
+    }
+    function setRunning(on) { S.running = on; S.last = null; $('pauseBtn').textContent = on ? 'Pause' : 'Resume'; if (on) requestAnimationFrame(frame); }
+    function frame(ts) {
+      if (!S.running) return; if (S.last == null) S.last = ts; const g = calc(), dt = Math.min(0.1, (ts - S.last) / 1000) * (0.3 / g.f1) * S.spd; S.last = ts;
+      S.th += TAU * g.f * dt; S.t += dt; drawAll();
+      if (S.running) requestAnimationFrame(frame);
+    }
+    function resetSim() { S.th = 0; S.t = 0; setRunning(false); updateAll(); }
+
+    /* ---------------- wiring ---------------- */
+    PRE.forEach((p, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = p.name; $('preset').appendChild(o); });
+    $('preset').onchange = e => loadPreset(+e.target.value);
+    document.querySelectorAll('[data-med]').forEach(b => b.onclick = () => { if (S.med !== b.dataset.med) loadPreset(DEF[b.dataset.med]); });
+    $('nSel').onchange = e => { S.n = +e.target.value; updateAll(); };
+    $('Lin').oninput = () => { const v = parseFloat($('Lin').value); if (isFinite(v) && v >= 0.1 && v <= 10) { S.L = v; updateAll(); } };
+    $('Lin').onchange = () => { const v = parseFloat($('Lin').value); S.L = clamp(isFinite(v) ? v : S.L, 0.1, 10); $('Lin').value = sf(S.L); updateAll(); };
+    $('vIn').oninput = () => { const v = parseFloat($('vIn').value); if (isFinite(v) && v >= 1 && v <= 5000) { S.v = v; updateAll(); } };
+    $('vIn').onchange = () => { const v = parseFloat($('vIn').value); S.v = clamp(isFinite(v) ? v : S.v, 1, 5000); $('vIn').value = sf(S.v); updateAll(); };
+    aR.oninput = () => { S.A = parseFloat(aR.value); drawAll(); };
+    $('tTrav').onchange = e => { S.trav = e.target.checked; drawAll(); };
+    $('tGhost').onchange = e => { S.ghost = e.target.checked; drawAll(); };
+    $('tNA').onchange = e => { S.na = e.target.checked; drawAll(); };
+    $('tLab').onchange = e => { S.lab = e.target.checked; drawAll(); };
+    $('gqBtns').querySelectorAll('button').forEach(b => b.onclick = () => { S.q = b.dataset.q; syncUi(); drawAll(); });
+    $('spdBtns').querySelectorAll('button').forEach(b => b.onclick = () => { S.spd = +b.dataset.spd; $('spdBtns').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); notes(); });
+    $('startBtn').onclick = () => setRunning(true); $('pauseBtn').onclick = () => setRunning(!S.running); $('resetBtn').onclick = resetSim;
+    cv.addEventListener('keydown', e => {
+      const k = e.key; if (k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowRight') return; e.preventDefault();
+      const M = MED[S.med], step = M.odd ? 2 : 1, up = k === 'ArrowUp' || k === 'ArrowRight', max = M.odd ? 9 : 8;
+      S.n = clamp(S.n + (up ? step : -step), 1, max); $('nSel').value = String(S.n); updateAll();
+    });
+
+    /* keyboard: Space = start / pause, R = reset */
+    (function () {
+      const ctl = new Set(['startBtn', 'pauseBtn', 'resetBtn']);
+      const typing = t => t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable);
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !ctl.has(e.target.id)) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); setRunning(!S.running);
+        } else if (e.key === 'r' || e.key === 'R') resetSim();
+      });
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.seg button'); if (b && e.detail > 0) b.blur(); });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', drawAll);
+    window.__sim = { S, calc, marks, val, PRE, loadPreset, updateAll, drawAll, setMed };
+    loadPreset(0);
+  })();
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

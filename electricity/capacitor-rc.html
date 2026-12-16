@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RC Circuit: Charging and Discharging a Capacitor</title>
+  <meta name="description" content="Interactive RC circuit: charge and discharge a capacitor through a resistor, with live graphs of capacitor voltage, current and charge, the time constant marked at 63.2% and 36.8%, moving charge dots and the stored energy." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; gap: 6px 12px; align-items: start;}
+.controls.params {grid-template-columns: 1.4fr 1.4fr 1.4fr 0.6fr;}
+.control-group {display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input[type=number], .controls select, .controls button {height: 32px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 60px; min-width: 50px; padding: 0; height: 32px; border: none;}
+.pair input[type=number] {flex: 0 0 82px; max-width: 82px;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #1e7b45; color: white; border: none; min-width: 0; flex: 1; font-size: 0.8rem; padding: 5px 2px; white-space: nowrap;}
+button:hover {background: #186539;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button[aria-pressed=true], button[aria-checked=true] {background: #1e7b45;}
+button[aria-pressed=true]:hover, button[aria-checked=true]:hover {background: #186539;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.76rem; color: #334155; line-height: 1.35;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {border: 1px solid #c8e3d3; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+.scene-wrap {position: relative;}
+.overlay {position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; gap: 6px; align-items: center; background: rgba(255,255,255,0.88); border: 1px solid #d5e9dc; border-radius: 8px; padding: 4px;}
+.overlay button, .overlay select {height: 28px; font-size: 0.78rem; padding: 2px 4px;}
+.overlay select {color: #111827; background: #fff; flex: 0 0 auto; width: auto; border: 1px solid #cbd5e1;}
+.overlay label {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer;}
+.readout {background: #eaf5ee; border-radius: 8px; padding: 6px 10px; margin-top: 6px;}
+table.t {width: 100%; border-collapse: collapse; font-size: 0.82rem;}
+table.t th, table.t td {padding: 2px 6px; border-bottom: 1px solid #d5e9dc; text-align: right; white-space: nowrap;}
+table.t th:first-child, table.t td:first-child {text-align: left;}
+table.t th {color: #334155; font-size: 0.78rem;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px; margin-bottom: 8px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-title i.sw {display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px;}
+.graph-canvas {touch-action: pan-y;}
+:focus-visible { outline: 3px solid #1e7b45; outline-offset: 2px; }
+input, select { color: #111827; background: #fff; }
+@media (max-width: 1100px) {
+  .controls.params {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .sim-grid {grid-template-columns: 1fr;}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .controls.params {grid-template-columns: 1fr;}
+  .overlay {flex-wrap: wrap;}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  input[type=checkbox] {width: 20px; height: 20px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+  .overlay button, .overlay select {height: 34px;}
+}
+
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #1e7b45; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #1e7b45 !important; }
+    input[type=range], input[type=checkbox] { accent-color: #1e7b45; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>RC Circuit: Charging and Discharging a Capacitor</h1></div>
+    <p class="howto">Throw the switch to <b>Charge</b> or <b>Discharge</b> (or press <kbd>S</kbd>) and set <i>R</i>, <i>C</i> and <i>V</i><sub>0</sub>; the graphs mark one time constant &tau; = <i>RC</i>. <kbd>Space</kbd> starts or pauses, <kbd>R</kbd> resets.</p>
+
+    <section class="panel sim-panel" aria-label="RC circuit simulation">
+      <div class="controls params">
+        <div class="control-group">
+          <label for="rr">Resistance <i>R</i> (k&Omega;)</label>
+          <div class="pair"><input id="rr_r" type="range" aria-label="Resistance slider, logarithmic" /><input id="rr" type="number" aria-label="Resistance in kilo-ohms" /></div>
+        </div>
+        <div class="control-group">
+          <label for="cc">Capacitance <i>C</i> (&mu;F)</label>
+          <div class="pair"><input id="cc_r" type="range" aria-label="Capacitance slider, logarithmic" /><input id="cc" type="number" aria-label="Capacitance in microfarads" /></div>
+        </div>
+        <div class="control-group">
+          <label for="vv">Supply voltage <i>V</i><sub>0</sub> (V)</label>
+          <div class="pair"><input id="vv_r" type="range" aria-label="Supply voltage slider" /><input id="vv" type="number" aria-label="Supply voltage in volts" /></div>
+        </div>
+        <div class="control-group">
+          <label>Controls</label>
+          <div class="buttons"><button id="resetBtn" class="danger" type="button">Reset</button></div>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="scene-wrap">
+            <canvas id="scene" tabindex="0" role="img" aria-label="RC circuit with battery, switch, resistor, ammeter, capacitor and voltmeter"></canvas>
+            <div class="overlay" role="toolbar" aria-label="Simulation switches">
+              <button id="chgBtn" class="secondary" type="button" aria-pressed="false">Charge</button>
+              <button id="disBtn" class="secondary" type="button" aria-pressed="true">Discharge</button>
+              <button id="pauseBtn" class="secondary" type="button" aria-pressed="false">Pause</button>
+              <select id="spd" aria-label="Simulation speed">
+                <option value="0.01">Speed &times;0.01</option>
+                <option value="0.1">Speed &times;0.1</option>
+                <option value="1" selected>Speed &times;1</option>
+                <option value="10">Speed &times;10</option>
+                <option value="100">Speed &times;100</option>
+              </select>
+              <label title="Switch automatically after 5 time constants"><input type="checkbox" id="optAuto" /> Auto-switch</label>
+              <label title="Mark one time constant on the graphs"><input type="checkbox" id="optMark" checked /> Mark &tau;</label>
+            </div>
+          </div>
+          <div class="readout" id="readout"></div>
+          <div class="note" id="note"></div>
+        </div>
+        <div>
+          <div class="graph-box">
+            <div class="graph-title"><i class="sw" style="background:#1d4ed8"></i>Capacitor p.d. <i>V</i><sub>C</sub> against time</div>
+            <canvas id="gV" class="graph-canvas" role="img" aria-label="Capacitor voltage against time"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title"><i class="sw" style="background:#c2410c"></i>Current <i>I</i> against time (+ is towards the top plate)</div>
+            <canvas id="gI" class="graph-canvas" role="img" aria-label="Current against time"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title"><i class="sw" style="background:#7c3aed"></i>Charge <i>Q</i> on the top plate against time</div>
+            <canvas id="gQ" class="graph-canvas" role="img" aria-label="Charge against time"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+
+    var W = 600, H = 400;
+    var S = { R: 1e4, C: 1e-4, V0: 6, vc: 0, t: 0, started: false, sw: 'dis', tS: 0, vc0: 0, paused: false, auto: false, speed: 1, mark: true, Eb: 0, ER: 0, bl: 0, ph: 0, hasNeg: false };
+    var HIST = { t: [], v: [], i: [], q: [] };
+
+    var $ = function (id) { return document.getElementById(id); };
+    var MINUS = '\u2212';
+    function sup(n) { return String(n).split('').map(function (c) { return c === '-' ? '\u207b' : '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'.charAt(+c); }).join(''); }
+    function sig(x) {
+      if (!isFinite(x)) return '\u221e';
+      if (Math.abs(x) < 1e-12) return '0.00';
+      var a = Math.abs(x), s = Number(a.toPrecision(3));
+      if (s >= 1e5 || s < 1e-3) { var e = s.toExponential(2).split('e'); return (x < 0 ? MINUS : '') + e[0] + ' \u00d7 10' + sup(parseInt(e[1], 10)); }
+      var d = Math.max(0, 2 - Math.floor(Math.log10(s) + 1e-9));
+      return (x < 0 ? MINUS : '') + s.toFixed(Math.min(d, 8));
+    }
+    function eng(x, u) {
+      if (!isFinite(x)) return '\u221e ' + u;
+      var a = Math.abs(x); if (a < 1e-15) return '0 ' + u;
+      var T = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, '\u03bc'], [1e-9, 'n'], [1e-12, 'p']];
+      for (var i = 0; i < T.length; i++) if (a >= T[i][0] * 0.99995) return sig(x / T[i][0]) + ' ' + T[i][1] + u;
+      return sig(x / 1e-12) + ' p' + u;
+    }
+    function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+    function niceCeil(x) { if (!(x > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+    function tickStep(span, n) { var r = span / n, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+    function tickLabel(v) { var s = String(Number(v.toPrecision(3))); return s.replace('-', MINUS); }
+    function setupCanvas(k) {
+      var dpr = window.devicePixelRatio || 1, r = k.getBoundingClientRect();
+      k.width = Math.max(1, Math.round(r.width * dpr)); k.height = Math.max(1, Math.round(r.height * dpr));
+      k._w = r.width; k._h = r.height; k._ctx = k.getContext('2d'); k._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function bindPair(id, min, max, step, get, set, log) {
+      var rg = $(id + '_r'), nm = $(id);
+      function fromR() { return log ? Math.exp(Math.log(min) + (Math.log(max) - Math.log(min)) * rg.value / 1000) : parseFloat(rg.value); }
+      function toR(v) { return log ? 1000 * (Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min)) : v; }
+      rg.min = log ? 0 : min; rg.max = log ? 1000 : max; rg.step = log ? 1 : step;
+      nm.min = min; nm.max = max; nm.step = 'any';
+      function show() { var v = get(); rg.value = toR(v); if (document.activeElement !== nm) nm.value = Number(v.toPrecision(3)); }
+      rg.addEventListener('input', function () { var v = fromR(); if (!log) v = Math.round(v / step) * step; set(clamp(v, min, max)); nm.value = Number(get().toPrecision(3)); });
+      nm.addEventListener('input', function () { var v = parseFloat(nm.value); if (isFinite(v)) { set(clamp(v, min, max)); rg.value = toR(get()); } });
+      nm.addEventListener('change', function () { show(); });
+      return show;
+    }
+
+    /* ---------------- physics ---------------- */
+    // Ideal battery and wires. Series loop: V_s = I R + V_C, I = dQ/dt, Q = C V_C. Each step uses the exact solution
+    // V_C(t+dt) = V_s + (V_C - V_s) e^(-dt/RC), so the result does not depend on the time step.
+    function tau() { return S.R * S.C; }
+    function Vs() { return S.sw === 'chg' ? S.V0 : 0; }
+    function cur() { return (Vs() - S.vc) / S.R; }
+    function advance(dt) {
+      var vs = Vs(), e = Math.exp(-dt / tau()), v1 = vs + (S.vc - vs) * e;
+      S.ER += 0.5 * S.C * (vs - S.vc) * (vs - S.vc) * (1 - e * e);   // heat in R: integral of I^2 R dt
+      if (S.sw === 'chg') S.Eb += S.V0 * S.C * (v1 - S.vc);          // work done by the battery: V0 dQ
+      S.vc = v1; S.t += dt;
+    }
+    function sample() {
+      var i = cur(); if (i < -1e-12) S.hasNeg = true;
+      HIST.t.push(S.t); HIST.v.push(S.vc); HIST.i.push(i); HIST.q.push(S.C * S.vc);
+      if (HIST.t.length > 20000) { ['t', 'v', 'i', 'q'].forEach(function (k) { var a = HIST[k], h = a.length >> 1, out = []; for (var j = 0; j < h; j += 2) out.push(a[j]); HIST[k] = out.concat(a.slice(h)); }); }
+    }
+    function setSwitch(m) {
+      if (m === S.sw) return;
+      if (!S.started) { S.started = true; S.t = 0; clearHist(); S.tS = 0; sample(); }
+      else sample();
+      S.sw = m; S.tS = S.t; S.vc0 = S.vc; sample(); syncUI();
+    }
+    function clearHist() { HIST.t = []; HIST.v = []; HIST.i = []; HIST.q = []; S.hasNeg = false; }
+    function runFor(simSec) {     // advance the circuit by simSec of circuit time, sampling often enough to draw the curve
+      var n = clamp(Math.ceil(simSec / (tau() / 25)), 1, 400), dt = simSec / n;
+      for (var k = 0; k < n; k++) { advance(dt); sample(); }
+    }
+    function tWindow() { var x = 6 * tau(), p = Math.pow(10, Math.floor(Math.log10(x))), L = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]; for (var i = 0; i < L.length; i++) if (L[i] * p >= x * 0.9999) return L[i] * p; return 10 * p; }
+
+    /* ---------------- canvases ---------------- */
+    var cv = $('scene'), cx = cv.getContext('2d'), gV = $('gV'), gI = $('gI'), gQ = $('gQ');
+    function resizeAll() {
+      cv.style.height = Math.round(cv.getBoundingClientRect().width * H / W) + 'px';
+      [gV, gI, gQ].forEach(function (g) { g.style.height = '150px'; setupCanvas(g); }); setupCanvas(cv);
+    }
+    window.addEventListener('resize', resizeAll);
+
+    /* ---------------- circuit drawing ---------------- */
+    var PATHS = {
+      chg: [[[60, 138], [60, 40], [110, 40], [170, 70], [500, 70], [500, 155]], [[500, 205], [500, 290], [60, 290], [60, 148]]],
+      dis: [[[500, 155], [500, 70], [170, 70], [110, 100], [110, 290], [500, 290], [500, 205]]]
+    };
+    function plen(p) { var L = 0, c = [0]; for (var i = 1; i < p.length; i++) { L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); c.push(L); } p.L = L; p.c = c; }
+    PATHS.chg.forEach(plen); PATHS.dis.forEach(plen);
+    function ptAt(p, s) {
+      s = ((s % p.L) + p.L) % p.L;
+      for (var i = 1; i < p.length; i++) if (s <= p.c[i]) { var f = (s - p.c[i - 1]) / (p.c[i] - p.c[i - 1]); return [p[i - 1][0] + f * (p[i][0] - p[i - 1][0]), p[i - 1][1] + f * (p[i][1] - p[i - 1][1])]; }
+      return p[p.length - 1];
+    }
+    function wire(pts2, col, w) { cx.strokeStyle = col || '#475569'; cx.lineWidth = w || 2; cx.beginPath(); pts2.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); cx.stroke(); }
+    function text(s, x, y, size, al, col, bold, halo) {
+      cx.font = (bold ? 'bold ' : '') + size + 'px Arial'; cx.textAlign = al || 'center';
+      if (halo) { cx.lineJoin = 'round'; cx.lineWidth = 4; cx.strokeStyle = '#f4f9ff'; cx.strokeText(s, x, y); }
+      cx.fillStyle = col || '#111827'; cx.fillText(s, x, y);
+    }
+    function arrowHead(x, y, ang, col, sz) {
+      cx.save(); cx.translate(x, y); cx.rotate(ang); cx.fillStyle = col; cx.beginPath(); cx.moveTo(sz, 0); cx.lineTo(-sz * 0.7, -sz * 0.6); cx.lineTo(-sz * 0.7, sz * 0.6); cx.closePath(); cx.fill(); cx.restore();
+    }
+    function meter(x, y, letter, col) { cx.beginPath(); cx.arc(x, y, 16, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = col; cx.stroke(); text(letter, x, y + 5, 14, 'center', col, true); }
+    function draw() {
+      var I = cur(), Iref = Math.max(S.V0 / S.R, 1e-15), Q = S.C * S.vc, Q0 = S.C * S.V0, Em = 0.5 * S.C * S.V0 * S.V0, E = 0.5 * S.C * S.vc * S.vc;
+      cx.clearRect(0, 0, W, H); cx.save(); cx.scale(cv._w / W, cv._h / H);
+      // fixed wires
+      wire([[60, 138], [60, 40], [110, 40]]); wire([[60, 148], [60, 290], [500, 290]]); wire([[110, 100], [110, 290]]);
+      wire([[170, 70], [500, 70], [500, 155]]); wire([[500, 205], [500, 290]]);
+      wire([[500, 110], [568, 110], [568, 164]]); wire([[568, 196], [568, 250], [500, 250]]);
+      [[500, 110], [500, 250], [110, 290]].forEach(function (p) { cx.beginPath(); cx.arc(p[0], p[1], 3.5, 0, 7); cx.fillStyle = '#475569'; cx.fill(); });
+      // moving charge dots (conventional current), only in wires: none cross the gap
+      var fwd = (S.sw === 'chg' ? I : -I) / Iref, sp = 26;
+      var ps = PATHS[S.sw];
+      ps.forEach(function (p) {
+        var n = Math.max(1, Math.floor(p.L / sp)), gap = p.L / n;
+        for (var k = 0; k < n; k++) { var pt = ptAt(p, S.ph + k * gap); cx.beginPath(); cx.arc(pt[0], pt[1], 3.6, 0, 7); cx.fillStyle = '#fbbf24'; cx.fill(); cx.lineWidth = 1; cx.strokeStyle = '#92400e'; cx.stroke(); }
+      });
+      // switch
+      var tgt = S.sw === 'chg' ? 0 : 1; S.bl += (tgt - S.bl) * 0.25;
+      var ex = 110, ey = 40 + 60 * S.bl;
+      cx.beginPath(); cx.arc(170, 70, 4, 0, 7); cx.fillStyle = '#0f172a'; cx.fill();
+      [[110, 40], [110, 100]].forEach(function (p) { cx.beginPath(); cx.arc(p[0], p[1], 4, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#0f172a'; cx.stroke(); });
+      wire([[170, 70], [ex, ey]], '#0f172a', 3.5);
+      text('Charge', 112, 28, 11, 'center', '#334155', true); text('Discharge', 120, 118, 11, 'left', '#334155', true);
+      // battery
+      wire([[46, 138], [74, 138]], '#0f172a', 3); wire([[52, 148], [68, 148]], '#0f172a', 6);
+      text('+', 84, 136, 13, 'left', '#dc2626', true); text(MINUS, 84, 156, 13, 'left', '#1d4ed8', true);
+      text('Battery', 60, 314, 11, 'center', '#334155', true); text('V\u2080 = ' + sig(S.V0) + ' V', 60, 328, 11, 'center', '#334155');
+      // resistor
+      cx.fillStyle = '#fff'; cx.fillRect(230, 58, 80, 24); cx.lineWidth = 2; cx.strokeStyle = '#475569'; cx.strokeRect(230, 58, 80, 24);
+      text('R = ' + eng(S.R, '\u03a9'), 270, 100, 12, 'center', '#334155', true);
+      // ammeter
+      meter(380, 70, 'A', '#c2410c'); text('I = ' + eng(I, 'A'), 380, 44, 12, 'center', '#c2410c', true);
+      // capacitor
+      wire([[464, 155], [536, 155]], '#0f172a', 5); wire([[464, 205], [536, 205]], '#0f172a', 5);
+      text('C = ' + eng(S.C, 'F'), 452, 184, 12, 'right', '#334155', true);
+      var nsym = Math.round(8 * clamp(Q0 > 0 ? Q / Q0 : 0, -1, 1.2)), xs = [466, 473, 480, 487, 513, 520, 527, 534], order = [3, 4, 2, 5, 1, 6, 0, 7];
+      for (var k2 = 0; k2 < Math.abs(nsym) && k2 < 8; k2++) { var xx = xs[order[k2]]; text(nsym > 0 ? '+' : MINUS, xx, 147, 14, 'center', '#dc2626', true); text(nsym > 0 ? MINUS : '+', xx, 227, 14, 'center', '#1d4ed8', true); }
+      var fa = clamp(S.vc / S.V0, 0, 1);
+      if (fa > 0.03) { cx.save(); cx.globalAlpha = 0.25 + 0.75 * fa; [478, 500, 522].forEach(function (x) { if (x === 500) return; wire([[x, 164], [x, 192]], '#7c3aed', 1.8); arrowHead(x, 196, Math.PI / 2, '#7c3aed', 6); }); cx.restore(); }
+      text('gap: no charge crosses', 500, 241, 10, 'center', '#475569', false, true);
+      // voltmeter
+      meter(568, 180, 'V', '#1d4ed8'); text('V_C =', 568, 216, 11, 'center', '#1d4ed8', true); text(sig(S.vc) + ' V', 568, 229, 11, 'center', '#1d4ed8', true);
+      // energy panel
+      cx.fillStyle = '#ffffff'; cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 1; cx.beginPath(); cx.roundRect(190, 118, 195, 148, 8); cx.fill(); cx.stroke();
+      text('Energy stored in the capacitor', 287, 138, 12, 'center', '#0f172a', true);
+      cx.fillStyle = '#e5e7eb'; cx.fillRect(204, 150, 167, 18); cx.fillStyle = '#0f766e'; cx.fillRect(204, 150, 167 * clamp(Em > 0 ? E / Em : 0, 0, 1), 18); cx.strokeStyle = '#475569'; cx.strokeRect(204, 150, 167, 18);
+      text('E = \u00bdCV\u00b2 = ' + eng(E, 'J'), 287, 189, 13, 'center', '#0f172a', true);
+      text('maximum \u00bdCV\u2080\u00b2 = ' + eng(Em, 'J'), 287, 207, 11, 'center', '#334155');
+      text('Q = ' + eng(Q, 'C') + '  (Q\u2080 = ' + eng(Q0, 'C') + ')', 287, 225, 11, 'center', '#334155');
+      text('\u03c4 = RC = ' + eng(tau(), 's'), 287, 245, 13, 'center', '#1e7b45', true);
+      // status
+      var msg;
+      if (!S.started) msg = 'Throw the switch to Charge to start. The capacitor begins uncharged.';
+      else if (S.sw === 'chg') msg = 'Charging: I = (V\u2080 \u2212 V_C)/R falls as V_C rises, so the current is not constant.';
+      else msg = 'Discharging: the current reverses and I = V_C/R falls as the charge falls.';
+      text(msg, 300, 347, 12, 'center', '#0f172a');
+      cx.restore();
+      drawGraphs();
+    }
+
+    /* ---------------- graphs ---------------- */
+    function plot(k, o) {
+      var c = k._ctx; if (!c) return;
+      var w = k._w, h = k._h, ml = 62, mr = 70, mt = 18, mb = 24, pw = w - ml - mr, ph = h - mt - mb;
+      var tw = tWindow(), x0 = Math.max(0, S.t - tw), tf = tw < 1 ? 1e3 : 1, tu = tw < 1 ? 'ms' : 's';
+      function px(t) { return ml + (t - x0) / tw * pw; } function py(v) { return mt + ph - (v - o.lo) / (o.hi - o.lo) * ph; }
+      c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+      c.font = '11px Arial'; c.fillStyle = '#334155'; c.textAlign = 'left'; c.fillText(o.name + ' (' + o.pre + o.unit + ')', 4, 12);
+      var st = tickStep(o.hi - o.lo, 4); c.textAlign = 'right';
+      for (var vi = Math.ceil(o.lo / st - 1e-9); vi * st <= o.hi + st * 0.01; vi++) {
+        var v = vi * st, yy = py(v), z = Math.abs(v) < st * 0.01; c.strokeStyle = z ? '#475569' : '#e5e7eb'; c.lineWidth = z ? 1.5 : 1; c.beginPath(); c.moveTo(ml, yy); c.lineTo(ml + pw, yy); c.stroke();
+        c.fillStyle = '#334155'; c.fillText(tickLabel(v * o.f), ml - 5, yy + 4);
+      }
+      c.textAlign = 'center'; var xs = tickStep(tw, 6);
+      for (var ti = Math.ceil(x0 / xs - 1e-9); ti * xs <= x0 + tw + xs * 0.01; ti++) { var tt = ti * xs, xx = px(tt); c.strokeStyle = '#eef2f7'; c.lineWidth = 1; c.beginPath(); c.moveTo(xx, mt); c.lineTo(xx, mt + ph); c.stroke(); c.fillStyle = '#334155'; c.fillText(tickLabel(tt * tf), xx, h - 10); }
+      c.textAlign = 'right'; c.fillText('t (' + tu + ')', w - 4, h - 1);
+      c.strokeStyle = '#94a3b8'; c.lineWidth = 1; c.strokeRect(ml, mt, pw, ph);
+      // reference levels
+      c.save(); c.beginPath(); c.rect(ml, mt, pw, ph); c.clip();
+      c.setLineDash([5, 4]); c.lineWidth = 1.2;
+      (o.lines || []).forEach(function (L) { var y = py(L.v); c.strokeStyle = L.col || '#64748b'; c.beginPath(); c.moveTo(ml, y); c.lineTo(ml + pw, y); c.stroke(); });
+      var xt = S.tS + tau();
+      if (S.started && S.mark && xt >= x0 && xt <= x0 + tw) { c.strokeStyle = '#1e7b45'; c.beginPath(); c.moveTo(px(xt), mt); c.lineTo(px(xt), mt + ph); c.stroke(); }
+      c.setLineDash([]);
+      c.strokeStyle = o.col; c.lineWidth = 2.4; c.beginPath(); var st2 = false;
+      for (var j = 0; j < HIST.t.length; j++) { if (HIST.t[j] < x0 - tw * 0.02) continue; var X = px(HIST.t[j]), Y = py(o.arr[j]); if (!st2) { c.moveTo(X, Y); st2 = true; } else c.lineTo(X, Y); }
+      c.stroke(); c.restore();
+      c.textAlign = 'left'; c.font = '10.5px Arial';
+      (o.lines || []).forEach(function (L) { c.fillStyle = L.col || '#475569'; c.fillText(L.text, ml + pw + 4, py(L.v) + 4); });
+      if (S.started && S.mark && xt >= x0 && xt <= x0 + tw) {
+        var mv = o.mark(); c.beginPath(); c.arc(px(xt), py(mv), 5, 0, 7); c.fillStyle = S.t >= xt ? '#1e7b45' : '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#1e7b45'; c.stroke();
+        c.fillStyle = '#1e7b45'; c.font = 'bold 11px Arial'; c.textAlign = 'center'; c.fillText('\u03c4', px(xt), mt + 11);
+      }
+      if (HIST.t.length && S.t >= x0) { var n = HIST.t.length - 1; c.beginPath(); c.arc(px(HIST.t[n]), py(o.arr[n]), 3.5, 0, 7); c.fillStyle = o.col; c.fill(); }
+      if (!S.started) { c.fillStyle = '#64748b'; c.font = '12px Arial'; c.textAlign = 'center'; c.fillText('Waiting for the switch to be thrown', ml + pw / 2, mt + ph / 2); }
+    }
+    function drawGraphs() {
+      var Q0 = S.C * S.V0, I0 = S.V0 / S.R, vs = Vs(), e1 = Math.exp(-1);
+      var vhi = Math.max(S.V0, Math.max.apply(null, HIST.v.concat([0]))) * 1.1, qhi = vhi * S.C, ihi = Math.max(I0, 1e-15) * 1.1;
+      var ilo = S.hasNeg ? -ihi : 0;
+      var mx = 0; for (var i = 0; i < HIST.i.length; i += 4) mx = Math.max(mx, Math.abs(HIST.i[i])); ihi = Math.max(ihi, mx * 1.05); if (S.hasNeg) ilo = -ihi;
+      var iu = ihi >= 1 ? ['', 1] : ihi >= 1e-3 ? ['m', 1e3] : ['\u03bc', 1e6], qu = qhi >= 1 ? ['', 1] : qhi >= 1e-3 ? ['m', 1e3] : qhi >= 1e-6 ? ['\u03bc', 1e6] : ['n', 1e9];
+      var Is = (vs - S.vc0) / S.R;
+      plot(gV, { arr: HIST.v, lo: 0, hi: vhi, col: '#1d4ed8', name: 'V_C', unit: 'V', pre: '', f: 1,
+        lines: [{ v: S.V0, text: 'V\u2080', col: '#475569' }, { v: 0.632 * S.V0, text: '63.2% V\u2080', col: '#15803d' }, { v: 0.368 * S.V0, text: '36.8% V\u2080', col: '#b45309' }],
+        mark: function () { return vs + (S.vc0 - vs) * e1; } });
+      plot(gI, { arr: HIST.i, lo: ilo, hi: ihi, col: '#c2410c', name: 'I', unit: 'A', pre: iu[0], f: iu[1],
+        lines: S.started ? [{ v: 0.368 * Is, text: '36.8% of I\u2080', col: '#b45309' }] : [],
+        mark: function () { return Is * e1; } });
+      plot(gQ, { arr: HIST.q, lo: 0, hi: qhi, col: '#7c3aed', name: 'Q', unit: 'C', pre: qu[0], f: qu[1],
+        lines: [{ v: Q0, text: 'Q\u2080 = CV\u2080', col: '#475569' }, { v: 0.632 * Q0, text: '63.2% Q\u2080', col: '#15803d' }, { v: 0.368 * Q0, text: '36.8% Q\u2080', col: '#b45309' }],
+        mark: function () { return S.C * (vs + (S.vc0 - vs) * e1); } });
+    }
+
+    /* ---------------- readouts ---------------- */
+    function update() {
+      var I = cur(), Q = S.C * S.vc, E = 0.5 * S.C * S.vc * S.vc, Em = 0.5 * S.C * S.V0 * S.V0, ts = S.started ? S.t - S.tS : 0, tau0 = tau();
+      function cell(a, b) { return '<td>' + a + '</td><td><b>' + b + '</b></td>'; }
+      $('readout').innerHTML = '<table class="t"><tbody>' +
+        '<tr>' + cell('Time constant &tau; = <i>RC</i>', eng(tau0, 's')) + cell('Time since switching <i>t</i>', eng(ts, 's') + ' = ' + sig(ts / tau0) + ' &tau;') + '</tr>' +
+        '<tr>' + cell('Capacitor p.d. <i>V</i><sub>C</sub> = <i>Q</i>/<i>C</i>', sig(S.vc) + ' V') + cell('Resistor p.d. <i>V</i><sub>R</sub> = <i>IR</i>', sig(I * S.R) + ' V') + '</tr>' +
+        '<tr>' + cell('Current <i>I</i> (same all round the loop)', eng(I, 'A')) + cell('Charge <i>Q</i> on top plate', eng(Q, 'C')) + '</tr>' +
+        '<tr>' + cell('Energy stored <i>E</i> = &frac12;<i>CV</i><sub>C</sub><sup>2</sup>', eng(E, 'J')) + cell('Maximum &frac12;<i>CV</i><sub>0</sub><sup>2</sup>', eng(Em, 'J')) + '</tr>' +
+        '<tr>' + cell('Work done by battery', eng(S.Eb, 'J')) + cell('Heat in resistor', eng(S.ER, 'J')) + '</tr></tbody></table>';
+      $('note').innerHTML = 'Model: ideal battery, wires and meters. <i>V</i><sub>C</sub> = <i>V</i><sub>0</sub>(1 ' + MINUS + ' e<sup>' + MINUS + '<i>t</i>/&tau;</sup>) when charging from empty and <i>V</i><sub>C</sub> = <i>V</i><sub>0</sub>e<sup>' + MINUS + '<i>t</i>/&tau;</sup> when discharging from full. Dots show conventional current in the wires; the same current passes every point of the loop at any instant, and none crosses the gap. Charging from empty, the battery does <i>Q</i><sub>0</sub><i>V</i><sub>0</sub> of work: half is stored and half is heat in <i>R</i>. Speed only changes how fast the clock runs; the graph axes stay in real seconds.';
+      cv.setAttribute('aria-label', 'RC circuit. Switch at ' + (S.sw === 'chg' ? 'charge' : 'discharge') + '. Capacitor voltage ' + sig(S.vc) + ' volts, current ' + eng(I, 'A') + ', charge ' + eng(Q, 'C') + ', energy stored ' + eng(E, 'J') + '. Time constant ' + eng(tau0, 's') + '.');
+      gV.setAttribute('aria-label', 'Capacitor voltage against time, now ' + sig(S.vc) + ' volts'); gI.setAttribute('aria-label', 'Current against time, now ' + eng(I, 'A')); gQ.setAttribute('aria-label', 'Charge against time, now ' + eng(Q, 'C'));
+    }
+
+    /* ---------------- controls ---------------- */
+    var showR = bindPair('rr', 1, 1000, 1, function () { return S.R / 1e3; }, function (v) { S.R = v * 1e3; }, true);
+    var showC = bindPair('cc', 1, 1000, 1, function () { return S.C * 1e6; }, function (v) { S.C = v * 1e-6; }, true);
+    var showV = bindPair('vv', 1, 12, 0.5, function () { return S.V0; }, function (v) { S.V0 = v; });
+    function syncUI() {
+      $('chgBtn').setAttribute('aria-pressed', S.sw === 'chg' ? 'true' : 'false'); $('disBtn').setAttribute('aria-pressed', S.sw === 'dis' ? 'true' : 'false');
+      $('pauseBtn').setAttribute('aria-pressed', S.paused ? 'true' : 'false'); $('pauseBtn').textContent = S.paused ? 'Resume' : 'Pause';
+      showR(); showC(); showV();
+    }
+    function doReset() {
+      S.vc = 0; S.t = 0; S.started = false; S.sw = 'dis'; S.tS = 0; S.vc0 = 0; S.paused = false; S.Eb = 0; S.ER = 0; S.bl = 1; clearHist(); syncUI();
+    }
+    $('chgBtn').addEventListener('click', function () { setSwitch('chg'); });
+    $('disBtn').addEventListener('click', function () { setSwitch('dis'); });
+    $('pauseBtn').addEventListener('click', function () { S.paused = !S.paused; syncUI(); });
+    $('resetBtn').addEventListener('click', doReset);
+    $('spd').addEventListener('change', function () { S.speed = parseFloat($('spd').value); });
+    $('optAuto').addEventListener('change', function () { S.auto = $('optAuto').checked; });
+    $('optMark').addEventListener('change', function () { S.mark = $('optMark').checked; });
+    function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button' && t.type !== 'range') || t.isContentEditable); }
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (typing(t)) return;
+      if (t && t.tagName === 'BUTTON') return;                     // Space or Enter still press a focused button
+      if (t && t.tagName === 'INPUT' && t.type === 'checkbox' && (e.key === ' ' || e.code === 'Space')) return;
+      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); S.paused = !S.paused; syncUI(); }
+      else if (e.key === 'r' || e.key === 'R') doReset();
+      else if (e.key === 's' || e.key === 'S') setSwitch(S.sw === 'chg' ? 'dis' : 'chg');
+    });
+    cv.addEventListener('pointerdown', function (e) {
+      var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+      cv.focus(); if (x > 90 && x < 190 && y > 20 && y < 130) setSwitch(S.sw === 'chg' ? 'dis' : 'chg');
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+      cv.style.cursor = x > 90 && x < 190 && y > 20 && y < 130 ? 'pointer' : 'default';
+    });
+
+    /* ---------------- main loop ---------------- */
+    var lastTs = null, lastUp = 0;
+    function frame(ts) {
+      if (lastTs == null) lastTs = ts;
+      var dtr = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      if (S.started && !S.paused) {
+        runFor(dtr * S.speed);
+        if (S.auto && S.t - S.tS >= 5 * tau()) setSwitch(S.sw === 'chg' ? 'dis' : 'chg');
+        var Iref = Math.max(S.V0 / S.R, 1e-15), I = cur(), fwd = (S.sw === 'chg' ? I : -I) / Iref;
+        S.ph += 150 * fwd * dtr;
+      }
+      draw();
+      if (ts - lastUp > 100) { update(); lastUp = ts; }
+      requestAnimationFrame(frame);
+    }
+    S.bl = 1; resizeAll(); syncUI(); update(); draw();
+    requestAnimationFrame(frame);
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

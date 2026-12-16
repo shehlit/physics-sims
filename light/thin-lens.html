@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thin Lenses</title>
+  <meta name="description" content="Interactive ray diagram for converging and diverging thin lenses: principal rays, real and virtual images, magnification, and covering half the lens." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar {display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;}
+.topbar h1 {flex: 1 1 220px; font-size: 1.2rem; margin: 0;}
+.howto {margin: 0 0 8px; font-size: 0.86rem; color: #334155;}
+.howto kbd {background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700;}
+.controls {display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 150px;}
+.control-group.scen-group {flex: 2.4 1 300px;}
+.control-group.button-group {flex: 0.6 1 90px;}
+.control-group select {width: 100%;}
+.controls input, .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600; line-height: 1.2;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1; color: #111827; background: #fff;}
+.buttons {display: flex; gap: 6px;}
+button {cursor: pointer; background: #a3306b; color: white; border: none; flex: 1;}
+button:hover {background: #852658;}
+button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
+.slr {display: flex; gap: 6px; align-items: center; height: 34px;}
+.slr input[type=range] {flex: 1; min-width: 60px; height: 22px; padding: 0;}
+.slr input[type=number] {width: 70px; padding: 4px 6px;}
+.readout {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #fbeff5; border-radius: 8px; padding: 5px 8px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; margin-top: 1px;}
+.stage {position: relative; margin-top: 8px;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 470px; border: 1px solid #efd0e0; touch-action: pan-y;}
+.ov {position: absolute; display: flex; gap: 6px; align-items: center; background: rgba(255,255,255,0.92); border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 6px; font-size: 0.82rem;}
+.ov.tl {top: 8px; left: 8px;}
+.ov.tr {top: 8px; right: 8px;}
+.ov button {flex: none; background: #e2e8f0; color: #1e293b; padding: 4px 10px; height: 28px; font-size: 0.84rem;}
+.ov button:hover {background: #cbd5e1;}
+.ov button[aria-pressed="true"] {background: #a3306b; color: #fff;}
+.ov label {font-weight: 600; display: inline-flex; gap: 5px; align-items: center; cursor: pointer; padding: 3px 4px;}
+.ov input[type=checkbox] {width: 16px; height: 16px; margin: 0;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+:focus-visible {outline: 3px solid #a3306b; outline-offset: 2px;}
+canvas:focus-visible {outline-offset: -3px;}
+@media (max-width: 900px) {.readout {grid-template-columns: repeat(3, minmax(0, 1fr));} .ov.tr {top: auto; bottom: 8px;}}
+@media (max-width: 520px) {.readout {grid-template-columns: 1fr 1fr;} #scene {height: 380px;}}
+@media (pointer: coarse) {input:not([type=checkbox]):not([type=radio]), select {font-size: 16px;} button {min-height: 36px;}}
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #a3306b; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #a3306b !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #a3306b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Thin Lenses: Ray Diagrams</h1>
+    </div>
+    <p class="howto">Pick a scenario, then drag the object (or its slider) and change the focal length. Click the diagram and use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to move the object. <kbd>R</kbd> resets.</p>
+
+    <section class="panel" aria-label="Thin lens simulation">
+      <div class="controls">
+        <div class="control-group scen-group"><label for="preset">Scenario</label><select id="preset"></select></div>
+        <div class="control-group" style="flex:1.6 1 220px"><label for="uS">Object distance <i>u</i> (cm)</label>
+          <div class="slr"><input id="uS" type="range" min="1" max="100" step="0.5" value="30" aria-label="Object distance, slider" /><input id="uN" type="number" min="1" max="100" step="0.5" value="30.0" aria-label="Object distance in centimetres" /></div></div>
+        <div class="control-group" style="flex:1.6 1 220px"><label for="fS">Focal length <i>f</i> (cm)</label>
+          <div class="slr"><input id="fS" type="range" min="5" max="25" step="0.5" value="10" aria-label="Focal length, slider" /><input id="fN" type="number" min="5" max="25" step="0.5" value="10.0" aria-label="Focal length in centimetres" /></div></div>
+        <div class="control-group" style="flex:1 1 150px"><label for="hObj">Object height (cm)</label>
+          <select id="hObj"><option value="2">2.00 cm</option><option value="3" selected>3.00 cm</option><option value="5">5.00 cm</option></select></div>
+        <div class="control-group button-group"><label>&nbsp;</label><div class="buttons"><button id="resetBtn" class="danger" type="button">Reset</button></div></div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="stage">
+        <canvas id="scene" tabindex="0" role="img" aria-label="Ray diagram"></canvas>
+        <div class="ov tl modes" role="group" aria-label="Lens type">
+          <button id="convBtn" type="button" aria-pressed="true">Converging</button>
+          <button id="divBtn" type="button" aria-pressed="false">Diverging</button>
+        </div>
+        <div class="ov tr">
+          <label><input type="checkbox" id="coverOn" /> Cover half the lens</label>
+          <label><input type="checkbox" id="prinOn" checked /> Principal rays</label>
+          <label><input type="checkbox" id="manyOn" /> Many rays</label>
+          <label><input type="checkbox" id="signedOn" /> Signed <i>m</i></label>
+        </div>
+      </div>
+      <div class="note" id="sceneNote"></div>
+    </section>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const TAU = Math.PI * 2;
+    const COL = { r1: '#dc2626', r2: '#1d4ed8', r3: '#15803d', fan: '#ea580c', obj: '#0f172a', img: '#7c3aed', lens: '#0369a1', axis: '#475569', cover: '#334155' };
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+    function sf(v) {
+      if (!isFinite(v)) return v > 0 ? '\u221e' : v < 0 ? '\u2212\u221e' : '\u2013';
+      if (Math.abs(v) < 1e-9) return '0';
+      const a = Math.abs(v); let s;
+      if (a >= 1e5 || a < 1e-3) s = v.toExponential(2); else s = v.toPrecision(3);
+      return s.replace('-', '\u2212');
+    }
+    const cm = v => sf(v) + ' cm';
+
+    /* ---------------- optics: real-is-positive convention ----------------
+       u > 0 real object; f > 0 converging, f < 0 diverging; v > 0 real image, v < 0 virtual image.
+       1/u + 1/v = 1/f.  Magnification m = -v/u (negative = inverted). */
+    function optics(u, f) {
+      const inf = Math.abs(u - f) < 1e-9;
+      const v = inf ? Infinity : f * u / (u - f);
+      const m = inf ? Infinity : -v / u;
+      return { u, f, v, m };
+    }
+
+    const S = { type: 'conv', fAbs: 10, u: 30, h: 3, cover: false, prin: true, many: false, signed: false, preset: 0 };
+    const fOf = () => S.type === 'conv' ? S.fAbs : -S.fAbs;
+
+    const PRE = [
+      { n: 'Converging lens: object beyond 2f (u = 30 cm, f = 10 cm)', t: 'conv', f: 10, u: 30 },
+      { n: 'Camera: object far away (u = 60 cm, f = 10 cm)', t: 'conv', f: 10, u: 60 },
+      { n: 'Projector: object between f and 2f (u = 15 cm, f = 10 cm)', t: 'conv', f: 10, u: 15 },
+      { n: 'Object at 2f (u = 20 cm, f = 10 cm)', t: 'conv', f: 10, u: 20 },
+      { n: 'Object at f (u = 10 cm, f = 10 cm)', t: 'conv', f: 10, u: 10 },
+      { n: 'Magnifying glass: object inside f (u = 6 cm, f = 10 cm)', t: 'conv', f: 10, u: 6 },
+      { n: 'Diverging lens (u = 30 cm, f = \u221210 cm)', t: 'div', f: 10, u: 30 },
+      { n: 'Custom (your own values)', t: null }
+    ];
+
+    /* ---------------- canvas helpers ---------------- */
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return null;
+      const dpr = window.devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function line(ctx, pts, col, lw, dash) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.setLineDash([]); }
+    function txt(ctx, s, x, y, col, font, al) { ctx.fillStyle = col || '#334155'; ctx.font = font || '12px Arial'; ctx.textAlign = al || 'left'; ctx.fillText(s, x, y); }
+    function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+    function head(ctx, x, y, dx, dy, col, s) { // arrowhead with tip at (x, y)
+      const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const px = -dy, py = dx; s = s || 8;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dx * s + px * s * 0.45, y - dy * s + py * s * 0.45); ctx.lineTo(x - dx * s - px * s * 0.45, y - dy * s - py * s * 0.45); ctx.closePath(); ctx.fill();
+    }
+    function arrow(ctx, x0, y0, x1, y1, col, lw, dash) {
+      line(ctx, [[x0, y0], [x1, y1]], col, lw, dash); head(ctx, x1, y1, x1 - x0, y1 - y0, col, 7 + 2 * lw);
+    }
+    // arrow partway along a segment, pointing from a to b
+    function midHead(ctx, a, b, frac, col) { const x = a[0] + (b[0] - a[0]) * frac, y = a[1] + (b[1] - a[1]) * frac; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 30) head(ctx, x, y, b[0] - a[0], b[1] - a[1], col, 8); }
+
+    /* ---------------- geometry ----------------
+       World units cm: x along the axis, lens at x = 0, object on the left (x = -u); y up.
+       A ray from the object tip O = (-u, h) hits the lens plane at (0, yL) and leaves towards the image tip I.
+       Real image (v > 0): the outgoing ray goes to I = (v, m h).
+       Virtual image (v < 0): the outgoing ray goes away from I, along the line I -> (0, yL).
+       Object at f: outgoing rays are parallel to the undeviated central ray. */
+    let G = null; // last layout, for pointer mapping
+    function draw() {
+      const c = setup($('scene')); if (!c) return; const { ctx, W, H } = c;
+      const f = fOf(), o = optics(S.u, f), h = S.h, u = S.u;
+      const real = isFinite(o.v) && o.v > 0, virt = isFinite(o.v) && o.v < 0, inf = !isFinite(o.v);
+      const hi = inf ? 0 : o.m * h; // image tip height (signed); 0 placeholder when the image is at infinity
+      const top = 74, bot = H - 76, usable = bot - top;
+      const fa = Math.abs(f);
+      // horizontal extent (cm) to show: object, image if on screen, and 2F marks
+      const left = Math.max(u, virt ? -o.v : 0, 2 * fa) + 0.12 * Math.max(u, 2 * fa) + 2;
+      let right = Math.max(real ? o.v : 0, 2 * fa) + 0.12 * Math.max(u, 2 * fa) + 2;
+      if (inf || virt) right = Math.max(right, 2.5 * fa);
+      const sx = W / (left + right);
+      // vertical extent
+      let yMax = Math.max(h, Math.abs(hi));
+      const lensHalf = 1.35 * h;
+      yMax = Math.max(yMax, lensHalf);
+      let sy = Math.min(sx * 3, (usable / 2 - 6) / (yMax * 1.12));
+      // keep image on the canvas vertically when magnified
+      const s = Math.min(sx, sy * 1e9);
+      const Ox = left * sx, ay = (top + bot) / 2;
+      const X = x => Ox + x * sx, Y = y => ay - y * sy;
+      G = { Ox, sx, ay, sy, lensHalfPx: lensHalf * sy };
+
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+      // axis
+      line(ctx, [[6, ay], [W - 6, ay]], COL.axis, 1.2);
+      head(ctx, W - 6, ay, 1, 0, COL.axis, 8);
+      // F and 2F marks
+      const marks = [[-2 * fa, '2F'], [-fa, 'F'], [fa, 'F\u2032'], [2 * fa, '2F\u2032']];
+      marks.forEach(([x, lab]) => {
+        const px = X(x); if (px < 4 || px > W - 4) return;
+        line(ctx, [[px, ay - 6], [px, ay + 6]], COL.axis, 1.5);
+        txt(ctx, lab, px, ay + 20, '#334155', 'bold 12px Arial', 'center');
+      });
+
+      // lens aperture half-height (cm) needed to include principal-ray hits
+      const O = [-u, h];
+      const hitPar = h;                         // parallel ray meets the lens at the object-tip height
+      // ray that leaves parallel to the axis meets the lens at the image-tip height (hi); at infinity, at ...
+      const I = inf ? null : [o.v, hi];
+      let ap = Math.max(lensHalf, Math.abs(hitPar) * 1.1);
+      if (I) ap = Math.max(ap, Math.abs(hi) * 1.1);
+      ap = Math.min(ap, (usable / 2 - 4) / sy);
+
+      const dim = S.cover ? 0.55 : 1; // image brightness when half the lens is covered
+      const outDir = (yL) => { // direction of the outgoing ray from (0, yL)
+        if (inf) return [u, -h];
+        if (real) return [I[0] - 0, I[1] - yL];
+        return [0 - I[0], yL - I[1]];
+      };
+      const exitEdge = (yL) => { // where the outgoing ray leaves the canvas to the right
+        const d = outDir(yL); const x1 = W - 4;
+        const t = d[0] > 1e-9 ? ((x1 - X(0)) / sx) / d[0] : 0;
+        return [x1, Y(yL + d[1] * t)];
+      };
+
+      // ---- many rays from the object tip (fan) ----
+      if (S.many) {
+        const N = 15;
+        for (let k = 0; k < N; k++) {
+          const yL = -ap * 0.92 + (2 * ap * 0.92) * k / (N - 1);
+          const blocked = S.cover && yL > 0;
+          const A = [X(O[0]), Y(O[1])], B = [X(0), Y(yL)];
+          line(ctx, [A, B], rgba(COL.fan, blocked ? 0.35 : 0.85), 1.3);
+          if (blocked) { // absorbed by the cover
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6; const bx = B[0], by = B[1];
+            ctx.beginPath(); ctx.moveTo(bx - 4, by - 4); ctx.lineTo(bx + 4, by + 4); ctx.moveTo(bx + 4, by - 4); ctx.lineTo(bx - 4, by + 4); ctx.stroke();
+            continue;
+          }
+          const E = exitEdge(yL);
+          line(ctx, [B, E], rgba(COL.fan, 0.85), 1.3);
+          if (virt) line(ctx, [[X(I[0]), Y(I[1])], B], rgba(COL.fan, 0.55), 1.1, [5, 4]);
+        }
+      }
+
+      // ---- principal rays ----
+      if (S.prin) {
+        const A = [X(O[0]), Y(O[1])];
+        const drawPR = (yL, col, name) => {
+          const B = [X(0), Y(yL)];
+          const blocked = S.cover && yL > 1e-9;
+          line(ctx, [A, B], blocked ? rgba(col, 0.35) : col, 2); midHead(ctx, A, B, 0.55, blocked ? rgba(col, 0.35) : col);
+          if (blocked) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(B[0] - 5, B[1] - 5); ctx.lineTo(B[0] + 5, B[1] + 5); ctx.moveTo(B[0] + 5, B[1] - 5); ctx.lineTo(B[0] - 5, B[1] + 5); ctx.stroke();
+            txt(ctx, name, B[0] + 8, B[1] - 6, col, 'bold 12px Arial');
+            return;
+          }
+          const E = exitEdge(yL);
+          line(ctx, [B, E], col, 2); midHead(ctx, B, E, 0.45, col);
+          if (virt) { const Ip = [X(I[0]), Y(I[1])]; line(ctx, [Ip, B], col, 1.6, [6, 5]); }
+          // label near the lens
+          txt(ctx, name, B[0] + 7, B[1] + (yL >= 0 ? -6 : 14), col, 'bold 12px Arial');
+        };
+        // 1: parallel to the axis -> hits at y = h
+        drawPR(hitPar, COL.r1, '1');
+        // 3: emerges parallel to the axis -> hits at y = hi (real or virtual); at infinity the outgoing slope is -h/u, so yL = h + ... solve
+        let y3;
+        if (inf) { // outgoing parallel to central ray, slope -h/u; the emergent ray is horizontal only if... object at f: emergent rays are parallel, none is horizontal unless from axis. Use the ray through F on the left side instead.
+          y3 = null;
+        } else y3 = hi;
+        if (y3 != null && Math.abs(y3) <= ap * 1.001) drawPR(y3, COL.r3, '3');
+        else if (inf) {
+          // ray aimed along the line from the left focal point through the tip? For object at f, the ray from the tip through... any ray. Use the ray through the left focal point: for u = f it leaves... it hits at y = 0? no.
+          // Choose the ray that leaves horizontally: outgoing horizontal means it came from the focal plane on the left; a ray from O that leaves horizontally hits the lens where the line from O ... just draw ray 2 only plus parallel.
+        }
+        // 2: through the optical centre, undeviated
+        drawPR(0, COL.r2, '2');
+      }
+
+      // ---- lens ----
+      const lx = X(0), lt = Y(ap), lb = Y(-ap), hw = 9;
+      ctx.fillStyle = 'rgba(186,230,253,0.55)'; ctx.strokeStyle = COL.lens; ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (f > 0) { ctx.moveTo(lx, lt); ctx.quadraticCurveTo(lx + hw * 2, ay, lx, lb); ctx.quadraticCurveTo(lx - hw * 2, ay, lx, lt); }
+      else { const k = hw * 0.42; ctx.moveTo(lx - hw, lt); ctx.lineTo(lx + hw, lt); ctx.quadraticCurveTo(lx + hw - 2 * k, ay, lx + hw, lb); ctx.lineTo(lx - hw, lb); ctx.quadraticCurveTo(lx - hw + 2 * k, ay, lx - hw, lt); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (f > 0) { [[lt, 1], [lb, -1]].forEach(([y, d]) => { line(ctx, [[lx - 6, y + d * 7], [lx, y], [lx + 6, y + d * 7]], COL.lens, 2); }); }
+      else { [[lt, 1], [lb, -1]].forEach(([y, d]) => { ctx.fillStyle = COL.lens; ctx.beginPath(); ctx.moveTo(lx, y + d * 9); ctx.lineTo(lx - 6, y); ctx.lineTo(lx + 6, y); ctx.closePath(); ctx.fill(); }); }
+      txt(ctx, f > 0 ? 'converging lens' : 'diverging lens', lx, lb + 16, COL.lens, 'bold 12px Arial', 'center');
+
+      // ---- cover over the top half ----
+      if (S.cover) {
+        ctx.fillStyle = rgba(COL.cover, 0.88);
+        ctx.fillRect(lx - 13, lt - 3, 26, ay - lt + 3);
+        txt(ctx, 'covered', lx + 18, lt + 14, COL.cover, 'bold 12px Arial');
+      }
+
+      // ---- object ----
+      const ob = [X(-u), ay], ot = [X(-u), Y(h)];
+      arrow(ctx, ob[0], ob[1], ot[0], ot[1], COL.obj, 3);
+      ctx.fillStyle = 'rgba(15,23,42,0.08)'; ctx.beginPath(); ctx.arc(ot[0], ot[1], 11, 0, TAU); ctx.fill();
+      txt(ctx, 'object', ot[0], ot[1] - 12, COL.obj, 'bold 12px Arial', 'center');
+      // u bracket
+      bracket(ctx, ob[0], lx, bot + 38, 'u = ' + cm(u));
+
+      // ---- image ----
+      if (inf) {
+        txt(ctx, 'Image at infinity: the rays from each object point leave parallel', W / 2, top - 22 > 0 ? 40 : 40, COL.img, 'bold 13px Arial', 'center');
+      } else {
+        const ib = [X(o.v), ay], it = [X(o.v), Y(hi)];
+        ctx.save(); ctx.globalAlpha = dim;
+        if (real) arrow(ctx, ib[0], ib[1], it[0], it[1], COL.img, 3);
+        else { line(ctx, [ib, it], COL.img, 3, [7, 5]); head(ctx, it[0], it[1], it[0] - ib[0], it[1] - ib[1], COL.img, 12); }
+        ctx.restore();
+        const above = hi >= 0;
+        txt(ctx, virt ? 'virtual image' : 'image', it[0], it[1] + (above ? -12 : 20), COL.img, 'bold 12px Arial', 'center');
+        if (real) bracket(ctx, lx, ib[0], bot + 56, 'v = ' + cm(o.v));
+        else bracket(ctx, ib[0], lx, bot + 64, 'v = ' + cm(o.v) + ' (virtual)');
+      }
+      // ray key
+      if (S.prin) {
+        const ky = 60; let xx = 0; const items = [['1  parallel to axis', COL.r1], ['2  through the centre', COL.r2], ['3  emerges parallel to axis', COL.r3]]; ctx.font = 'bold 11px Arial'; let kw = 0; items.forEach(([t]) => kw += ctx.measureText(t).width + 44); xx = (W - kw) / 2;
+        items.forEach(([t, col]) => { line(ctx, [[xx, ky - 4], [xx + 18, ky - 4]], col, 2.5); txt(ctx, t, xx + 23, ky, col, 'bold 11px Arial'); xx += ctx.measureText(t).width + 44; });
+      }
+      // scale note
+      
+
+      $('scene').setAttribute('aria-label', describe(o, real, virt, inf));
+    }
+    function bracket(ctx, x0, x1, y, lab) {
+      if (Math.abs(x1 - x0) < 2) return;
+      line(ctx, [[x0, y], [x1, y]], '#475569', 1.2); line(ctx, [[x0, y - 4], [x0, y + 4]], '#475569', 1.2); line(ctx, [[x1, y - 4], [x1, y + 4]], '#475569', 1.2);
+      txt(ctx, lab, (x0 + x1) / 2, y - 5, '#334155', '12px Arial', 'center');
+    }
+    function nature(o, inf) {
+      if (inf) return ['at infinity', '', ''];
+      const a = o.v > 0 ? 'Real' : 'Virtual', b = o.m > 0 ? 'upright' : 'inverted';
+      const am = Math.abs(o.m), c = Math.abs(am - 1) < 1e-6 ? 'same size' : am > 1 ? 'magnified' : 'diminished';
+      return [a, b, c];
+    }
+    function describe(o) {
+      const inf = !isFinite(o.v), n = nature(o, inf);
+      return 'Ray diagram, ' + (S.type) + ' lens. Object distance ' + cm(o.u) + ', image distance ' + (inf ? 'infinity' : cm(o.v)) + ', magnification ' + (inf ? 'undefined' : sf(S.signed ? o.m : Math.abs(o.m))) + '. Image ' + n.join(', ') + '.' + (S.cover ? ' Half the lens is covered: the image is complete but dimmer.' : '');
+    }
+
+    /* ---------------- readouts ---------------- */
+    function cards() {
+      const o = optics(S.u, fOf()), inf = !isFinite(o.v), n = nature(o, inf);
+      const card = (t, v, sub) => '<div class="readout-card"><div class="title">' + t + '</div><div class="value">' + v + '</div><div class="sub">' + (sub || '&nbsp;') + '</div></div>';
+      $('readout').innerHTML =
+        card('Object distance <i>u</i>', cm(o.u), 'from lens to object') +
+        card('Image distance <i>v</i>', inf ? 'at \u221e' : cm(o.v), inf ? 'rays leave parallel' : o.v > 0 ? 'real image, opposite side' : 'virtual image, same side as object') +
+        card('Focal length <i>f</i>', cm(o.f), o.f > 0 ? 'converging (+)' : 'diverging (\u2212)') +
+        (S.signed ? card('Magnification <i>m</i> = \u2212<i>v</i>/<i>u</i>', inf ? '\u2013' : sf(o.m), inf ? '' : (o.m < 0 ? 'negative: inverted' : 'positive: upright'))
+          : card('Magnification <i>m</i> = image height \u00f7 object height', inf ? '\u2013' : sf(Math.abs(o.m)), inf ? '' : (o.m < 0 ? 'inverted' : 'upright'))) +
+        card('Image', inf ? 'At infinity' : n[0], inf ? 'no image formed on a screen' : n[1] + ', ' + n[2]) +
+        '';
+      let note = S.signed ? 'Sign convention (real is positive): <i>u</i> is positive for a real object; <i>f</i> is positive for a converging lens and negative for a diverging lens; <i>v</i> is positive for a real image and negative for a virtual image. 1/<i>u</i> + 1/<i>v</i> = 1/<i>f</i>, and <i>m</i> = \u2212<i>v</i>/<i>u</i>. Dashed rays are virtual: they are backward extensions of real rays.' : 'Signs: <i>f</i> is negative for a diverging lens, and <i>v</i> is negative for a virtual image (on the same side as the object). Magnification <i>m</i> is the size ratio, image height \u00f7 object height. Dashed rays are virtual: they are backward extensions of real rays.';
+      if (S.cover) note += ' <b>Half the lens is covered:</b> about half the light is blocked, so the image is dimmer, but every part of the image still receives light through the uncovered half, so the image stays complete.';
+      if (!S.prin && !S.many) note += ' No rays are drawn, but the image is still formed at the same place.';
+      else if (S.many) note += ' Every ray from the object tip that passes through the lens reaches the image tip (or appears to come from it): the image is where the light goes, not only where the drawn rays cross.';
+      $('sceneNote').innerHTML = note;
+    }
+    function updateAll() { syncInputs(); cards(); draw(); }
+    function syncInputs() {
+      $('uS').value = S.u; $('uN').value = S.u.toFixed(1);
+      $('fS').value = S.fAbs; $('fN').value = S.fAbs.toFixed(1);
+      $('hObj').value = String(S.h);
+      $('convBtn').setAttribute('aria-pressed', S.type === 'conv'); $('divBtn').setAttribute('aria-pressed', S.type === 'div');
+      $('coverOn').checked = S.cover; $('prinOn').checked = S.prin; $('manyOn').checked = S.many; $('signedOn').checked = S.signed;
+    }
+    function custom() { S.preset = PRE.length - 1; $('preset').value = String(S.preset); }
+    function setU(v) { S.u = clamp(Math.round(v * 2) / 2, 1, 100); updateAll(); }
+    function setF(v) { S.fAbs = clamp(Math.round(v * 2) / 2, 5, 25); updateAll(); }
+    function applyPreset(k) {
+      const p = PRE[k]; S.preset = k; $('preset').value = String(k);
+      if (p && p.t) { S.type = p.t; S.fAbs = p.f; S.u = p.u; }
+      updateAll();
+    }
+    function resetSim() { S.cover = false; S.prin = true; S.many = false; S.signed = false; S.h = 3; const k = S.preset; if (PRE[k] && PRE[k].t) applyPreset(k); else applyPreset(0); }
+
+    /* ---------------- wiring ---------------- */
+    PRE.forEach((p, k) => { const op = document.createElement('option'); op.value = k; op.textContent = p.n; $('preset').appendChild(op); });
+    $('preset').addEventListener('change', () => applyPreset(+$('preset').value));
+    $('uS').addEventListener('input', () => { custom(); setU(num('uS', S.u)); });
+    $('uN').addEventListener('change', () => { custom(); setU(num('uN', S.u)); });
+    $('fS').addEventListener('input', () => { custom(); setF(num('fS', S.fAbs)); });
+    $('fN').addEventListener('change', () => { custom(); setF(num('fN', S.fAbs)); });
+    $('hObj').addEventListener('change', () => { S.h = +$('hObj').value; updateAll(); });
+    $('convBtn').addEventListener('click', () => { if (S.type !== 'conv') { custom(); S.type = 'conv'; updateAll(); } });
+    $('divBtn').addEventListener('click', () => { if (S.type !== 'div') { custom(); S.type = 'div'; updateAll(); } });
+    $('coverOn').addEventListener('change', () => { S.cover = $('coverOn').checked; if (S.cover) S.many = true; updateAll(); });
+    $('prinOn').addEventListener('change', () => { S.prin = $('prinOn').checked; updateAll(); });
+    $('manyOn').addEventListener('change', () => { S.many = $('manyOn').checked; updateAll(); });
+    $('signedOn').addEventListener('change', () => { S.signed = $('signedOn').checked; updateAll(); });
+    $('resetBtn').addEventListener('click', resetSim);
+
+    (function () { // drag the object
+      const cv = $('scene'); let drag = false;
+      const px = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const near = e => { if (!G) return false; const [x, y] = px(e); const ox = G.Ox - S.u * G.sx; return Math.abs(x - ox) < 22 && y > G.ay - S.h * G.sy - 26 && y < G.ay + 14; };
+      const move = e => { const [x] = px(e); custom(); setU((G.Ox - x) / G.sx); };
+      cv.addEventListener('pointerdown', e => { if (!near(e)) return; drag = true; cv.setPointerCapture(e.pointerId); cv.focus(); move(e); e.preventDefault(); });
+      cv.addEventListener('pointermove', e => { cv.style.cursor = drag || near(e) ? 'ew-resize' : 'default'; if (drag) move(e); });
+      cv.addEventListener('pointerup', () => { drag = false; }); cv.addEventListener('pointercancel', () => { drag = false; });
+      cv.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); custom();
+        const d = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? 1 : -1; // left = farther from the lens
+        setU(S.u + d * (e.shiftKey ? 0.5 : 1));
+      });
+    })();
+
+    /* keyboard: R = reset (Space has no action: nothing animates) */
+    (function () {
+      const typing = t => t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button' && t.type !== 'range') || t.isContentEditable);
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        if (e.key === 'r' || e.key === 'R') resetSim();
+      });
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ov button'); if (b && e.detail > 0) b.blur(); });
+    })();
+
+    window.addEventListener('resize', updateAll);
+    window.__sim = { S, optics, applyPreset, setU, setF, updateAll, resetSim, get G() { return G; } };
+    applyPreset(0);
+  })();
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wave Types: Transverse and Longitudinal Waves</title>
+  <meta name="description" content="Transverse and longitudinal waves on a row of particles: the wave travels but each particle only oscillates about its own equilibrium position. Shows wavelength, amplitude, compressions, rarefactions and v = f&lambda;." />
+  <link rel="icon" href="data:," />
+  <style>
+
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar {display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;}
+.topbar h1 {flex: 1 1 220px; font-size: 1.2rem; color: #0f172a; margin: 0;}
+.howto {margin: 0 0 8px; font-size: 0.86rem; color: #334155;}
+.howto kbd {background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700;}
+.controls {display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 105px;}
+.control-group select {width: 100%;}
+.controls input, .controls select, .controls button {height: 34px;}
+.controls input[type=range] {padding: 0; height: 24px;}
+label {font-size: 0.82rem; font-weight: 600; line-height: 1.2;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1; color: #111827; background: #fff;}
+input[type=number] {width: 100%; max-width: 120px;}
+.buttons {display: flex; gap: 6px;}
+button {cursor: pointer; background: #6b3fa0; color: white; border: none; flex: 1;}
+button:hover {background: #58337f;}
+button.secondary {background: #475569;} button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
+.sl {display: flex; gap: 6px; align-items: center;}
+.sl input {flex: 1; min-width: 50px; width: 100%;}
+.sl output {font-weight: 700; font-size: 0.86rem; min-width: 74px; text-align: right; white-space: nowrap;}
+.readout {display: grid; gap: 6px; margin-top: 8px;}
+.readout-card {background: #f3eef9; border-radius: 8px; padding: 5px 8px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; margin-top: 1px;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+.stage {position: relative; margin-top: 8px;}
+#scene {border: 1px solid #dcd0ea; touch-action: pan-y;}
+.ov {position: absolute; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; z-index: 2;}
+.ov.tl {top: 8px; left: 8px;} .ov.tr {top: 8px; right: 8px; justify-content: flex-end;} .ov.bl {bottom: 8px; left: 8px;} .ov.br {bottom: 8px; right: 8px;}
+.seg {display: inline-flex; gap: 2px; padding: 2px; background: rgba(255,255,255,0.94); border: 1px solid #94a3b8; border-radius: 8px;}
+.seg button {flex: none; height: 26px !important; padding: 2px 10px; font-size: 0.8rem; background: transparent; color: #1e293b; border-radius: 6px;}
+.seg button:hover {background: #e2e8f0;}
+.seg button[aria-pressed="true"] {background: #6b3fa0; color: #fff;}
+.tog {display: inline-flex; gap: 5px; align-items: center; padding: 4px 8px; background: rgba(255,255,255,0.94); border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #1e293b;}
+.tog input {margin: 0;}
+.tdisp {padding: 4px 8px; background: rgba(255,255,255,0.94); border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.8rem; font-weight: 700; color: #0f172a;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 2px; font-size: 0.86rem;}
+.graph-canvas {touch-action: pan-y; height: 140px;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+:focus-visible {outline: 3px solid #6b3fa0; outline-offset: 2px;}
+canvas:focus-visible {outline-offset: -3px;}
+@media (max-width: 900px) {.grid2 {grid-template-columns: 1fr !important;} .readout {grid-template-columns: repeat(3, minmax(0, 1fr)) !important;}}
+@media (max-width: 520px) {.readout {grid-template-columns: 1fr 1fr !important;}}
+@media (pointer: coarse) {input:not([type=checkbox]):not([type=radio]), select {font-size: 16px;} button {min-height: 36px;}}
+/* topic accent */
+.topbar { border-bottom: 3px solid #6b3fa0; padding-bottom: 4px; }
+.topbar h1, h1 { color: #6b3fa0 !important; }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: #6b3fa0; }
+
+#scene {height: 310px;}
+.readout {grid-template-columns: repeat(6, minmax(0, 1fr));}
+.grid2 {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Wave Types: Transverse and Longitudinal Waves</h1>
+    </div>
+    <p class="howto">Choose a scenario, press <kbd>Space</kbd> to start or pause, and click the scene (or press <kbd>&larr;</kbd> <kbd>&rarr;</kbd> while it is focused) to highlight a particle. <kbd>R</kbd> resets.</p>
+
+    <section class="panel" aria-label="Wave types simulation">
+      <div class="controls">
+        <div class="control-group" style="flex:2.2 1 210px"><label for="preset">Scenario</label><select id="preset"></select></div>
+        <div class="control-group" style="flex:1.4 1 150px"><label for="fR">Frequency <i>f</i></label><div class="sl"><input type="range" id="fR" /><output id="fO" for="fR"></output></div></div>
+        <div class="control-group" style="flex:1.4 1 150px"><label for="aR">Amplitude <i>A</i></label><div class="sl"><input type="range" id="aR" /><output id="aO" for="aR"></output></div></div>
+        <div class="control-group" style="flex:1.1 1 125px"><label for="vIn">Wave speed <i>v</i> (m/s)</label><input id="vIn" type="number" /></div>
+        <div class="control-group" style="flex:1.5 1 150px"><label for="hR">Highlighted particle</label><div class="sl"><input type="range" id="hR" /><output id="hO" for="hR"></output></div></div>
+        <div class="control-group" style="flex:1.3 1 200px"><label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-label="Wave quantities">
+        <div class="readout-card"><div class="title">Frequency <i>f</i></div><div class="value" id="rF"></div><div class="sub">oscillations per second</div></div>
+        <div class="readout-card"><div class="title">Period <i>T</i> = 1/<i>f</i></div><div class="value" id="rT"></div><div class="sub">time for one oscillation</div></div>
+        <div class="readout-card"><div class="title">Wavelength <i>&lambda;</i> = <i>v</i>/<i>f</i></div><div class="value" id="rL"></div><div class="sub">distance for one wave pattern</div></div>
+        <div class="readout-card" style="background:#ecfdf5"><div class="title">Wave speed <i>v</i> = <i>f&lambda;</i></div><div class="value" id="rV"></div><div class="sub" id="rVs"></div></div>
+        <div class="readout-card" style="background:#fff7ed"><div class="title">Particle max speed 2&pi;<i>fA</i></div><div class="value" id="rP"></div><div class="sub">not the wave speed</div></div>
+        <div class="readout-card" style="background:#f1f5f9"><div class="title">Wave pattern moved (<i>vt</i>)</div><div class="value" id="rD"></div><div class="sub" id="rDs"></div></div>
+      </div>
+
+      <div class="stage">
+        <canvas id="scene" tabindex="0" role="img" aria-label="Wave simulation"></canvas>
+        <div class="ov tl"><span class="seg" role="group" aria-label="Wave type">
+          <button id="mT" type="button" aria-pressed="true">Transverse</button>
+          <button id="mL" type="button" aria-pressed="false">Longitudinal</button></span></div>
+        <div class="ov tr">
+          <label class="tog"><input type="checkbox" id="tHi" checked /> Highlight particle</label>
+          <label class="tog"><input type="checkbox" id="tLab" checked /> Labels</label>
+          <label class="tog"><input type="checkbox" id="tMk" checked /> Mark crests</label>
+        </div>
+        <div class="ov bl"><span class="seg" role="group" aria-label="Playback speed" id="spdBtns">
+          <button type="button" data-spd="1" aria-pressed="true">1&times;</button>
+          <button type="button" data-spd="0.25" aria-pressed="false">0.25&times;</button></span>
+          <span class="tdisp" id="tdisp" aria-live="off"></span></div>
+      </div>
+      <div class="note" id="sceneNote"></div>
+
+      <div class="grid2">
+        <div class="graph-box"><div class="graph-title" id="g1T"></div><canvas id="g1" class="graph-canvas" role="img" aria-label="Displacement against distance graph"></canvas></div>
+        <div class="graph-box"><div class="graph-title" id="g2T"></div><canvas id="g2" class="graph-canvas" role="img" aria-label="Displacement against time graph for the highlighted particle"></canvas></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const TAU = Math.PI * 2;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    function sf(v) { // 3 significant figures
+      if (!isFinite(v)) return '\u2013'; if (Math.abs(v) < 1e-12) return '0';
+      const a = Math.abs(v); if (a >= 1000 && a < 1e5) return String(Math.round(v)); if (a >= 1e5 || a < 1e-3) return v.toExponential(2).replace('e+', '\u00d710^').replace('e-', '\u00d710^-');
+      return v.toPrecision(3);
+    }
+    const tStr = T => T === 0 ? '0 s' : T >= 1 ? sf(T) + ' s' : T >= 1e-3 ? sf(T * 1e3) + ' ms' : sf(T * 1e6) + ' \u00b5s';
+    const lenStr = y => Math.abs(y) < 0.1 && y !== 0 ? sf(y * 1e3) + ' mm' : sf(y) + ' m';
+    const spdStr = y => Math.abs(y) < 1 && y !== 0 ? sf(y * 1e3) + ' mm/s' : sf(y) + ' m/s';
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return null;
+      const dpr = window.devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function niceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    function plot(cv, o) { // axes box; o: x0,x1,y0,y1, xt, yt, xlab, ylab, xfmt, yfmt
+      const c = setup(cv); if (!c) return null; const { ctx, W, H } = c, l = 50, r = 12, t = 8, b = 24;
+      const X = x => l + (x - o.x0) / (o.x1 - o.x0) * (W - l - r), Y = y => t + (1 - (y - o.y0) / (o.y1 - o.y0)) * (H - t - b);
+      ctx.font = '11px Arial'; ctx.fillStyle = '#334155'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.textAlign = 'center';
+      if (o.xt) for (let x = Math.ceil(o.x0 / o.xt - 1e-9) * o.xt; x <= o.x1 + 1e-9; x += o.xt) { ctx.beginPath(); ctx.moveTo(X(x), t); ctx.lineTo(X(x), H - b); ctx.stroke(); ctx.fillText(o.xfmt ? o.xfmt(x) : String(+x.toFixed(6)), X(x), H - b + 12); }
+      ctx.textAlign = 'right';
+      if (o.yt) for (let y = Math.ceil(o.y0 / o.yt - 1e-9) * o.yt; y <= o.y1 + 1e-9; y += o.yt) { ctx.beginPath(); ctx.moveTo(l, Y(y)); ctx.lineTo(W - r, Y(y)); ctx.stroke(); ctx.fillText(o.yfmt ? o.yfmt(y) : String(+y.toFixed(4)), l - 4, Y(y) + 4); }
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(l, t); ctx.lineTo(l, H - b); ctx.lineTo(W - r, H - b); ctx.stroke();
+      if (o.y0 < 0 && o.y1 > 0) { ctx.beginPath(); ctx.moveTo(l, Y(0)); ctx.lineTo(W - r, Y(0)); ctx.stroke(); }
+      ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.fillText(o.xlab || '', W - r, H - 2);
+      ctx.save(); ctx.translate(11, (t + H - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(o.ylab || '', 0, 0); ctx.restore();
+      ctx.textAlign = 'left'; return { ctx, W, H, X, Y, l, r, t, b };
+    }
+    function arrowH(ctx, x1, x2, y, col, lw) { // double-headed horizontal arrow
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 1.6; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+      const d = x2 >= x1 ? 1 : -1; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 + 6 * d, y - 3.5); ctx.lineTo(x1 + 6 * d, y + 3.5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 6 * d, y - 3.5); ctx.lineTo(x2 - 6 * d, y + 3.5); ctx.fill();
+    }
+    function arrowV(ctx, x, y1, y2, col, lw) {
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 1.6; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+      const d = y2 >= y1 ? 1 : -1; if (Math.abs(y2 - y1) < 8) return;
+      ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x - 3.5, y1 + 6 * d); ctx.lineTo(x + 3.5, y1 + 6 * d); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - 3.5, y2 - 6 * d); ctx.lineTo(x + 3.5, y2 - 6 * d); ctx.fill();
+    }
+    function tag(ctx, txt, x, y, col, align) { // text with a white halo so it stays readable over drawings
+      ctx.textAlign = align || 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y);
+    }
+
+    const N = 121; // particles per row
+    const COL = { part: '#475569', hi: '#ea580c', C: '#dc2626', R: '#2563eb', lam: '#0e7490', amp: '#15803d', mark: '#0f172a', wave: '#2563eb' };
+
+    /* ---------------- scenarios ---------------- */
+    const MEDS = [
+      { name: 'Transverse: rope, f = 1.00 Hz', mode: 'T', what: 'rope', D: 12, v: 4, f: 1, A: 0.40, fmin: 0.25, fmax: 2, fstep: 0.05, Amin: 0.1, Amax: 0.8, Astep: 0.05, aU: 'm', aK: 1, ex: 1, vmin: 1, vmax: 20, vstep: 0.5, slow: 1, x0: 3, tu: 1, tUnit: 's' },
+      { name: 'Transverse: same rope, f doubled to 2.00 Hz', mode: 'T', what: 'rope', D: 12, v: 4, f: 2, A: 0.40, fmin: 0.25, fmax: 2, fstep: 0.05, Amin: 0.1, Amax: 0.8, Astep: 0.05, aU: 'm', aK: 1, ex: 1, vmin: 1, vmax: 20, vstep: 0.5, slow: 1, x0: 3, tu: 1, tUnit: 's' },
+      { name: 'Transverse: faster rope, v = 8.00 m/s, f = 1.00 Hz', mode: 'T', what: 'rope', D: 12, v: 8, f: 1, A: 0.40, fmin: 0.25, fmax: 2, fstep: 0.05, Amin: 0.1, Amax: 0.8, Astep: 0.05, aU: 'm', aK: 1, ex: 1, vmin: 1, vmax: 20, vstep: 0.5, slow: 1, x0: 3, tu: 1, tUnit: 's' },
+      { name: 'Longitudinal: slinky, f = 1.00 Hz', mode: 'L', what: 'slinky', D: 8, v: 2, f: 1, A: 0.10, fmin: 0.25, fmax: 2, fstep: 0.05, Amin: 0.02, Amax: 0.12, Astep: 0.01, aU: 'm', aK: 1, ex: 1, vmin: 1, vmax: 6, vstep: 0.5, slow: 1, x0: 2, tu: 1, tUnit: 's' },
+      { name: 'Longitudinal: sound in air, f = 256 Hz', mode: 'L', what: 'air', D: 6, v: 343, f: 256, A: 50, fmin: 100, fmax: 500, fstep: 1, Amin: 5, Amax: 100, Astep: 5, aU: '\u00b5m', aK: 1e-6, ex: 800, vmin: 300, vmax: 1500, vstep: 1, slow: 1 / 250, x0: 2, tu: 1e-3, tUnit: 'ms' },
+      { name: 'Longitudinal: sound in water, f = 440 Hz', mode: 'L', what: 'water', D: 6, v: 1480, f: 440, A: 50, fmin: 100, fmax: 500, fstep: 1, Amin: 5, Amax: 100, Astep: 5, aU: '\u00b5m', aK: 1e-6, ex: 800, vmin: 300, vmax: 1500, vstep: 1, slow: 1 / 250, x0: 2, tu: 1e-3, tUnit: 'ms' }
+    ];
+    let P = MEDS[0];
+    const S = { p: 0, f: 1, A: 0.4, v: 4, hi: 30, th: 0, t: 0, dist: 0, running: false, last: null, spd: 1, showHi: true, showLab: true, showMk: true };
+    const cv = $('scene'), g1 = $('g1'), g2 = $('g2'), fR = $('fR'), aR = $('aR'), vIn = $('vIn'), hR = $('hR');
+
+    const xi = i => i * P.D / (N - 1);
+    function calc() { const k = TAU * S.f / S.v; return { k: k, w: TAU * S.f, lam: S.v / S.f, T: 1 / S.f, Am: S.A * P.aK, EA: S.A * P.aK * P.ex }; }
+    function pts(ph0, g) { // equilibrium positions in [0, D] where kx - theta = ph0 + 2 pi m
+      const out = []; for (let m = Math.ceil(-(S.th + ph0) / TAU - 1e-9); out.length < 400; m++) { const x = (S.th + ph0 + TAU * m) / g.k; if (x > P.D + 1e-9) break; if (x >= -1e-9) out.push(Math.max(0, x)); } return out;
+    }
+    const mod = x => ((x % TAU) + TAU) % TAU;
+
+    /* ---------------- scene ---------------- */
+    function drawScene() {
+      const c = setup(cv); if (!c) return; const ctx = c.ctx, W = c.W, H = c.H, g = calc(), pad = 26, ppm = (W - 2 * pad) / P.D, yc = Math.round(H * 0.53), X = x => pad + ppm * x, x0 = xi(S.hi);
+      ctx.font = '12px Arial'; ctx.textBaseline = 'alphabetic';
+      const lamTxt = '\u03bb = ' + lenStr(g.lam), Atxt = 'A = ' + sf(S.A) + ' ' + P.aU;
+      if (P.mode === 'T') {
+        const sy = Math.min(ppm, (H * 0.26) / P.Amax), Y = i => yc - sy * g.Am * Math.sin(g.k * xi(i) - S.th);
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(0), yc); ctx.lineTo(X(P.D), yc); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < N; i++) { if (i) ctx.lineTo(X(xi(i)), Y(i)); else ctx.moveTo(X(xi(i)), Y(i)); } ctx.stroke();
+        const cr = pts(Math.PI / 2, g);
+        if (S.showMk) cr.forEach(x => { const px = X(x), py = yc - sy * g.Am - 14; ctx.fillStyle = COL.mark; ctx.beginPath(); ctx.moveTo(px, py + 8); ctx.lineTo(px - 5, py); ctx.lineTo(px + 5, py); ctx.fill(); });
+        ctx.fillStyle = COL.part; for (let i = 0; i < N; i++) { ctx.beginPath(); ctx.arc(X(xi(i)), Y(i), 3.2, 0, TAU); ctx.fill(); }
+        if (S.showHi) {
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = COL.hi; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(x0), yc - sy * P.Amax - 6); ctx.lineTo(X(x0), yc + sy * P.Amax + 6); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = COL.hi; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(x0), yc, 4.5, 0, TAU); ctx.stroke();
+          ctx.fillStyle = COL.hi; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(x0), Y(S.hi), 6.5, 0, TAU); ctx.fill(); ctx.stroke();
+          tag(ctx, 'x\u2080 = ' + sf(x0) + ' m', X(x0), yc + sy * P.Amax + 20, '#9a3412');
+        }
+        if (S.showLab) {
+          ctx.font = '12px Arial';
+          if (cr.length >= 2) {
+            const y = 66; ctx.setLineDash([2, 3]); ctx.strokeStyle = COL.lam; ctx.lineWidth = 1; [cr[0], cr[1]].forEach(x => { ctx.beginPath(); ctx.moveTo(X(x), y); ctx.lineTo(X(x), yc - sy * g.Am - 16); ctx.stroke(); }); ctx.setLineDash([]);
+            arrowH(ctx, X(cr[0]), X(cr[1]), y, COL.lam); tag(ctx, lamTxt + ' (crest to crest)', (X(cr[0]) + X(cr[1])) / 2, y - 6, COL.lam);
+          } else tag(ctx, lamTxt + ' (longer than the rope shown)', W / 2, 62, COL.lam);
+          const tr = pts(3 * Math.PI / 2, g), xt = tr.find(x => x > 0.03 * P.D) !== undefined ? tr.find(x => x > 0.03 * P.D) : tr[0];
+          if (xt !== undefined) { arrowV(ctx, X(xt), yc, yc + sy * g.Am, COL.amp, 2); tag(ctx, Atxt, X(xt), yc + sy * g.Am + 18, COL.amp); }
+        }
+      } else {
+        const rows = [yc - 34, yc, yc + 34], EAp = g.EA, sx = i => xi(i) + EAp * Math.sin(g.k * xi(i) - S.th);
+        // compression (red) and rarefaction (blue) bands, at the displaced positions of their edges
+        for (let m = Math.floor(-(S.th + 3 * Math.PI / 2) / TAU) - 1; ; m++) {
+          const a = (S.th + Math.PI / 2 + TAU * m) / g.k + EAp, b = (S.th + 3 * Math.PI / 2 + TAU * m) / g.k - EAp, d = (S.th + 5 * Math.PI / 2 + TAU * m) / g.k + EAp;
+          if (a > P.D) break;
+          const band = (p, q, col) => { const l = clamp(p, 0, P.D), r = clamp(q, 0, P.D); if (r > l) { ctx.fillStyle = col; ctx.fillRect(X(l), yc - 54, X(r) - X(l), 108); } };
+          band(a, b, 'rgba(220,38,38,0.11)'); band(b, d, 'rgba(37,99,235,0.09)');
+        }
+        const cs = pts(Math.PI, g), rs = pts(0, g);
+        if (S.showMk) cs.forEach(x => { const px = X(x); ctx.fillStyle = COL.mark; ctx.beginPath(); ctx.moveTo(px, yc - 56 + 8); ctx.lineTo(px - 5, yc - 56); ctx.lineTo(px + 5, yc - 56); ctx.fill(); });
+        rows.forEach((ry, r) => { ctx.fillStyle = COL.part; for (let i = 0; i < N; i++) { if (r === 1 && S.showHi && i === S.hi) continue; ctx.beginPath(); ctx.arc(X(sx(i)), ry, 3.2, 0, TAU); ctx.fill(); } });
+        if (S.showHi) {
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = COL.hi; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(x0), yc - 54); ctx.lineTo(X(x0), yc + 54); ctx.stroke(); ctx.setLineDash([]);
+          const a1 = X(x0 - EAp), a2 = X(x0 + EAp); ctx.fillStyle = 'rgba(234,88,12,0.25)'; ctx.fillRect(a1, yc - 5, a2 - a1, 10);
+          ctx.strokeStyle = COL.hi; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a1, yc - 9); ctx.lineTo(a1, yc + 9); ctx.moveTo(a2, yc - 9); ctx.lineTo(a2, yc + 9); ctx.stroke();
+          ctx.fillStyle = COL.hi; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(sx(S.hi)), yc, 6, 0, TAU); ctx.fill(); ctx.stroke();
+          tag(ctx, 'x\u2080 = ' + sf(x0) + ' m', X(x0), yc + 84, '#9a3412');
+        }
+        if (S.showLab) {
+          cs.forEach(x => tag(ctx, 'C', X(x), yc + 70, COL.C)); rs.forEach(x => tag(ctx, 'R', X(x), yc + 70, COL.R));
+          if (cs.length >= 2) {
+            const y = 94; ctx.setLineDash([2, 3]); ctx.strokeStyle = COL.lam; ctx.lineWidth = 1; [cs[0], cs[1]].forEach(x => { ctx.beginPath(); ctx.moveTo(X(x), y); ctx.lineTo(X(x), yc - 56); ctx.stroke(); }); ctx.setLineDash([]);
+            arrowH(ctx, X(cs[0]), X(cs[1]), y, COL.lam); tag(ctx, lamTxt + ' (compression to compression)', (X(cs[0]) + X(cs[1])) / 2, y - 6, COL.lam);
+          } else tag(ctx, lamTxt + ' (longer than the medium shown)', W / 2, 90, COL.lam);
+          if (S.showHi) tag(ctx, Atxt + (P.ex > 1 ? ' (drawn \u00d7' + P.ex + ')' : ''), X(x0 + EAp) + 10, yc - 17, COL.amp, 'left');
+        }
+      }
+    }
+
+    /* ---------------- graphs ---------------- */
+    const axf = v => String(+v.toPrecision(2));
+    function drawG1() {
+      const g = calc(), ym = P.Amax * 1.12;
+      const p = plot(g1, { x0: 0, x1: P.D, y0: -ym, y1: ym, xt: niceStep(P.D, 6), yt: niceStep(2 * ym, 4), xlab: 'x (m)', ylab: '\u03c8 (' + P.aU + ')', yfmt: axf }); if (!p) return;
+      const ctx = p.ctx, X = p.X, Y = p.Y; ctx.font = '11px Arial';
+      if (P.mode === 'L' && S.showLab) { pts(Math.PI, g).forEach(x => { ctx.setLineDash([3, 3]); ctx.strokeStyle = COL.C; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(x), p.t); ctx.lineTo(X(x), p.H - p.b); ctx.stroke(); ctx.setLineDash([]); tag(ctx, 'C', X(x), p.t + 11, COL.C); }); pts(0, g).forEach(x => { ctx.setLineDash([3, 3]); ctx.strokeStyle = COL.R; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(x), p.t); ctx.lineTo(X(x), p.H - p.b); ctx.stroke(); ctx.setLineDash([]); tag(ctx, 'R', X(x), p.t + 11, COL.R); }); }
+      ctx.strokeStyle = COL.wave; ctx.lineWidth = 2.2; ctx.beginPath(); for (let j = 0; j <= 400; j++) { const x = P.D * j / 400, y = S.A * Math.sin(g.k * x - S.th); if (j) ctx.lineTo(X(x), Y(y)); else ctx.moveTo(X(x), Y(y)); } ctx.stroke();
+      if (S.showLab) {
+        const cr = pts(Math.PI / 2, g);
+        if (cr.length >= 2) { arrowH(ctx, X(cr[0]), X(cr[1]), Y(S.A) - 7, COL.lam, 1.5); tag(ctx, '\u03bb', (X(cr[0]) + X(cr[1])) / 2, Y(S.A) - 11, COL.lam); }
+        if (cr.length >= 1) { arrowV(ctx, X(cr[0]) + 6, Y(0), Y(S.A), COL.amp, 1.8); tag(ctx, 'A', X(cr[0]) + 12, (Y(0) + Y(S.A)) / 2 + 4, COL.amp, 'left'); }
+      }
+      if (S.showHi) { const x0 = xi(S.hi); ctx.fillStyle = COL.hi; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(x0), Y(S.A * Math.sin(g.k * x0 - S.th)), 5.5, 0, TAU); ctx.fill(); ctx.stroke(); }
+    }
+    function drawG2() {
+      const g = calc(), ym = P.Amax * 1.12, span = 3 * g.T, w0 = Math.max(0, S.t - span), tu = P.tu;
+      const p = plot(g2, { x0: w0 / tu, x1: (w0 + span) / tu, y0: -ym, y1: ym, xt: niceStep(span / tu, 6), yt: niceStep(2 * ym, 4), xlab: 't (' + P.tUnit + ')', ylab: '\u03c8 (' + P.aU + ')', yfmt: axf, xfmt: v => String(+v.toPrecision(3)) }); if (!p) return;
+      const ctx = p.ctx; ctx.font = '11px Arial';
+      if (!S.showHi) { tag(ctx, 'Switch on "Highlight particle" to see its graph', (p.l + p.W - p.r) / 2, p.Y(0) - 8, '#334155'); return; }
+      const x0 = xi(S.hi), a0 = g.k * x0 - S.th, X = p.X, Y = p.Y, yAt = tau => S.A * Math.sin(a0 + g.w * (S.t - tau));
+      ctx.strokeStyle = COL.hi; ctx.lineWidth = 2.2; ctx.beginPath(); const n = 300; for (let j = 0; j <= n; j++) { const tau = w0 + (S.t - w0) * j / n; if (j) ctx.lineTo(X(tau / tu), Y(yAt(tau))); else ctx.moveTo(X(tau / tu), Y(yAt(tau))); } ctx.stroke();
+      ctx.fillStyle = COL.hi; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(S.t / tu), Y(yAt(S.t)), 5.5, 0, TAU); ctx.fill(); ctx.stroke();
+      if (S.showLab) {
+        const tp = S.t - mod(Math.PI / 2 - a0) / g.w, t1 = tp, t2 = tp - g.T;
+        if (t2 >= w0 - 1e-12) { arrowH(ctx, X(t2 / tu), X(t1 / tu), Y(S.A) - 7, COL.lam, 1.5); tag(ctx, 'T = ' + tStr(g.T), (X(t1 / tu) + X(t2 / tu)) / 2, Y(S.A) - 11, COL.lam); }
+        const ta = w0 + span * 0.02; void ta;
+      }
+    }
+
+    /* ---------------- readouts and state ---------------- */
+    const last = {};
+    function setTxt(id, s) { if (last[id] !== s) { last[id] = s; $(id).textContent = s; } }
+    function readouts() {
+      const g = calc();
+      setTxt('rF', sf(S.f) + ' Hz'); setTxt('rT', tStr(g.T)); setTxt('rL', lenStr(g.lam));
+      setTxt('rV', sf(S.f * g.lam) + ' m/s'); setTxt('rVs', sf(S.f) + ' Hz \u00d7 ' + lenStr(g.lam));
+      setTxt('rP', spdStr(TAU * S.f * g.Am));
+      setTxt('rD', lenStr(S.dist)); setTxt('rDs', 'highlighted particle: net shift 0 m');
+      setTxt('tdisp', 't = ' + tStr(S.t) + (P.slow < 1 ? ' (real time)' : ''));
+      $('fO').textContent = sf(S.f) + ' Hz'; $('aO').textContent = sf(S.A) + ' ' + P.aU; $('hO').textContent = 'x\u2080 = ' + sf(xi(S.hi)) + ' m';
+    }
+    function notes() {
+      let s = P.mode === 'T' ? 'Dots are particles of the ' + P.what + '. Drawn to scale: 1 m is the same length across and up.' : 'Three rows of the same ' + (P.what === 'slinky' ? 'coils' : 'air layers') + ' are drawn so crowding is easy to see. C = compression, R = rarefaction. \u03c8 > 0 means displaced in the direction of travel (+x).';
+      if (P.slow < 1) s += ' Slow motion: 1 s on screen = ' + tStr(P.slow * S.spd) + ' real. Displacement is drawn \u00d7' + P.ex + ' (the true amplitude, ' + sf(S.A) + ' ' + P.aU + ', is far too small to see).';
+      $('sceneNote').textContent = s;
+      $('g1T').textContent = 'Displacement\u2013distance graph: \u03c8 against x (snapshot at this instant)';
+      $('g2T').textContent = 'Displacement\u2013time graph for the highlighted particle (x\u2080 = ' + sf(xi(S.hi)) + ' m)';
+      const g = calc();
+      cv.setAttribute('aria-label', (P.mode === 'T' ? 'Transverse' : 'Longitudinal') + ' wave on a ' + P.what + ': f = ' + sf(S.f) + ' Hz, wavelength ' + lenStr(g.lam) + ', speed ' + sf(S.v) + ' m/s, amplitude ' + sf(S.A) + ' ' + P.aU + '. Highlighted particle at x = ' + sf(xi(S.hi)) + ' m. Use left and right arrow keys to move the highlight.');
+    }
+    function syncRanges() {
+      const fmax = Math.max(P.fmin + P.fstep, Math.min(P.fmax, Math.floor(20 * S.v / P.D / P.fstep + 1e-9) * P.fstep));
+      fR.min = P.fmin; fR.max = fmax; fR.step = P.fstep; S.f = clamp(S.f, P.fmin, fmax); fR.value = S.f;
+      let am = P.Amax; if (P.mode === 'L') am = Math.min(am, 0.8 / (TAU * S.f / S.v * P.ex * P.aK));
+      am = Math.max(P.Amin + P.Astep, Math.floor(am / P.Astep + 1e-9) * P.Astep);
+      aR.min = P.Amin; aR.max = am; aR.step = P.Astep; S.A = clamp(S.A, P.Amin, am); aR.value = S.A;
+      vIn.min = P.vmin; vIn.max = P.vmax; vIn.step = P.vstep;
+      hR.min = 0; hR.max = N - 1; hR.step = 1; hR.value = S.hi;
+    }
+    function drawAll() { drawScene(); drawG1(); drawG2(); readouts(); }
+    function updateAll() { syncRanges(); notes(); drawAll(); }
+    function loadPreset(i) {
+      P = MEDS[i]; S.p = i; S.f = P.f; S.A = P.A; S.v = P.v; S.hi = Math.round(P.x0 / P.D * (N - 1)); S.th = 0; S.t = 0; S.dist = 0;
+      $('preset').value = String(i); vIn.value = String(S.v); setRunning(false);
+      $('mT').setAttribute('aria-pressed', String(P.mode === 'T')); $('mL').setAttribute('aria-pressed', String(P.mode === 'L'));
+      $('tMk').parentNode.lastChild.textContent = P.mode === 'T' ? ' Mark crests' : ' Mark compressions';
+      updateAll();
+    }
+    function setRunning(on) { S.running = on; S.last = null; $('pauseBtn').textContent = on ? 'Pause' : 'Resume'; if (on) requestAnimationFrame(frame); }
+    function frame(ts) {
+      if (!S.running) return; if (S.last == null) S.last = ts; const dt = Math.min(0.1, (ts - S.last) / 1000) * P.slow * S.spd; S.last = ts;
+      S.th += TAU * S.f * dt; S.t += dt; S.dist += S.v * dt; drawAll();
+      if (S.running) requestAnimationFrame(frame);
+    }
+    function resetSim() { S.th = 0; S.t = 0; S.dist = 0; setRunning(false); updateAll(); }
+
+    /* ---------------- wiring ---------------- */
+    MEDS.forEach((m, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = m.name; $('preset').appendChild(o); });
+    $('preset').onchange = e => loadPreset(+e.target.value);
+    $('mT').onclick = () => { if (P.mode !== 'T') loadPreset(0); };
+    $('mL').onclick = () => { if (P.mode !== 'L') loadPreset(3); };
+    fR.oninput = () => { S.f = parseFloat(fR.value); updateAll(); };
+    aR.oninput = () => { S.A = parseFloat(aR.value); updateAll(); };
+    hR.oninput = () => { S.hi = Math.round(+hR.value); updateAll(); };
+    vIn.oninput = () => { const v = parseFloat(vIn.value); if (isFinite(v) && v >= P.vmin && v <= P.vmax) { S.v = v; updateAll(); } };
+    vIn.onchange = () => { const v = parseFloat(vIn.value); S.v = clamp(isFinite(v) ? v : S.v, P.vmin, P.vmax); vIn.value = String(S.v); updateAll(); };
+    $('tHi').onchange = e => { S.showHi = e.target.checked; drawAll(); };
+    $('tLab').onchange = e => { S.showLab = e.target.checked; drawAll(); };
+    $('tMk').onchange = e => { S.showMk = e.target.checked; drawAll(); };
+    $('spdBtns').querySelectorAll('button').forEach(b => b.onclick = () => { S.spd = +b.dataset.spd; $('spdBtns').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); notes(); });
+    $('startBtn').onclick = () => setRunning(true); $('pauseBtn').onclick = () => setRunning(!S.running); $('resetBtn').onclick = resetSim;
+
+    (function () { // click or drag on the scene to highlight a particle; arrow keys when focused
+      let drag = false;
+      const pick = e => { const r = cv.getBoundingClientRect(), pad = 26, ppm = (r.width - 2 * pad) / P.D, x = (e.clientX - r.left - pad) / ppm; S.hi = clamp(Math.round(x / P.D * (N - 1)), 0, N - 1); if (!S.showHi) { S.showHi = true; $('tHi').checked = true; } updateAll(); };
+      cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); pick(e); });
+      cv.addEventListener('pointermove', e => { if (drag) pick(e); });
+      ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { drag = false; }));
+      cv.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+        S.hi = clamp(S.hi + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 5 : 1), 0, N - 1); if (!S.showHi) { S.showHi = true; $('tHi').checked = true; } updateAll();
+      });
+    })();
+
+    /* keyboard: Space = start / pause, R = reset */
+    (function () {
+      const ctl = new Set(['startBtn', 'pauseBtn', 'resetBtn']);
+      const typing = t => t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable);
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !ctl.has(e.target.id)) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); setRunning(!S.running);
+        } else if (e.key === 'r' || e.key === 'R') resetSim();
+      });
+      document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.seg button'); if (b && e.detail > 0) b.blur(); });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    window.addEventListener('resize', drawAll);
+    window.__sim = { S, calc, pts, MEDS, loadPreset, updateAll, drawAll, get P() { return P; }, N, xi };
+    loadPreset(0);
+  })();
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

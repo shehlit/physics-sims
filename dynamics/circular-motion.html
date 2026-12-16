@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circular Motion and Centripetal Force</title>
+  <meta name="description" content="Interactive circular motion: an object on a string in a horizontal circle with velocity, centripetal force and acceleration vectors, a cut-string button, and an optional vertical circle with the tension at the top and bottom." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; grid-template-columns: 2.7fr 1.6fr 1.3fr 1.4fr 0.8fr 1.45fr; gap: 8px 12px; align-items: start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input[type=number], .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 60px; min-width: 50px; padding: 0; height: 34px; border: none;}
+.pair input[type=number] {flex: 0 0 78px; max-width: 78px;}
+.checks {display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px;}
+.checks label, .dirnote {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
+.dirnote {color: #475569; font-weight: 400; cursor: default;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #b85400; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #944400;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #fdf0e6; border-radius: 8px; padding: 6px 6px; text-align: center;}
+.readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; min-height: 0.9rem;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 372px; border: 1px solid #f0d3bd; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 158px; touch-action: pan-y;}
+:focus-visible { outline: 3px solid #b85400; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled { opacity: 0.55; }
+@media (max-width: 1100px) {
+  .controls {grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .readout {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .sim-grid {grid-template-columns: 1fr;}
+  .controls {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  #scene {height: 320px;}
+  .graph-canvas {height: 150px;}
+  .readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+  
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #b85400; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #b85400 !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b85400; }
+
+/* controls placed over the simulation window */
+.scene-wrap {position: relative;}
+.overlay {position: absolute; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,0.94); border: 1px solid #f0d3bd; border-radius: 8px; padding: 3px 4px; z-index: 2; font-size: 0.78rem;}
+.overlay.tl {top: 6px; left: 6px;} .overlay.tr {top: 6px; right: 6px;} .overlay.bl {bottom: 6px; left: 6px;} .overlay.br {bottom: 6px; right: 6px;}
+.overlay .ovl {font-weight: 700; color: #475569; padding: 0 2px; font-size: 0.74rem;}
+.overlay button {flex: 0 0 auto; height: 28px; padding: 3px 9px; font-size: 0.8rem; background: #fff; color: #1f2937; border: 1px solid #94a3b8; border-radius: 6px; font-weight: 600;}
+.overlay button:hover {background: #fdf0e6;}
+.overlay button[aria-pressed=true] {background: #b85400; color: #fff; border-color: #b85400;}
+.overlay button.act {background: #dc2626; color: #fff; border-color: #dc2626;}
+.overlay button.act:hover {background: #b91c1c;}
+.overlay button:disabled {background: #e2e8f0; color: #475569; border-color: #cbd5e1; cursor: default;}
+@media (pointer: coarse) {.overlay button {min-height: 36px;}}
+
+.controls {grid-template-columns: 2.6fr 1.6fr 1.9fr 2.2fr 1.6fr 2.2fr;}
+.readout {grid-template-columns: repeat(7, minmax(0, 1fr));}
+#scene {height: 384px; touch-action: pan-y;}
+.sim-grid {grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 6px;}
+.graph-canvas {height: 120px;}
+.graph-title {margin: 0 0 2px;}
+.fbox {background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px 8px; font-size: 0.86rem; line-height: 1.5;}
+.fbox .eq {font-family: "Courier New", monospace; font-size: 0.84rem; color: #0f172a;}
+.fbox .why {color: #334155; font-size: 0.82rem; margin-top: 2px;}
+.fbox b {color: #7c2d12;}
+.cv {color: #15803d;} .cf {color: #b91c1c;} .ca {color: #7c3aed;}
+.overlay.tl2 {top: 48px; left: 6px; flex-direction: column; align-items: stretch; gap: 4px;}
+.overlay.tl2 button {text-align: left;}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Circular Motion and Centripetal Force</h1></div>
+    <p class="howto">Choose a scenario or set <i>m</i>, <i>r</i> and the speed, then press <kbd>Start</kbd> (or the space bar). Press <kbd>Cut string</kbd> in the window at any moment. Switch between a horizontal and a vertical circle on the left of the window. <kbd>R</kbd> resets.</p>
+
+    <section class="panel sim-panel" aria-label="Circular motion simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control-group slider-group">
+          <label for="m">Mass <i>m</i> (kg)</label>
+          <div class="pair"><input id="mRange" type="range" min="0.1" max="2" step="0.1" value="0.5" aria-label="Mass slider, in kilograms" /><input id="m" type="number" step="0.1" min="0.1" max="2" value="0.5" /></div>
+        </div>
+        <div class="control-group slider-group">
+          <label for="r">Radius <i>r</i> (m)</label>
+          <div class="pair"><input id="rRange" type="range" min="0.5" max="3" step="0.1" value="1.5" aria-label="Radius slider, in metres" /><input id="r" type="number" step="0.1" min="0.5" max="3" value="1.5" /></div>
+          <div class="checks" id="holdBox"><label><input type="checkbox" id="holdW" /> Hold &omega; when <i>r</i> changes</label></div>
+        </div>
+        <div class="control-group slider-group">
+          <label for="v" id="vLab">Speed <i>v</i> (m/s)</label>
+          <div class="pair"><input id="vRange" type="range" min="0.5" max="12" step="0.1" value="4" aria-label="Speed slider, in metres per second" /><input id="v" type="number" step="0.1" min="0.5" max="12" value="4" /></div>
+        </div>
+        <div class="control-group" id="wGroup">
+          <label for="w">Angular speed &omega; (rad/s)</label>
+          <input id="w" type="number" step="0.1" min="0.1" max="24" value="2.67" />
+          <div class="dirnote">linked to <i>v</i>: &omega; = <i>v</i>/<i>r</i></div>
+        </div>
+        <div class="control-group" id="gGroup" hidden>
+          <label for="g">Gravitational field <i>g</i> (m/s²)</label>
+          <input id="g" type="number" step="0.01" min="1" max="30" value="9.81" />
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+          <div class="dirnote"><label for="speed" style="font-size:0.78rem">Speed</label> <select id="speed" style="height:26px;padding:0 4px"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="scene-wrap">
+            <canvas id="scene" role="img" aria-label="An object on a string moving in a circle, with vectors"></canvas>
+            <div class="overlay tl" role="group" aria-label="Circle orientation">
+              <span class="ovl">Circle</span>
+              <button type="button" id="modeH" aria-pressed="true">Horizontal (from above)</button>
+              <button type="button" id="modeV" aria-pressed="false">Vertical (from the side)</button>
+            </div>
+            <div class="overlay tl2" role="group" aria-label="Show vectors">
+              <button type="button" id="tV" aria-pressed="true">Velocity</button>
+              <button type="button" id="tF" aria-pressed="true">Force on object</button>
+              <button type="button" id="tA" aria-pressed="false">Acceleration</button>
+              <button type="button" id="tH" aria-pressed="false">Force on hand</button>
+            </div>
+            <div class="overlay bl">
+              <button type="button" id="cutBtn" class="act">Cut string</button>
+            </div>
+          </div>
+          <div class="note" id="status" aria-live="polite"></div>
+        </div>
+        <div class="graphs">
+          <div class="fbox" id="fbox"></div>
+          <div class="graph-box">
+            <div class="graph-title" id="g1t"></div>
+            <canvas id="g1" class="graph-canvas" role="img" aria-label="First graph"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title" id="g2t"></div>
+            <canvas id="g2" class="graph-canvas" role="img" aria-label="Second graph"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    // numbers: a true minus sign, never "-0.00"
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '\u2212'); };
+    // 3 significant figures
+    const sig = x => { if (!isFinite(x)) return '\u2013'; if (Math.abs(x) < 1e-9) return '0'; let s = Number(x).toPrecision(3); if (s.indexOf('e') >= 0) s = String(Number(s)); return s.replace('-', '\u2212'); };
+    const num = (el, def) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : def; };
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (!w || !h) return null;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function arrow(ctx, x1, y1, x2, y2, col, lw) {
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1.5) return;
+      const ux = dx / L, uy = dy / L, hs = Math.min(10, L * 0.6);
+      ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * hs * 0.6, y2 - uy * hs * 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * hs - uy * hs * 0.5, y2 - uy * hs + ux * hs * 0.5); ctx.lineTo(x2 - ux * hs + uy * hs * 0.5, y2 - uy * hs - ux * hs * 0.5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    // overlay switch buttons: one pressed in a group, or a single on/off toggle
+    function setPressed(btn, on) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    // keyboard: Space = start / pause, R = reset; both ignored while typing
+    function installKeys(ctlIds, toggle, reset) {
+      const ctl = new Set(ctlIds);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;   // Space still presses other buttons
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); toggle();
+        } else if (e.key === 'r' || e.key === 'R') { reset(); }
+      });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    }
+
+    const DT = 0.001, TRAIL_DT = 0.02;
+    const CV = '#15803d', CF = '#b91c1c', CA = '#7c3aed', CW = '#334155', CH = '#0e7490';
+    const mEl = $('m'), mREl = $('mRange'), rEl = $('r'), rREl = $('rRange'), vEl = $('v'), vREl = $('vRange'), wEl = $('w'), gEl = $('g'), holdEl = $('holdW');
+    const presetEl = $('preset'), startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn'), speedEl = $('speed'), cutBtn = $('cutBtn');
+    const scene = $('scene'), g1 = $('g1'), g2 = $('g2');
+
+    const PRESETS = [
+      ['Horizontal circle', { mode: 'h', m: 0.5, r: 1.5, v: 4 }],
+      ['Horizontal circle, double the speed', { mode: 'h', m: 0.5, r: 1.5, v: 8 }],
+      ['Horizontal circle, half the radius (same speed)', { mode: 'h', m: 0.5, r: 0.75, v: 4 }],
+      ['Horizontal circle, double the mass', { mode: 'h', m: 1, r: 1.5, v: 4 }],
+      ['Vertical circle, string stays taut (v at bottom 8 m/s)', { mode: 'v', m: 0.5, r: 1, v: 8 }],
+      ['Vertical circle, just enough speed to stay taut at the top', { mode: 'v', m: 0.5, r: 1, v: 7.01 }],
+      ['Vertical circle, string goes slack (v at bottom 6 m/s)', { mode: 'v', m: 0.5, r: 1, v: 6 }],
+      ['Vertical swing, rises below the horizontal (v at bottom 4 m/s)', { mode: 'v', m: 0.5, r: 1, v: 4 }]
+    ];
+    presetEl.innerHTML = PRESETS.map((p, i) => '<option value="' + i + '">' + p[0] + '</option>').join('') + '<option value="custom" hidden>Custom</option>';
+
+    const P = { mode: 'h', m: 0.5, r: 1.5, v: 4, g: 9.81 };
+    const show = { v: true, F: true, a: false, hand: false };
+    const sim = { running: false, last: null, acc: 0, t: 0, phase: 'circle', th: 0, wa: 0, x: 0, y: 0, vx: 0, vy: 0, cut: null, trail: [], nextTrail: 0, ended: false, freeSteps: 0, tCut: 0, snapped: false };
+
+    /* ---- physics ---- */
+    const vert = () => P.mode === 'v';
+    // position and velocity (world frame, y up, from the centre / pivot)
+    function pos() { if (sim.phase !== 'circle') return [sim.x, sim.y]; return vert() ? [P.r * Math.sin(sim.th), -P.r * Math.cos(sim.th)] : [P.r * Math.cos(sim.th), P.r * Math.sin(sim.th)]; }
+    function vel() { if (sim.phase !== 'circle') return [sim.vx, sim.vy]; const u = P.r * sim.wa; return vert() ? [u * Math.cos(sim.th), u * Math.sin(sim.th)] : [-u * Math.sin(sim.th), u * Math.cos(sim.th)]; }
+    // everything the drawing and the readouts need
+    function cur() {
+      const p = pos(), v = vel(), sp = Math.hypot(v[0], v[1]), taut = sim.phase === 'circle';
+      const d = Math.hypot(p[0], p[1]) || 1, n = [-p[0] / d, -p[1] / d];       // unit vector towards the centre
+      let T = 0, F = [0, 0];
+      if (taut) { T = vert() ? P.m * (P.r * sim.wa * sim.wa + P.g * Math.cos(sim.th)) : P.m * P.r * sim.wa * sim.wa; }
+      const W = vert() ? [0, -P.m * P.g] : [0, 0];
+      F = [T * n[0] + W[0], T * n[1] + W[1]];
+      return { p, v, sp, taut, n, T, W, F, a: [F[0] / P.m, F[1] / P.m], ang: vert() ? ((Math.atan2(Math.sin(sim.th), Math.cos(sim.th)) * 180 / Math.PI) + 360) % 360 : 0 };
+    }
+    function release(kind) {   // string cut (kind 'cut') or goes slack (kind 'free')
+      const p = pos(), v = vel(); sim.x = p[0]; sim.y = p[1]; sim.vx = v[0]; sim.vy = v[1]; sim.phase = kind; sim.freeSteps = 0;
+      if (kind === 'cut') { sim.cut = { x: p[0], y: p[1], t: sim.t }; sim.tCut = sim.t; }
+    }
+    function rk4(th, w, g, r, dt) {
+      const f = (t, v) => [v, -(g / r) * Math.sin(t)];
+      const a = f(th, w), b = f(th + dt / 2 * a[0], w + dt / 2 * a[1]), c = f(th + dt / 2 * b[0], w + dt / 2 * b[1]), d = f(th + dt * c[0], w + dt * c[1]);
+      return [th + dt / 6 * (a[0] + 2 * b[0] + 2 * c[0] + d[0]), w + dt / 6 * (a[1] + 2 * b[1] + 2 * c[1] + d[1])];
+    }
+    function step() {
+      if (sim.phase === 'circle') {
+        if (!vert()) sim.th += sim.wa * DT;
+        else {
+          const r = rk4(sim.th, sim.wa, P.g, P.r, DT); sim.th = r[0]; sim.wa = r[1];
+          if (P.m * (P.r * sim.wa * sim.wa + P.g * Math.cos(sim.th)) < 0) release('free');   // tension cannot be negative: the string goes slack
+        }
+      } else {
+        sim.freeSteps++;
+        if (vert()) { sim.x += sim.vx * DT; sim.y += sim.vy * DT - 0.5 * P.g * DT * DT; sim.vy -= P.g * DT; }
+        else { sim.x += sim.vx * DT; sim.y += sim.vy * DT; }
+        if (sim.phase === 'free' && sim.freeSteps > 3) {   // slack string pulls taut again: the radial part of the velocity is lost
+          const d = Math.hypot(sim.x, sim.y);
+          if (d >= P.r) {
+            const th = Math.atan2(sim.x, -sim.y), tx = Math.cos(th), ty = Math.sin(th);
+            sim.wa = (sim.vx * tx + sim.vy * ty) / P.r; sim.th = th; sim.phase = 'circle'; sim.snapped = true;
+          }
+        }
+      }
+      sim.t += DT;
+      if (sim.t >= sim.nextTrail - 1e-12) { const p = pos(); sim.trail.push(p); sim.nextTrail += TRAIL_DT; if (sim.trail.length > 600) sim.trail.shift(); }
+      if (sim.phase !== 'circle') { const p = pos(); if (Math.abs(p[0]) > 6.5 || p[1] < -4.2 || p[1] > 8 || (!vert() && Math.abs(p[1]) > 3.9) || sim.t - sim.tCut > 12) { sim.ended = true; sim.running = false; pauseBtn.textContent = 'Pause'; } }
+    }
+    function advance(dt) { sim.acc += dt; let n = 0; while (sim.acc >= DT && n++ < 400 && !sim.ended) { step(); sim.acc -= DT; } }
+
+    /* ---- inputs (v and ω are linked: v = ωr) ---- */
+    function setW() { wEl.value = sig(P.v / P.r); }
+    function readInputs(src) {
+      P.m = clamp(num(mEl, 0.5), 0.1, 2); P.g = clamp(num(gEl, 9.81), 1, 30);
+      const rOld = P.r; P.r = clamp(num(rEl, 1.5), 0.5, 3);
+      if (vert()) P.r = Math.min(P.r, 2);
+      if (src === 'w') P.v = clamp(num(wEl, 2.67) * P.r, 0.5, 12);
+      else if (src === 'r' && holdEl.checked && !vert()) P.v = clamp(P.v / rOld * P.r, 0.5, 12);
+      else P.v = clamp(num(vEl, 4), vert() ? 1 : 0.5, vert() ? 15 : 12);
+    }
+    function pushInputs() { mEl.value = P.m; mREl.value = P.m; rEl.value = fmt(P.r, 2).replace('\u2212', '-'); rREl.value = P.r; vEl.value = fmt(P.v, 2).replace(/0$/, ''); vREl.value = P.v; gEl.value = P.g; setW(); }
+    function applyModeUI() {
+      const v = vert();
+      $('wGroup').hidden = v; $('gGroup').hidden = !v; $('holdBox').hidden = v;
+      setPressed($('modeH'), !v); setPressed($('modeV'), v);
+      $('vLab').innerHTML = v ? 'Speed at the bottom <i>v</i><sub>b</sub> (m/s)' : 'Speed <i>v</i> (m/s)';
+      rREl.max = v ? 2 : 3; rEl.max = rREl.max; vREl.max = v ? 15 : 12; vEl.max = vREl.max; vREl.min = v ? 1 : 0.5; vEl.min = vREl.min;
+      $('holdW').disabled = v;
+      $('tH').textContent = v ? 'Force on pivot' : 'Force on hand';
+    }
+    function resetSim() {
+      sim.running = false; sim.last = null; sim.acc = 0; sim.t = 0; sim.phase = 'circle'; sim.th = 0; sim.cut = null; sim.trail = []; sim.nextTrail = 0; sim.ended = false; sim.snapped = false; sim.tCut = 0;
+      sim.wa = P.v / P.r; sim.trail.push(pos()); sim.nextTrail = TRAIL_DT;
+      pauseBtn.textContent = 'Pause'; cutBtn.disabled = false; cutBtn.textContent = 'Cut string';
+      updateAll();
+    }
+    function inputsChanged(src) { readInputs(src); pushInputsKeep(src); presetEl.value = 'custom'; resetSim(); }
+    function pushInputsKeep(src) { if (src !== 'v') { vEl.value = P.v.toFixed(2).replace(/\.?0+$/, ''); vREl.value = P.v; } if (src !== 'w') setW(); if (src !== 'm') mREl.value = P.m; rREl.value = P.r; if (+rEl.value > +rEl.max) rEl.value = P.r; }
+    function applyPreset(i) {
+      const p = PRESETS[i][1]; P.mode = p.mode; P.m = p.m; P.r = p.r; P.v = p.v; P.g = 9.81;
+      applyModeUI(); pushInputs(); resetSim();
+    }
+    function setMode(mode) {
+      if (P.mode === mode) return; P.mode = mode; applyModeUI();
+      if (mode === 'v') { P.r = Math.min(P.r, 2); P.v = Math.max(P.v, 8); } else { P.v = Math.min(P.v, 12); }
+      pushInputs(); presetEl.value = 'custom'; resetSim();
+    }
+
+    /* ---- run control ---- */
+    function loop(ts) {
+      if (!sim.running) return;
+      if (sim.last == null) sim.last = ts;
+      const dt = clamp((ts - sim.last) / 1000, 0, 0.05) * parseFloat(speedEl.value); sim.last = ts;
+      advance(dt); updateAll();
+      if (sim.running) requestAnimationFrame(loop);
+    }
+    function play() { if (sim.running) return; if (sim.ended) { const c = sim.phase !== 'circle'; resetSim(); void c; } sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause'; requestAnimationFrame(loop); }
+    function pause() { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; updateAll(); }
+    function appToggle() { if (sim.running) pause(); else play(); }
+    function cut() { if (sim.phase === 'cut' || sim.ended) return; if (sim.phase === 'circle') release('cut'); else { sim.phase = 'cut'; sim.cut = { x: sim.x, y: sim.y, t: sim.t }; sim.tCut = sim.t; } cutBtn.disabled = true; cutBtn.textContent = 'String cut'; if (!sim.running) play(); else updateAll(); }
+    startBtn.addEventListener('click', play);
+    pauseBtn.addEventListener('click', () => { if (sim.running) pause(); else if (sim.t > 0 && !sim.ended) play(); });
+    resetBtn.addEventListener('click', resetSim);
+    cutBtn.addEventListener('click', cut);
+
+    /* ---- readouts and explanation ---- */
+    const Tbot = () => P.m * P.v * P.v / P.r + P.m * P.g;
+    const vtop2 = () => P.v * P.v - 4 * P.g * P.r;
+    const Ttop = () => P.m * vtop2() / P.r - P.m * P.g;
+    function updateReadout() {
+      const c = cur(), cut_ = sim.phase === 'cut', sp = c.sp, r = P.r; let cards;
+      if (!vert()) cards = [
+        ['Time <i>t</i>', fmt(sim.t, 2) + ' s', ''], ['Speed <i>v</i>', sig(sp) + ' m/s', ''],
+        ['Angular speed &omega; = <i>v</i>/<i>r</i>', cut_ ? '\u2013' : sig(sp / r) + ' rad/s', cut_ ? 'no longer circling' : ''],
+        ['Period <i>T</i> = 2&pi;/&omega;', cut_ ? '\u2013' : sig(2 * Math.PI * r / sp) + ' s', ''],
+        ['Acceleration <i>a</i> = <i>v</i>²/<i>r</i>', sig(Math.hypot(c.a[0], c.a[1])) + ' m/s²', cut_ ? 'string cut' : 'towards the centre'],
+        ['Force <i>F</i> = <i>mv</i>²/<i>r</i>', sig(Math.hypot(c.F[0], c.F[1])) + ' N', cut_ ? 'string cut' : 'from the string'],
+        ['Direction of <i>v</i>', cut_ ? 'tangent' : 'tangent', cut_ ? 'unchanged' : 'always &perp; to the string']];
+      else { const slack = sim.phase === 'free', topOK = vtop2() >= 0 && Ttop() >= 0; cards = [
+        ['Time <i>t</i>', fmt(sim.t, 2) + ' s', ''], ['Speed <i>v</i>', sig(sp) + ' m/s', ''],
+        ['Angular speed &omega; = <i>v</i>/<i>r</i>', sim.phase === 'circle' ? sig(sp / r) + ' rad/s' : '\u2013', ''],
+        ['Tension <i>T</i> now', sim.phase === 'circle' ? sig(c.T) + ' N' : '0 N', sim.phase === 'circle' ? '' : (slack ? 'string slack' : 'string cut')],
+        ['Tension at the bottom', sig(Tbot()) + ' N', '<i>mv</i><sub>b</sub>²/<i>r</i> + <i>mg</i>'],
+        ['Tension at the top', topOK ? sig(Ttop()) + ' N' : 'string slack', topOK ? '<i>v</i><sub>top</sub> = ' + sig(Math.sqrt(vtop2())) + ' m/s' : 'needs <i>v</i><sub>b</sub> &ge; ' + sig(Math.sqrt(5 * P.g * r)) + ' m/s'],
+        ['Weight <i>mg</i>', sig(P.m * P.g) + ' N', 'always downwards']]; }
+      $('readout').innerHTML = cards.map(([h, v, sub]) => '<div class="readout-card"><div class="title">' + h + '</div><div class="value">' + v + '</div><div class="sub">' + sub + '</div></div>').join('');
+    }
+    function updateFbox() {
+      const c = cur(), cut_ = sim.phase === 'cut'; let t;
+      if (!vert()) {
+        const v = P.v, r = P.r, m = P.m, w = v / r, a = v * v / r;
+        t = '<div class="eq">&omega; = v / r = ' + sig(v) + ' / ' + sig(r) + ' = <b>' + sig(w) + ' rad/s</b></div>'
+          + '<div class="eq">a = v² / r = ' + sig(v) + '² / ' + sig(r) + ' = <b>' + sig(a) + ' m/s²</b></div>'
+          + '<div class="eq">F = m a = ' + sig(m) + ' &times; ' + sig(a) + ' = <b>' + sig(m * a) + ' N</b></div>'
+          + '<div class="why">' + (cut_ ? 'String cut: <b>F = 0</b>, so there is no acceleration. The object moves in a straight line at constant speed, along the tangent where it was released.' : 'Only the string acts on the object (in this plane), and it pulls <b>towards the centre</b>. This force changes the direction of the velocity, not its size. Nothing pushes the object outwards.') + '</div>';
+      } else {
+        const ok = vtop2() >= 0 && Ttop() >= 0;
+        t = '<div class="eq">Bottom: T = m v<sub>b</sub>²/r + m g = <b>' + sig(Tbot()) + ' N</b></div>'
+          + '<div class="eq">Top: v² = v<sub>b</sub>² &minus; 4 g r = ' + sig(vtop2()) + ' m²/s²</div>'
+          + '<div class="eq">' + (ok ? 'Top: T = m v²/r &minus; m g = <b>' + sig(Ttop()) + ' N</b>' : 'Top: T would be negative, so the string goes slack first') + '</div>'
+          + '<div class="eq">Minimum v<sub>b</sub> for a taut string all the way round: &radic;(5 g r) = ' + sig(Math.sqrt(5 * P.g * P.r)) + ' m/s</div>'
+          + '<div class="why">' + (cut_ ? 'String cut: only gravity acts, so the object leaves along the tangent and then follows a parabola.' : sim.phase === 'free' ? 'The string is slack: the object is a projectile until the string becomes taut again.' : 'Speed changes (energy is conserved), so the tension is not constant. It is largest at the bottom.') + '</div>';
+      }
+      $('fbox').innerHTML = t;
+    }
+    function statusText() {
+      if (sim.phase === 'cut') return sim.ended ? 'The object has left along the tangent (the faint line is its path). Press Reset to try again.' : 'String cut: the object continues in the direction it was moving, along the tangent' + (vert() ? ', with gravity curving the path.' : ' at constant speed.');
+      if (sim.snapped) return 'The string became taut again: the part of the velocity along the string is lost, so the speed drops.';
+      return vert() ? 'Vectors are drawn to scale: 1 m/s = 14 px, 1 N = 4.5 px, 1 m/s² = 7 px (long arrows are shortened).' : 'Vectors are drawn to scale: 1 m/s = 14 px, 1 N = 12 px, 1 m/s² = 7 px (long arrows are shortened). Seen from above, on a frictionless table.';
+    }
+
+    /* ---- drawing ---- */
+    const SC = 14, SA = 7, SFH = 12, SFV = 4.5;
+    const SF_ = () => vert() ? SFV : SFH;
+    function vec(ctx, ox, oy, vx, vy, sc, col, lab, off) {   // world vector (y up) -> screen arrow from (ox, oy)
+      let L = Math.hypot(vx, vy) * sc; if (L < 1) return;
+      const k = Math.min(L, 170) / L; let dx = vx * sc * k, dy = -vy * sc * k;
+      let sx = ox, sy = oy; if (off) { sx += off[0]; sy += off[1]; }
+      arrow(ctx, sx, sy, sx + dx, sy + dy, col, 3);
+      ctx.fillStyle = col; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.fillText(lab + (L > 170 ? ' (shortened)' : ''), sx + dx * 1.0 + (dx >= 0 ? 12 : -12), sy + dy + (dy >= 0 ? 14 : -6));
+    }
+    function drawScene() {
+      const o = setup(scene); if (!o) return; const { ctx, W, H } = o, c = cur(), v_ = vert();
+      const S = v_ ? 68 : 58, cx = W / 2, cy = v_ ? H / 2 + 6 : H / 2;
+      const X = p => cx + p[0] * S, Y = p => cy - p[1] * S, R = 8 + 7 * Math.cbrt(P.m);
+      ctx.font = '12px Arial'; ctx.textAlign = 'center';
+      if (v_) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx - 50, cy - 8, 100, 8); }
+      // orbit
+      ctx.setLineDash([3, 5]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, P.r * S, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      // trail
+      if (sim.trail.length > 1) { ctx.strokeStyle = sim.phase === 'circle' ? 'rgba(100,116,139,0.35)' : 'rgba(21,128,61,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); sim.trail.forEach((p, i) => { if (i) ctx.lineTo(X(p), Y(p)); else ctx.moveTo(X(p), Y(p)); }); ctx.stroke(); }
+      // string
+      const op = [X(c.p), Y(c.p)];
+      if (c.taut) { ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(op[0], op[1]); ctx.stroke(); }
+      else if (sim.phase === 'free') { ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(op[0], op[1]); ctx.stroke(); ctx.setLineDash([]); }
+      if (sim.cut) { const q = [X([sim.cut.x, sim.cut.y]), Y([sim.cut.x, sim.cut.y])]; ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q[0] - 5, q[1] - 5); ctx.lineTo(q[0] + 5, q[1] + 5); ctx.moveTo(q[0] + 5, q[1] - 5); ctx.lineTo(q[0] - 5, q[1] + 5); ctx.stroke(); ctx.fillStyle = '#b91c1c'; ctx.fillText('cut here', q[0], q[1] + 20); }
+      // centre
+      ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(cx, cy, v_ ? 5 : 8, 0, 7); ctx.fill();
+      ctx.fillStyle = '#334155'; ctx.fillText(v_ ? 'pivot' : 'hand (centre)', cx, cy + (v_ ? -14 : 24));
+      // vectors
+      if (show.hand && c.taut) { const T = c.T, d = [-c.n[0], -c.n[1]]; vec(ctx, cx, cy, d[0] * T, d[1] * T, SF_(), CH, 'string pulls ' + (v_ ? 'pivot' : 'hand')); }
+      // object
+      ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(op[0], op[1], R, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.fillText(sig(P.m), op[0], op[1] + 4);
+      if (show.v) vec(ctx, op[0], op[1], c.v[0], c.v[1], SC, CV, 'v');
+      if (show.F) {
+        if (c.taut || v_) { if (c.taut) vec(ctx, op[0], op[1], c.n[0] * c.T, c.n[1] * c.T, SF_(), CF, v_ ? 'T' : 'F'); if (v_) vec(ctx, op[0], op[1], 0, -P.m * P.g, SF_(), CW, 'mg'); }
+        else if (!v_) { ctx.fillStyle = CF; ctx.textAlign = 'center'; ctx.font = 'bold 12px Arial'; ctx.fillText('F = 0: no force on the object', W / 2, H - 14); }
+      }
+      if (show.a) { const t = [Math.cos(0), 0]; void t; vec(ctx, op[0], op[1], c.a[0], c.a[1], SA, CA, 'a', c.taut && !v_ ? [-c.v[1] / (c.sp || 1) * 9, c.v[0] / (c.sp || 1) * 9] : null); }
+      ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.font = '11px Arial'; ctx.fillText('scale: 1 m = ' + S + ' px', W - 8, H - 8);
+    }
+    function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    function drawXY(cv, x0, x1, fn, pt, xlab, ylab, col) {
+      const o = setup(cv); if (!o) return; const { ctx, W, H } = o;
+      const m = { l: 50, r: 10, t: 8, b: 26 }, pw = W - m.l - m.r, ph = H - m.t - m.b, N = 240, ys = [];
+      for (let i = 0; i <= N; i++) { const y = fn(x0 + (x1 - x0) * i / N); ys.push(y); }
+      let hi = Math.max(1e-9, ...ys.filter(Number.isFinite), pt && Number.isFinite(pt[1]) ? pt[1] : 0) * 1.1, lo = Math.min(0, ...ys.filter(Number.isFinite), pt && Number.isFinite(pt[1]) ? pt[1] : 0); if (lo < 0) lo *= 1.1;
+      const tx = x => m.l + (x - x0) / (x1 - x0) * pw, ty = y => m.t + (hi - y) / (hi - lo) * ph;
+      ctx.font = '11px Arial'; ctx.fillStyle = '#475569'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      const st = niceStep((hi - lo) / 4);
+      for (let y = Math.ceil(lo / st) * st; y <= hi + 1e-9; y += st) { ctx.beginPath(); ctx.moveTo(m.l, ty(y)); ctx.lineTo(m.l + pw, ty(y)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(sig(y), m.l - 4, ty(y) + 4); }
+      const sx = niceStep((x1 - x0) / 6);
+      for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { ctx.beginPath(); ctx.moveTo(tx(x), m.t); ctx.lineTo(tx(x), m.t + ph); ctx.stroke(); ctx.textAlign = 'center'; if (tx(x) < W - 50) ctx.fillText(sig(x), tx(x), m.t + ph + 13); }
+      ctx.textAlign = 'right'; ctx.fillText(xlab, W - 4, m.t + ph + 13);
+      ctx.save(); ctx.translate(10, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(ylab, 0, 0); ctx.restore();
+      ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.moveTo(m.l, ty(0)); ctx.lineTo(m.l + pw, ty(0)); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); let pen = false;
+      ys.forEach((y, i) => { if (!Number.isFinite(y)) { pen = false; return; } const x = x0 + (x1 - x0) * i / N; if (pen) ctx.lineTo(tx(x), ty(y)); else ctx.moveTo(tx(x), ty(y)); pen = true; }); ctx.stroke();
+      if (pt && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) { ctx.fillStyle = '#b85400'; ctx.beginPath(); ctx.arc(tx(clamp(pt[0], x0, x1)), ty(pt[1]), 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+    function drawGraphs() {
+      const c = cur();
+      if (!vert()) {
+        $('g1t').innerHTML = 'Force against speed, <i>F</i> = <i>mv</i>²/<i>r</i> (<i>m</i> = ' + sig(P.m) + ' kg, <i>r</i> = ' + sig(P.r) + ' m fixed)';
+        $('g2t').innerHTML = 'Force against radius (<i>m</i> = ' + sig(P.m) + ' kg, <i>v</i> = ' + sig(c.sp) + ' m/s fixed)';
+        const F = Math.hypot(c.F[0], c.F[1]), sp = c.sp;
+        drawXY(g1, 0, 12, v => P.m * v * v / P.r, [sp, F], 'v (m/s)', 'F (N)', CF);
+        drawXY(g2, 0.5, 3, r => P.m * sp * sp / r, sim.phase === 'cut' ? null : [P.r, F], 'r (m)', 'F (N)', CF);
+      } else {
+        $('g1t').innerHTML = 'Speed around the circle, <i>v</i> against angle from the bottom';
+        $('g2t').innerHTML = 'Tension around the circle, <i>T</i> against angle from the bottom (gap = slack)';
+        const v2 = th => P.v * P.v - 2 * P.g * P.r * (1 - Math.cos(th * Math.PI / 180)), Tn = th => P.m * v2(th) / P.r + P.m * P.g * Math.cos(th * Math.PI / 180);
+        const on = sim.phase === 'circle';
+        drawXY(g1, 0, 360, th => v2(th) >= 0 && Tn(th) >= 0 ? Math.sqrt(v2(th)) : NaN, on ? [c.ang, c.sp] : null, 'angle (\u00b0)', 'v (m/s)', CV);
+        drawXY(g2, 0, 360, th => v2(th) >= 0 && Tn(th) >= 0 ? Tn(th) : NaN, on ? [c.ang, c.T] : null, 'angle (\u00b0)', 'T (N)', CF);
+      }
+    }
+    function updateAll() {
+      drawScene(); updateReadout(); updateFbox(); drawGraphs(); $('status').innerHTML = statusText();
+      setPressed($('tV'), show.v); setPressed($('tF'), show.F); setPressed($('tA'), show.a); setPressed($('tH'), show.hand);
+    }
+
+    /* ---- events ---- */
+    const link = (n, rg, src) => { n.addEventListener('input', () => { rg.value = n.value; inputsChanged(src); }); rg.addEventListener('input', () => { n.value = rg.value; inputsChanged(src); }); };
+    link(mEl, mREl, 'm'); link(rEl, rREl, 'r'); link(vEl, vREl, 'v');
+    wEl.addEventListener('input', () => inputsChanged('w')); gEl.addEventListener('input', () => inputsChanged('g'));
+    holdEl.addEventListener('change', () => {});
+    presetEl.addEventListener('change', () => { if (presetEl.value !== 'custom') applyPreset(+presetEl.value); });
+    $('modeH').addEventListener('click', () => setMode('h')); $('modeV').addEventListener('click', () => setMode('v'));
+    [['tV', 'v'], ['tF', 'F'], ['tA', 'a'], ['tH', 'hand']].forEach(([id, k]) => $(id).addEventListener('click', () => { show[k] = !show[k]; updateAll(); }));
+    installKeys(['startBtn', 'pauseBtn', 'resetBtn'], appToggle, () => resetBtn.click());
+    window.addEventListener('resize', updateAll);
+    applyPreset(0);
+
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+<script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

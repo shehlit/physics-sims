@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Harmonic Motion: Mass–Spring and Pendulum</title>
+  <meta name="description" content="Interactive simple harmonic motion: a mass on a spring and a simple pendulum (small-angle oscillations), x–t, v–t and a–t graphs and the kinetic and potential energy split." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; grid-template-columns: 2.7fr 1.6fr 1.3fr 1.4fr 0.8fr 1.45fr; gap: 8px 12px; align-items: start;}
+.control-group {display: flex; flex-direction: column; gap: 4px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input[type=number], .controls select, .controls button {height: 34px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 6px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 60px; min-width: 50px; padding: 0; height: 34px; border: none;}
+.pair input[type=number] {flex: 0 0 78px; max-width: 78px;}
+.checks {display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px;}
+.checks label, .dirnote {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
+.dirnote {color: #475569; font-weight: 400; cursor: default;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #b85400; color: white; border: none; min-width: 0; flex: 1;}
+button:hover {background: #944400;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.readout {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
+.readout-card {background: #fdf0e6; border-radius: 8px; padding: 6px 6px; text-align: center;}
+.readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.72rem; color: #475569; min-height: 0.9rem;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {height: 372px; border: 1px solid #f0d3bd; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-canvas {height: 158px; touch-action: pan-y;}
+:focus-visible { outline: 3px solid #b85400; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled { opacity: 0.55; }
+@media (max-width: 1100px) {
+  .controls {grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .readout {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .sim-grid {grid-template-columns: 1fr;}
+  .controls {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  #scene {height: 320px;}
+  .graph-canvas {height: 150px;}
+  .readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+  
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #b85400; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #b85400 !important; }
+    input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b85400; }
+
+/* controls placed over the simulation window */
+.scene-wrap {position: relative;}
+.overlay {position: absolute; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,0.94); border: 1px solid #f0d3bd; border-radius: 8px; padding: 3px 4px; z-index: 2; font-size: 0.78rem;}
+.overlay.tl {top: 6px; left: 6px;} .overlay.tr {top: 6px; right: 6px;} .overlay.bl {bottom: 6px; left: 6px;} .overlay.br {bottom: 6px; right: 6px;}
+.overlay .ovl {font-weight: 700; color: #475569; padding: 0 2px; font-size: 0.74rem;}
+.overlay button {flex: 0 0 auto; height: 28px; padding: 3px 9px; font-size: 0.8rem; background: #fff; color: #1f2937; border: 1px solid #94a3b8; border-radius: 6px; font-weight: 600;}
+.overlay button:hover {background: #fdf0e6;}
+.overlay button[aria-pressed=true] {background: #b85400; color: #fff; border-color: #b85400;}
+.overlay button.act {background: #dc2626; color: #fff; border-color: #dc2626;}
+.overlay button.act:hover {background: #b91c1c;}
+.overlay button:disabled {background: #e2e8f0; color: #475569; border-color: #cbd5e1; cursor: default;}
+@media (pointer: coarse) {.overlay button {min-height: 36px;}}
+
+.controls {grid-template-columns: 2.8fr 2fr 1.5fr 1.5fr 1.5fr 2.2fr;}
+.readout {grid-template-columns: repeat(7, minmax(0, 1fr));}
+#scene {height: 352px; touch-action: pan-y;}
+#energy {height: 76px; margin-top: 4px; border: 1px solid #f0d3bd;}
+.graphs {display: grid; grid-template-columns: 1fr; gap: 6px;}
+.graph-canvas {height: 112px;}
+.graph-title {margin: 0 0 2px;}
+.sim-grid {grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);}
+.c-x {color: #1d4ed8;} .c-v {color: #15803d;} .c-a {color: #b91c1c;}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Simple Harmonic Motion: Mass&ndash;Spring and Pendulum</h1></div>
+    <p class="howto">Choose the system on the left of the window, set the values, then press <kbd>Start</kbd> (or the space bar). Changing a value releases the system again from its amplitude. <kbd>R</kbd> resets. <i>x</i> is the displacement from equilibrium, right positive.</p>
+
+    <section class="panel sim-panel" aria-label="Simple harmonic motion simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control-group slider-group">
+          <label for="amp" id="ampLab">Amplitude <i>A</i> (m)</label>
+          <div class="pair"><input id="ampRange" type="range" min="0.02" max="0.3" step="0.01" value="0.15" aria-label="Amplitude slider" /><input id="amp" type="number" step="0.01" min="0.02" max="0.3" value="0.15" /></div>
+        </div>
+        <div class="control-group slider-group">
+          <label for="m">Mass <i>m</i> (kg)</label>
+          <div class="pair"><input id="mRange" type="range" min="0.1" max="2" step="0.1" value="0.5" aria-label="Mass slider, in kilograms" /><input id="m" type="number" step="0.1" min="0.1" max="2" value="0.5" /></div>
+        </div>
+        <div class="control-group slider-group" id="kGroup">
+          <label for="k">Spring constant <i>k</i> (N/m)</label>
+          <div class="pair"><input id="kRange" type="range" min="5" max="100" step="1" value="20" aria-label="Spring constant slider, in newtons per metre" /><input id="k" type="number" step="1" min="5" max="100" value="20" /></div>
+        </div>
+        <div class="control-group slider-group" id="LGroup" hidden>
+          <label for="L">Length <i>L</i> (m)</label>
+          <div class="pair"><input id="LRange" type="range" min="0.2" max="1.2" step="0.05" value="1" aria-label="Pendulum length slider, in metres" /><input id="L" type="number" step="0.05" min="0.2" max="1.2" value="1" /></div>
+        </div>
+        <div class="control-group">
+          <label for="g">Gravitational field <i>g</i> (m/s²)</label>
+          <input id="g" type="number" step="0.01" min="1" max="30" value="9.81" />
+          <div class="dirnote" id="gNote"></div>
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+          <div class="dirnote"><label for="speed" style="font-size:0.78rem">Speed</label> <select id="speed" style="height:26px;padding:0 4px"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div class="scene-wrap-outer">
+          <div class="scene-wrap">
+            <canvas id="scene" role="img" aria-label="A mass on a spring or a simple pendulum"></canvas>
+            <div class="overlay tl" role="group" aria-label="System">
+              <span class="ovl">System</span>
+              <button type="button" id="sysSpring" aria-pressed="true">Mass&ndash;spring</button>
+              <button type="button" id="sysPend" aria-pressed="false">Pendulum</button>
+            </div>
+          </div>
+          <canvas id="energy" role="img" aria-label="Kinetic and potential energy as a share of the total energy"></canvas>
+          <div class="note" id="status"></div>
+        </div>
+        <div class="graphs">
+          <div class="graph-box">
+            <div class="graph-title c-x">Displacement&ndash;time graph, <i>x</i>&ndash;<i>t</i></div>
+            <canvas id="xGraph" class="graph-canvas" role="img" aria-label="Displacement against time"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title c-v">Velocity&ndash;time graph, <i>v</i>&ndash;<i>t</i></div>
+            <canvas id="vGraph" class="graph-canvas" role="img" aria-label="Velocity against time"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title c-a">Acceleration&ndash;time graph, <i>a</i>&ndash;<i>t</i></div>
+            <canvas id="aGraph" class="graph-canvas" role="img" aria-label="Acceleration against time"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    // numbers: a true minus sign, never "-0.00"
+    const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '\u2212'); };
+    // 3 significant figures
+    const sig = x => { if (!isFinite(x)) return '\u2013'; if (Math.abs(x) < 1e-9) return '0'; let s = Number(x).toPrecision(3); if (s.indexOf('e') >= 0) s = String(Number(s)); return s.replace('-', '\u2212'); };
+    const num = (el, def) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : def; };
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (!w || !h) return null;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function arrow(ctx, x1, y1, x2, y2, col, lw) {
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 1.5) return;
+      const ux = dx / L, uy = dy / L, hs = Math.min(10, L * 0.6);
+      ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw || 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * hs * 0.6, y2 - uy * hs * 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * hs - uy * hs * 0.5, y2 - uy * hs + ux * hs * 0.5); ctx.lineTo(x2 - ux * hs + uy * hs * 0.5, y2 - uy * hs - ux * hs * 0.5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    // overlay switch buttons: one pressed in a group, or a single on/off toggle
+    function setPressed(btn, on) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    // keyboard: Space = start / pause, R = reset; both ignored while typing
+    function installKeys(ctlIds, toggle, reset) {
+      const ctl = new Set(ctlIds);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;   // Space still presses other buttons
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); toggle();
+        } else if (e.key === 'r' || e.key === 'R') { reset(); }
+      });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    }
+
+    const DT = 0.001, SAMPLE = 0.01;
+    const CX = '#1d4ed8', CV = '#15803d', CA = '#b91c1c', CK = '#7c3aed', CP = '#0e7490';
+    const ampEl = $('amp'), ampREl = $('ampRange'), mEl = $('m'), mREl = $('mRange'), kEl = $('k'), kREl = $('kRange'), LEl = $('L'), LREl = $('LRange'), gEl = $('g');
+    const presetEl = $('preset'), startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn'), speedEl = $('speed');
+    const scene = $('scene'), energyCv = $('energy'), xGraph = $('xGraph'), vGraph = $('vGraph'), aGraph = $('aGraph');
+
+    // pendulum amplitude is an angle in degrees; spring amplitude is a length in metres
+    const PRESETS = [
+      ['Mass on a spring', { sys: 's', A: 0.15, m: 0.5, k: 20 }],
+      ['Mass on a spring, heavier mass', { sys: 's', A: 0.15, m: 2, k: 20 }],
+      ['Mass on a spring, larger amplitude', { sys: 's', A: 0.3, m: 0.5, k: 20 }],
+      ['Pendulum, 5°', { sys: 'p', A: 5, m: 0.5, L: 1 }],
+      ['Pendulum, 10°', { sys: 'p', A: 10, m: 0.5, L: 1 }],
+      ['Pendulum, heavier bob (2 kg)', { sys: 'p', A: 5, m: 2, L: 1 }]
+    ];
+    presetEl.innerHTML = PRESETS.map((p, i) => '<option value="' + i + '">' + p[0] + '</option>').join('') + '<option value="custom" hidden>Custom</option>';
+
+    const P = { sys: 's', A: 0.15, m: 0.5, k: 20, L: 1, g: 9.81, thA: 5 };
+    const sim = { running: false, last: null, acc: 0, t: 0, th: 0, w: 0, hist: [], nextSample: 0, cross: [], Tm: null };
+
+    /* ---- physics ---- */
+    const w0 = () => P.sys === 's' ? Math.sqrt(P.k / P.m) : Math.sqrt(P.g / P.L);
+    // small-angle pendulum: T = 2π sqrt(L/g)
+    const Ttheory = () => P.sys === 's' ? 2 * Math.PI * Math.sqrt(P.m / P.k) : 2 * Math.PI * Math.sqrt(P.L / P.g);
+    // state (x, v, a, KE, PE) at the current sim.t / angle
+    function state() {
+      if (P.sys === 's') {
+        const w = w0(), x = P.A * Math.cos(w * sim.t), v = -P.A * w * Math.sin(w * sim.t), a = -w * w * x;
+        return { t: sim.t, x, v, a, ke: 0.5 * P.m * v * v, pe: 0.5 * P.k * x * x, th: 0 };
+      }
+      // small-angle SHM: θ = θ₀ cos(ωt), x = Lθ
+      const w = w0(), th0 = P.thA * Math.PI / 180, th = th0 * Math.cos(w * sim.t), x = P.L * th, v = -P.L * th0 * w * Math.sin(w * sim.t), a = -w * w * x;
+      return { t: sim.t, x, v, a, ke: 0.5 * P.m * v * v, pe: 0.5 * P.m * P.g * P.L * th * th, th };
+    }
+    function Etotal() { return P.sys === 's' ? 0.5 * P.k * P.A * P.A : P.m * P.g * P.L * Math.pow(P.thA * Math.PI / 180, 2) / 2; }
+    function step() {
+      const prev = state().x;
+      sim.t += DT; const s = state();
+      // measured period: successive downward zero crossings of x (x goes from + to −)
+      if (prev > 0 && s.x <= 0) { const tc = sim.t - DT + DT * prev / (prev - s.x); sim.cross.push(tc); if (sim.cross.length > 1) sim.Tm = sim.cross[sim.cross.length - 1] - sim.cross[sim.cross.length - 2]; }
+      if (sim.t >= sim.nextSample - 1e-12) { sim.hist.push(s); sim.nextSample += SAMPLE; if (sim.hist.length > 9000) sim.hist.splice(0, 3000); }
+    }
+    function advance(dt) { sim.acc += dt; let n = 0; while (sim.acc >= DT && n++ < 400) { step(); sim.acc -= DT; } }
+
+    /* ---- inputs ---- */
+    function readInputs() {
+      P.m = clamp(num(mEl, 0.5), 0.1, 2); P.k = clamp(num(kEl, 20), 5, 100); P.L = clamp(num(LEl, 1), 0.2, 1.2); P.g = clamp(num(gEl, 9.81), 1, 30);
+      if (P.sys === 's') P.A = clamp(num(ampEl, 0.15), 0.02, 0.3); else { P.thA = clamp(num(ampEl, 5), 1, 10); if (ampEl.value !== '' && num(ampEl, 5) !== P.thA) { ampEl.value = P.thA; } ampREl.value = P.thA; }
+    }
+    function applySystemUI() {
+      const s = P.sys === 's';
+      $('kGroup').hidden = !s; $('LGroup').hidden = s;
+      setPressed($('sysSpring'), s); setPressed($('sysPend'), !s);
+      $('ampLab').innerHTML = s ? 'Amplitude <i>A</i> (m)' : 'Amplitude <i>&theta;</i><sub>0</sub> (&deg;)';
+      ampREl.min = s ? 0.02 : 1; ampREl.max = s ? 0.3 : 10; ampREl.step = s ? 0.01 : 1; ampEl.min = ampREl.min; ampEl.max = ampREl.max; ampEl.step = ampREl.step;
+      ampREl.setAttribute('aria-label', s ? 'Amplitude slider, in metres' : 'Amplitude slider, in degrees');
+      gEl.disabled = s; $('gNote').textContent = s ? 'Not used: the spring is horizontal' : 'Pendulum: sets the period';
+    }
+    function resetSim() {
+      readInputs();
+      sim.running = false; sim.last = null; sim.acc = 0; sim.t = 0; sim.hist = []; sim.nextSample = SAMPLE; sim.cross = []; sim.Tm = null;
+      sim.th = P.thA * Math.PI / 180; sim.w = 0; pauseBtn.textContent = 'Pause';
+      sim.hist.push(state());
+      updateAll();
+    }
+    function inputsChanged() { presetEl.value = 'custom'; resetSim(); }
+    function applyPreset(i) {
+      const p = PRESETS[i][1]; P.sys = p.sys;
+      applySystemUI();
+      ampEl.value = p.A; ampREl.value = p.A; mEl.value = p.m; mREl.value = p.m;
+      if (p.k) { kEl.value = p.k; kREl.value = p.k; } if (p.L) { LEl.value = p.L; LREl.value = p.L; }
+      resetSim();
+    }
+    function setSystem(sys) {
+      if (P.sys === sys) return; P.sys = sys; applySystemUI();
+      const A = sys === 's' ? 0.15 : 5; ampEl.value = A; ampREl.value = A; presetEl.value = sys === 's' ? '0' : '3'; resetSim();
+    }
+
+    /* ---- run control ---- */
+    function loop(ts) {
+      if (!sim.running) return;
+      if (sim.last == null) sim.last = ts;
+      const dt = clamp((ts - sim.last) / 1000, 0, 0.05) * parseFloat(speedEl.value); sim.last = ts;
+      advance(dt); updateAll();
+      if (sim.running) requestAnimationFrame(loop);
+    }
+    function play() { if (sim.running) return; sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause'; requestAnimationFrame(loop); }
+    function pause() { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; updateAll(); }
+    function appToggle() { if (sim.running) pause(); else play(); }
+    startBtn.addEventListener('click', play);
+    pauseBtn.addEventListener('click', () => { if (sim.running) pause(); else if (sim.t > 0) play(); });
+    resetBtn.addEventListener('click', resetSim);
+
+    /* ---- readouts ---- */
+    function updateReadout() {
+      const s = state(), T = Ttheory(), meas = sim.Tm ? ' (measured ' + sig(sim.Tm) + ' s)' : '';
+      let cards;
+      if (P.sys === 's') cards = [
+        ['Time <i>t</i>', fmt(s.t, 2) + ' s', ''], ['Period <i>T</i> = 2&pi;&radic;(<i>m</i>/<i>k</i>)', sig(T) + ' s', sim.Tm ? 'measured ' + sig(sim.Tm) + ' s' : 'measuring…'],
+        ['Frequency <i>f</i> = 1/<i>T</i>', sig(1 / T) + ' Hz', ''], ['Angular frequency &omega;', sig(w0()) + ' rad/s', ''],
+        ['Displacement <i>x</i>', sig(s.x) + ' m', ''], ['Velocity <i>v</i>', sig(s.v) + ' m/s', ''], ['Acceleration <i>a</i>', sig(s.a) + ' m/s²', '']];
+      else { cards = [
+        ['Time <i>t</i>', fmt(s.t, 2) + ' s', ''], ['Period <i>T</i> = 2&pi;&radic;(<i>L</i>/<i>g</i>)', sig(T) + ' s', sim.Tm ? 'measured ' + sig(sim.Tm) + ' s' : 'measuring…'],
+        ['Frequency <i>f</i> = 1/<i>T</i>', sig(1 / T) + ' Hz', ''], ['Angular frequency &omega;', sig(w0()) + ' rad/s', ''],
+        ['Displacement <i>x</i> = <i>L&theta;</i>', sig(s.x) + ' m', '&theta; = ' + sig(s.th * 180 / Math.PI) + '°'], ['Velocity <i>v</i>', sig(s.v) + ' m/s', ''], ['Tangential acceleration <i>a</i>', sig(s.a) + ' m/s²', '']]; }
+      $('readout').innerHTML = cards.map(([h, v, sub]) => '<div class="readout-card"><div class="title">' + h + '</div><div class="value">' + v + '</div><div class="sub">' + sub + '</div></div>').join('');
+    }
+    function statusText() {
+      if (P.sys === 's') return 'Mass&ndash;spring: <i>T</i> = 2&pi;&radic;(<i>m</i>/<i>k</i>) depends on <i>m</i> and <i>k</i> only, not on the amplitude. The horizontal spring has no gravity term. The graphs show the last three periods.';
+      return 'Pendulum (small-angle oscillations, up to 10°): <i>T</i> = 2&pi;&radic;(<i>L</i>/<i>g</i>) depends on <i>L</i> and <i>g</i> only, not on the mass or the amplitude. <i>x</i> = <i>L&theta;</i> is the arc length. The graphs show the last three periods.';
+    }
+
+    /* ---- drawing ---- */
+    function drawScene() {
+      const o = setup(scene); if (!o) return; const { ctx, W, H } = o, s = state();
+      ctx.font = '12px Arial'; ctx.textAlign = 'center';
+      const bw = 36 + 22 * Math.cbrt(P.m);
+      if (P.sys === 's') {
+        const S = 450, xe = Math.round(W * 0.52), wall = 40, ty = 190, cx = xe + s.x * S;
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(wall - 12, ty - 60, 12, 100);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(wall - 12, ty + 40 - 0, W - wall + 12, 8);   // track
+        // spring
+        const x1 = wall, x2 = cx - bw / 2, n = 14; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, ty);
+        ctx.lineTo(x1 + 12, ty); for (let i = 0; i < n; i++) { const xa = x1 + 12 + (x2 - x1 - 24) * (i + 0.5) / n; ctx.lineTo(xa, ty + (i % 2 ? 14 : -14)); } ctx.lineTo(x2 - 12, ty); ctx.lineTo(x2, ty); ctx.stroke();
+        // equilibrium line and ruler
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(xe, 70); ctx.lineTo(xe, ty + 78); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#334155'; ctx.fillText('equilibrium', xe, 62);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+        for (let k = -3; k <= 3; k++) { const x = xe + k * 0.1 * S; ctx.beginPath(); ctx.moveTo(x, ty + 52); ctx.lineTo(x, ty + 60); ctx.stroke(); ctx.fillText(k ? fmt(k * 0.1, 1) : '0', x, ty + 74); }
+        ctx.textAlign = 'right'; ctx.fillText('x (m)', W - 8, ty + 74); ctx.textAlign = 'center';
+        // mass
+        ctx.fillStyle = '#b85400'; ctx.fillStyle = '#475569'; ctx.fillRect(cx - bw / 2, ty - bw / 2 + 4, bw, bw - 8); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Arial'; ctx.fillText(sig(P.m) + ' kg', cx, ty + 4);
+        // displacement arrow
+        if (Math.abs(s.x) > 0.004) arrow(ctx, xe, ty - 48, cx, ty - 48, CX, 3);
+        ctx.fillStyle = CX; ctx.font = '12px Arial'; ctx.fillText('x = ' + sig(s.x) + ' m', (xe + cx) / 2, ty - 56);
+        // force arrow on the mass (restoring force F = -kx)
+      } else {
+        const S = 130, px0 = W / 2, py0 = 175, L = P.L * S;
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(px0 - 40, py0 - 8, 80, 8);
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0, py0 + L + 24); ctx.stroke(); ctx.setLineDash([]);
+        const R = 9 + 8 * Math.cbrt(P.m);
+        const bob = (th, solid) => {
+          const bx = px0 + L * Math.sin(th), by = py0 + L * Math.cos(th);
+          ctx.strokeStyle = solid ? '#334155' : '#94a3b8'; ctx.lineWidth = solid ? 2 : 1.5; ctx.setLineDash(solid ? [] : [5, 4]); ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(bx, by, R, 0, 7);
+          if (solid) { ctx.fillStyle = '#475569'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center'; ctx.fillText(sig(P.m), bx, by + 4); }
+          else { ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke(); }
+        };
+        bob(s.th, true);
+        // amplitude marks and angle label
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; [-1, 1].forEach(sg => { const th = sg * P.thA * Math.PI / 180; ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0 + (L + 16) * Math.sin(th), py0 + (L + 16) * Math.cos(th)); ctx.stroke(); });
+        ctx.fillStyle = CX; ctx.font = '12px Arial'; ctx.textAlign = 'left'; ctx.fillText('\u03b8 = ' + sig(s.th * 180 / Math.PI) + '\u00b0', px0 + 14, py0 + 44);
+        ctx.fillStyle = '#334155'; ctx.fillText('bob mass in kg', 10, H - 10);
+      }
+    }
+    function drawEnergy() {
+      const o = setup(energyCv); if (!o) return; const { ctx, W, H } = o, s = state(), E = Math.max(Etotal(), 1e-12);
+      const x0 = 12, bw = W - 24, y0 = 28, bh = 22, kw = clamp(s.ke / E, 0, 1) * bw, pw2 = clamp(s.pe / E, 0, 1) * bw;
+      ctx.font = 'bold 12px Arial'; ctx.fillStyle = '#1f2937'; ctx.textAlign = 'left';
+      ctx.fillText('Energy: total ' + sig(s.ke + s.pe) + ' J', x0, 16);
+      ctx.fillStyle = CK; ctx.fillRect(x0, y0, kw, bh); ctx.fillStyle = CP; ctx.fillRect(x0 + kw, y0, Math.max(0, pw2), bh);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, bw, bh);
+      ctx.font = '12px Arial'; ctx.fillStyle = CK; ctx.fillText('Kinetic ' + sig(s.ke) + ' J (' + sig(s.ke / E * 100) + '%)', x0, y0 + bh + 16);
+      ctx.fillStyle = CP; ctx.textAlign = 'right'; ctx.fillText((P.sys === 's' ? 'Elastic potential ' : 'Gravitational potential ') + sig(s.pe) + ' J (' + sig(s.pe / E * 100) + '%)', x0 + bw, y0 + bh + 16);
+    }
+    function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    function yMaxes() {
+      if (P.sys === 's') { const w = w0(); return { x: P.A, v: P.A * w, a: P.A * w * w }; }
+      const th = P.thA * Math.PI / 180;
+      const w = w0(); return { x: P.L * th, v: P.L * th * w, a: P.L * th * w * w };
+    }
+    function drawGraph(cv, key, ymax, col, ylab, unit) {
+      const o = setup(cv); if (!o) return; const { ctx, W, H } = o;
+      const m = { l: 50, r: 10, t: 6, b: 22 }, pw = W - m.l - m.r, ph = H - m.t - m.b, T = Ttheory(), win = 3 * T;
+      const t1 = Math.max(win, sim.t), t0 = t1 - win, lim = ymax * 1.15;
+      const tx = t => m.l + (t - t0) / win * pw, ty = y => m.t + (lim - y) / (2 * lim) * ph;
+      ctx.font = '11px Arial'; ctx.fillStyle = '#475569'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      const st = niceStep(lim / 1.5);
+      for (let y = -Math.floor(lim / st) * st; y <= lim + 1e-9; y += st) { ctx.beginPath(); ctx.moveTo(m.l, ty(y)); ctx.lineTo(m.l + pw, ty(y)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(sig(y), m.l - 4, ty(y) + 4); }
+      const ts = niceStep(win / 6);
+      for (let t = Math.ceil(t0 / ts) * ts; t <= t1 + 1e-9; t += ts) { ctx.beginPath(); ctx.moveTo(tx(t), m.t); ctx.lineTo(tx(t), m.t + ph); ctx.stroke(); ctx.textAlign = 'center'; if (tx(t) < W - 44) ctx.fillText(fmt(t, ts < 1 ? 1 : 0), tx(t), m.t + ph + 13); }
+      ctx.textAlign = 'right'; ctx.fillText('t (s)', W - 4, m.t + ph + 13);
+      ctx.save(); ctx.translate(10, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(ylab + ' (' + unit + ')', 0, 0); ctx.restore();
+      ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.moveTo(m.l, ty(0)); ctx.lineTo(m.l + pw, ty(0)); ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, pw, ph); ctx.clip();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); let first = true;
+      let i0 = sim.hist.length - 1; while (i0 > 0 && sim.hist[i0].t >= t0 - SAMPLE) i0--;
+      for (let i = i0; i < sim.hist.length; i++) { const h = sim.hist[i]; if (first) { ctx.moveTo(tx(h.t), ty(h[key])); first = false; } else ctx.lineTo(tx(h.t), ty(h[key])); }
+      ctx.stroke(); ctx.restore();
+      const c = state(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx(sim.t), ty(c[key]), 4, 0, 7); ctx.fill();
+    }
+    function updateAll() {
+      drawScene(); drawEnergy(); updateReadout();
+      const y = yMaxes(); drawGraph(xGraph, 'x', y.x, CX, 'x', 'm'); drawGraph(vGraph, 'v', y.v, CV, 'v', 'm/s'); drawGraph(aGraph, 'a', y.a, CA, 'a', 'm/s²');
+      $('status').innerHTML = statusText();
+    }
+
+    /* ---- events ---- */
+    const link = (num_, rng) => { num_.addEventListener('input', () => { rng.value = num_.value; inputsChanged(); }); rng.addEventListener('input', () => { num_.value = rng.value; inputsChanged(); }); };
+    link(ampEl, ampREl); link(mEl, mREl); link(kEl, kREl); link(LEl, LREl); gEl.addEventListener('input', inputsChanged);
+    presetEl.addEventListener('change', () => { if (presetEl.value !== 'custom') applyPreset(+presetEl.value); });
+    $('sysSpring').addEventListener('click', () => setSystem('s'));
+    $('sysPend').addEventListener('click', () => setSystem('p'));
+    installKeys(['startBtn', 'pauseBtn', 'resetBtn'], appToggle, () => resetBtn.click());
+    window.addEventListener('resize', updateAll);
+    applyPreset(0);
+
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+<script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

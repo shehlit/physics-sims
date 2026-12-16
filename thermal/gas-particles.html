@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gas Particles: Pressure, Temperature and Volume</title>
+  <meta name="description" content="Interactive gas simulation: particles in a box with a movable piston. Pressure comes from impulses on the walls. Compare the measured pressure with the ideal-gas value, and test Boyle's law and the pressure law." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; grid-template-columns: 2fr 1.4fr 1.4fr 1.4fr 1.3fr; gap: 6px 12px; align-items: start;}
+.control-group {display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.control-group select {width: 100%; max-width: 100%;}
+.controls label {line-height: 1.2;}
+.controls input[type=number], .controls select, .controls button {height: 32px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 50px; min-width: 40px; padding: 0; height: 32px; border: none;}
+.pair input[type=number] {flex: 0 0 70px; max-width: 70px; padding: 5px 4px;}
+.dirnote {font-size: 0.78rem; color: #475569; font-weight: 400;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+.row2 {display: flex; gap: 6px; align-items: center;}
+.row2 select {flex: 0 0 82px; width: 82px;}
+button {cursor: pointer; background: #b42318; color: white; border: none; min-width: 0; flex: 1; padding: 5px 2px;}
+button:hover {background: #8f1c12;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
+.readout {display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 6px;}
+.readout-card {background: #fdeceb; border-radius: 8px; padding: 5px 4px; text-align: center;}
+.readout-card .title {font-size: 0.76rem; color: #475569; margin-bottom: 2px;}
+.readout-card .value {font-size: 1rem; font-weight: bold;}
+.readout-card .sub {font-size: 0.7rem; color: #475569; min-height: 0.9rem;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; margin-top: 6px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.78rem; color: #334155;}
+#status {min-height: 2.4em;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+.scene-wrap {position: relative;}
+#scene {height: 430px; border: 1px solid #f0cdca; touch-action: pan-y; background: linear-gradient(to bottom, #fbfcfe 0%, #f3f6fb 100%);}
+.overlay {position: absolute; top: 6px; left: 6px; right: 6px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none;}
+.overlay button {pointer-events: auto; flex: 0 0 auto; height: 26px; padding: 0 9px; font-size: 0.76rem; font-weight: 600; background: rgba(255,255,255,0.94); color: #1f2937; border: 1px solid #94a3b8; border-radius: 13px;}
+.overlay button:hover {background: #fff1f0;}
+.overlay button[aria-pressed="true"] {background: #b42318; color: #fff; border-color: #8f1c12;}
+.overlay button[aria-pressed="true"]:hover {background: #8f1c12;}
+.overlay .sep {flex: 0 0 6px;}
+.graphs {display: flex; flex-direction: column; gap: 8px; height: 430px;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 5px 6px; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0;}
+.graph-title {font-weight: 700; margin: 0 0 3px; font-size: 0.84rem; display: flex; justify-content: space-between; align-items: center; gap: 6px;}
+.graph-title select {height: 24px; padding: 0 4px; font-size: 0.78rem;}
+.graph-canvas {flex: 1 1 0; min-height: 0; height: 0; touch-action: pan-y; border-radius: 4px;}
+:focus-visible { outline: 3px solid #b42318; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+input, select { color: #111827; background: #fff; }
+input:disabled + *, input:disabled, select:disabled { opacity: 0.55; }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b42318; }
+.topbar { border-bottom: 3px solid #b42318; padding-bottom: 4px; }
+.topbar h1 { color: #b42318; }
+@media (max-width: 1100px) {
+  .controls {grid-template-columns: repeat(3, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .readout {grid-template-columns: repeat(4, minmax(0, 1fr));}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .sim-grid {grid-template-columns: 1fr;}
+  .controls {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  #scene {height: 420px;}
+  .readout {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Gas Particles: Pressure, Temperature and Volume</h1></div>
+    <p class="howto">Set the temperature, number of particles and volume (drag the piston or use the arrow keys on the box), then compare the measured pressure with the ideal-gas value. <kbd>Hold T</kbd> or <kbd>Hold V</kbd> locks a variable. <kbd>Space</kbd> pauses, <kbd>R</kbd> resets.</p>
+
+    <section class="panel sim-panel" aria-label="Gas particles simulation">
+      <div class="controls" id="simControls">
+        <div class="control-group">
+          <label for="preset">Scenario</label>
+          <select id="preset"></select>
+          <label for="gmode">Graph axes (recorded pressure)</label>
+          <select id="gmode"><option value="pV">p against V</option><option value="pinvV">p against 1/V</option><option value="pT">p against T</option></select>
+        </div>
+        <div class="control-group">
+          <label for="tRange">Temperature <i>T</i> (K)</label>
+          <div class="pair"><input id="tRange" type="range" min="100" max="600" step="10" value="300" aria-label="Temperature slider, in kelvin" /><input id="tNum" type="number" step="10" min="100" max="600" value="300" /></div>
+          <div class="dirnote" id="tNote">Sets the mean kinetic energy.</div>
+        </div>
+        <div class="control-group">
+          <label for="nRange">Number of particles <i>N</i></label>
+          <div class="pair"><input id="nRange" type="range" min="10" max="200" step="1" value="100" aria-label="Number of particles slider" /><input id="nNum" type="number" step="1" min="10" max="200" value="100" /></div>
+          <div class="dirnote">Argon-like, <i>m</i> = 6.63×10⁻²⁶ kg</div>
+        </div>
+        <div class="control-group">
+          <label for="vRange">Volume <i>V</i> (nm³)</label>
+          <div class="pair"><input id="vRange" type="range" min="1280" max="3840" step="10" value="3840" aria-label="Volume slider, in cubic nanometres" /><input id="vNum" type="number" step="10" min="1280" max="3840" value="3840" /></div>
+          <div class="dirnote" id="vNote">Piston position <i>L</i> = 24.0 nm</div>
+        </div>
+        <div class="control-group button-group">
+          <label>Controls</label>
+          <div class="buttons">
+            <button id="startBtn" type="button">Start</button>
+            <button id="pauseBtn" class="secondary" type="button">Pause</button>
+            <button id="resetBtn" class="danger" type="button">Reset</button>
+          </div>
+          <div class="row2"><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><span class="dirnote" id="timeNote">1 s = 0.1 ns</span></div>
+        </div>
+      </div>
+
+      <div class="readout" id="readout" aria-live="off"></div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="scene-wrap">
+            <canvas id="scene" tabindex="0" role="img" aria-label="Gas particles in a box with a movable piston"></canvas>
+            <div class="overlay" role="group" aria-label="Simulation options">
+              <button id="holdT" type="button" aria-pressed="false" title="Hold the temperature constant">Hold T</button>
+              <button id="holdV" type="button" aria-pressed="false" title="Hold the volume constant">Hold V</button>
+              <span class="sep"></span>
+              <button id="optColl" type="button" aria-pressed="true" title="Particles collide with each other">Particle collisions</button>
+              <button id="optFlash" type="button" aria-pressed="true" title="Flash where particles hit the walls">Wall hits</button>
+              <button id="optColour" type="button" aria-pressed="true" title="Colour particles by speed">Speed colours</button>
+              <button id="optHist" type="button" aria-pressed="true" title="Show the speed histogram">Histogram</button>
+            </div>
+          </div>
+          <div class="note">2D model: the particles move in a plane, so the mean kinetic energy is <i>kT</i> (not 3<i>kT</i>/2). The box is 16 nm high with a nominal depth of 10 nm, so <i>V</i> = <i>L</i> × 16 nm × 10 nm and <i>p</i> = <i>F</i>/<i>A</i>. <i>pV</i> = <i>NkT</i> comes out the same as in 3D.</div>
+        </div>
+        <div>
+          <div class="graphs">
+            <div class="graph-box" id="histBox">
+              <div class="graph-title"><span>Speed distribution (bars: now; dashed: 2D theory)</span></div>
+              <canvas id="hist" class="graph-canvas" role="img" aria-label="Histogram of particle speeds"></canvas>
+            </div>
+            <div class="graph-box">
+              <div class="graph-title"><span>Pressure against time</span></div>
+              <canvas id="ptime" class="graph-canvas" role="img" aria-label="Measured and ideal pressure against time"></canvas>
+            </div>
+            <div class="graph-box">
+              <div class="graph-title"><span id="dataTitle">Recorded pressure against volume</span></div>
+              <canvas id="pdata" class="graph-canvas" role="img" aria-label="Recorded pressure against volume or temperature"></canvas>
+            </div>
+          </div>
+          <div class="note" id="status"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const KB = 1.380649e-23, MASS = 6.6335e-26;               // J/K ; kg (argon-like)
+    const R = 0.1, H = 16, DEPTH = 10;                        // nm: particle radius, box height, nominal depth
+    const LMIN = 8, LMAX = 24, VPL = H * DEPTH;               // V (nm^3) = L (nm) * 160 nm^2
+    const NMAX = 200, DT_SUB = 1e-4, RATE = 0.1, PISTON_U = 50;   // ns ; ns of simulation per real second ; m/s (= nm/ns)
+    const BIN = 0.01, WBINS = 50, WIN = BIN * WBINS;          // pressure averaging window 0.5 ns
+    const VMAXH = 1200, NHB = 30;                             // histogram range (m/s) and bins
+    const $ = id => document.getElementById(id);
+    const sf = x => { if (!Number.isFinite(x)) return '\u2014'; if (Math.abs(x) < 1e-12) return '0.00'; let s = Math.abs(x) >= 999.5 ? Math.round(x).toString() : Number(x).toPrecision(3); if (/e/.test(s)) s = Math.round(x).toString(); return s.replace('-', '\u2212'); };
+    const tk = x => String(+x.toPrecision(4));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const els = { preset: $('preset'), gmode: $('gmode'), tR: $('tRange'), tN: $('tNum'), nR: $('nRange'), nN: $('nNum'), vR: $('vRange'), vN: $('vNum'), speed: $('speed') };
+    const startBtn = $('startBtn'), pauseBtn = $('pauseBtn'), resetBtn = $('resetBtn');
+    const scene = $('scene'), histCv = $('hist'), ptimeCv = $('ptime'), pdataCv = $('pdata');
+
+    /* ---------------- random numbers (seeded, so a run can be repeated in tests) ---------------- */
+    let seed = (Math.random() * 4294967296) >>> 0, rnd;
+    function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function gauss() { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+
+    /* ---------------- state ---------------- */
+    const px = new Float64Array(NMAX), py = new Float64Array(NMAX), vx = new Float64Array(NMAX), vy = new Float64Array(NMAX);
+    let n = 100, T = 300, L = LMAX, Lt = LMAX, t = 0, running = true, speedMul = 1;
+    let holdT = false, holdV = false, coll = true, flash = true, colour = true, showHist = true, gmode = 'pV';
+    const binImp = new Float64Array(64); let binIdx = 0, clearBin = 1, cumImp = 0, clearT = 0, settleReady = true, nextSample = 0;
+    let serT = [], serP = [], serI = [], points = [], flashes = [];
+
+    const sigma = () => Math.sqrt(KB * T / MASS);                         // m/s per velocity component
+    function rescaleKE() { let s2 = 0; for (let i = 0; i < n; i++) s2 += vx[i] * vx[i] + vy[i] * vy[i]; if (s2 <= 0) return; const f = Math.sqrt(2 * KB * T / MASS / (s2 / n)); for (let i = 0; i < n; i++) { vx[i] *= f; vy[i] *= f; } }
+    function place(i) {
+      for (let k = 0; k < 300; k++) {
+        const x = rnd() * L, y = rnd() * H; let ok = true;
+        for (let j = 0; j < i; j++) { const dx = x - px[j], dy = y - py[j]; if (dx * dx + dy * dy < 4 * R * R * 1.1) { ok = false; break; } }
+        if (ok || k === 299) { px[i] = x; py[i] = y; break; }
+      }
+      vx[i] = gauss() * sigma(); vy[i] = gauss() * sigma();
+    }
+    function clearMeasure() { clearBin = binIdx + 1; cumImp = 0; clearT = t; settleReady = true; }
+    function initParticles() { rnd = mulberry(seed); L = Lt; for (let i = 0; i < n; i++) place(i); rescaleKE(); }
+    function resetSim() {
+      seed = (seed + 1) >>> 0; t = 0; binIdx = 0; binImp.fill(0); nextSample = 0; serT = []; serP = []; serI = []; points = []; flashes = [];
+      initParticles(); clearMeasure(); clearBin = 1; sync(); draw();
+    }
+
+    /* ---------------- physics ---------------- */
+    function addImp(v) { binImp[binIdx & 63] += v; cumImp += v; }
+    function advance(dt) {
+      let u = 0, arrived = false;
+      if (L !== Lt) { const d = Lt - L, mv = PISTON_U * dt; if (Math.abs(d) <= mv) { u = d / dt; L = Lt; arrived = true; } else { u = Math.sign(d) * PISTON_U; L += u * dt; } }
+      for (let i = 0; i < n; i++) {
+        let x = px[i] + vx[i] * dt, y = py[i] + vy[i] * dt;
+        if (x < 0) { x = -x; vx[i] = -vx[i]; addImp(2 * MASS * vx[i]); if (flash) hit(0, y); }
+        else if (x > L && vx[i] > u) { const rel = vx[i] - u; x = 2 * L - x; vx[i] = 2 * u - vx[i]; addImp(2 * MASS * rel); if (flash) hit(L, y); }
+        if (y < 0) { y = -y; vy[i] = -vy[i]; addImp(2 * MASS * vy[i]); if (flash) hit(x, 0); }
+        else if (y > H) { y = 2 * H - y; vy[i] = -vy[i]; addImp(-2 * MASS * vy[i]); if (flash) hit(x, H); }
+        px[i] = x; py[i] = y;
+      }
+      if (coll) {
+        const D = 2 * R, D2 = D * D;
+        for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+          const dx = px[i] - px[j]; if (dx > D || dx < -D) continue;
+          const dy = py[i] - py[j], d2 = dx * dx + dy * dy;
+          if (d2 < D2 && d2 > 0) { const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, dv = (vx[i] - vx[j]) * nx + (vy[i] - vy[j]) * ny; if (dv < 0) { vx[i] -= dv * nx; vy[i] -= dv * ny; vx[j] += dv * nx; vy[j] += dv * ny; } }
+        }
+      }
+      if (u !== 0) rescaleKE();                 // the temperature is held at the set value while the piston moves
+      t += dt;
+      const nb = Math.floor(t / BIN + 1e-9); while (binIdx < nb) { binIdx++; binImp[binIdx & 63] = 0; }
+      if (arrived) clearMeasure();
+      if (t >= nextSample) { nextSample += 0.025; serT.push(t); serP.push(pMeasured()); serI.push(pIdeal()); if (serT.length > 260) { serT.shift(); serP.shift(); serI.shift(); } }
+      if (settleReady && L === Lt && binIdx - clearBin >= WBINS) { const p = pMeasured(); if (Number.isFinite(p)) { points.push({ N: n, T: T, V: L * VPL, p: p }); if (points.length > 80) points.shift(); settleReady = false; } }
+    }
+    function hit(x, y) { if (flashes.length < 70) flashes.push({ x: x, y: y, ts: performance.now() }); }
+    function simulate(dtNs) { const k = Math.max(1, Math.ceil(dtNs / DT_SUB)), h = dtNs / k; for (let i = 0; i < k; i++) advance(h); }
+    function pMeasured() {
+      const start = Math.max(clearBin, binIdx - WBINS), cnt = binIdx - start; if (cnt < 10) return NaN;
+      let s = 0; for (let b = start; b < binIdx; b++) s += binImp[b & 63];
+      return s / (cnt * BIN * 1e-9 * 2 * (L + H) * DEPTH * 1e-18);
+    }
+    function pCumulative() { const dt = t - clearT; if (dt <= 0) return NaN; return cumImp / (dt * 1e-9 * 2 * (L + H) * DEPTH * 1e-18); }
+    const Vm3 = () => L * VPL * 1e-27;
+    function pIdeal() { return n * KB * T / Vm3(); }
+
+    /* ---------------- controls ---------------- */
+    function setT(x) { if (!Number.isFinite(x)) return sync(); T = clamp(Math.round(x), 100, 600); rescaleKE(); clearMeasure(); sync(); }
+    function setN(x) {
+      if (!Number.isFinite(x)) return sync(); const m = clamp(Math.round(x), 10, NMAX);
+      if (m > n) { for (let i = n; i < m; i++) { n = i; place(i); } } n = m; rescaleKE(); clearMeasure(); points = []; sync();
+    }
+    function setV(x) { if (!Number.isFinite(x)) return sync(); Lt = clamp(x / VPL, LMIN, LMAX); if (L !== Lt) settleReady = true; sync(); }
+    function sync() {
+      els.tR.value = T; els.tN.value = T; els.nR.value = n; els.nN.value = n;
+      const V = Math.round(Lt * VPL); els.vR.value = V; els.vN.value = V;
+      $('vNote').innerHTML = 'Piston position <i>L</i> = ' + sf(Lt) + ' nm';
+      els.tR.disabled = els.tN.disabled = holdT; els.vR.disabled = els.vN.disabled = holdV;
+      $('tNote').textContent = holdT ? 'Held constant.' : 'Sets the mean kinetic energy.';
+      $('holdT').setAttribute('aria-pressed', holdT); $('holdV').setAttribute('aria-pressed', holdV);
+      $('optColl').setAttribute('aria-pressed', coll); $('optFlash').setAttribute('aria-pressed', flash); $('optColour').setAttribute('aria-pressed', colour); $('optHist').setAttribute('aria-pressed', showHist);
+      $('histBox').hidden = !showHist; els.gmode.value = gmode;
+      $('dataTitle').textContent = gmode === 'pV' ? 'Recorded pressure against volume' : gmode === 'pinvV' ? 'Recorded pressure against 1/volume' : 'Recorded pressure against temperature';
+      startBtn.disabled = running; pauseBtn.disabled = !running;
+      requestAnimationFrame(resizeAll);
+    }
+    const PRESETS = [
+      { name: 'Gas in a box (T = 300 K, N = 100)', T: 300, N: 100, V: 3840, hT: false, hV: false, coll: true, g: 'pV' },
+      { name: 'Boyle\u2019s law: p against V at constant T', T: 300, N: 100, V: 3840, hT: true, hV: false, coll: true, g: 'pV' },
+      { name: 'Boyle\u2019s law: p against 1/V (straight line)', T: 300, N: 100, V: 3840, hT: true, hV: false, coll: true, g: 'pinvV' },
+      { name: 'Pressure law: p against T at constant V', T: 100, N: 100, V: 2400, hT: false, hV: true, coll: true, g: 'pT' },
+      { name: 'Few particles (N = 10): large fluctuations', T: 300, N: 10, V: 3840, hT: false, hV: false, coll: true, g: 'pV' },
+      { name: 'Many particles (N = 200)', T: 300, N: 200, V: 3840, hT: false, hV: false, coll: true, g: 'pV' },
+      { name: 'Same gas without collisions between particles', T: 300, N: 100, V: 3840, hT: false, hV: false, coll: false, g: 'pV' }
+    ];
+    PRESETS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.name; els.preset.appendChild(o); });
+    function applyPreset(i) { const p = PRESETS[i]; T = p.T; n = p.N; Lt = p.V / VPL; holdT = p.hT; holdV = p.hV; coll = p.coll; gmode = p.g; resetSim(); }
+    els.preset.addEventListener('change', () => { applyPreset(+els.preset.value); els.preset.blur(); });
+    els.gmode.addEventListener('change', () => { gmode = els.gmode.value; sync(); els.gmode.blur(); });
+    els.tR.addEventListener('input', () => setT(parseFloat(els.tR.value))); els.tN.addEventListener('change', () => setT(parseFloat(els.tN.value)));
+    els.nR.addEventListener('input', () => setN(parseFloat(els.nR.value))); els.nN.addEventListener('change', () => setN(parseFloat(els.nN.value)));
+    els.vR.addEventListener('input', () => setV(parseFloat(els.vR.value))); els.vN.addEventListener('change', () => setV(parseFloat(els.vN.value)));
+    els.speed.addEventListener('change', () => { speedMul = parseFloat(els.speed.value); els.speed.blur(); });
+    startBtn.addEventListener('click', () => { running = true; sync(); });
+    pauseBtn.addEventListener('click', () => { running = false; sync(); });
+    resetBtn.addEventListener('click', resetSim);
+    const toggles = { holdT: () => { holdT = !holdT; }, holdV: () => { holdV = !holdV; }, optColl: () => { coll = !coll; }, optFlash: () => { flash = !flash; if (!flash) flashes = []; }, optColour: () => { colour = !colour; }, optHist: () => { showHist = !showHist; } };
+    Object.keys(toggles).forEach(id => $(id).addEventListener('click', () => { toggles[id](); if (id === 'holdT' || id === 'holdV') points = []; sync(); draw(); }));
+
+    /* ---------------- canvases ---------------- */
+    const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+    function fit(cv) { const w = Math.max(10, cv.clientWidth), h = Math.max(10, cv.clientHeight), d = dpr(); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return { c: c, w: w, h: h }; }
+    function resizeAll() { draw(); }
+    function niceStep(range, target) { const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    function niceCeil(v) { const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+    function axes(c, w, h, o) {
+      const m = { l: 46, r: 10, t: 8, b: 30 }, pw = w - m.l - m.r, ph = h - m.t - m.b;
+      const X = x => m.l + (x - o.x0) / (o.x1 - o.x0) * pw, Y = y => m.t + ph - (y - o.y0) / (o.y1 - o.y0) * ph;
+      c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.font = '11px Arial'; c.lineWidth = 1;
+      const sx = niceStep(o.x1 - o.x0, 5), sy = niceStep(o.y1 - o.y0, 4);
+      c.strokeStyle = '#e5e7eb'; c.fillStyle = '#475569'; c.textAlign = 'center'; c.textBaseline = 'top';
+      for (let x = Math.ceil(o.x0 / sx - 1e-9) * sx; x <= o.x1 + 1e-9; x += sx) { const xx = X(x); c.beginPath(); c.moveTo(xx, m.t); c.lineTo(xx, m.t + ph); c.stroke(); c.fillText((o.xf || tk)(x), xx, m.t + ph + 3); }
+      c.textAlign = 'right'; c.textBaseline = 'middle';
+      for (let y = Math.ceil(o.y0 / sy - 1e-9) * sy; y <= o.y1 + 1e-9; y += sy) { const yy = Y(y); c.beginPath(); c.moveTo(m.l, yy); c.lineTo(m.l + pw, yy); c.stroke(); c.fillText((o.yf || tk)(y), m.l - 4, yy); }
+      c.strokeStyle = '#64748b'; c.beginPath(); c.moveTo(m.l, m.t); c.lineTo(m.l, m.t + ph); c.lineTo(m.l + pw, m.t + ph); c.stroke();
+      c.fillStyle = '#334155'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(o.xl, m.l + pw / 2, h - 1);
+      c.save(); c.translate(11, m.t + ph / 2); c.rotate(-Math.PI / 2); c.textBaseline = 'top'; c.fillText(o.yl, 0, -3); c.restore();
+      return { X: X, Y: Y, m: m, pw: pw, ph: ph };
+    }
+    function line(c, X, Y, xs, ys, col, w, dash) {
+      c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); let pen = false;
+      for (let i = 0; i < xs.length; i++) { if (!Number.isFinite(ys[i])) { pen = false; continue; } const a = X(xs[i]), b = Y(ys[i]); if (pen) c.lineTo(a, b); else { c.moveTo(a, b); pen = true; } }
+      c.stroke(); c.setLineDash([]);
+    }
+    function legend(c, x, y, items) { c.font = '11px Arial'; c.textAlign = 'left'; c.textBaseline = 'middle'; items.forEach((it, i) => { const yy = y + i * 14; c.strokeStyle = it[1]; c.lineWidth = 2; c.setLineDash(it[2] || []); c.beginPath(); c.moveTo(x, yy); c.lineTo(x + 18, yy); c.stroke(); c.setLineDash([]); c.fillStyle = '#334155'; c.fillText(it[0], x + 22, yy); }); }
+
+    function speedColour(v) { const f = clamp(v / 900, 0, 1), a = f < 0.5 ? [29, 78, 216] : [124, 58, 237], b = f < 0.5 ? [124, 58, 237] : [234, 88, 12], u = f < 0.5 ? f * 2 : (f - 0.5) * 2; return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * u) + ',' + Math.round(a[1] + (b[1] - a[1]) * u) + ',' + Math.round(a[2] + (b[2] - a[2]) * u) + ')'; }
+    let geo = null;
+    function drawScene() {
+      const f = fit(scene), c = f.c, w = f.w, h = f.h;
+      c.clearRect(0, 0, w, h);
+      const x0 = 16, y0 = 46, s = Math.min((h - y0 - 52) / H, (w - x0 - 76) / LMAX);
+      geo = { x0: x0, y0: y0, s: s, w: w, h: h };
+      const bx = x0, by = y0, bw = L * s, bh = H * s;
+      c.fillStyle = '#ffffff'; c.fillRect(bx, by, bw, bh);
+      // piston rod and handle
+      const xp = bx + bw, rodEnd = x0 + LMAX * s + 34;
+      c.fillStyle = '#94a3b8'; c.fillRect(xp + 8, by + bh / 2 - 3, rodEnd - xp - 8, 6);
+      c.fillStyle = '#475569'; c.fillRect(rodEnd, by + bh / 2 - 22, 12, 44);
+      c.fillStyle = '#64748b'; c.fillRect(xp, by - 2, 9, bh + 4);
+      c.strokeStyle = '#334155'; c.lineWidth = 3; c.beginPath(); c.moveTo(bx + bw, by); c.lineTo(bx, by); c.lineTo(bx, by + bh); c.lineTo(bx + bw, by + bh); c.stroke();
+      // wall-hit flashes
+      const now = performance.now(); flashes = flashes.filter(q => now - q.ts < 300);
+      if (flash) flashes.forEach(q => { const a = 1 - (now - q.ts) / 300; c.strokeStyle = 'rgba(234,179,8,' + a.toFixed(2) + ')'; c.lineWidth = 4; c.beginPath(); const X = bx + q.x * s, Y = by + q.y * s; if (q.y === 0 || q.y === H) { c.moveTo(X - 6, Y); c.lineTo(X + 6, Y); } else { c.moveTo(X, Y - 6); c.lineTo(X, Y + 6); } c.stroke(); });
+      // particles (fixed size)
+      for (let i = 0; i < n; i++) {
+        c.fillStyle = colour ? speedColour(Math.hypot(vx[i], vy[i])) : '#1d4ed8';
+        c.beginPath(); c.arc(bx + px[i] * s, by + py[i] * s, Math.max(2.5, R * s), 0, 6.2832); c.fill();
+      }
+      // dimensions
+      c.strokeStyle = '#64748b'; c.fillStyle = '#334155'; c.lineWidth = 1; c.font = '12px Arial'; c.textAlign = 'center'; c.textBaseline = 'top';
+      const dy = by + bh + 12; c.beginPath(); c.moveTo(bx, dy); c.lineTo(bx + bw, dy); c.moveTo(bx, dy - 4); c.lineTo(bx, dy + 4); c.moveTo(bx + bw, dy - 4); c.lineTo(bx + bw, dy + 4); c.stroke();
+      c.fillText('L = ' + sf(L) + ' nm   (V = ' + sf(L * VPL) + ' nm\u00B3)', bx + bw / 2, dy + 6);
+      c.textAlign = 'left'; c.fillStyle = '#475569'; c.fillText('Box 16 nm high \u00D7 10 nm deep. Particle diameter 0.200 nm, fixed.', bx, dy + 24);
+      c.textAlign = 'right'; c.fillText('piston', rodEnd + 12, by + bh / 2 + 36);
+    }
+    function drawHist() {
+      if (!showHist) return;
+      const f = fit(histCv), c = f.c, bw = VMAXH / NHB, cnt = new Array(NHB).fill(0);
+      for (let i = 0; i < n; i++) cnt[Math.min(NHB - 1, Math.floor(Math.hypot(vx[i], vy[i]) / bw))]++;
+      const s2 = KB * T / MASS, th = k => { const a = k * bw, b = (k + 1) * bw; return n * (Math.exp(-a * a / (2 * s2)) - Math.exp(-b * b / (2 * s2))); };
+      let mx = 0; for (let k = 0; k < NHB; k++) mx = Math.max(mx, cnt[k], th(k)); const ym = niceCeil(Math.max(2, mx * 1.15));
+      const A = axes(c, f.w, f.h, { x0: 0, x1: VMAXH, y0: 0, y1: ym, xl: 'speed (m/s)', yl: 'particles', xf: x => String(x), yf: x => String(+x.toFixed(2)) });
+      c.fillStyle = 'rgba(29,78,216,0.55)'; for (let k = 0; k < NHB; k++) { const a = A.X(k * bw), b = A.X((k + 1) * bw), y = A.Y(cnt[k]); c.fillRect(a + 0.5, y, b - a - 1, A.Y(0) - y); }
+      const xs = [], ys = []; for (let k = 0; k < NHB; k++) { xs.push((k + 0.5) * bw); ys.push(th(k)); }
+      line(c, A.X, A.Y, xs, ys, '#111827', 1.8, [5, 3]);
+      const vr = Math.sqrt(2 * KB * T / MASS); c.strokeStyle = '#6d28d9'; c.lineWidth = 1.5; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(A.X(vr), A.Y(0)); c.lineTo(A.X(vr), A.Y(ym)); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#6d28d9'; c.font = '11px Arial'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('v\u1d63\u2098\u209b = ' + sf(vr) + ' m/s', A.X(vr) + 4, A.m.t + 2);
+    }
+    function drawPTime() {
+      const f = fit(ptimeCv), c = f.c, span = 5, x1 = Math.max(span, t), x0 = x1 - span;
+      let mx = pIdeal() / 1e3; for (let i = 0; i < serT.length; i++) if (serT[i] >= x0) { mx = Math.max(mx, serI[i] / 1e3); if (Number.isFinite(serP[i])) mx = Math.max(mx, serP[i] / 1e3); }
+      const A = axes(c, f.w, f.h, { x0: x0, x1: x1, y0: 0, y1: niceCeil(mx * 1.1), xl: 'time (ns)', yl: 'p (kPa)', });
+      c.save(); c.beginPath(); c.rect(A.m.l, A.m.t, A.pw, A.ph); c.clip();
+      line(c, A.X, A.Y, serT, serI.map(v => v / 1e3), '#111827', 1.8, [5, 3]);
+      line(c, A.X, A.Y, serT, serP.map(v => v / 1e3), '#1d4ed8', 2);
+      c.restore(); legend(c, A.m.l + 8, A.m.t + 10, [['measured (0.5 ns average)', '#1d4ed8'], ['ideal gas, NkT/V', '#111827', [5, 3]]]);
+    }
+    function drawPData() {
+      const f = fit(pdataCv), c = f.c, pm = pMeasured();
+      const kind = gmode, kT = n * KB * T;
+      const Vm = Lt * VPL;
+      let xmin, xmax, xl, xconv, pts, curve;
+      const pidV = V => kT / (V * 1e-27) / 1e3;
+      let ym;
+      if (kind === 'pT') { xmin = 0; xmax = 650; xl = 'T (K)'; xconv = q => q.T; pts = points.filter(q => q.N === n && Math.abs(q.V - L * VPL) < 0.01 * L * VPL); ym = niceCeil(n * KB * 650 / (L * VPL * 1e-27) / 1e3 * 1.05); curve = [[0, 0], [650, n * KB * 650 / (L * VPL * 1e-27) / 1e3]]; }
+      else if (kind === 'pinvV') { xmin = 0; xmax = 1.1; xl = '1/V (10\u207B\u00B3 nm\u207B\u00B3)'; xconv = q => 1000 / q.V; pts = points.filter(q => q.N === n && q.T === T); ym = niceCeil(pidV(900) * 1.05); curve = [[0, 0], [1000 / 900, pidV(900)]]; }
+      else { xmin = 0; xmax = 4000; xl = 'V (nm\u00B3)'; xconv = q => q.V; pts = points.filter(q => q.N === n && q.T === T); ym = niceCeil(pidV(900) * 1.05); curve = []; for (let V = 900; V <= 3900; V += 50) curve.push([V, pidV(V)]); }
+      const A = axes(c, f.w, f.h, { x0: xmin, x1: xmax, y0: 0, y1: ym, xl: xl, yl: 'p (kPa)', });
+      c.save(); c.beginPath(); c.rect(A.m.l, A.m.t, A.pw, A.ph); c.restore();
+      line(c, A.X, A.Y, curve.map(q => q[0]), curve.map(q => q[1]), '#111827', 1.8, [5, 3]);
+      pts.forEach(q => { c.fillStyle = '#1d4ed8'; c.beginPath(); c.arc(A.X(xconv(q)), A.Y(q.p / 1e3), 4, 0, 6.2832); c.fill(); });
+      if (Number.isFinite(pm)) { const cur = { T: T, V: L * VPL }, X = kind === 'pT' ? cur.T : kind === 'pinvV' ? 1000 / cur.V : cur.V; c.strokeStyle = '#1d4ed8'; c.lineWidth = 2; c.beginPath(); c.arc(A.X(X), A.Y(pm / 1e3), 6, 0, 6.2832); c.stroke(); }
+      legend(c, A.m.l + A.pw - 150, A.m.t + 10, [['ideal gas, NkT/V', '#111827', [5, 3]]]);
+      c.fillStyle = '#1d4ed8'; c.beginPath(); c.arc(A.m.l + A.pw - 146, A.m.t + 24, 4, 0, 6.2832); c.fill(); c.fillStyle = '#334155'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('recorded (0.5 ns average)', A.m.l + A.pw - 136, A.m.t + 24);
+    }
+    function readouts() {
+      const pm = pMeasured(), pi = pIdeal(), V = Vm3(), pV = pm * V, nkt = n * KB * T, vr = Math.sqrt(2 * KB * T / MASS);
+      const cards = [
+        ['Temperature <i>T</i>', sf(T) + ' K', 'mean KE = ' + sf(KB * T * 1e21) + '×10⁻²¹ J'],
+        ['Volume <i>V</i>', sf(L * VPL) + ' nm³', '<i>L</i> = ' + sf(L) + ' nm' + (L !== Lt ? ' (moving)' : '')],
+        ['Pressure, measured', sf(pm / 1e3) + ' kPa', Number.isFinite(pm) ? 'wall impulses, 0.5 ns' : 'averaging\u2026'],
+        ['Pressure, ideal gas', sf(pi / 1e3) + ' kPa', '<i>NkT</i>/<i>V</i>'],
+        ['<i>p</i> × <i>V</i> (measured)', sf(pV * 1e19) + '×10⁻¹⁹ J', '<i>NkT</i> = ' + sf(nkt * 1e19) + '×10⁻¹⁹ J'],
+        ['<i>p</i> / <i>T</i> (measured)', sf(pm / T) + ' Pa/K', '<i>Nk</i>/<i>V</i> = ' + sf(n * KB / V) + ' Pa/K'],
+        ['Root-mean-square speed', sf(vr) + ' m/s', '√(2<i>kT</i>/<i>m</i>), 2D'],
+        ['Particle diameter', '0.200 nm', 'fixed, whatever <i>T</i> is']
+      ];
+      $('readout').innerHTML = cards.map(q => '<div class="readout-card"><div class="title">' + q[0] + '</div><div class="value">' + q[1] + '</div><div class="sub">' + q[2] + '</div></div>').join('');
+      let st = 'Pressure = total impulse on the walls ÷ (time × wall area); each hit gives 2<i>m</i>|<i>v</i>⊥|. ';
+      if (Number.isFinite(pm)) st += (holdT ? 'Hold T: ' : holdV ? 'Hold V: ' : '') + '<i>pV</i> = ' + sf(pV * 1e19) + '×10⁻¹⁹ J, <i>NkT</i> = ' + sf(nkt * 1e19) + '×10⁻¹⁹ J (' + sf((pV / nkt - 1) * 100) + ' %).';
+      $('status').innerHTML = st;
+      scene.setAttribute('aria-label', 'Gas of ' + n + ' particles at ' + sf(T) + ' kelvin in a volume of ' + sf(L * VPL) + ' cubic nanometres. Measured pressure ' + (Number.isFinite(pm) ? sf(pm / 1e3) : 'not yet available') + ' kilopascals; ideal-gas value ' + sf(pi / 1e3) + ' kilopascals. Arrow left and right move the piston; up and down change the temperature.');
+    }
+    function draw() { drawScene(); drawHist(); drawPTime(); drawPData(); }
+
+    /* ---------------- piston drag and keys ---------------- */
+    let drag = null;
+    scene.addEventListener('pointerdown', e => {
+      if (!geo) return; const r = scene.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, xp = geo.x0 + L * geo.s;
+      if (x >= xp - 4 && y >= geo.y0 - 8 && y <= geo.y0 + H * geo.s + 8) { if (holdV) { $('status').textContent = 'Volume is held constant. Switch off Hold V to move the piston.'; return; } drag = x - xp; scene.setPointerCapture(e.pointerId); e.preventDefault(); scene.focus(); }
+    });
+    scene.addEventListener('pointermove', e => { const r = scene.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (drag !== null) { Lt = clamp(Math.round((x - drag - geo.x0) / geo.s * 10) / 10, LMIN, LMAX); if (L !== Lt) settleReady = true; sync(); } else if (geo) { scene.style.cursor = (x >= geo.x0 + L * geo.s - 4 && y >= geo.y0 - 8 && y <= geo.y0 + H * geo.s + 8 && !holdV) ? 'ew-resize' : 'default'; } });
+    ['pointerup', 'pointercancel'].forEach(ev => scene.addEventListener(ev, () => { drag = null; }));
+    scene.addEventListener('keydown', e => {
+      const k = e.key; if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); if (!holdV) { Lt = clamp(Lt + (k === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 1), LMIN, LMAX); settleReady = true; sync(); } }
+      else if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (!holdT) setT(T + (k === 'ArrowUp' ? 10 : -10)); }
+    });
+
+    /* ---------------- keyboard: Space = start / pause, R = reset ---------------- */
+    (function () {
+      const ctl = new Set(['startBtn', 'pauseBtn', 'resetBtn']);
+      function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button') || t.isContentEditable); }
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing(e.target)) return;
+        const onCtl = e.target && ctl.has(e.target.id);
+        if (e.key === ' ' || e.code === 'Space') {
+          if (e.target && e.target.tagName === 'BUTTON' && !onCtl) return;
+          if (e.target && e.target.type === 'checkbox') return;
+          e.preventDefault(); running = !running; sync();
+        } else if (e.key === 'r' || e.key === 'R') { resetSim(); }
+      });
+      document.addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && e.target && ctl.has(e.target.id)) e.preventDefault(); });
+    })();
+
+    /* ---------------- main loop ---------------- */
+    let lastTs = 0, lastRead = 0;
+    function frame(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0; lastTs = ts;
+      if (running && !document.hidden) simulate(dt * RATE * speedMul);
+      draw(); if (ts - lastRead > 120) { lastRead = ts; readouts(); }
+      requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', draw);
+    // test hooks (no effect on the page)
+    window.__gas = { run: ns => simulate(ns), state: o => { if (o.T) { T = o.T; } if (o.N) { n = o.N; } if (o.V) { Lt = o.V / VPL; } if (o.coll !== undefined) coll = o.coll; resetSim(); L = Lt; }, setV: V => { Lt = V / VPL; }, pCum: () => pCumulative(), clear: () => clearMeasure(), pIdeal: () => pIdeal(), pMeas: () => pMeasured(), get t() { return t; }, get L() { return L; }, stats: () => { let s2 = 0, sx = 0; for (let i = 0; i < n; i++) { s2 += vx[i] * vx[i] + vy[i] * vy[i]; } return { ke: 0.5 * MASS * s2 / n, kT: KB * T }; }, pause: () => { running = false; sync(); } };
+    sync(); resetSim(); readouts(); requestAnimationFrame(frame);
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+    // scrubs them and an up-down one scrolls.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>

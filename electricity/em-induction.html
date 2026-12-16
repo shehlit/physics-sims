@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electromagnetic Induction: Faraday's and Lenz's Laws</title>
+  <meta name="description" content="Interactive electromagnetic induction: move a bar magnet through a coil connected to a centre-zero galvanometer, see Faraday's and Lenz's laws, and plot flux linkage and e.m.f. against time. Includes a generator mode." />
+  <link rel="icon" href="data:," />
+  <style>
+* {box-sizing: border-box;}
+[hidden] {display: none !important;}
+body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb; color: #1f2937;}
+.container {max-width: 1200px; margin: 0 auto; padding: 8px;}
+h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
+.panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; }
+.howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
+.controls {display: grid; gap: 6px 12px; align-items: start;}
+.controls.params {grid-template-columns: 1.4fr 1.4fr 1.4fr 0.6fr;}
+.control-group {display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.controls label {line-height: 1.2;}
+.controls label sub {line-height: 0;}
+.controls input[type=number], .controls select, .controls button {height: 32px;}
+label {font-size: 0.82rem; font-weight: 600;}
+input, select, button {font-size: 0.95rem; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1;}
+input[type=number] {width: 100%; max-width: 110px;}
+.pair {display: flex; gap: 6px; align-items: center;}
+.pair input[type=range] {flex: 1 1 60px; min-width: 50px; padding: 0; height: 32px; border: none;}
+.pair input[type=number] {flex: 0 0 82px; max-width: 82px;}
+.buttons {display: flex; gap: 6px; flex-wrap: nowrap;}
+button {cursor: pointer; background: #1e7b45; color: white; border: none; min-width: 0; flex: 1; font-size: 0.8rem; padding: 5px 2px; white-space: nowrap;}
+button:hover {background: #186539;}
+button.secondary {background: #475569;}
+button.secondary:hover {background: #334155;}
+button.danger {background: #dc2626;}
+button.danger:hover {background: #b91c1c;}
+button[aria-pressed=true], button[aria-checked=true] {background: #1e7b45;}
+button[aria-pressed=true]:hover, button[aria-checked=true]:hover {background: #186539;}
+.sim-grid {display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
+.note {margin-top: 4px; font-size: 0.76rem; color: #334155; line-height: 1.35;}
+canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+#scene {border: 1px solid #c8e3d3; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
+.scene-wrap {position: relative;}
+.overlay {position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; gap: 6px; align-items: center; background: rgba(255,255,255,0.88); border: 1px solid #d5e9dc; border-radius: 8px; padding: 4px;}
+.overlay button, .overlay select {height: 28px; font-size: 0.78rem; padding: 2px 4px;}
+.overlay select {color: #111827; background: #fff; flex: 0 0 auto; width: auto; border: 1px solid #cbd5e1;}
+.overlay label {font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer;}
+.readout {background: #eaf5ee; border-radius: 8px; padding: 6px 10px; margin-top: 6px;}
+table.t {width: 100%; border-collapse: collapse; font-size: 0.82rem;}
+table.t th, table.t td {padding: 2px 6px; border-bottom: 1px solid #d5e9dc; text-align: right; white-space: nowrap;}
+table.t th:first-child, table.t td:first-child {text-align: left;}
+table.t th {color: #334155; font-size: 0.78rem;}
+.graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px; margin-bottom: 8px;}
+.graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
+.graph-title i.sw {display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px;}
+.graph-canvas {touch-action: pan-y;}
+:focus-visible { outline: 3px solid #1e7b45; outline-offset: 2px; }
+input, select { color: #111827; background: #fff; }
+@media (max-width: 1100px) {
+  .controls.params {grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (max-width: 900px) {
+  .sim-grid {grid-template-columns: 1fr;}
+}
+@media (max-width: 700px) {
+  h1 {font-size: 1rem;}
+  .controls.params {grid-template-columns: 1fr;}
+  .overlay {flex-wrap: wrap;}
+}
+@media (pointer: coarse) {
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea {font-size: 16px;}
+  button {min-height: 36px;}
+  input[type=checkbox] {width: 20px; height: 20px;}
+  .controls input[type=number], .controls select, .controls button {height: 36px;}
+  .overlay button, .overlay select {height: 34px;}
+}
+
+    /* topic accent */
+    .topbar { border-bottom: 3px solid #1e7b45; padding-bottom: 4px; }
+    .topbar h1, h1 { color: #1e7b45 !important; }
+    input[type=range], input[type=checkbox] { accent-color: #1e7b45; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><h1>Electromagnetic Induction: Faraday's and Lenz's Laws</h1></div>
+    <p class="howto">Drag the magnet in and out of the coil (or press <kbd>&larr;</kbd> <kbd>&rarr;</kbd>, <kbd>Shift</kbd> for faster) and watch the meter and graphs. <kbd>Space</kbd> starts or pauses the automatic motion, <kbd>R</kbd> resets.</p>
+
+    <section class="panel sim-panel" aria-label="Electromagnetic induction simulation">
+      <div class="controls params">
+        <div class="control-group">
+          <label for="nn">Turns of wire in the coil, <i>N</i></label>
+          <div class="pair"><input id="nn_r" type="range" aria-label="Number of turns slider" /><input id="nn" type="number" aria-label="Number of turns" /></div>
+        </div>
+        <div class="control-group" id="gM">
+          <label for="mm">Magnet strength, dipole moment <i>m</i> (A&nbsp;m&sup2;)</label>
+          <div class="pair"><input id="mm_r" type="range" aria-label="Magnet strength slider" /><input id="mm" type="number" aria-label="Magnet dipole moment in ampere square metres" /></div>
+        </div>
+        <div class="control-group" id="gB" hidden>
+          <label for="bb">Magnetic flux density <i>B</i> (T)</label>
+          <div class="pair"><input id="bb_r" type="range" aria-label="Flux density slider" /><input id="bb" type="number" aria-label="Magnetic flux density in tesla" /></div>
+        </div>
+        <div class="control-group" id="gV">
+          <label for="va">Auto-move peak speed <i>v</i> (m/s)</label>
+          <div class="pair"><input id="va_r" type="range" aria-label="Automatic motion peak speed slider" /><input id="va" type="number" aria-label="Automatic motion peak speed in metres per second" /></div>
+        </div>
+        <div class="control-group" id="gF" hidden>
+          <label for="ff">Rotation frequency <i>f</i> (Hz)</label>
+          <div class="pair"><input id="ff_r" type="range" aria-label="Rotation frequency slider" /><input id="ff" type="number" aria-label="Rotation frequency in hertz" /></div>
+        </div>
+        <div class="control-group">
+          <label>Controls</label>
+          <div class="buttons"><button id="resetBtn" class="danger" type="button">Reset</button></div>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="scene-wrap">
+            <canvas id="scene" tabindex="0" role="img" aria-label="Bar magnet and coil connected to a centre-zero galvanometer"></canvas>
+            <div class="overlay" role="toolbar" aria-label="Simulation toggles">
+              <button id="modeBtn" class="secondary" type="button" role="switch" aria-checked="false">Generator mode: off</button>
+              <button id="autoBtn" class="secondary" type="button" aria-pressed="false">Auto move: off</button>
+              <button id="holdBtn" class="secondary" type="button">Hold still</button>
+              <button id="flipBtn" class="secondary" type="button">Flip magnet poles</button>
+            </div>
+          </div>
+          <div class="readout" id="readout"></div>
+          <div class="note" id="note"></div>
+        </div>
+        <div>
+          <div class="graph-box">
+            <div class="graph-title"><i class="sw" style="background:#6d28d9"></i>Flux linkage <i>N</i>&Phi; against time</div>
+            <canvas id="gLam" class="graph-canvas" role="img" aria-label="Flux linkage against time"></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title"><i class="sw" style="background:#c2410c"></i>Induced e.m.f. &epsilon; = &minus;d(<i>N</i>&Phi;)/d<i>t</i> against time</div>
+            <canvas id="gEmf" class="graph-canvas" role="img" aria-label="Induced e.m.f. against time"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+
+    var W = 600, H = 400;
+    var MU0 = 4e-7 * Math.PI, AC = 0.040, RTOT = 10, GENA = 5.0e-3;
+    var SC = 1800, CXs = 300, AXY = 226, ZMAX = 0.12, AAMP = 0.11, WF = 60, DT = 1 / 240;
+    var MAGL = 0.08 * SC, MAGT = 40;
+    var S = { mode: 'mag', N: 100, m: 1.0, B: 0.10, vauto: 0.25, f: 0.5, p: 1, z: -0.10, v: 0, tgt: -0.10, auto: false, spin: true, theta: 0, t: 0, drag: false, dragOff: 0, keyDir: 0, keyFast: false, aph: 0 };
+    var HIST = { t: [], lam: [], emf: [] };
+    var RANGES = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
+
+    var $ = function (id) { return document.getElementById(id); };
+    var MINUS = '\u2212';
+    function sup(n) { return String(n).split('').map(function (c) { return c === '-' ? '\u207b' : '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'.charAt(+c); }).join(''); }
+    function sig(x) {
+      if (!isFinite(x)) return '\u221e';
+      if (Math.abs(x) < 1e-12) return '0.00';
+      var a = Math.abs(x), s = Number(a.toPrecision(3));
+      if (s >= 1e5 || s < 1e-3) { var e = s.toExponential(2).split('e'); return (x < 0 ? MINUS : '') + e[0] + ' \u00d7 10' + sup(parseInt(e[1], 10)); }
+      var d = Math.max(0, 2 - Math.floor(Math.log10(s) + 1e-9));
+      return (x < 0 ? MINUS : '') + s.toFixed(Math.min(d, 8));
+    }
+    function eng(x, u) {
+      if (!isFinite(x)) return '\u221e ' + u;
+      var a = Math.abs(x); if (a < 1e-15) return '0 ' + u;
+      var T = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, '\u03bc'], [1e-9, 'n'], [1e-12, 'p']];
+      for (var i = 0; i < T.length; i++) if (a >= T[i][0] * 0.99995) return sig(x / T[i][0]) + ' ' + T[i][1] + u;
+      return sig(x / 1e-12) + ' p' + u;
+    }
+    function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+    function niceCeil(x) { if (!(x > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+    function tickStep(span, n) { var r = span / n, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+    function tickLabel(v) { var s = String(Number(v.toPrecision(3))); return s.replace('-', MINUS); }
+    function setupCanvas(k) {
+      var dpr = window.devicePixelRatio || 1, r = k.getBoundingClientRect();
+      k.width = Math.max(1, Math.round(r.width * dpr)); k.height = Math.max(1, Math.round(r.height * dpr));
+      k._w = r.width; k._h = r.height; k._ctx = k.getContext('2d'); k._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function bindPair(id, min, max, step, get, set, log) {
+      var rg = $(id + '_r'), nm = $(id);
+      function fromR() { return log ? Math.exp(Math.log(min) + (Math.log(max) - Math.log(min)) * rg.value / 1000) : parseFloat(rg.value); }
+      function toR(v) { return log ? 1000 * (Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min)) : v; }
+      rg.min = log ? 0 : min; rg.max = log ? 1000 : max; rg.step = log ? 1 : step;
+      nm.min = min; nm.max = max; nm.step = 'any';
+      function show() { var v = get(); rg.value = toR(v); if (document.activeElement !== nm) nm.value = Number(v.toPrecision(3)); }
+      rg.addEventListener('input', function () { var v = fromR(); if (!log) v = Math.round(v / step) * step; set(clamp(v, min, max)); nm.value = Number(get().toPrecision(3)); });
+      nm.addEventListener('input', function () { var v = parseFloat(nm.value); if (isFinite(v)) { set(clamp(v, min, max)); rg.value = toR(get()); } });
+      nm.addEventListener('change', function () { show(); });
+      return show;
+    }
+
+    /* ---------------- physics ---------------- */
+    // Bar magnet = point dipole of moment m on the coil axis. Flux through ONE circular turn of radius a at distance z:
+    // Phi1 = mu0 m a^2 / (2 (a^2 + z^2)^(3/2)).  Flux linkage = N Phi.  emf = -d(N Phi)/dt = -N (dPhi1/dz) v.
+    function phi1(z) { return MU0 * S.m * AC * AC / (2 * Math.pow(AC * AC + z * z, 1.5)); }
+    function dphi1(z) { return -3 * MU0 * S.m * AC * AC * z / (2 * Math.pow(AC * AC + z * z, 2.5)); }
+    function quant() {
+      var q;
+      if (S.mode === 'mag') q = { lam: S.N * S.p * phi1(S.z), dlam: S.N * S.p * dphi1(S.z) * S.v };
+      else { var w = 2 * Math.PI * S.f, c = S.N * S.B * GENA; q = { lam: c * Math.cos(S.theta), dlam: S.spin ? -c * w * Math.sin(S.theta) : 0 }; }
+      q.emf = -q.dlam; q.I = q.emf / RTOT; return q;
+    }
+    function irange() {
+      var pk = 0, q = quant();
+      if (S.mode === 'gen') pk = S.N * S.B * GENA * 2 * Math.PI * S.f / RTOT;
+      else { for (var i = HIST.t.length - 1; i >= 0 && HIST.t[i] > S.t - 3; i--) pk = Math.max(pk, Math.abs(HIST.emf[i]) / RTOT); pk = Math.max(pk, Math.abs(q.I)); }
+      for (var j = 0; j < RANGES.length; j++) if (RANGES[j] >= pk * 0.999) return RANGES[j];
+      return RANGES[RANGES.length - 1];
+    }
+    function step(dt) {
+      if (S.mode === 'mag') {
+        if (!S.drag) {
+          if (S.keyDir) S.tgt = clamp(S.tgt + S.keyDir * (S.keyFast ? 0.75 : 0.30) * dt, -ZMAX, ZMAX);
+          else if (S.auto) { S.aph += dt * S.vauto / AAMP; S.tgt = AAMP * Math.sin(S.aph); }
+        }
+        var a = WF * WF * (S.tgt - S.z) - 2 * WF * S.v;
+        S.v += a * dt; S.z += S.v * dt;
+        if (S.z > ZMAX) { S.z = ZMAX; if (S.v > 0) S.v = 0; }
+        if (S.z < -ZMAX) { S.z = -ZMAX; if (S.v < 0) S.v = 0; }
+        if (Math.abs(S.v) < 2e-4 && Math.abs(S.tgt - S.z) < 2e-4) { S.v = 0; S.z = S.tgt; }
+      } else if (S.spin) { S.theta += 2 * Math.PI * S.f * dt; if (S.theta > 2000 * Math.PI) S.theta -= 2000 * Math.PI; }
+      S.t += dt;
+    }
+    function sample() {
+      var q = quant();
+      HIST.t.push(S.t); HIST.lam.push(q.lam); HIST.emf.push(q.emf);
+      if (HIST.t.length > 2400) { HIST.t.splice(0, 300); HIST.lam.splice(0, 300); HIST.emf.splice(0, 300); }
+    }
+    function clearHist() { HIST.t = []; HIST.lam = []; HIST.emf = []; }
+    function tWindow() { return S.mode === 'mag' ? 6 : clamp(3 / S.f, 1, 12); }
+
+    /* ---------------- canvases ---------------- */
+    var cv = $('scene'), cx = cv.getContext('2d'), gL = $('gLam'), gE = $('gEmf');
+    function resizeAll() {
+      cv.style.height = Math.round(cv.getBoundingClientRect().width * H / W) + 'px';
+      gL.style.height = '218px'; gE.style.height = '218px';
+      setupCanvas(cv); setupCanvas(gL); setupCanvas(gE);
+    }
+    window.addEventListener('resize', resizeAll);
+
+    function wire(pts2, col, w) { cx.strokeStyle = col || '#334155'; cx.lineWidth = w || 2; cx.beginPath(); pts2.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); cx.stroke(); }
+    function text(s, x, y, size, al, col, bold) { cx.font = (bold ? 'bold ' : '') + size + 'px Arial'; cx.fillStyle = col || '#111827'; cx.textAlign = al || 'center'; cx.fillText(s, x, y); }
+    function arrowHead(x, y, ang, col, sz) {
+      cx.save(); cx.translate(x, y); cx.rotate(ang); cx.fillStyle = col; cx.beginPath(); cx.moveTo(sz, 0); cx.lineTo(-sz * 0.7, -sz * 0.6); cx.lineTo(-sz * 0.7, sz * 0.6); cx.closePath(); cx.fill(); cx.restore();
+    }
+    function badge(x, y, letter, strong) {
+      var col = letter === 'N' ? '#dc2626' : '#1d4ed8';
+      cx.save(); cx.globalAlpha = strong ? 0.95 : 0.5;
+      cx.beginPath(); cx.arc(x, y, strong ? 13 : 10, 0, 7); cx.fillStyle = strong ? col : '#fff'; cx.fill();
+      cx.lineWidth = 2; cx.strokeStyle = col; if (!strong) cx.setLineDash([3, 3]); cx.stroke(); cx.restore();
+      text(letter, x, y + 5, strong ? 14 : 12, 'center', strong ? '#fff' : col, true);
+    }
+    var CI = '#b45309'; // copper
+    function drawMeter(q, range) {
+      var mx = CXs, pivY = 98, ang = clamp(q.I / range, -1, 1) * 55 * Math.PI / 180;
+      cx.fillStyle = '#fff'; cx.strokeStyle = '#475569'; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(mx - 78, 8, 156, 98, 8); cx.fill(); cx.stroke();
+      cx.lineWidth = 1.5; cx.strokeStyle = '#475569'; cx.beginPath(); cx.arc(mx, pivY, 62, -Math.PI / 2 - 55 * Math.PI / 180, -Math.PI / 2 + 55 * Math.PI / 180); cx.stroke();
+      for (var i = -4; i <= 4; i++) {
+        var a2 = i / 4 * 55 * Math.PI / 180, r1 = 62, r2 = i % 2 === 0 ? 70 : 67;
+        cx.beginPath(); cx.moveTo(mx + r1 * Math.sin(a2), pivY - r1 * Math.cos(a2)); cx.lineTo(mx + r2 * Math.sin(a2), pivY - r2 * Math.cos(a2)); cx.stroke();
+      }
+      var rl = String(range * 1000);
+      text(MINUS + rl, mx - 62, 52, 11, 'center', '#334155'); text('0', mx, 22, 11, 'center', '#334155'); text('+' + rl, mx + 62, 52, 11, 'center', '#334155');
+      cx.strokeStyle = '#dc2626'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(mx, pivY); cx.lineTo(mx + 56 * Math.sin(ang), pivY - 56 * Math.cos(ang)); cx.stroke();
+      cx.beginPath(); cx.arc(mx, pivY, 4, 0, 7); cx.fillStyle = '#334155'; cx.fill();
+      text('G  (mA)', mx - 44, 38, 11, 'center', '#475569', true);
+      text('Centre-zero galvanometer', mx - 86, 40, 12, 'right', '#334155', true);
+      text('Range \u00b1' + rl + ' mA (auto)', mx - 86, 56, 12, 'right', '#475569');
+      cx.fillStyle = '#334155'; [-50, 50].forEach(function (d) { cx.beginPath(); cx.arc(mx + d, 106, 3.5, 0, 7); cx.fill(); });
+      text('+', mx + 50, 100, 11, 'center', '#334155', true); text(MINUS, mx - 50, 100, 11, 'center', '#334155', true);
+      if (Math.abs(q.I) > range * 1.001) text('off scale', mx + 44, 38, 11, 'center', '#dc2626', true);
+    }
+    function drawMag(q, range) {
+      var yT = AXY - AC * SC, yB = AXY + AC * SC, nT = clamp(Math.round(3 + S.N / 40), 3, 15), span = 108, p = span / nT;
+      var x0 = CXs - span / 2, xE = CXs + span / 2, sl = p * 0.5, on = Math.abs(q.I) > range * 0.003, pos = q.I > 0;
+      // axis
+      cx.setLineDash([4, 4]); wire([[20, AXY], [W - 20, AXY]], '#cbd5e1', 1); cx.setLineDash([]);
+      // leads
+      wire([[x0, yT], [x0, 130], [CXs - 50, 130], [CXs - 50, 106]], CI, 2.5);
+      wire([[xE, yT], [xE, 130], [CXs + 50, 130], [CXs + 50, 106]], CI, 2.5);
+      // coil: back strands
+      cx.setLineDash([3, 3]);
+      for (var k = 0; k < nT; k++) wire([[x0 + k * p + sl, yB], [x0 + (k + 1) * p, yT]], '#d6a879', 2);
+      cx.setLineDash([]);
+      // magnet
+      var mx = CXs + S.z * SC, L = MAGL, T = MAGT, leftN = S.p < 0;
+      cx.fillStyle = leftN ? '#dc2626' : '#1d4ed8'; cx.fillRect(mx - L / 2, AXY - T / 2, L / 2, T);
+      cx.fillStyle = leftN ? '#1d4ed8' : '#dc2626'; cx.fillRect(mx, AXY - T / 2, L / 2, T);
+      cx.lineWidth = S.drag || document.activeElement === cv ? 3 : 1.5; cx.strokeStyle = S.drag ? '#1e7b45' : '#1f2937'; cx.strokeRect(mx - L / 2, AXY - T / 2, L, T);
+      text(leftN ? 'N' : 'S', mx - L / 4, AXY + 6, 17, 'center', '#fff', true); text(leftN ? 'S' : 'N', mx + L / 4, AXY + 6, 17, 'center', '#fff', true);
+      // coil: front strands
+      for (var k2 = 0; k2 < nT; k2++) wire([[x0 + k2 * p, yT], [x0 + k2 * p + sl, yB]], CI, 3.5);
+      // current arrows (conventional current)
+      if (on) {
+        var ac = '#16a34a';
+        arrowHead(x0 + (nT / 2) * p + sl / 2, AXY, pos ? Math.PI / 2 : -Math.PI / 2, ac, 9);
+        arrowHead(xE, 150, pos ? -Math.PI / 2 : Math.PI / 2, ac, 8);
+        arrowHead(x0, 150, pos ? Math.PI / 2 : -Math.PI / 2, ac, 8);
+      }
+      // induced poles (Lenz): right end is N when the induced current is positive
+      var lN = on && !pos ? 'N' : 'S', rN = on && pos ? 'N' : 'S', facingLeft = S.z < 0;
+      cx.save(); cx.globalAlpha = 1;
+      if (on) { badge(x0 - 17, AXY, lN, facingLeft); badge(xE + 17, AXY, rN, !facingLeft); }
+      cx.restore();
+      text('Coil: N = ' + S.N + ' turns (drawn turns not to scale)', CXs, yB + 17, 11, 'center', '#475569');
+      // velocity
+      var vl = clamp(S.v * 110, -70, 70), ay = AXY - T / 2 - 14;
+      if (Math.abs(S.v) > 0.004) { wire([[mx, ay], [mx + vl, ay]], '#0f172a', 2.5); arrowHead(mx + vl, ay, vl > 0 ? 0 : Math.PI, '#0f172a', 7); }
+      cx.lineJoin = 'round'; cx.lineWidth = 4; cx.strokeStyle = '#fff'; cx.font = 'bold 12px Arial'; cx.textAlign = 'center'; var vt = 'v = ' + (Math.abs(S.v) < 0.0005 ? '0' : sig(S.v)) + ' m/s'; cx.strokeText(vt, mx, ay - 8); text(vt, mx, ay - 8, 12, 'center', '#0f172a', true);
+      // status
+      var msg;
+      if (S.v === 0 || Math.abs(S.v) < 1e-3) msg = Math.abs(S.z) < AC ? 'Magnet at rest inside the coil: large flux linkage, but \u03b5 = 0.' : 'Magnet at rest: flux linkage is constant, so \u03b5 = 0.';
+      else if (Math.abs(S.z) < 0.004) msg = 'Flux linkage is at its maximum here, but its rate of change (so \u03b5) passes through zero.';
+      else msg = 'Magnet moving: \u03b5 depends on the rate of change of flux linkage, not on its size.';
+      text(msg, CXs, 344, 12, 'center', '#0f172a');
+    }
+    function drawGen(q, range) {
+      var cy = 226, th = S.theta, nx = Math.cos(th), ny = Math.sin(th), Lc = 70, on = Math.abs(q.I) > range * 0.003, pos = q.I > 0;
+      // poles and field
+      cx.fillStyle = '#dc2626'; cx.fillRect(30, 140, 82, 172); cx.fillStyle = '#1d4ed8'; cx.fillRect(W - 112, 140, 82, 172);
+      text('N', 71, 232, 26, 'center', '#fff', true); text('S', W - 71, 232, 26, 'center', '#fff', true);
+      for (var i = 0; i < 6; i++) { var y = 156 + i * 28; wire([[116, y], [W - 120, y]], '#94a3b8', 1.5); arrowHead(W / 2 + 40, y, 0, '#94a3b8', 6); arrowHead(W / 2 - 120, y, 0, '#94a3b8', 6); }
+      text('B', 140, 150, 13, 'left', '#475569', true);
+      // leads and slip rings
+      wire([[CXs - 50, 106], [CXs - 50, 134], [CXs - 8, cy - 14]], CI, 2.5); wire([[CXs + 50, 106], [CXs + 50, 134], [CXs + 8, cy - 14]], CI, 2.5);
+      // coil end-on
+      var ax = CXs - ny * Lc, ay = cy - nx * Lc, bx = CXs + ny * Lc, by = cy + nx * Lc;
+      cx.setLineDash([4, 4]); wire([[CXs, cy], [CXs + nx * 52, cy - ny * 52]], '#64748b', 1.2); cx.setLineDash([]);
+      text('n', CXs + nx * 62, cy - ny * 62 + 4, 12, 'center', '#475569', true);
+      wire([[ax, ay], [bx, by]], CI, 6);
+      cx.beginPath(); cx.arc(CXs, cy, 9, 0, 7); cx.fillStyle = '#e2e8f0'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#475569'; cx.stroke();
+      if (on) {
+        [[ax, ay, pos], [bx, by, !pos]].forEach(function (s) {
+          cx.beginPath(); cx.arc(s[0], s[1], 9, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#16a34a'; cx.stroke();
+          if (s[2]) { cx.beginPath(); cx.arc(s[0], s[1], 3, 0, 7); cx.fillStyle = '#16a34a'; cx.fill(); }
+          else { wire([[s[0] - 5, s[1] - 5], [s[0] + 5, s[1] + 5]], '#16a34a', 2); wire([[s[0] - 5, s[1] + 5], [s[0] + 5, s[1] - 5]], '#16a34a', 2); }
+        });
+        badge(CXs + nx * 30, cy - ny * 30 + 0, pos ? 'N' : 'S', true); badge(CXs - nx * 30, cy + ny * 30, pos ? 'S' : 'N', true);
+      }
+      text('Coil seen end-on (N = ' + S.N + ' turns, A = 5.00 \u00d7 10' + sup(-3) + ' m\u00b2)', CXs, 322, 11, 'center', '#475569');
+      var msg;
+      if (Math.abs(Math.sin(th)) < 0.06) msg = 'Flux linkage is at its extreme here, but its rate of change is zero, so \u03b5 = 0.';
+      else if (Math.abs(Math.cos(th)) < 0.06) msg = 'Flux linkage is zero here, but it changes fastest, so |\u03b5| is at its maximum.';
+      else msg = '\u03b5 follows the slope of the flux linkage graph, not its height.';
+      text(msg, CXs, 344, 12, 'center', '#0f172a');
+    }
+    function draw() {
+      var q = quant(), range = irange();
+      cx.clearRect(0, 0, W, H);
+      cx.save(); cx.scale(cv._w / W, cv._h / H);
+      drawMeter(q, range);
+      if (S.mode === 'mag') drawMag(q, range); else drawGen(q, range);
+      cx.restore();
+      drawGraphs();
+    }
+
+    /* ---------------- graphs ---------------- */
+    function plot(k, arr, ymaxData, col, name, unit) {
+      var c = k._ctx; if (!c) return;
+      var w = k._w, h = k._h, ml = 56, mr = 12, mt = 20, mb = 30, pw = w - ml - mr, ph = h - mt - mb;
+      var tw = tWindow(), x0 = Math.max(0, S.t - tw), x1 = x0 + tw;
+      var ym = niceCeil(Math.max(ymaxData, 1e-12)), f = ym >= 1 ? 1 : ym >= 1e-3 ? 1e3 : ym >= 1e-6 ? 1e6 : 1e9, pre = ym >= 1 ? '' : ym >= 1e-3 ? 'm' : ym >= 1e-6 ? '\u03bc' : 'n';
+      function px(t) { return ml + (t - x0) / tw * pw; } function py(v) { return mt + ph / 2 - v / ym * ph / 2; }
+      c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+      c.font = '11px Arial'; c.fillStyle = '#334155'; c.textAlign = 'left'; c.fillText(name + ' (' + pre + unit + ')', 4, 12);
+      var st = tickStep(2 * ym, 4);
+      c.textAlign = 'right';
+      for (var v = -Math.floor(ym / st + 1e-9) * st; v <= ym + st * 0.01; v += st) {
+        var yy = py(v); c.strokeStyle = Math.abs(v) < st * 0.01 ? '#475569' : '#e5e7eb'; c.lineWidth = Math.abs(v) < st * 0.01 ? 1.5 : 1;
+        c.beginPath(); c.moveTo(ml, yy); c.lineTo(ml + pw, yy); c.stroke(); c.fillStyle = '#334155'; c.fillText(tickLabel(v * f), ml - 5, yy + 4);
+      }
+      c.textAlign = 'center';
+      for (var i = 0; i <= 6; i++) {
+        var tt = x0 + i * tw / 6, xx = px(tt); c.strokeStyle = '#eef2f7'; c.lineWidth = 1; c.beginPath(); c.moveTo(xx, mt); c.lineTo(xx, mt + ph); c.stroke();
+        c.fillStyle = '#334155'; c.fillText(tickLabel(tt), xx, h - 15);
+      }
+      c.textAlign = 'right'; c.fillText('t (s)', w - 6, h - 3);
+      c.strokeStyle = '#94a3b8'; c.lineWidth = 1; c.strokeRect(ml, mt, pw, ph);
+      c.save(); c.beginPath(); c.rect(ml, mt, pw, ph); c.clip();
+      c.strokeStyle = col; c.lineWidth = 2.2; c.beginPath(); var started = false;
+      for (var j = 0; j < HIST.t.length; j++) { if (HIST.t[j] < x0 - 0.05) continue; var X2 = px(HIST.t[j]), Y2 = py(clamp(arr[j], -ym * 1.2, ym * 1.2)); if (!started) { c.moveTo(X2, Y2); started = true; } else c.lineTo(X2, Y2); }
+      c.stroke(); c.restore();
+      if (HIST.t.length) { var n = HIST.t.length - 1; c.beginPath(); c.arc(px(HIST.t[n]), py(clamp(arr[n], -ym, ym)), 4, 0, 7); c.fillStyle = col; c.fill(); }
+    }
+    function peak(arr) { var m = 0, x0 = Math.max(0, S.t - tWindow()); for (var i = arr.length - 1; i >= 0 && HIST.t[i] >= x0 - 0.05; i--) m = Math.max(m, Math.abs(arr[i])); return m; }
+    function drawGraphs() {
+      var lp, ep;
+      if (S.mode === 'gen') { lp = S.N * S.B * GENA; ep = lp * 2 * Math.PI * S.f; } else { lp = peak(HIST.lam); ep = peak(HIST.emf); lp = Math.max(lp, S.N * phi1(0) * 0.05); ep = Math.max(ep, 0.001); }
+      plot(gL, HIST.lam, lp, '#6d28d9', 'N\u03a6', 'Wb'); plot(gE, HIST.emf, ep, '#c2410c', '\u03b5', 'V');
+    }
+
+    /* ---------------- readouts ---------------- */
+    function row(a, b) { return '<tr><td>' + a + '</td><td>' + b + '</td></tr>'; }
+    function update() {
+      var q = quant(), rows, still = S.mode === 'mag' ? Math.abs(S.v) < 1e-3 : !S.spin;
+      var side = S.z < 0 ? 'left' : 'right', pn, needle = Math.abs(q.I) < 1e-9 ? 'no deflection' : q.I > 0 ? 'needle deflects right (+)' : 'needle deflects left (' + MINUS + ')';
+      if (S.mode === 'mag') {
+        pn = Math.abs(q.I) < 1e-9 ? 'none (no induced current)' : (S.z < 0 ? (q.I > 0 ? 'S' : 'N') : (q.I > 0 ? 'N' : 'S')) + ' (' + side + ' end of coil)';
+        rows = row('Magnet position <i>z</i> from coil centre', sig(S.z) + ' m') + row('Magnet velocity <i>v</i> (+ is to the right)', sig(S.v) + ' m/s') +
+          row('Flux linkage <i>N</i>&Phi;', eng(q.lam, 'Wb')) + row('Rate of change d(<i>N</i>&Phi;)/d<i>t</i>', eng(q.dlam, 'Wb/s')) +
+          row('Induced e.m.f. &epsilon; = ' + MINUS + 'd(<i>N</i>&Phi;)/d<i>t</i>', eng(q.emf, 'V')) +
+          row('Current <i>I</i> = &epsilon;/<i>R</i> (<i>R</i> = 10.0 &Omega;), ' + needle, eng(q.I, 'A')) +
+          row('Induced pole at the coil end facing the magnet', pn);
+      } else {
+        var w = 2 * Math.PI * S.f, e0 = S.N * S.B * GENA * w;
+        pn = Math.abs(q.I) < 1e-9 ? 'none (no induced current)' : (q.I > 0 ? 'N on the face the normal <i>n</i> points out of' : 'S on the face the normal <i>n</i> points out of');
+        rows = row('Coil angle &theta; between <i>n</i> and <i>B</i>', sig(((S.theta * 180 / Math.PI) % 360 + 360) % 360) + '&deg;') + row('Angular speed &omega; = 2&pi;<i>f</i>', sig(S.spin ? w : 0) + ' rad/s') +
+          row('Flux linkage <i>N</i>&Phi; = <i>NBA</i> cos &theta;', eng(q.lam, 'Wb')) + row('Induced e.m.f. &epsilon; = <i>NBA&omega;</i> sin &theta;', eng(q.emf, 'V')) +
+          row('Peak e.m.f. <i>NBA&omega;</i>', eng(e0, 'V')) + row('Current <i>I</i> = &epsilon;/<i>R</i> (<i>R</i> = 10.0 &Omega;), ' + needle, eng(q.I, 'A')) +
+          row('Induced pole (opposes the rotation)', pn);
+      }
+      $('readout').innerHTML = '<table class="t"><tbody>' + rows + '</tbody></table>';
+      $('note').innerHTML = S.mode === 'mag'
+        ? 'Model: the magnet is a point dipole of moment <i>m</i> on the axis of a coil of radius <i>a</i> = 40.0 mm, so each turn links &Phi; = &mu;<sub>0</sub><i>ma</i><sup>2</sup>/[2(<i>a</i><sup>2</sup> + <i>z</i><sup>2</sup>)<sup>3/2</sup>] and &epsilon; = ' + MINUS + '<i>N</i>(d&Phi;/d<i>z</i>)<i>v</i>. The coil and meter have a fixed total resistance of 10.0 &Omega;. &epsilon; and <i>I</i> are + when the needle deflects right. Turns drawn are not to scale.'
+        : 'Model: slip rings carry the current to the meter. A rectangular coil of area <i>A</i> = 5.00 &times; 10<sup>' + MINUS + '3</sup> m<sup>2</sup> rotates at constant frequency in a uniform field <i>B</i>, so &Phi; = <i>BA</i> cos &theta; and &epsilon; = ' + MINUS + '<i>N</i>d&Phi;/d<i>t</i> = <i>NBA&omega;</i> sin &theta;. Fixed total resistance 10.0 &Omega;. &epsilon; and <i>I</i> are + when the needle deflects right.';
+      cv.setAttribute('aria-label', S.mode === 'mag'
+        ? 'Bar magnet at ' + sig(S.z) + ' metres from the coil centre, velocity ' + sig(S.v) + ' metres per second. Induced e.m.f. ' + eng(q.emf, 'V') + ', current ' + eng(q.I, 'A') + '. ' + (still ? 'The magnet is still, so the e.m.f. is zero.' : '')
+        : 'Rotating coil at angle ' + Math.round(S.theta * 180 / Math.PI % 360) + ' degrees. Induced e.m.f. ' + eng(q.emf, 'V') + ', current ' + eng(q.I, 'A') + '.');
+      gL.setAttribute('aria-label', 'Flux linkage against time, now ' + eng(q.lam, 'Wb')); gE.setAttribute('aria-label', 'Induced e.m.f. against time, now ' + eng(q.emf, 'V'));
+    }
+
+    /* ---------------- controls ---------------- */
+    var showN = bindPair('nn', 10, 500, 10, function () { return S.N; }, function (v) { S.N = v; });
+    var showM = bindPair('mm', 0.2, 2.0, 0.1, function () { return S.m; }, function (v) { S.m = v; });
+    var showB = bindPair('bb', 0.02, 0.20, 0.01, function () { return S.B; }, function (v) { S.B = v; });
+    var showV = bindPair('va', 0.05, 1.0, 0.05, function () { return S.vauto; }, function (v) { S.vauto = v; });
+    var showF = bindPair('ff', 0.2, 4.0, 0.1, function () { return S.f; }, function (v) { S.f = v; });
+    function syncUI() {
+      var g = S.mode === 'gen';
+      $('gM').hidden = g; $('gV').hidden = g; $('gB').hidden = !g; $('gF').hidden = !g;
+      $('holdBtn').hidden = g; $('flipBtn').hidden = g;
+      $('modeBtn').setAttribute('aria-checked', g ? 'true' : 'false'); $('modeBtn').textContent = 'Generator mode: ' + (g ? 'on' : 'off');
+      var on = g ? S.spin : S.auto;
+      $('autoBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); $('autoBtn').textContent = (g ? 'Rotate: ' : 'Auto move: ') + (on ? 'on' : 'off');
+      cv.setAttribute('tabindex', '0');
+      showN(); showM(); showB(); showV(); showF();
+    }
+    function toggleMotion() {
+      if (S.mode === 'gen') S.spin = !S.spin;
+      else { S.auto = !S.auto; if (S.auto) { S.aph = Math.asin(clamp(S.z / AAMP, -1, 1)); if (S.v < 0) S.aph = Math.PI - S.aph; S.keyDir = 0; } }
+      syncUI();
+    }
+    function doReset() {
+      S.z = -0.10; S.v = 0; S.tgt = -0.10; S.p = 1; S.auto = false; S.spin = true; S.theta = 0; S.t = 0; S.drag = false; S.keyDir = 0; clearHist(); sample(); syncUI();
+    }
+    function holdStill() { S.auto = false; S.tgt = S.z; S.v = 0; S.keyDir = 0; syncUI(); }
+    function setMode(g) { S.mode = g ? 'gen' : 'mag'; S.auto = false; S.spin = true; S.theta = 0; S.t = 0; S.v = 0; S.tgt = S.z; S.drag = false; clearHist(); sample(); syncUI(); }
+    $('resetBtn').addEventListener('click', doReset);
+    $('modeBtn').addEventListener('click', function () { setMode(S.mode === 'mag'); });
+    $('autoBtn').addEventListener('click', toggleMotion);
+    $('holdBtn').addEventListener('click', holdStill);
+    $('flipBtn').addEventListener('click', function () { holdStill(); S.p = -S.p; clearHist(); S.t = 0; sample(); });
+
+    function typing(t) { return t && (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button' && t.type !== 'range') || t.isContentEditable); }
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.mode === 'mag') {
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+        e.preventDefault(); S.keyDir = e.key === 'ArrowRight' ? 1 : -1; S.keyFast = e.shiftKey;
+        if (S.auto) { S.auto = false; syncUI(); }
+        return;
+      }
+      if (e.repeat) return;
+      if (typing(t)) return;
+      if (t && t.tagName === 'BUTTON') return;                     // Space or Enter still press a focused button
+      if (t && t.tagName === 'INPUT' && t.type === 'checkbox' && (e.key === ' ' || e.code === 'Space')) return;
+      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggleMotion(); }
+      else if (e.key === 'r' || e.key === 'R') doReset();
+    });
+    document.addEventListener('keyup', function (e) {
+      if ((e.key === 'ArrowLeft' && S.keyDir < 0) || (e.key === 'ArrowRight' && S.keyDir > 0)) S.keyDir = 0;
+      if (e.key === 'Shift') S.keyFast = false;
+    });
+    window.addEventListener('blur', function () { S.keyDir = 0; S.keyFast = false; });
+
+    function toScene(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+    function overMagnet(p) { return S.mode === 'mag' && Math.abs(p.x - (CXs + S.z * SC)) <= MAGL / 2 + 10 && Math.abs(p.y - AXY) <= MAGT / 2 + 18; }
+    cv.addEventListener('pointerdown', function (e) {
+      var p = toScene(e); cv.focus();
+      if (!overMagnet(p)) return;
+      S.drag = true; S.dragOff = p.x - (CXs + S.z * SC); S.auto = false; S.keyDir = 0; cv.setPointerCapture(e.pointerId); syncUI(); e.preventDefault();
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var p = toScene(e);
+      if (S.drag) S.tgt = clamp((p.x - S.dragOff - CXs) / SC, -ZMAX, ZMAX);
+      else cv.style.cursor = overMagnet(p) ? 'grab' : 'default';
+    });
+    function endDrag() { if (S.drag) { S.drag = false; S.tgt = clamp(S.z + S.v / WF, -ZMAX, ZMAX); } }
+    cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+    /* ---------------- main loop ---------------- */
+    var lastTs = null, acc = 0, sc = 0, lastUp = 0;
+    function frame(ts) {
+      if (lastTs == null) lastTs = ts;
+      acc += Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      while (acc >= DT) { step(DT); acc -= DT; if ((++sc) % 2 === 0) sample(); }
+      draw();
+      if (ts - lastUp > 100) { update(); lastUp = ts; }
+      requestAnimationFrame(frame);
+    }
+    resizeAll(); syncUI(); sample(); update(); draw();
+    requestAnimationFrame(frame);
+  </script>
+
+  <script>
+    // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+    // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector('.container'), cs = getComputedStyle(document.body);
+        return Math.ceil(c.getBoundingClientRect().bottom + window.scrollY + parseFloat(cs.paddingBottom) + parseFloat(cs.marginBottom) + 4);
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage({ type: 'pim-height', page: location.pathname.split('/').pop(), height: h }, '*');
+      }
+      new ResizeObserver(function () { send(false); }).observe(document.querySelector('.container'));
+      window.addEventListener('load', function () { send(true); });
+      window.addEventListener('message', function (e) { if (e.data && e.data.type === 'pim-height?') send(true); });
+      send(true);
+    })();
+  </script>
+
+  <script>
+    // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+    // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+    document.querySelectorAll('canvas:not(.graph-canvas)').forEach(function (c) {
+      var grabbed = false, capture = c.setPointerCapture;
+      c.setPointerCapture = function (id) { grabbed = true; return capture.call(this, id); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
+      c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+  </script>
+</body>
+</html>
