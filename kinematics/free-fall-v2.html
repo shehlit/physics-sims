@@ -31,8 +31,13 @@ button.secondary {background: #475569;}
 button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;}
 button.danger:hover {background: #b91c1c;}
-.moments {display: flex; gap: 6px; margin-top: 8px;}
-.moments button {flex: none; padding: 6px 12px;}
+.scene-wrap {position: relative;}
+.moments {position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; flex-direction: column; gap: 4px; background: rgba(255,255,255,0.92); border: 1px solid #c9daf3; border-radius: 8px; padding: 3px;}
+.moments button {flex: none; height: 28px; padding: 2px 10px; font-size: 0.82rem; background: #475569;}
+.scene-wrap .table-box {display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 10px;}
+.scene-wrap .table-box .box-title {margin-bottom: 0;}
+.speed-table {font-size: 0.8rem;}
+.speed-table th, .speed-table td {padding: 2px 7px;}
 .readout {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px;}
 .readout-card {background: #eaf1fb; border-radius: 8px; padding: 6px 8px; text-align: center;}
 .readout-card .title {font-size: 0.78rem; color: #475569; margin-bottom: 2px;}
@@ -165,16 +170,20 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
           </div>
         </div>
       </div>
-      <div class="moments">
-        <button id="prevMoment" class="secondary" type="button" title="Back to the previous whole second, the top of a throw or the landing">&lsaquo; Previous moment</button>
-        <button id="nextMoment" class="secondary" type="button" title="On to the next whole second, the top of a throw or the landing">Next moment &rsaquo;</button>
-      </div>
       <div class="readout" id="readout"></div>
 
       <div class="sim-grid">
         <div class="scene-wrap">
+          <div class="moments">
+          <button id="prevMoment" class="secondary" type="button" title="Back to the previous whole second, the top of a throw or the landing">&lsaquo; Previous moment</button>
+          <button id="nextMoment" class="secondary" type="button" title="On to the next whole second, the top of a throw or the landing">Next moment &rsaquo;</button>
+        </div>
           <canvas id="fallCanvas" role="img" aria-label="A ball in free fall"></canvas>
           <div class="note">Up is positive, so the acceleration is <i>a</i> = &minus;<i>g</i>. Faint dots show where the ball was every 0.5 s. The run stops at the landing or at 10 s.</div>
+          <div class="box table-box" id="tableBox">
+              <div class="box-title">Speed every second</div>
+              <table class="speed-table" id="speedTable"></table>
+            </div>
         </div>
         <div class="side">
           <div class="graphs" id="graphs">
@@ -195,10 +204,6 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
               <div class="graph-title">Height&ndash;time graph, <i>y</i>&ndash;<i>t</i></div>
               <canvas id="yGraph" class="graph-canvas"></canvas>
             </div>
-          </div>
-          <div class="box table-box" id="tableBox">
-            <div class="box-title">Speed every second</div>
-            <table class="speed-table" id="speedTable"></table>
           </div>
         </div>
       </div>
@@ -315,8 +320,8 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
       const b = sim.bodies[0], stop = stopTime(), rows = [];
       for (let s = 0; s <= stop + 1e-9; s++) rows.push(s);
       const num = x => Math.abs(x - Math.round(x)) < 1e-6 ? String(Math.round(x)) : fmt(x, 1);
-      $('speedTable').innerHTML = '<tr><th>Time <i>t</i> / s</th><th>Speed / m s<sup>&minus;1</sup></th></tr>'
-        + rows.map(s => `<tr><td>${s}</td><td>${sim.t >= s - 1e-9 ? num(state(b, s).speed) : '?'}</td></tr>`).join('');
+      $('speedTable').innerHTML = '<tr><th>Time <i>t</i> / s</th>' + rows.map(s => `<td>${s}</td>`).join('') + '</tr>'
+        + '<tr><th>Speed / m s<sup>&minus;1</sup></th>' + rows.map(s => `<td>${sim.t >= s - 1e-9 ? num(state(b, s).speed) : '?'}</td>`).join('') + '</tr>';
     }
     // under the speed-time graph: the gradient and the area, worked out for the moment shown
     function updateExtra() {

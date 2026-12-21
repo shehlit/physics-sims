@@ -37,6 +37,11 @@ button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
 .slr {display: flex; gap: 6px; align-items: center; height: 34px;}
 .slr input[type=range] {flex: 1; min-width: 60px; height: 22px; padding: 0;}
 .slr input[type=number] {max-width: 68px; padding: 4px 6px;}
+.scene-wrap {position: relative;}
+.overlay {position: absolute; top: 6px; right: 6px; z-index: 2; margin-top: 0; flex-direction: column; align-items: flex-start; gap: 3px; background: rgba(255,255,255,0.92); border: 1px solid #efd0e0; border-radius: 8px; padding: 4px 8px; font-size: 0.8rem;}
+.overlay[data-m="bd"] {top: auto; bottom: 40px; right: auto; left: 6px;}   /* bottom-left: clear of the reflected ray at large angles and in TIR */
+.overlay[data-m="fib"] {flex-direction: row; align-items: center; gap: 6px;}
+.overlay .gbtns button {padding: 3px 8px; font-size: 0.8rem;}
 .row2 {display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 8px; font-size: 0.84rem;}
 .row2 .lbl {font-weight: 600;}
 .row2 label {font-weight: 600; display: inline-flex; gap: 5px; align-items: center; cursor: pointer;}
@@ -114,29 +119,31 @@ canvas:focus-visible {outline-offset: -3px;}
         </div>
       </div>
 
-      <div class="row2" data-m="bd">
-        <label><input type="checkbox" id="wfOn" /> Wavefront view (wavelength and speed change)</label>
-        <label><input type="checkbox" id="reflOn" checked /> Show the partially reflected ray</label>
-        <label><input type="checkbox" id="surfOn" /> Mark the angles from the surface too</label>
-      </div>
-      <div class="row2" data-m="blk">
-        <label id="shiftLbl"><input type="checkbox" id="shiftOn" checked /> Show the lateral shift</label>
-        <label><input type="checkbox" id="reflBlk" checked /> Show the partially reflected rays</label>
-      </div>
-      <div class="row2" data-m="fib">
-        <span class="lbl">Cladding:</span>
-        <span class="gbtns" role="group" aria-label="Cladding" id="cladBtns">
-          <button type="button" data-v="clad" aria-pressed="true">With cladding</button>
-          <button type="button" data-v="air" aria-pressed="false">No cladding (air around core, n = 1.00)</button>
-        </span>
-      </div>
-
       <div class="readout" id="readout" aria-live="off"></div>
 
       <div class="sim-grid">
         <div>
+        <div class="scene-wrap">
+        <div class="row2 overlay" data-m="bd">
+          <label><input type="checkbox" id="wfOn" /> Wavefront view (wavelength and speed change)</label>
+          <label><input type="checkbox" id="reflOn" checked /> Show the partially reflected ray</label>
+          <label><input type="checkbox" id="surfOn" /> Mark the angles from the surface too</label>
+        </div>
+        <div class="row2 overlay" data-m="blk">
+          <label id="shiftLbl"><input type="checkbox" id="shiftOn" checked /> Show the lateral shift</label>
+          <label><input type="checkbox" id="reflBlk" checked /> Show the partially reflected rays</label>
+        </div>
+        <div class="row2 overlay" data-m="fib">
+          <span class="lbl">Cladding:</span>
+          <span class="gbtns" role="group" aria-label="Cladding" id="cladBtns">
+            <button type="button" data-v="clad" aria-pressed="true">With cladding</button>
+            <button type="button" data-v="air" aria-pressed="false">No cladding (air around core, n = 1.00)</button>
+          </span>
+        </div>
+
           <canvas id="scene" tabindex="0" role="img" aria-label="Ray diagram"></canvas>
           <div class="note" id="sceneNote"></div>
+        </div>
         </div>
         <div>
           <div class="graph-box">
@@ -322,7 +329,7 @@ canvas:focus-visible {outline-offset: -3px;}
       }
       ctx.globalAlpha = 1;
       const v1 = C0 / g.n1, v2 = C0 / g.n2;
-      txt(ctx, 'Wavefronts: \u03bb\u2081 = \u03bb\u2080/n\u2081, v\u2081 = c/n\u2081 = ' + sf(v1 / 1e8) + '\u00d710\u2078 m/s', W - 10, 20, COL.wf1, 'bold 12px Arial', 'right');
+      txt(ctx, 'Wavefronts: \u03bb\u2081 = \u03bb\u2080/n\u2081, v\u2081 = c/n\u2081 = ' + sf(v1 / 1e8) + '\u00d710\u2078 m/s', 10, 38, COL.wf1, 'bold 12px Arial', 'left');   // top-left, clear of the tick-box overlay
       txt(ctx, g.tir ? 'No transmitted wave: all the light is reflected' : 'Wavefronts: \u03bb\u2082 = \u03bb\u2080/n\u2082, v\u2082 = c/n\u2082 = ' + sf(v2 / 1e8) + '\u00d710\u2078 m/s', W - 10, H - 10, g.tir ? '#b91c1c' : COL.wf2, 'bold 12px Arial', 'right');
     }
 

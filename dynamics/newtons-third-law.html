@@ -37,6 +37,11 @@ button {cursor: pointer; background: #b85400; color: white; border: none; flex: 
 button:hover {background: #944400;}
 button.secondary {background: #475569;} button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
+.scene-wrap {position: relative;}
+.overlay {position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: max-content; z-index: 2; margin-top: 0 !important; flex-wrap: nowrap !important; white-space: nowrap; background: rgba(255,255,255,0.94); border: 1px solid #f0d3bd; border-radius: 8px; padding: 3px 6px; gap: 4px 8px !important; font-size: 0.8rem;}
+.overlay .gbtns {gap: 3px;}
+.overlay .gbtns button {padding: 2px 7px;}
+.overlay .gbtns button {height: 26px !important;}
 .row2 {display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 8px; font-size: 0.84rem;}
 .row2 .lbl {font-weight: 600;}
 .row2 label {font-weight: 600; display: inline-flex; gap: 5px; align-items: center; cursor: pointer;}
@@ -104,28 +109,30 @@ canvas:focus-visible {outline-offset: -3px;}
           </div>
         </div>
       </div>
-      <div class="row2">
-        <span class="lbl" id="showLbl">Show forces on:</span>
-        <span class="gbtns" role="group" aria-labelledby="showLbl" id="showBtns">
-          <button type="button" data-show="both" aria-pressed="true">A and B</button>
-          <button type="button" data-show="A" aria-pressed="false">A only</button>
-          <button type="button" data-show="B" aria-pressed="false">B only</button>
-        </span>
-        <label><input type="checkbox" id="showWN" /> Weight and normal force</label>
-        <span class="lbl" id="spdLbl">Playback:</span>
-        <span class="gbtns" role="group" aria-labelledby="spdLbl" id="spdBtns">
-          <button type="button" data-spd="1" aria-pressed="true">1×</button>
-          <button type="button" data-spd="0.25" aria-pressed="false">0.25×</button>
-          <button type="button" data-spd="0.05" aria-pressed="false">0.05×</button>
-        </span>
-      </div>
       <div class="readout" id="readout"></div>
 
       <div class="sim-grid">
         <div>
+        <div class="scene-wrap">
+        <div class="row2 overlay">
+          <span class="lbl" id="showLbl">Show forces on:</span>
+          <span class="gbtns" role="group" aria-labelledby="showLbl" id="showBtns">
+            <button type="button" data-show="both" aria-pressed="true">A and B</button>
+            <button type="button" data-show="A" aria-pressed="false">A only</button>
+            <button type="button" data-show="B" aria-pressed="false">B only</button>
+          </span>
+          <label><input type="checkbox" id="showWN" /> Weight and normal force</label>
+          <span class="lbl" id="spdLbl">Playback:</span>
+          <span class="gbtns" role="group" aria-labelledby="spdLbl" id="spdBtns">
+            <button type="button" data-spd="1" aria-pressed="true">1×</button>
+            <button type="button" data-spd="0.25" aria-pressed="false">0.25×</button>
+            <button type="button" data-spd="0.05" aria-pressed="false">0.05×</button>
+          </span>
+        </div>
           <canvas id="scene" role="img" aria-label="Two bodies, A and B, on frictionless ice"></canvas>
           <div class="note" id="wnNote" hidden>N (from the ice) and W (from the Earth) act on the <b>same</b> body and balance: they are <b>not</b> a third-law pair. Vertical arrows not to scale.</div>
           <div class="note" id="sceneNote">Right is positive. The ice is frictionless, so while A and B touch, the force pair is the only horizontal force on each.</div>
+        </div>
         </div>
         <div>
           <div class="graph-box">

@@ -47,6 +47,9 @@ button:disabled, button:disabled:hover {background: #94a3b8; cursor: default;}
 .sim-grid {display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: start;}
 .note {margin-top: 4px; font-size: 0.8rem; color: #334155;}
 canvas {display: block; width: 100%; border-radius: 10px; background: white;}
+.scene-wrap {position: relative;}
+.overlay {position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; gap: 4px 14px; align-items: center; background: rgba(255,255,255,0.94); border: 1px solid #f0d3bd; border-radius: 8px; padding: 4px 10px;}
+.overlay label {font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;}
 #scene {height: 372px; border: 1px solid #f0d3bd; touch-action: pan-y; background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
 .graphs {display: grid; grid-template-columns: 1fr; gap: 8px;}
 .graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px;}
@@ -93,9 +96,6 @@ input:disabled + *, input:disabled { opacity: 0.55; }
         <div class="control-group scen-group">
           <label for="preset">Scenario</label>
           <select id="preset"></select>
-          <div class="checks">
-            <label><input type="checkbox" id="showWN" /> Show weight and normal reaction</label>
-          </div>
         </div>
         <div class="control-group slider-group">
           <label for="F">Applied force <i>F</i> (N)</label>
@@ -109,7 +109,6 @@ input:disabled + *, input:disabled { opacity: 0.55; }
         <div class="control-group slider-group">
           <label for="mu">Friction &mu; (&mu;<sub>s</sub> = &mu;<sub>k</sub>)</label>
           <div class="pair"><input id="muRange" type="range" min="0" max="1" step="0.01" value="0.2" aria-label="Friction coefficient slider" /><input id="mu" type="number" step="0.01" min="0" max="2" value="0.20" /></div>
-          <div class="checks"><label><input type="checkbox" id="fricOn" checked /> Friction on</label></div>
         </div>
         <div class="control-group">
           <label for="v0">Initial velocity <i>v</i><sub>0</sub> (m/s)</label>
@@ -130,6 +129,10 @@ input:disabled + *, input:disabled { opacity: 0.55; }
 
       <div class="sim-grid">
         <div class="scene-wrap">
+          <div class="overlay" role="group" aria-label="Display options">
+            <label><input type="checkbox" id="showWN" /> Show weight and normal reaction</label>
+            <label><input type="checkbox" id="fricOn" checked /> Friction on</label>
+          </div>
           <canvas id="scene" role="img" aria-label="A block on a horizontal surface with force arrows"></canvas>
           <div class="note" id="status"></div>
           <div class="note">Horizontal force arrows are drawn to one scale. Faint carts: position every 0.5 s. The run stops at 10 s.</div>

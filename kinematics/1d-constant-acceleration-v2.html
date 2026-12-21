@@ -88,7 +88,7 @@ canvas {display: block;
 #motionCanvas {height: 180px;
       border: 1px solid #c9daf3;
       background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);}
-#walkCanvas {height: 250px;
+#walkCanvas {height: 520px;
       border: 1px solid #c9daf3;}
 .graphs {display: grid;
       grid-template-columns: 1fr;
@@ -107,8 +107,10 @@ canvas {display: block;
       color: #475569;}
 .box {background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;}
 .box-title {font-weight: 700; font-size: 0.86rem; margin-bottom: 6px;}
-.moments {display: flex; gap: 6px; margin-top: 8px;}
-.moments button {flex: none; padding: 6px 12px;}
+.animation-wrap {position: relative;}
+.moments {position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; gap: 4px; background: rgba(255,255,255,0.92); border: 1px solid #c9daf3; border-radius: 8px; padding: 3px;}
+.moments button {flex: none; height: 28px; padding: 2px 10px; font-size: 0.82rem;}
+#pageWalk .moments {top: 32px;}
 .walk-sum ul {margin: 4px 0 0; padding-left: 18px; font-size: 0.84rem;}
 .walk-sum li {margin: 2px 0;}
 .walk-sum {margin-top: 8px;}
@@ -206,10 +208,6 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
             </div>
           </div>
         </div>
-        <div class="moments">
-          <button id="wPrev" class="secondary" type="button">&lsaquo; Previous leg</button>
-          <button id="wNext" class="secondary" type="button">Next leg &rsaquo;</button>
-        </div>
         <div class="scen-note" id="walkNote"></div>
 
         <div class="readout">
@@ -221,7 +219,11 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
 
         <div class="animation-wrap">
           <div class="hint" id="walkHint">Orange arrows: the path travelled. Purple arrow: the displacement, from the start to where the cart is now.</div>
-          <canvas id="walkCanvas" role="img" aria-label="A cart on a track"></canvas>
+          <div class="moments">
+            <button id="wPrev" class="secondary" type="button">&lsaquo; Previous leg</button>
+            <button id="wNext" class="secondary" type="button">Next leg &rsaquo;</button>
+          </div>
+<canvas id="walkCanvas" role="img" aria-label="A cart on a track"></canvas>
           <div class="note">Right is positive. Distance adds up every move and is never negative; displacement = final position &minus; initial position.</div>
         </div>
         <div class="walk-sum box" id="walkSum"></div>
@@ -257,10 +259,6 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
             </div>
           </div>
         </div>
-        <div class="moments">
-          <button id="prevMoment" class="secondary" type="button" title="Back to the previous 2 s mark, or the moment v = 0">&lsaquo; Previous moment</button>
-          <button id="nextMoment" class="secondary" type="button" title="On to the next 2 s mark, or the moment v = 0">Next moment &rsaquo;</button>
-        </div>
 
         <div class="readout">
           <div class="readout-card"><div class="title">Time <i>t</i></div><div class="value" id="timeValue">0.00 s</div></div>
@@ -270,7 +268,11 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
         </div>
 
         <div class="animation-wrap">
-          <canvas id="motionCanvas" role="img" aria-label="A cart on a track"></canvas>
+          <div class="moments">
+            <button id="prevMoment" class="secondary" type="button" title="Back to the previous 2 s mark, or the moment v = 0">&lsaquo; Previous moment</button>
+            <button id="nextMoment" class="secondary" type="button" title="On to the next 2 s mark, or the moment v = 0">Next moment &rsaquo;</button>
+          </div>
+<canvas id="motionCanvas" role="img" aria-label="A cart on a track"></canvas>
           <div class="note">The track's scale grows to fit the motion. Faint carts show where it was at each whole second. The run lasts 10 s.</div>
         </div>
       </div>
