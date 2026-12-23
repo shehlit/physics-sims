@@ -55,6 +55,9 @@ button.danger {background: #dc2626;} button.danger:hover {background: #b91c1c;}
 .sim-grid {display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 8px; margin-top: 8px; align-items: start;}
 canvas {display: block; width: 100%; border-radius: 10px; background: white;}
 #scene {height: 392px; border: 1px solid #efd0e0; touch-action: pan-y;}
+.graphtoggle {font-size: 0.86rem; font-weight: 600; display: inline-flex; gap: 5px; align-items: center; cursor: pointer;}
+.sim-grid.nographs {grid-template-columns: minmax(0, 1fr);}
+.sim-grid.nographs > div:last-child {display: none;}
 .graph-box {background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px; margin-bottom: 8px;}
 .graph-title {font-weight: 700; margin: 0 0 4px; font-size: 0.88rem;}
 .graph-canvas {height: 160px;}
@@ -81,6 +84,7 @@ canvas:focus-visible {outline-offset: -3px;}
         <button id="modeBlk" type="button" aria-pressed="false">Glass blocks</button>
         <button id="modeFib" type="button" aria-pressed="false">Optical fibre</button>
       </div>
+      <label class="graphtoggle"><input type="checkbox" id="graphsOn" /> Show graphs</label>
     </div>
     <p class="howto" id="howto"></p>
 
@@ -121,7 +125,7 @@ canvas:focus-visible {outline-offset: -3px;}
 
       <div class="readout" id="readout" aria-live="off"></div>
 
-      <div class="sim-grid">
+      <div class="sim-grid nographs" id="simGrid">
         <div>
         <div class="scene-wrap">
         <div class="row2 overlay" data-m="bd">
@@ -242,7 +246,7 @@ canvas:focus-visible {outline-offset: -3px;}
       ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
       line(ctx, [[x, y], [x2, y2]], col, lw);
       if (headAt != null && L > 24) {
-        const f = Math.min(headAt, L - 10), hx = x + dx * f, hy = y + dy * f, px = -dy, py = dx, s = 5 + 2 * lw;
+        const sh = 5 + 2 * lw, f = Math.min(L / 2 + 0.8 * sh, L - 2), hx = x + dx * f, hy = y + dy * f, px = -dy, py = dx, s = 5 + 2 * lw;
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(hx + dx * s, hy + dy * s); ctx.lineTo(hx - dx * s * 0.6 + px * s * 0.6, hy - dy * s * 0.6 + py * s * 0.6); ctx.lineTo(hx - dx * s * 0.6 - px * s * 0.6, hy - dy * s * 0.6 - py * s * 0.6); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
@@ -389,8 +393,8 @@ canvas:focus-visible {outline-offset: -3px;}
       const Ra = 40;
       arcLabel(ctx, Ax, cyT, -Math.PI / 2, -Math.PI / 2 - g.i, Ra, 'i', COL.inc);
       arcLabel(ctx, Ax, cyT, Math.PI / 2, Math.PI / 2 - g.r, Ra, 'r', COL.refr);
-      arcLabel(ctx, Bx, cyB, -Math.PI / 2, -Math.PI / 2 + g.r, Ra, 'r', COL.refr);
-      arcLabel(ctx, Bx, cyB, Math.PI / 2, Math.PI / 2 + g.i, Ra, 'i', COL.inc);
+      arcLabel(ctx, Bx, cyB, -Math.PI / 2, -Math.PI / 2 - g.r, Ra, 'r', COL.refr);   // left of the normal, along the ray inside
+      arcLabel(ctx, Bx, cyB, Math.PI / 2, Math.PI / 2 - g.i, Ra, 'i', COL.inc);   // right of the normal, along the emergent ray
       txt(ctx, 'A', Ax - 14, cyT - 6, '#0f172a', 'bold 13px Arial'); txt(ctx, 'B', Bx + 8, cyB + 16, '#0f172a', 'bold 13px Arial');
       dot(ctx, Ax, cyT, 3, '#0f172a'); dot(ctx, Bx, cyB, 3, '#0f172a');
       cv.setAttribute('aria-label', 'Rectangular block: angle of incidence ' + deg(S.i) + ', angle of refraction ' + deg(g.r / D2R) + ', lateral shift ' + sf(g.shift) + ' cm. The emergent ray is parallel to the incident ray.');
@@ -413,23 +417,22 @@ canvas:focus-visible {outline-offset: -3px;}
       ray(ctx, src[0], src[1], ci, -si, Ls, COL.inc, 3, 1, 0.55);
       ctx.save(); ctx.translate(src[0], src[1]); ctx.rotate(Math.PI / 2 - g.i); ctx.fillStyle = '#334155'; ctx.fillRect(-11, -30, 22, 30); ctx.restore();
       ray(ctx, P[0], P[1], ci, -si, R, COL.inc, 3, 1, 0.55);
-      const Lo = Math.min(170, W - Ox - 20, H - Oy - 20);
+      const Lo = Math.min(170, W - Ox - 20, Oy - 30);   // refracted ray leaves up and to the right
       if (!g.tir) {
         const s2 = Math.sin(g.rr), c2 = Math.cos(g.rr);
-        ray(ctx, Ox, Oy, c2, s2, Lo, COL.refr, 3, 0.2 + 0.8 * Math.sqrt(1 - g.R), 0.65);
-        arcLabel(ctx, Ox, Oy, 0, g.rr, 56, 'r', COL.refr);
+        ray(ctx, Ox, Oy, c2, -s2, Lo, COL.refr, 3, 0.2 + 0.8 * Math.sqrt(1 - g.R), 0.65);
+        arcLabel(ctx, Ox, Oy, 0, -g.rr, 56, 'r', COL.refr);   // above the normal, right of O
         if ($('reflBlk').checked) ray(ctx, Ox, Oy, -ci, -si, R, COL.refl, 2, 0.25 + 0.75 * Math.sqrt(g.R), 0.6);
       } else {
         // TIR: reflected back into the block, along a radius, leaves the curved surface normally
         ray(ctx, Ox, Oy, -ci, -si, R, COL.refl, 3, 1, 0.6);
         const Q = [Ox - R * ci, Oy - R * si]; ray(ctx, Q[0], Q[1], -ci, -si, Math.min(90, Q[1] - 20 > 40 ? Q[1] - 20 : 40), COL.refl, 3, 1, 0.6);
-        arcLabel(ctx, Ox, Oy, Math.PI, Math.PI - g.i, 56, 'i', COL.refl);
         txt(ctx, 'Total internal reflection', Ox + 16, Oy - R * 0.55, '#b91c1c', 'bold 15px Arial');
       }
-      if (g.tir || $('reflBlk').checked) { /* reflection angle inside */ if (!g.tir && g.i > 0.02) arcLabel(ctx, Ox, Oy, Math.PI, Math.PI - g.i, 38, '', COL.refl); }
-      arcLabel(ctx, Ox, Oy, Math.PI, Math.PI + g.i, 46, 'i', COL.inc, 60);
+      if (g.tir || $('reflBlk').checked) { /* reflection angle inside */ if (g.i > 0.02) arcLabel(ctx, Ox, Oy, Math.PI, Math.PI + g.i, 34, '', COL.refl); }   // unlabelled, above the normal, along the reflected ray
+      arcLabel(ctx, Ox, Oy, Math.PI, Math.PI - g.i, 46, 'i', COL.inc, 60);   // below the normal, between the incident ray and the normal
       dot(ctx, Ox, Oy, 3.5, '#0f172a'); txt(ctx, 'O', Ox - 6, Oy + 18, '#0f172a', 'bold 13px Arial', 'right');
-      if (g.atC && !g.tir) txt(ctx, 'i = c: refracted ray along the flat face', Ox + 16, Oy + R * 0.5, '#b91c1c', 'bold 14px Arial');
+      if (g.atC && !g.tir) txt(ctx, 'i = c: refracted ray along the flat face', Ox + 16, Oy - R * 0.5, '#b91c1c', 'bold 14px Arial');
       cv.setAttribute('aria-label', 'Semicircular block: angle of incidence at the flat face ' + deg(S.i) + (g.tir ? ', total internal reflection' : ', angle of refraction ' + deg(g.rr / D2R)) + '.');
     }
 
@@ -513,12 +516,12 @@ canvas:focus-visible {outline-offset: -3px;}
       ray(ctx, src[0], src[1], ca, -sa, Ls, COL.inc, 3, 1, 0.55);
       ctx.save(); ctx.translate(src[0], src[1]); ctx.rotate(-g.th); ctx.fillStyle = '#334155'; ctx.fillRect(-30, -11, 30, 22); ctx.restore();
       line(ctx, [[entryFace.x - 50, entryFace.yc], [entryFace.x + 50, entryFace.yc]], COL.norm, 1.2, [5, 4]);
-      if (g.th > 0.01) arcLabel(ctx, entryFace.x, entryFace.yc, Math.PI, Math.PI + g.th, 40, '', COL.inc);
+      if (g.th > 0.01) arcLabel(ctx, entryFace.x, entryFace.yc, Math.PI, Math.PI - g.th, 40, '', COL.inc);   // below the normal, along the ray from the ray box
       txt(ctx, 'entry ' + deg(S.i), entryFace.x - 56, entryFace.yc + 44, COL.inc, 'bold 12px Arial', 'right');
       if (g.R0 > 0.005) ray(ctx, entryFace.x, entryFace.yc, -ca, -sa, Ls * 0.8, COL.refl, 1.6, 0.2 + 0.6 * Math.sqrt(g.R0), 0.6);
       const T = traceFibre(g, start, dir, walls, 40);
       let allTir = true, hits = 0, minAi = Infinity;
-      T.segs.forEach(s => { line(ctx, [s.a, s.b], COL.fib, 3); if (s.ai != null) { hits++; if (!s.tir) allTir = false; minAi = Math.min(minAi, s.ai); dot(ctx, s.b[0], s.b[1], 3, s.tir ? '#0f172a' : '#fff', s.tir ? null : '#b91c1c'); } });
+      T.segs.forEach(s => { const sd = [s.b[0] - s.a[0], s.b[1] - s.a[1]], sl = Math.hypot(sd[0], sd[1]) || 1; ray(ctx, s.a[0], s.a[1], sd[0] / sl, sd[1] / sl, sl, COL.fib, 3, 1, 0.5); if (s.ai != null) { hits++; if (!s.tir) allTir = false; minAi = Math.min(minAi, s.ai); dot(ctx, s.b[0], s.b[1], 3, s.tir ? '#0f172a' : '#fff', s.tir ? null : '#b91c1c'); } });
       T.leaks.forEach(l => ray(ctx, l.q[0], l.q[1], l.dir[0], l.dir[1], 46, COL.leak, 2, 0.3 + 0.7 * Math.sqrt(l.T), 0.7));
       const last = T.segs[T.segs.length - 1];
       if (last && last.end) { const d = [last.b[0] - last.a[0], last.b[1] - last.a[1]], l = Math.hypot(d[0], d[1]) || 1; ray(ctx, last.b[0], last.b[1], d[0] / l, d[1] / l, 0.1, COL.fib, 3); if (bent) txt(ctx, 'emerges', last.b[0] + 10, last.b[1] + 4, COL.fib, 'bold 12px Arial'); else txt(ctx, 'emerges', last.b[0] - 6, H - 10, COL.fib, 'bold 12px Arial', 'right'); }
@@ -709,6 +712,7 @@ canvas:focus-visible {outline-offset: -3px;}
     $('sweepBtn').onclick = startSweep;
     $('pauseBtn').onclick = () => { stopSweep(); };
     $('resetBtn').onclick = resetSim;
+    $('graphsOn').addEventListener('change', () => { $('simGrid').classList.toggle('nographs', !$('graphsOn').checked); updateAll(); });
 
     /* dragging the ray box (boundary mode); arrow keys change i */
     (function () {
