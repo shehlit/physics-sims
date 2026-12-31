@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Heat transfer and changes of state</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1080px;
+      background: #f4f7fb;
+      color: #172943;
+      font:
+        16px/1.45 Arial,
+        sans-serif;
+      padding: 16px;
+      --c: #b42318;
+    }
+    header,
+    nav,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 3px solid var(--c);
+      padding-bottom: 10px;
+    }
+    h1 {
+      font-size: 1.38rem;
+      margin: 0;
+      color: var(--c);
+    }
+    a,
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--c);
+      cursor: pointer;
+    }
+    a,
+    button,
+    select,
+    input[type="number"] {
+      border: 1px solid #b9c7d7;
+      border-radius: 7px;
+      background: white;
+      padding: 7px 12px;
+      text-decoration: none;
+      font-size: 0.91rem;
+    }
+    button:hover,
+    a:hover {
+      border-color: var(--c);
+    }
+    button[aria-pressed="true"],
+    #run {
+      background: var(--c);
+      color: white;
+    }
+    nav {
+      margin: 14px 0;
+      gap: 6px;
+    }
+    nav:empty {
+      display: none;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    section,
+    aside {
+      background: white;
+      border: 1px solid #dce4ef;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+    output {
+      float: right;
+      color: var(--c);
+      font-variant-numeric: tabular-nums;
+    }
+    input,
+    select {
+      display: block;
+      width: 100%;
+      margin: 6px 0 0;
+    }
+    input[type="range"] {
+      height: 24px;
+      margin-left: 0;
+    }
+    #view {
+      overflow: auto;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 420px;
+      background: #f6f9fd;
+      border-radius: 8px;
+    }
+    text {
+      font: 16px Arial;
+      fill: #233950;
+    }
+    #results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 6px;
+      margin: 12px 0;
+    }
+    #results div {
+      padding: 9px;
+      background: #edf3fa;
+      border-radius: 7px;
+      font-size: 0.85rem;
+    }
+    b {
+      display: block;
+      font-size: 1.1rem;
+      color: var(--c);
+    }
+    p {
+      margin: 12px 0;
+      font-size: 0.94rem;
+    }
+    #note {
+      margin-bottom: 0;
+      color: #40526a;
+    }
+    #law {
+      font-weight: bold;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #1678bd;
+      outline-offset: 2px;
+    }
+    @media (max-width: 790px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body {
+        padding: 9px;
+      }
+      aside,
+      section {
+        padding: 10px;
+      }
+      #fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 0 12px;
+      }
+      label {
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-size: 1.12rem;
+      }
+      svg {
+        min-width: 0;
+      }
+      text {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <header>
+    <a href="../index.html">← All sims</a>
+    <h1>Heat transfer and changes of state</h1>
+  </header>
+  <p>Heat ice to steam or compare conduction through different walls.</p>
+  <nav aria-label="Model"></nav>
+  <main>
+    <aside>
+      <div id="fields"></div>
+      <div class="actions"><button id="run">Play</button><button id="reset">Reset</button></div>
+    </aside>
+    <section>
+      <div id="view"></div>
+      <div id="results"></div>
+      <p id="law"></p>
+      <p id="note"></p>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      nav = document.querySelector("nav"),
+      pi = Math.PI,
+      rad = pi / 180,
+      blue = "#185ab7",
+      red = "#be4026",
+      green = "#00766a",
+      grey = "#8294aa",
+      ink = "#203751",
+      gold = "#df9a25",
+      fmt = (n) =>
+        n === 0
+          ? "0"
+          : Math.abs(n) >= 1e5 || Math.abs(n) < 0.001
+            ? n.toExponential(2)
+            : String(+n.toPrecision(4)),
+      line = (x, y, u, v, c = grey, w = 2, d = "") =>
+        '<line x1="' +
+        x +
+        '" y1="' +
+        y +
+        '" x2="' +
+        u +
+        '" y2="' +
+        v +
+        '" stroke="' +
+        c +
+        '" stroke-width="' +
+        w +
+        '" stroke-dasharray="' +
+        d +
+        '"/>',
+      dot = (x, y, r, c = blue) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>',
+      box = (x, y, w, h, c) =>
+        '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + c + '"/>',
+      txt = (x, y, s, a = "middle") =>
+        '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '">' + s + "</text>",
+      arr = (x, y, u, v, c = blue) => {
+        let a = Math.atan2(v - y, u - x);
+        return Math.hypot(v - y, u - x) < 1
+          ? ""
+          : line(x, y, u, v, c, 3) +
+              [-0.5, 0.5]
+                .map((b) => line(u, v, u - 11 * Math.cos(a + b), v - 11 * Math.sin(a + b), c, 3))
+                .join("");
+      },
+      seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join(""),
+      curve = (n, f, c = blue, w = 3) =>
+        '<polyline fill="none" stroke="' +
+        c +
+        '" stroke-width="' +
+        w +
+        '" points="' +
+        seq(n, (i) => f(i / (n - 1)).join(",") + " ") +
+        '"/>',
+      plot = (xl, yl, x0, x1, y0, y1, fn, x, c = blue) => {
+        let X = (u) => 85 + (510 * (u - x0)) / (x1 - x0),
+          Y = (v) => 295 - (235 * (v - y0)) / (y1 - y0);
+        return (
+          txt(24, 30, yl, "start") +
+          txt(340, 353, xl) +
+          seq(5, (i) => {
+            let a = x0 + ((x1 - x0) * i) / 4,
+              b = y0 + ((y1 - y0) * i) / 4;
+            return (
+              line(X(a), 60, X(a), 295, "#dce6ef") +
+              line(85, Y(b), 595, Y(b), "#dce6ef") +
+              txt(X(a), 320, fmt(a)) +
+              txt(76, Y(b) + 6, Math.abs(b) > 9999 ? b.toExponential(1) : fmt(b), "end")
+            );
+          }) +
+          line(85, 60, 85, 295, ink) +
+          line(85, Y(y0 <= 0 && y1 >= 0 ? 0 : y0), 595, Y(y0 <= 0 && y1 >= 0 ? 0 : y0), ink) +
+          curve(
+            401,
+            (t) => {
+              let u = x0 + t * (x1 - x0);
+              return [X(u), Y(fn(u))];
+            },
+            c,
+          ) +
+          (x == null ? "" : dot(X(x), Y(fn(x)), 7, red))
+        );
+      };
+    function show(svg, values, law, note) {
+      $("view").innerHTML =
+        '<svg viewBox="0 0 640 370" role="img" aria-label="' + law + '">' + svg + "</svg>";
+      $("results").innerHTML = Object.entries(values)
+        .map(([k, v]) => "<div>" + k + "<b>" + v + "</b></div>")
+        .join("");
+      $("law").textContent = law;
+      $("note").textContent = note;
+    }
+    const modes = [
+      [
+        "Heating curve",
+        [
+          ["Mass", 0.1, 1, 0.1, 0.5, "kg"],
+          ["Heater", 0.2, 2, 0.1, 1, "kW"],
+          ["Progress", 0, 100, 1, 15, "%"],
+        ],
+        (m, P, p) => {
+          let end = (3051 * m) / P,
+            f = (x) => {
+              let q = (x * P) / m;
+              return q < 42 ? q / 2.1 - 20 : q < 376 ? 0 : q < 794 ? (q - 376) / 4.18 : 100;
+            },
+            x = Math.min(1, p / 100 + t / 20) * end,
+            q = (x * P) / m;
+          show(
+            plot("Time / s", "Temperature / °C", 0, end, -20, 100, f, x),
+            {
+              Energy: fmt(x * P) + " kJ",
+              Temperature: fmt(f(x)) + " °C",
+              State:
+                q < 42
+                  ? "Ice"
+                  : q < 376
+                    ? "Melting"
+                    : q < 794
+                      ? "Water"
+                      : q < 3051 - 1e-6
+                        ? "Boiling"
+                        : "Steam",
+            },
+            "Q = mcΔT during warming; Q = mL during a change of state",
+            "At 1 atm, no heat loss. Heat capacities: ice 2.10 and water 4.18 kJ/(kg K). Latent heats: 334 and 2257 kJ/kg. Playback adds to the starting progress.",
+          );
+          if (x >= end) pause();
+        },
+        1,
+      ],
+      [
+        "Conduction",
+        [
+          ["Conductivity", 0.1, 2, 0.1, 0.8, "W/(m K)"],
+          ["Thickness", 2, 30, 1, 10, "cm"],
+          ["Hot side", 20, 90, 5, 60, "°C"],
+        ],
+        (k, d, T) => {
+          show(
+            box(100, 60, 220 - d * 5, 240, "#ffddcb") +
+              box(320 - d * 5, 60, d * 10, 240, "#c5cfda") +
+              box(320 + d * 5, 60, 220 - d * 5, 240, "#c9e6ff") +
+              txt(140, 120, T + " °C") +
+              txt(500, 120, "10 °C") +
+              arr(140, 185, 500, 185, red) +
+              txt(320, 335, d + " cm"),
+            { "Heat flow": fmt((k * (T - 10) * 100) / d) + " W" },
+            "Power = kAΔT / d",
+            "Steady conduction through 1 m² of uniform wall. The two surface temperatures are fixed.",
+          );
+        },
+        0,
+      ],
+    ];
+    let mode = 0,
+      t = 0,
+      playing = false,
+      last = 0,
+      inputs = [];
+    function draw() {
+      modes[mode][2](...inputs.map((e) => +e.value));
+    }
+    function pause() {
+      playing = false;
+      $("run").textContent = "Play";
+    }
+    function init(i) {
+      pause();
+      mode = i;
+      t = 0;
+      [...nav.children].forEach((e, j) => e.setAttribute("aria-pressed", i === j));
+      let [, spec, , animate] = modes[i];
+      $("run").hidden = !animate;
+      $("fields").replaceChildren();
+      inputs = spec.map(([name, a, b, step, value, unit = ""]) => {
+        let l = document.createElement("label"),
+          pick = Array.isArray(a),
+          e = document.createElement(pick ? "select" : "input"),
+          o = document.createElement("output");
+        l.textContent = name;
+        e.setAttribute("aria-label", name);
+        if (pick) {
+          a.forEach((s, j) => e.add(new Option(s, j)));
+          e.value = b || 0;
+        } else {
+          e.type = "range";
+          e.min = a;
+          e.max = b;
+          e.step = step;
+          e.value = value;
+          l.prepend(o);
+        }
+        function update() {
+          o.textContent = e.value + " " + unit;
+        }
+        e.oninput = () => {
+          update();
+          draw();
+        };
+        update();
+        l.append(e);
+        $("fields").append(l);
+        return e;
+      });
+      draw();
+    }
+    if (modes.length > 1)
+      modes.forEach(([name], i) => {
+        let b = document.createElement("button");
+        b.textContent = name;
+        b.onclick = () => init(i);
+        nav.append(b);
+      });
+    $("reset").onclick = () => init(mode);
+    function frame(now) {
+      if (!playing) return;
+      t += Math.min(0.05, (now - last) / 1000);
+      last = now;
+      draw();
+      requestAnimationFrame(frame);
+    }
+    $("run").onclick = () => {
+      if (playing) return pause();
+      playing = true;
+      last = performance.now();
+      $("run").textContent = "Pause";
+      requestAnimationFrame(frame);
+    };
+    init(0);
+  </script>
+</html>
