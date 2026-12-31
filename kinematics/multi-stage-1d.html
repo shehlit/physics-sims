@@ -400,10 +400,34 @@
         flex: 1 1 auto;
       }
     }
-  </style>
+      /* home link and small-screen fit */
+    .home-link { display: inline-block; font-size: 0.8rem; font-weight: 700; color: #334155; text-decoration: none; border: 1px solid #cbd5e1; border-radius: 7px; padding: 4px 8px; white-space: nowrap; background: #fff; }
+    .home-link:hover { background: #f1f5f9; }
+    @media (max-width: 700px) {
+      .sim-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .sim-grid > *, .sim-grid > * > *, .controls > * { min-width: 0; max-width: 100%; }
+      .overlay, .seg, .checks, .inline, .buttons, .topbar { flex-wrap: wrap !important; }
+      .howto { white-space: normal; }
+      .overlay { position: static !important; transform: none !important; max-width: 100%; margin: 4px 0; }
+      .overlay button { flex: 0 0 auto; }
+      .row2.overlay { position: static; max-width: 100%; }
+      .bottom, .side { grid-template-columns: minmax(0, 1fr); }
+      .bottom > *, .side > * { min-width: 0; grid-column: auto; }
+      .seg { max-width: 100%; }
+      :has(> table) { overflow-x: auto; max-width: 100%; }
+      .readout-card, .masses, .mass-card { min-width: 0; }
+    }
+    @media (max-width: 420px) {
+      .controls { grid-template-columns: minmax(0, 1fr) !important; }
+      .controls > * { grid-column: auto !important; }
+      .readout { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      input[type=number], select { max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="container">
+    <a class="home-link" href="../index.html">&larr; All sims</a>
     <h1>Multi-Stage 1D Kinematics Simulation</h1>
 
     <div class="layout-two-column">
@@ -443,9 +467,9 @@
             <div class="initial-row">
               <span class="initial-label">Initial Conditions</span>
               <span class="initial-field-label">Initial position,&nbsp;<i>x</i><sub>0</sub> (m)</span>
-              <input id="x0_stage1" type="number" value="0" step="0.1" style="max-width: 80px;" />
+              <input id="x0_stage1" aria-label="Initial position in metres" type="number" value="0" step="0.1" style="max-width: 80px;" />
               <span class="initial-field-label">Initial velocity,&nbsp;<i>v</i><sub>0</sub> (m/s)</span>
-              <input id="v0_stage1" type="number" value="2" step="0.1" style="max-width: 80px;" />
+              <input id="v0_stage1" aria-label="Initial velocity in metres per second" type="number" value="2" step="0.1" style="max-width: 80px;" />
             </div>
           </div>
 

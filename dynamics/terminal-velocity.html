@@ -86,12 +86,36 @@ input[type=checkbox] {width: 20px; height: 20px;}
     .topbar { border-bottom: 3px solid #b85400; padding-bottom: 4px; }
     .topbar h1, h1 { color: #b85400 !important; }
     input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b85400; }
-  </style>
+      /* home link and small-screen fit */
+    .home-link { display: inline-block; font-size: 0.8rem; font-weight: 700; color: #334155; text-decoration: none; border: 1px solid #cbd5e1; border-radius: 7px; padding: 4px 8px; white-space: nowrap; background: #fff; }
+    .home-link:hover { background: #f1f5f9; }
+    @media (max-width: 700px) {
+      .sim-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .sim-grid > *, .sim-grid > * > *, .controls > * { min-width: 0; max-width: 100%; }
+      .overlay, .seg, .checks, .inline, .buttons, .topbar { flex-wrap: wrap !important; }
+      .howto { white-space: normal; }
+      .overlay { position: static !important; transform: none !important; max-width: 100%; margin: 4px 0; }
+      .overlay button { flex: 0 0 auto; }
+      .row2.overlay { position: static; max-width: 100%; }
+      .bottom, .side { grid-template-columns: minmax(0, 1fr); }
+      .bottom > *, .side > * { min-width: 0; grid-column: auto; }
+      .seg { max-width: 100%; }
+      :has(> table) { overflow-x: auto; max-width: 100%; }
+      .readout-card, .masses, .mass-card { min-width: 0; }
+    }
+    @media (max-width: 420px) {
+      .controls { grid-template-columns: minmax(0, 1fr) !important; }
+      .controls > * { grid-column: auto !important; }
+      .readout { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      input[type=number], select { max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="container">
     <div class="topbar">
-      <h1>Falling with Air Resistance: Terminal Velocity</h1>
+      <a class="home-link" href="../index.html">&larr; All sims</a>
+    <h1>Falling with Air Resistance: Terminal Velocity</h1>
       <div class="modes" role="group" aria-label="Number of objects">
         <button id="modeOne" type="button" aria-pressed="true">One object</button>
         <button id="modeTwo" type="button" aria-pressed="false">Two objects, side by side</button>
@@ -650,7 +674,7 @@ input[type=checkbox] {width: 20px; height: 20px;}
     function applyPreset() {
       const P = PRESETS[presetEl.value];
       if (!P || P === PRESETS.custom) return;
-      mediumEl.value = P.medium; mEl.value = P.m; kEl.value = P.k; h0El.value = P.h0;
+      mediumEl.value = P.medium; mEl.value = P.m; if (P.k !== undefined) kEl.value = P.k; h0El.value = P.h0;
       if (P.mB !== undefined) mBEl.value = P.mB;
       if (P.kB !== undefined) kBEl.value = P.kB;
       paraEl.checked = !!P.para;

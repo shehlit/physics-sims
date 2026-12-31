@@ -81,11 +81,35 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #0f76
   button {min-height: 36px;}
   .controls input[type=number], .controls select, .controls button {height: 36px;}
 }
-  </style>
+      /* home link and small-screen fit */
+    .home-link { display: inline-block; font-size: 0.8rem; font-weight: 700; color: #334155; text-decoration: none; border: 1px solid #cbd5e1; border-radius: 7px; padding: 4px 8px; white-space: nowrap; background: #fff; }
+    .home-link:hover { background: #f1f5f9; }
+    @media (max-width: 700px) {
+      .sim-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .sim-grid > *, .sim-grid > * > *, .controls > * { min-width: 0; max-width: 100%; }
+      .overlay, .seg, .checks, .inline, .buttons, .topbar { flex-wrap: wrap !important; }
+      .howto { white-space: normal; }
+      .overlay { position: static !important; transform: none !important; max-width: 100%; margin: 4px 0; }
+      .overlay button { flex: 0 0 auto; }
+      .row2.overlay { position: static; max-width: 100%; }
+      .bottom, .side { grid-template-columns: minmax(0, 1fr); }
+      .bottom > *, .side > * { min-width: 0; grid-column: auto; }
+      .seg { max-width: 100%; }
+      :has(> table) { overflow-x: auto; max-width: 100%; }
+      .readout-card, .masses, .mass-card { min-width: 0; }
+    }
+    @media (max-width: 420px) {
+      .controls { grid-template-columns: minmax(0, 1fr) !important; }
+      .controls > * { grid-column: auto !important; }
+      .readout { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      input[type=number], select { max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="container">
-    <div class="topbar"><h1>Energy on a Ramp: Kinetic, Gravitational Potential and Thermal Energy</h1></div>
+    <div class="topbar"><a class="home-link" href="../index.html">&larr; All sims</a>
+    <h1>Energy on a Ramp: Kinetic, Gravitational Potential and Thermal Energy</h1></div>
     <p class="howto">Pick a scenario or set the track, mass, height and friction, then press <kbd>Start</kbd> (or the space bar). Add a second cart to compare. Drag across a graph to replay. <kbd>R</kbd> resets.</p>
 
     <section class="panel sim-panel" aria-label="Energy on a ramp simulation">
@@ -149,6 +173,7 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #0f76
             <canvas id="egTime" class="graph-canvas"></canvas>
           </div>
           <div class="note" id="status"></div>
+          <div class="note">Model: with &mu;, friction is &mu;<i>mg</i> cos&theta;. The extra normal force needed to follow a curved track is ignored.</div>
         </div>
       </div>
     </section>

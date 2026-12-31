@@ -85,11 +85,35 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b423
   button {min-height: 36px;}
   .controls input[type=number], .controls select, .controls button {height: 36px;}
 }
-  </style>
+      /* home link and small-screen fit */
+    .home-link { display: inline-block; font-size: 0.8rem; font-weight: 700; color: #334155; text-decoration: none; border: 1px solid #cbd5e1; border-radius: 7px; padding: 4px 8px; white-space: nowrap; background: #fff; }
+    .home-link:hover { background: #f1f5f9; }
+    @media (max-width: 700px) {
+      .sim-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .sim-grid > *, .sim-grid > * > *, .controls > * { min-width: 0; max-width: 100%; }
+      .overlay, .seg, .checks, .inline, .buttons, .topbar { flex-wrap: wrap !important; }
+      .howto { white-space: normal; }
+      .overlay { position: static !important; transform: none !important; max-width: 100%; margin: 4px 0; }
+      .overlay button { flex: 0 0 auto; }
+      .row2.overlay { position: static; max-width: 100%; }
+      .bottom, .side { grid-template-columns: minmax(0, 1fr); }
+      .bottom > *, .side > * { min-width: 0; grid-column: auto; }
+      .seg { max-width: 100%; }
+      :has(> table) { overflow-x: auto; max-width: 100%; }
+      .readout-card, .masses, .mass-card { min-width: 0; }
+    }
+    @media (max-width: 420px) {
+      .controls { grid-template-columns: minmax(0, 1fr) !important; }
+      .controls > * { grid-column: auto !important; }
+      .readout { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      input[type=number], select { max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="container">
-    <div class="topbar"><h1>Gas Particles: Pressure, Temperature and Volume</h1></div>
+    <div class="topbar"><a class="home-link" href="../index.html">&larr; All sims</a>
+    <h1>Gas Particles: Pressure, Temperature and Volume</h1></div>
     <p class="howto">Set the temperature, number of particles and volume (drag the piston or use the arrow keys on the box), then compare the measured pressure with the ideal-gas value. <kbd>Hold T</kbd> or <kbd>Hold V</kbd> locks a variable. <kbd>Space</kbd> pauses, <kbd>R</kbd> resets.</p>
 
     <section class="panel sim-panel" aria-label="Gas particles simulation">
@@ -102,17 +126,17 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b423
         </div>
         <div class="control-group">
           <label for="tRange">Temperature <i>T</i> (K)</label>
-          <div class="pair"><input id="tRange" type="range" min="100" max="600" step="10" value="300" aria-label="Temperature slider, in kelvin" /><input id="tNum" type="number" step="10" min="100" max="600" value="300" /></div>
+          <div class="pair"><input id="tRange" type="range" min="100" max="600" step="10" value="300" aria-label="Temperature slider, in kelvin" /><input id="tNum" aria-label="Temperature in kelvin" type="number" step="10" min="100" max="600" value="300" /></div>
           <div class="dirnote" id="tNote">Sets the mean kinetic energy.</div>
         </div>
         <div class="control-group">
           <label for="nRange">Number of particles <i>N</i></label>
-          <div class="pair"><input id="nRange" type="range" min="10" max="200" step="1" value="100" aria-label="Number of particles slider" /><input id="nNum" type="number" step="1" min="10" max="200" value="100" /></div>
+          <div class="pair"><input id="nRange" type="range" min="10" max="200" step="1" value="100" aria-label="Number of particles slider" /><input id="nNum" aria-label="Number of particles" type="number" step="1" min="10" max="200" value="100" /></div>
           <div class="dirnote">Argon-like, <i>m</i> = 6.63×10⁻²⁶ kg</div>
         </div>
         <div class="control-group">
           <label for="vRange">Volume <i>V</i> (nm³)</label>
-          <div class="pair"><input id="vRange" type="range" min="1280" max="3840" step="10" value="3840" aria-label="Volume slider, in cubic nanometres" /><input id="vNum" type="number" step="10" min="1280" max="3840" value="3840" /></div>
+          <div class="pair"><input id="vRange" type="range" min="1280" max="3840" step="10" value="3840" aria-label="Volume slider, in cubic nanometres" /><input id="vNum" aria-label="Volume in cubic nanometres" type="number" step="10" min="1280" max="3840" value="3840" /></div>
           <div class="dirnote" id="vNote">Piston position <i>L</i> = 24.0 nm</div>
         </div>
         <div class="control-group button-group">
@@ -142,7 +166,7 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #b423
               <button id="optHist" type="button" aria-pressed="true" title="Show the speed histogram">Histogram</button>
             </div>
           </div>
-          <div class="note">2D model: the particles move in a plane, so the mean kinetic energy is <i>kT</i> (not 3<i>kT</i>/2). The box is 16 nm high with a nominal depth of 10 nm, so <i>V</i> = <i>L</i> × 16 nm × 10 nm and <i>p</i> = <i>F</i>/<i>A</i>. <i>pV</i> = <i>NkT</i> comes out the same as in 3D.</div>
+          <div class="note">2D model: the particles move in a plane, so the mean kinetic energy is <i>kT</i> (not 3<i>kT</i>/2). Exam questions use the 3D results: mean KE = 3<i>kT</i>/2 and <i>pV</i> = &#8531;<i>Nm</i>&lt;<i>c</i>&sup2;&gt;. The box is 16 nm high with a nominal depth of 10 nm, so <i>V</i> = <i>L</i> × 16 nm × 10 nm and <i>p</i> = <i>F</i>/<i>A</i>. <i>pV</i> = <i>NkT</i> comes out the same as in 3D.</div>
         </div>
         <div>
           <div class="graphs">
