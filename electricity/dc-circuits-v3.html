@@ -3308,11 +3308,12 @@
         cx.fillStyle = "#334155";
         cx.font = "11px system-ui, sans-serif";
         cx.textAlign = "left";
-        cx.fillText("0 V", 470, 387);
+        const legendBaseline = 380;
+        cx.fillText("0 V", 470, legendBaseline);
         cx.textAlign = "right";
-        cx.fillText(sig(P.E) + " V", 670, 387);
+        cx.fillText(sig(P.E) + " V", 670, legendBaseline);
         cx.textAlign = "center";
-        cx.fillText("Potential", 570, 387);
+        cx.fillText("Potential", 570, legendBaseline);
       }
     }
     var lastT = null;
