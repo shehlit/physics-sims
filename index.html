@@ -257,9 +257,9 @@
             >
           </li>
           <li data-k="igcse alevel sl hl">
-            <a href="dynamics/circular-motion.html"
+            <a id="circularLink" href="dynamics/circular-motion.html"
               ><strong>Circular motion</strong><em>Centripetal force, horizontal and vertical circles</em
-              ><small><span>0625 1.5</span><span>9702 12</span><span>IB A.2</span></small></a
+              ><small><span>0625 Extended 1.5.1</span><span>9702 A2 12</span><span>IB A.2</span></small></a
             >
           </li>
         </ul>
@@ -506,7 +506,22 @@
       const buttons = [...document.querySelectorAll("[data-f]")],
         topic = document.querySelector("#topic"),
         sections = [...document.querySelectorAll("section")];
+      // Only the circular motion pilot has course-specific views.
+      const circular = document.querySelector("#circularLink");
+      const originalDescription = circular.querySelector("em").textContent;
+      const circularViews = {
+        igcse: ["igcse_extended", "Compare how mass, speed and radius affect the inward force."],
+        alevel: ["cie_a2", "Investigate angular speed, centripetal acceleration and force."],
+        sl: ["ib_sl", "Compare horizontal motion with forces at the top and bottom of a vertical circle."],
+        hl: ["ib_hl", "Compare horizontal motion with forces at the top and bottom of a vertical circle."],
+      };
       function filter(course, subject) {
+        const view = circularViews[course];
+        circular.href = "dynamics/circular-motion.html" + (view ? "?level=" + view[0] : "");
+        circular.querySelector("em").textContent = view ? view[1] : originalDescription;
+        circular.querySelectorAll("small span").forEach((tag, i) => {
+          tag.hidden = !!view && i !== (course === "igcse" ? 0 : course === "alevel" ? 1 : 2);
+        });
         let count = 0;
         buttons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === course));
         sections.forEach((s, i) => {

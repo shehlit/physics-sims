@@ -133,13 +133,37 @@ input:disabled + *, input:disabled { opacity: 0.55; }
       .readout { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
       input[type=number], select { max-width: 100%; }
     }
-</style>
+    .level {margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .level select {max-width:100%;font-weight:600}
+    details {margin:8px 0;color:#334155;font-size:.88rem;line-height:1.45}
+    summary {cursor:pointer;font-weight:bold;color:#8b4106}
+    details p {margin:6px 0}
+    .simple .fbox {padding:16px;font-size:1rem;line-height:1.5}
+    .simple .fbox p {margin:0 0 12px}
+    .simple .fbox p:last-child {margin:0}
+    @media(min-width:1101px){
+      .simple .controls{grid-template-columns:2.5fr 1.65fr 1.65fr 1.65fr 2fr}
+      .simple .readout{grid-template-columns:repeat(4,1fr)}
+    }
+    @media(min-width:421px) and (max-width:1100px){
+      .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .readout{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:1000px){
+      .sim-grid{grid-template-columns:minmax(0,1fr)}
+      .overlay{position:static;margin:4px 0;flex-wrap:wrap}
+      .overlay.tl2{flex-direction:row}
+      .overlay button{flex:0 0 auto}
+    }
+    @media(max-width:700px){.level{margin-left:0}}
+  </style>
 </head>
 <body>
   <div class="container">
     <div class="topbar"><a class="home-link" href="../index.html">&larr; All sims</a>
-    <h1>Circular Motion and Centripetal Force</h1></div>
-    <p class="howto">Choose a scenario or set <i>m</i>, <i>r</i> and the speed, then press <kbd>Start</kbd> (or the space bar). Press <kbd>Cut string</kbd> in the window at any moment. Switch between a horizontal and a vertical circle on the left of the window. <kbd>R</kbd> resets.</p>
+    <h1>Circular Motion and Centripetal Force</h1>
+    <label class="level">Syllabus <select id="level" aria-describedby="scope"></select></label></div>
+    <p class="howto" id="scope"></p>
 
     <section class="panel sim-panel" aria-label="Circular motion simulation">
       <div class="controls" id="simControls">
@@ -216,6 +240,11 @@ input:disabled + *, input:disabled { opacity: 0.55; }
         </div>
       </div>
     </section>
+    <details><summary>Learning objectives and model assumptions</summary>
+      <p id="objective"></p>
+      <p id="assumptions"></p>
+      <p>Choose Full exploration for all scenarios and graphs. Changing syllabus restarts the simulation.</p>
+    </details>
   </div>
 
   <script>
@@ -223,7 +252,7 @@ input:disabled + *, input:disabled { opacity: 0.55; }
     // numbers: a true minus sign, never "-0.00"
     const fmt = (x, d = 2) => { const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d); return s.replace('-', '\u2212'); };
     // 3 significant figures
-    const sig = x => { if (!isFinite(x)) return '\u2013'; if (Math.abs(x) < 1e-9) return '0'; let s = Number(x).toPrecision(3); if (s.indexOf('e') >= 0) s = String(Number(s)); return s.replace('-', '\u2212'); };
+    const sig = x => { if (!isFinite(x)) return '\u2013'; if (Math.abs(x) < 1e-9) return '0'; let s = (x * (1 + 4 * Number.EPSILON)).toPrecision(3); if (s.indexOf('e') >= 0) s = String(Number(s)); return s.replace('-', '\u2212'); };
     const num = (el, def) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : def; };
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
     function setup(cv) {
@@ -276,7 +305,45 @@ input:disabled + *, input:disabled { opacity: 0.55; }
       ['Vertical circle, string goes slack (v at bottom 6 m/s)', { mode: 'v', m: 0.5, r: 1, v: 6 }],
       ['Vertical swing, rises below the horizontal (v at bottom 4 m/s)', { mode: 'v', m: 0.5, r: 1, v: 4 }]
     ];
-    presetEl.innerHTML = PRESETS.map((p, i) => '<option value="' + i + '">' + p[0] + '</option>').join('') + '<option value="custom" hidden>Custom</option>';
+    // IB A.2 has the same circular-motion requirements at both levels.
+    const ib = {vertical:true, ib:true, goal:'A.2 · Relate speed, period and angular velocity. Identify the inward resultant at the top and bottom of a vertical circle.'};
+    const profiles = {
+      full: {name:'Full exploration', vertical:true, goal:'Explore horizontal circles, vertical loops, slack strings and release into free flight.'},
+      igcse_extended: {name:'0625 Extended', simple:true, goal:'1.5.1 · Describe how speed, mass and radius affect the force needed to turn. Explain why the speed can stay constant while the direction changes.'},
+      cie_a2: {name:'9702 A2', goal:'12.1–12.2 · Use ω = 2π/T and v = rω. Relate the inward acceleration to v²/r and rω², and identify the force that provides it.'},
+      ib_sl: {...ib,name:'IB SL'}, ib_hl: {...ib,name:'IB HL'}
+    };
+    const level = $('level');
+    for (const [id,p] of Object.entries(profiles)) level.add(new Option(p.name,id));
+    let profile = profiles.full;
+    function configure(id) {
+      level.value = Object.hasOwn(profiles,id) ? id : 'full';
+      profile = profiles[level.value];
+      document.body.classList.toggle('simple', !!profile.simple);
+      presetEl.replaceChildren();
+      PRESETS.forEach(([name,p],i)=>{
+        if (p.mode==='h' || (profile.vertical && (!profile.ib || i===4))) presetEl.add(new Option(name,i));
+      });
+      const custom = new Option('Custom','custom'); custom.hidden=true; presetEl.add(custom);
+      $('modeV').parentElement.hidden = !profile.vertical;
+      $('tA').hidden = !!profile.simple;
+      $('tH').hidden = !!profile.simple;
+      holdEl.checked=false;
+      Object.assign(show,{v:true,F:true,a:false,hand:false});
+      $('objective').textContent = profile.name+' · '+profile.goal;
+      $('assumptions').textContent = 'On a smooth horizontal table, the normal force balances weight. The string provides the inward force. Air resistance is ignored.'+
+        (profile.vertical?' In a vertical circle, gravity acts throughout. A string can pull but cannot push.':'');
+      $('scope').textContent = (profile.simple?'Change one quantity at a time and compare the inward force with the first scenario.':profile.ib?'Compare horizontal motion with the forces at the bottom and top of a vertical loop.':profile.vertical?'Choose a horizontal circle or vertical swing, then change the mass, radius or speed.':'Compare force with speed and radius. Hold ω to investigate motion at fixed angular speed.')+
+        ' Space: play or pause. Cut string: release the object. R: reset.';
+      applyPreset(0);
+    }
+    level.addEventListener('change',()=>{
+      configure(level.value);
+      try {
+        const url = new URL(location.href); url.searchParams.set('level',level.value);
+        history.replaceState(null,'',url);
+      } catch {} // local files and restricted frames still work
+    });
 
     const P = { mode: 'h', m: 0.5, r: 1.5, v: 4, g: 9.81 };
     const show = { v: true, F: true, a: false, hand: false };
@@ -344,7 +411,7 @@ input:disabled + *, input:disabled { opacity: 0.55; }
     function pushInputs() { mEl.value = P.m; mREl.value = P.m; rEl.value = fmt(P.r, 2).replace('\u2212', '-'); rREl.value = P.r; vEl.value = fmt(P.v, 2).replace(/0$/, ''); vREl.value = P.v; gEl.value = P.g; setW(); }
     function applyModeUI() {
       const v = vert();
-      $('wGroup').hidden = v; $('gGroup').hidden = !v; $('holdBox').hidden = v;
+      $('wGroup').hidden = v || !!profile.simple; $('gGroup').hidden = !v; $('holdBox').hidden = v || !!profile.simple;
       setPressed($('modeH'), !v); setPressed($('modeV'), v);
       $('vLab').innerHTML = v ? 'Speed at the bottom <i>v</i><sub>b</sub> (m/s)' : 'Speed <i>v</i> (m/s)';
       rREl.max = v ? 2 : 3; rEl.max = rREl.max; vREl.max = v ? 15 : 12; vEl.max = vREl.max; vREl.min = v ? 1 : 0.5; vEl.min = vREl.min;
@@ -364,6 +431,7 @@ input:disabled + *, input:disabled { opacity: 0.55; }
       applyModeUI(); pushInputs(); resetSim();
     }
     function setMode(mode) {
+      if (mode==='v' && !profile.vertical) return;
       if (P.mode === mode) return; P.mode = mode; applyModeUI();
       if (mode === 'v') { P.r = Math.min(P.r, 2); P.v = Math.max(P.v, 8); } else { P.v = Math.min(P.v, 12); }
       pushInputs(); presetEl.value = 'custom'; resetSim();
@@ -380,7 +448,14 @@ input:disabled + *, input:disabled { opacity: 0.55; }
     function play() { if (sim.running) return; if (sim.ended) { const c = sim.phase !== 'circle'; resetSim(); void c; } sim.running = true; sim.last = null; pauseBtn.textContent = 'Pause'; requestAnimationFrame(loop); }
     function pause() { sim.running = false; sim.last = null; pauseBtn.textContent = 'Play'; updateAll(); }
     function appToggle() { if (sim.running) pause(); else play(); }
-    function cut() { if (sim.phase === 'cut' || sim.ended) return; if (sim.phase === 'circle') release('cut'); else { sim.phase = 'cut'; sim.cut = { x: sim.x, y: sim.y, t: sim.t }; sim.tCut = sim.t; } cutBtn.disabled = true; cutBtn.textContent = 'String cut'; if (!sim.running) play(); else updateAll(); }
+    function cut() {
+      if (sim.phase === 'cut' || sim.ended) return;
+      if (sim.phase === 'circle') release('cut');
+      else { sim.phase = 'cut'; sim.cut = { x: sim.x, y: sim.y, t: sim.t }; sim.tCut = sim.t; }
+      cutBtn.disabled = true; cutBtn.textContent = 'String cut';
+      updateAll();
+      if (!sim.running) play();
+    }
     startBtn.addEventListener('click', play);
     pauseBtn.addEventListener('click', () => { if (sim.running) pause(); else if (sim.t > 0 && !sim.ended) play(); });
     resetBtn.addEventListener('click', resetSim);
@@ -403,13 +478,37 @@ input:disabled + *, input:disabled { opacity: 0.55; }
         ['Time <i>t</i>', fmt(sim.t, 2) + ' s', ''], ['Speed <i>v</i>', sig(sp) + ' m/s', ''],
         ['Angular speed &omega; = <i>v</i>/<i>r</i>', sim.phase === 'circle' ? sig(sp / r) + ' rad/s' : '\u2013', ''],
         ['Tension <i>T</i> now', sim.phase === 'circle' ? sig(c.T) + ' N' : '0 N', sim.phase === 'circle' ? '' : (slack ? 'string slack' : 'string cut')],
-        ['Tension at the bottom', sig(Tbot()) + ' N', '<i>mv</i><sub>b</sub>²/<i>r</i> + <i>mg</i>'],
-        ['Tension at the top', topOK ? sig(Ttop()) + ' N' : 'string slack', topOK ? '<i>v</i><sub>top</sub> = ' + sig(Math.sqrt(vtop2())) + ' m/s' : 'needs <i>v</i><sub>b</sub> &ge; ' + sig(Math.sqrt(5 * P.g * r)) + ' m/s'],
+        ['Initial bottom tension', sig(Tbot()) + ' N', '<i>mv</i><sub>b</sub>²/<i>r</i> + <i>mg</i>'],
+        ['First top tension', topOK ? sig(Ttop())+' N' : 'Not reached', topOK ? 'if uncut' : 'no complete loop'],
         ['Weight <i>mg</i>', sig(P.m * P.g) + ' N', 'always downwards']]; }
+      if (profile.simple) {
+        const ratio = c.T / (0.5 * 4 * 4 / 1.5);
+        cards = [cards[0], cards[1], ['Inward force',cut_?'None':Math.abs(ratio-1)<1e-8?'Same':ratio>1?'Greater':'Smaller','compared with baseline'],['Motion',cut_?'Straight line':'Circular',cut_?'along the release tangent':'changing direction']];
+      } else if (vert()) {
+        if (profile.ib) cards[2]=['Motion',cut_?'Released':sim.phase==='free'?'Slack':'Circular',''];
+      } else if (cut_) {
+        cards[4][0]='Acceleration'; cards[5][0]='Resultant force';
+      }
       $('readout').innerHTML = cards.map(([h, v, sub]) => '<div class="readout-card"><div class="title">' + h + '</div><div class="value">' + v + '</div><div class="sub">' + sub + '</div></div>').join('');
     }
     function updateFbox() {
       const c = cur(), cut_ = sim.phase === 'cut'; let t;
+      if (profile.simple) {
+        $('fbox').innerHTML = '<p><b>Baseline</b><br>Mass 0.50 kg · radius 1.50 m · speed 4.0 m/s</p>' +
+          (cut_ ? '<p>The string no longer pulls. The object keeps moving in the direction it had at release.</p>' :
+          '<p>The <b class="cf">inward force</b> is at right angles to the <b class="cv">velocity</b>. It changes the direction of motion without changing the speed.</p><p>At the same radius and speed, a larger mass needs a larger force. At the same mass, increasing speed or reducing radius increases the required force when the other quantity stays fixed.</p>');
+        return;
+      }
+      if (cut_) {
+        $('fbox').textContent = vert()?'After release only weight acts. The path curves downwards under gravity.':'After release the horizontal resultant is zero. Speed and direction stay constant.';
+        return;
+      }
+      if (profile.ib && vert()) {
+        $('fbox').innerHTML = '<b>Bottom · inward is upwards</b><p>T − mg = mv²/r. The tension must exceed the weight.</p><b>Top · inward is downwards</b><p>'+
+          (Ttop()>=0?'T + mg = mv²/r. Both forces point towards the centre.':'The object cannot complete this loop with the string taut.')+
+          '</p><p>Here T means tension, not period. The inward resultant is not an extra force.</p>';
+        return;
+      }
       if (!vert()) {
         const v = P.v, r = P.r, m = P.m, w = v / r, a = v * v / r;
         t = '<div class="eq">&omega; = v / r = ' + sig(v) + ' / ' + sig(r) + ' = <b>' + sig(w) + ' rad/s</b></div>'
@@ -424,10 +523,13 @@ input:disabled + *, input:disabled { opacity: 0.55; }
           + '<div class="eq">Minimum v<sub>b</sub> for a taut string all the way round: &radic;(5 g r) = ' + sig(Math.sqrt(5 * P.g * P.r)) + ' m/s</div>'
           + '<div class="why">' + (cut_ ? 'String cut: only gravity acts, so the object leaves along the tangent and then follows a parabola.' : sim.phase === 'free' ? 'The string is slack: the object is a projectile until the string becomes taut again.' : 'Speed changes (energy is conserved), so the tension is not constant. It is largest at the bottom.') + '</div>';
       }
+      if (vert() && P.v*P.v <= 2*P.g*P.r) t = '<b>Partial swing</b> · The object turns back at or below the horizontal. It does not reach the top. Bottom tension: '+sig(Tbot())+' N.';
+      if (level.value==='cie_a2') t+='<div class="eq">a = rω² · F = mrω² · ω = 2π/T</div>';
       $('fbox').innerHTML = t;
     }
     function statusText() {
       if (sim.phase === 'cut') return sim.ended ? 'The object has left along the tangent (the faint line is its path). Press Reset to try again.' : 'String cut: the object continues in the direction it was moving, along the tangent' + (vert() ? ', with gravity curving the path.' : ' at constant speed.');
+      if (profile.simple) return 'View from above on a smooth table. Green: velocity. Red: inward force. Long arrows are shortened.';
       if (sim.snapped) return 'The string became taut again: the part of the velocity along the string is lost, so the speed drops.';
       return vert() ? 'Vectors are drawn to scale: 1 m/s = 14 px, 1 N = 4.5 px, 1 m/s² = 7 px (long arrows are shortened).' : 'Vectors are drawn to scale: 1 m/s = 14 px, 1 N = 12 px, 1 m/s² = 7 px (long arrows are shortened). Seen from above, on a frictionless table.';
     }
@@ -467,7 +569,7 @@ input:disabled + *, input:disabled { opacity: 0.55; }
       if (show.v) vec(ctx, op[0], op[1], c.v[0], c.v[1], SC, CV, 'v');
       if (show.F) {
         if (c.taut || v_) { if (c.taut) vec(ctx, op[0], op[1], c.n[0] * c.T, c.n[1] * c.T, SF_(), CF, v_ ? 'T' : 'F'); if (v_) vec(ctx, op[0], op[1], 0, -P.m * P.g, SF_(), CW, 'mg'); }
-        else if (!v_) { ctx.fillStyle = CF; ctx.textAlign = 'center'; ctx.font = 'bold 12px Arial'; ctx.fillText('F = 0: no force on the object', W / 2, H - 14); }
+        else if (!v_) { ctx.fillStyle = CF; ctx.textAlign = 'center'; ctx.font = 'bold 12px Arial'; ctx.fillText('No horizontal force', W / 2, H - 14); }
       }
       if (show.a) { const t = [Math.cos(0), 0]; void t; vec(ctx, op[0], op[1], c.a[0], c.a[1], SA, CA, 'a', c.taut && !v_ ? [-c.v[1] / (c.sp || 1) * 9, c.v[0] / (c.sp || 1) * 9] : null); }
       ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.font = '11px Arial'; ctx.fillText('scale: 1 m = ' + S + ' px', W - 8, H - 8);
@@ -509,7 +611,9 @@ input:disabled + *, input:disabled { opacity: 0.55; }
       }
     }
     function updateAll() {
-      drawScene(); updateReadout(); updateFbox(); drawGraphs(); $('status').innerHTML = statusText();
+      const graphs = !profile.simple && !(profile.ib && vert()) && sim.phase!=='cut';
+      g1.parentElement.hidden = g2.parentElement.hidden = !graphs;
+      drawScene(); updateReadout(); updateFbox(); if (graphs) drawGraphs(); $('status').innerHTML = statusText();
       setPressed($('tV'), show.v); setPressed($('tF'), show.F); setPressed($('tA'), show.a); setPressed($('tH'), show.hand);
     }
 
@@ -523,7 +627,7 @@ input:disabled + *, input:disabled { opacity: 0.55; }
     [['tV', 'v'], ['tF', 'F'], ['tA', 'a'], ['tH', 'hand']].forEach(([id, k]) => $(id).addEventListener('click', () => { show[k] = !show[k]; updateAll(); }));
     installKeys(['startBtn', 'pauseBtn', 'resetBtn'], appToggle, () => resetBtn.click());
     window.addEventListener('resize', updateAll);
-    applyPreset(0);
+    configure(new URLSearchParams(location.search).get('level'));
 
   </script>
 
