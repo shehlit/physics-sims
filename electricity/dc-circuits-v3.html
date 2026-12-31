@@ -1181,14 +1181,14 @@
     var BX = 85; // x of the cell's side
     function batt(P, withR, cp, rp) {
       var els = [
-        el("cell", "cell", cp || [BX, 265], { E: P.E, lab: [16, 0], la: "l" }),
+        el("cell", "cell", cp || [BX, 265], { E: P.E, lab: [32, 0], la: "l" }),
       ];
       if (withR)
         els.push(
           el("rint", "r", rp || [BX, 165], {
             R: P.r,
             name: "r",
-            lab: [16, 0],
+            lab: [32, 0],
             la: "l",
           }),
         );
@@ -1278,7 +1278,7 @@
             return !P.r3;
           },
         },
-        { type: "chk", k: "r3", label: "Include <i>R</i><sub>3</sub>" },
+        { type: "chk", k: "r3", label: "Include R₃" },
       ],
       presets: [
         {
@@ -2218,7 +2218,7 @@
               [BX, 350],
               [BX, 70],
             ],
-            [el("cell", "cell", [BX, 215], { E: P.E, lab: [16, 0], la: "l" })],
+            [el("cell", "cell", [BX, 215], { E: P.E, lab: [32, 0], la: "l" })],
           ),
           br(
             "top0",
@@ -3208,7 +3208,14 @@
         hits.push({ x: mid.x, y: mid.y, meter: m.id });
         if (!meterVisible(m.id)) {
           if (m.tp === "b")
-            text([m.cap], mid.x, mid.y + 29, "center", true, "#6d28d9");
+            text(
+              [m.cap],
+              mid.x,
+              m.id === "VT" ? 315 : mid.y + 41,
+              "center",
+              true,
+              "#6d28d9",
+            );
           else
             text(
               [m.cap],
@@ -3222,7 +3229,14 @@
         }
         var val = eng(m.reading, "V", false);
         if (m.tp === "b") {
-          text([m.cap, val], mid.x, mid.y + 33, "center", true, "#6d28d9");
+          text(
+            [m.cap, val],
+            mid.x,
+            m.id === "VT" ? 316 : mid.y + 44,
+            "center",
+            true,
+            "#6d28d9",
+          );
         } else
           text(
             [m.cap + " = " + val],
