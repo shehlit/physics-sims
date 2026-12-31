@@ -348,6 +348,7 @@
       gap: 14px;
     }
     .board {
+      container-type: inline-size;
       overflow: hidden;
     }
     .actions {
@@ -448,18 +449,66 @@
     }
     #metersList {
       padding: 0 16px 12px;
-      gap: 6px;
-      display: flex;
-      flex-wrap: wrap;
+      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     }
     #metersList button {
-      font-size: 13px;
-      padding: 5px 9px;
-      border-radius: 6px;
+      --meter: #08695e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 43px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 550;
+      color: var(--meter);
+      font-variant-numeric: tabular-nums;
+      border-color: color-mix(in srgb, var(--meter) 26%, white);
     }
+    #metersList button[data-id^="V"] {
+      --meter: #5832a3;
+    }
+    #metersList button:hover,
     #metersList button[aria-pressed="true"] {
-      background: #e3f2ed;
-      border-color: #6aaf99;
+      background: color-mix(in srgb, var(--meter) 6%, white);
+      border-color: color-mix(in srgb, var(--meter) 55%, white);
+    }
+    #metersList .symbol {
+      font-weight: 650;
+      font-size: 16px;
+    }
+    #metersList sub {
+      font-size: 73%;
+      line-height: 0;
+    }
+    #metersList svg {
+      width: 16px;
+      height: 16px;
+    }
+    #metersList [aria-pressed="true"] svg {
+      display: none;
+    }
+    #metersList [aria-pressed="false"] .reading {
+      display: none;
+    }
+    @container (min-width: 620px) {
+      #metersList:has(:nth-child(7)) {
+        grid-template-columns: repeat(12, 1fr);
+      }
+      #metersList:has(:nth-child(7)) button {
+        grid-column: span 3;
+      }
+      #metersList:has(:nth-child(7):last-child) button[data-id^="A"] {
+        grid-column: span 4;
+      }
+    }
+    @media (max-width: 350px) {
+      #metersList {
+        grid-template-columns: 1fr;
+      }
     }
     #live {
       display: grid;
@@ -1178,7 +1227,7 @@
     }
 
     /* ---------------- circuit layouts ---------------- */
-    var BX = 85; // x of the cell's side
+    var BX = 106; // Room for a full terminal-voltage reading.
     function batt(P, withR, cp, rp) {
       var els = [
         el("cell", "cell", cp || [BX, 265], { E: P.E, lab: [32, 0], la: "l" }),
@@ -1203,7 +1252,7 @@
         els,
       );
     }
-    var DASH = { x: 62, y: 134, w: 46, h: 162 };
+    var DASH = { x: BX - 23, y: 134, w: 46, h: 162 };
     var VT = {
       id: "VT",
       br: "bat",
@@ -1278,7 +1327,11 @@
             return !P.r3;
           },
         },
-        { type: "chk", k: "r3", label: "Include R₃" },
+        {
+          type: "chk",
+          k: "r3",
+          label: "<span>Include <i>R</i><sub>3</sub></span>",
+        },
       ],
       presets: [
         {
@@ -1587,21 +1640,21 @@
             ),
             br("top1", 2, 3, [
               [310, 70],
-              [460, 70],
+              [450, 70],
             ]),
             br("top2", 3, 4, [
-              [460, 70],
-              [610, 70],
+              [450, 70],
+              [590, 70],
             ]),
             colBranch(P, "c1", 2, 5, 310, 1, "R1"),
-            colBranch(P, "c2", 3, 6, 460, 2, "R2"),
-            colBranch(P, "c3", 4, 7, 610, 3, "R3"),
+            colBranch(P, "c2", 3, 6, 450, 2, "R2"),
+            colBranch(P, "c3", 4, 7, 590, 3, "R3"),
             br("bot3", 7, 6, [
-              [610, 350],
-              [460, 350],
+              [590, 350],
+              [450, 350],
             ]),
             br("bot2", 6, 5, [
-              [460, 350],
+              [450, 350],
               [310, 350],
             ]),
             br("bot1", 5, 0, [
@@ -2417,8 +2470,7 @@
           if (!analysing) return [e.name + " " + e.cond];
           return [e.name + " " + e.cond, "R = " + eng(e.R, "\u03a9", true)];
         case "amm":
-          if (!meterVisible(e.id)) return [meterName(e.id)];
-          return [eng(Math.abs(e.I), "A", auto)];
+          return [meterLabel(e.id, eng(Math.abs(e.I), "A", auto))];
         case "sw":
           return [
             e.id === "SL"
@@ -2945,8 +2997,18 @@
       }
       return V;
     }
-    function meterName(id) {
-      return id.replace(/[0-9]/g, (digit) => "₀₁₂₃₄₅₆₇₈₉"[digit]);
+    const meterIndices = { VT: "T", VU: "upper", VO: "out", VR: "R" };
+    function meterIndex(id) {
+      return meterIndices[id] || id.slice(1);
+    }
+    function meterLabel(id, value) {
+      return (
+        id[0] +
+        "_{" +
+        meterIndex(id) +
+        "}" +
+        (meterVisible(id) ? " = " + value : "")
+      );
     }
     // Draw indices on their own baseline, independent of font support for Unicode subscripts.
     const indices = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", ᵥ: "v", ʟ: "L" };
@@ -2958,18 +3020,25 @@
       lines.forEach(function (s, i) {
         const baseline = y + 4 + (i - (lines.length - 1) / 2) * 15;
         const parts = s
-          .split(/([₀₁₂₃ᵥʟ])/)
+          .split(/(_\{[^}]+\}|[₀₁₂₃ᵥʟ]|^[RrEAV](?=[₀₁₂₃ᵥʟ_ ]|$))/)
           .filter(Boolean)
-          .map((part) => {
-            const sub = indices[part];
+          .map((part, i) => {
+            const sub = part.startsWith("_{")
+              ? part.slice(2, -1)
+              : indices[part];
             const value = sub || part;
-            const face = sub ? "600 9.5px system-ui, sans-serif" : font;
+            const symbol = i === 0 && /^[RrEAV]$/.test(part);
+            const face = sub
+              ? "550 10px system-ui, sans-serif"
+              : symbol
+                ? "italic 600 12.5px system-ui, sans-serif"
+                : font;
             cx.font = face;
             return {
               value,
               face,
               dy: sub ? 3 : 0,
-              width: cx.measureText(value).width,
+              width: cx.measureText(value).width + (symbol ? 1 : 0),
             };
           });
         const width = parts.reduce((w, p) => w + p.width, 0);
@@ -3193,11 +3262,12 @@
               : elName(e, auto);
           const mainSwitch = e.t === "sw" && e.key === "main";
           const branchSwitch = e.t === "sw" && !mainSwitch;
+          const branchMeter = e.t === "amm" && e.la === "l";
           text(
             lines,
-            pos.x + (branchSwitch ? 27 : e.lab?.[0] || 0),
+            pos.x + (branchMeter ? -65 : branchSwitch ? 27 : e.lab?.[0] || 0),
             pos.y + (mainSwitch && !e.closed ? -35 : e.lab?.[1] || 0),
-            e.la === "l" ? "left" : "center",
+            e.la === "l" && !branchMeter ? "left" : "center",
             e.t === "amm",
             e.t === "amm" ? "#0f766e" : null,
           );
@@ -3243,11 +3313,10 @@
         cx.textAlign = "center";
         cx.fillText("V", mid.x, mid.y + 5);
         hits.push({ x: mid.x, y: mid.y, meter: m.id });
-        const val = meterVisible(m.id) ? eng(m.reading, "V", false) : "";
-        const caption = terminal ? "Terminal" : m.cap;
+        const caption = meterLabel(m.id, eng(m.reading, "V", false));
         if (m.tp === "r") {
           text(
-            [caption + (val ? " = " + val : "")],
+            [caption],
             Math.max(a.x, z.x) + 10,
             mid.y,
             "left",
@@ -3256,16 +3325,9 @@
           );
         } else {
           const divider = P.layout === "divider";
-          const labelX = divider ? mid.x - 55 : mid.x;
-          const labelY = divider ? mid.y : Math.max(a.y, z.y) + (val ? 21 : 15);
-          text(
-            val ? [caption, val] : [caption],
-            labelX,
-            labelY,
-            "center",
-            true,
-            "#5832a3",
-          );
+          const labelX = divider ? mid.x - 83 : terminal ? BX / 2 : mid.x + 7;
+          const labelY = divider ? mid.y : Math.max(a.y, z.y) + 18;
+          text([caption], labelX, labelY, "center", true, "#5832a3");
         }
       });
       // charge dots
@@ -3687,18 +3749,18 @@
       $("meters").parentElement.hidden = analysing;
       $("hint").hidden = analysing;
       $("hint").textContent =
-        "Select a meter on the diagram or below to show or hide its reading. Select a switch to open or close it.";
+        "Select a meter here or on the circuit to show or hide its reading. Select a switch to open or close it.";
       const meters = Object.values(c.byId)
         .filter((e) => e.t === "amm")
         .map((e) => [
           e.id,
-          meterName(e.id),
+          "Ammeter " + meterIndex(e.id),
           eng(Math.abs(e.I), "A", LAYOUTS[P.layout].auto),
         ])
         .concat(
           c.meters.map((m) => [
             m.id,
-            m.cap === "terminal" ? "Terminal V" : m.cap,
+            "Voltmeter " + m.cap,
             eng(m.reading, "V", false),
           ]),
         );
@@ -3709,14 +3771,21 @@
         for (const [id] of meters) {
           const b = document.createElement("button");
           b.dataset.id = id;
+          b.innerHTML =
+            '<span class="symbol"><i></i><sub></sub></span><span class="reading"></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+          b.querySelector("i").textContent = id[0];
+          b.querySelector("sub").textContent = meterIndex(id);
           b.onclick = () => toggleMeter(id);
           box.append(b);
         }
       }
       meters.forEach(([id, label, value], i) => {
         const b = box.children[i];
-        b.setAttribute("aria-pressed", meterVisible(id));
-        b.textContent = label + (meterVisible(id) ? ": " + value : "");
+        const shown = meterVisible(id);
+        b.setAttribute("aria-pressed", shown);
+        b.title = label;
+        b.setAttribute("aria-label", label + (shown ? " = " + value : ""));
+        b.querySelector(".reading").textContent = shown ? "= " + value : "";
       });
     }
     function updateAnalysis(inf) {
