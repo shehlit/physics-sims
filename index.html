@@ -4,86 +4,130 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Physics Sims</title>
+  <meta name="description" content="Interactive physics simulations for Cambridge IGCSE 0625, AS and A Level 9702 and IB Physics.">
+  <link rel="icon" href="data:,">
   <style>
-    body {
-      background: #ffffff;
-      color: #111111;
-      font-family: Georgia, "Times New Roman", serif;
-      line-height: 1.5;
-      max-width: 40rem;
-      margin: 2rem auto;
-      padding: 0 1rem;
-    }
-    a { color: #0b3d91; }
-    a:visited { color: #4a148c; }
-    h2 { border-left: 6px solid; padding-left: 0.5rem; margin-top: 1.6rem; }
-    h2.kin { color: #1d5fbf; border-color: #1d5fbf; }
-    h2.dyn { color: #b85400; border-color: #b85400; }
-    h2.for { color: #b85400; border-color: #b85400; }
-    h2.wav { color: #6b3fa0; border-color: #6b3fa0; }
-    h2.ele { color: #1e7b45; border-color: #1e7b45; }
-    h2.ene { color: #0f766e; border-color: #0f766e; }
-    h2.lig { color: #a3306b; border-color: #a3306b; }
-    h2.the { color: #b42318; border-color: #b42318; }
-    h2.nuc { color: #475467; border-color: #475467; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f7fb; color: #1f2937; font-family: Arial, Helvetica, sans-serif; line-height: 1.4; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    header p { margin: 0 0 12px; color: #475569; }
+    .filter { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter button { font: inherit; font-size: 0.9rem; padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; cursor: pointer; }
+    .filter button[aria-pressed=true] { background: #1f2937; border-color: #1f2937; color: #fff; }
+    h2 { margin: 20px 0 8px; font-size: 1.05rem; color: var(--c); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .cards a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px; background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid var(--c); border-radius: 10px; color: inherit; text-decoration: none; }
+    .cards a:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
+    em { font-style: normal; font-size: 0.86rem; color: #475569; }
+    small { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 4px; }
+    small span { font-size: 0.72rem; background: #f1f5f9; border-radius: 4px; padding: 1px 6px; }
+    [hidden] { display: none !important; }
+    details { margin-top: 24px; font-size: 0.9rem; }
+    footer { margin-top: 16px; font-size: 0.8rem; color: #64748b; }
   </style>
 </head>
 <body>
-  <h1>Physics Sims</h1>
-  <h2 class="kin">Kinematics</h2>
-  <ul>
-    <li><a href="kinematics/1d-constant-acceleration.html">1D Kinematics (constant acceleration) Simulation</a></li>
-    <li><a href="kinematics/free-fall.html">Free Fall Motion Simulation</a></li>
-    <li><a href="kinematics/multi-stage-1d.html">Multi-Stage 1D Kinematics Simulation</a></li>
-    <li><a href="kinematics/1d-constant-acceleration-v2.html">1D Kinematics (constant acceleration) Simulation (v2)</a></li>
-    <li><a href="kinematics/free-fall-v2.html">Free Fall Motion Simulation (v2)</a></li>
-    <li><a href="kinematics/multi-stage-1d-v2.html">Multi-Stage 1D Kinematics Simulation (v2)</a></li>
-    <li><a href="kinematics/projectile-motion.html">Projectile motion</a></li>
-  </ul>
-  <h2 class="dyn">Dynamics</h2>
-  <ul>
-    <li><a href="dynamics/resultant-force-friction.html">Resultant force and friction (F = ma)</a></li>
-    <li><a href="dynamics/newtons-third-law.html">Newton's third law pairs</a></li>
-    <li><a href="dynamics/terminal-velocity.html">Terminal velocity</a></li>
-    <li><a href="dynamics/momentum-collisions.html">Momentum and collisions</a></li>
-    <li><a href="dynamics/shm.html">Simple harmonic motion: spring and pendulum</a></li>
-    <li><a href="dynamics/circular-motion.html">Circular motion</a></li>
-  </ul>
-  <h2 class="for">Forces</h2>
-  <ul>
-    <li><a href="forces/moments.html">Moments and equilibrium</a></li>
-    <li><a href="forces/hookes-law.html">Hooke's law and springs</a></li>
-    <li><a href="forces/pressure-upthrust.html">Pressure in liquids and upthrust</a></li>
-  </ul>
-  <h2 class="wav">Waves</h2>
-  <ul>
-    <li><a href="waves/superposition.html">Superposition: stationary waves, interference and the double slit</a></li>
-    <li><a href="waves/wave-types.html">Wave types: transverse, longitudinal and sound</a></li>
-    <li><a href="waves/standing-waves.html">Standing waves: strings and pipes</a></li>
-  </ul>
-  <h2 class="ele">Electricity</h2>
-  <ul>
-    <li><a href="electricity/dc-circuits.html">DC circuits</a></li>
-    <li><a href="electricity/iv-characteristics.html">I–V characteristics</a></li>
-    <li><a href="electricity/em-induction.html">Electromagnetic induction</a></li>
-    <li><a href="electricity/capacitor-rc.html">Capacitor charging and discharging</a></li>
-  </ul>
-  <h2 class="ene">Energy</h2>
-  <ul>
-    <li><a href="energy/energy-ramp.html">Energy on a ramp</a></li>
-  </ul>
-  <h2 class="lig">Light</h2>
-  <ul>
-    <li><a href="light/refraction-tir.html">Refraction and total internal reflection</a></li>
-    <li><a href="light/thin-lens.html">Thin lenses: ray diagrams</a></li>
-  </ul>
-  <h2 class="the">Thermal</h2>
-  <ul>
-    <li><a href="thermal/gas-particles.html">Gas particles: kinetic model and gas laws</a></li>
-  </ul>
-  <h2 class="nuc">Nuclear</h2>
-  <ul>
-    <li><a href="nuclear/radioactive-decay.html">Radioactive decay</a></li>
-  </ul>
+<main>
+  <header>
+    <h1>Physics Sims</h1>
+    <p>Interactive simulations for IGCSE, AS and A Level, and IB Physics. Tags show the related syllabus sections.</p>
+    <div class="filter" role="group" aria-label="Filter by course">
+      <button type="button" data-f="" aria-pressed="true">All</button>
+      <button type="button" data-f="igcse" aria-pressed="false">IGCSE 0625</button>
+      <button type="button" data-f="alevel" aria-pressed="false">AS &amp; A Level 9702</button>
+      <button type="button" data-f="ib" aria-pressed="false">IB SL / HL</button>
+    </div>
+  </header>
+  <section style="--c:#1d5fbf">
+    <h2>Kinematics</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="kinematics/1d-constant-acceleration-v2.html"><strong>1D motion with constant acceleration</strong><em>Position, velocity and acceleration graphs</em><small><span>0625 1.2</span><span>9702 2.1</span><span>IB A.1</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="kinematics/multi-stage-1d-v2.html"><strong>Multi-stage 1D motion</strong><em>Gradients and areas across several stages</em><small><span>0625 1.2</span><span>9702 2.1</span><span>IB A.1</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="kinematics/free-fall-v2.html"><strong>Free fall</strong><em>One or two objects falling under gravity</em><small><span>0625 1.2</span><span>9702 2.1</span><span>IB A.1</span></small></a></li>
+      <li data-k="alevel ib"><a href="kinematics/projectile-motion.html"><strong>Projectile motion</strong><em>Independent horizontal and vertical motion</em><small><span>9702 2.1</span><span>IB A.1</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#b85400">
+    <h2>Dynamics</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="dynamics/resultant-force-friction.html"><strong>Resultant force and friction</strong><em>F = ma with static and kinetic friction</em><small><span>0625 1.5</span><span>9702 3.1</span><span>IB A.2</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="dynamics/newtons-third-law.html"><strong>Newton's third law pairs</strong><em>Forces on two interacting bodies</em><small><span>0625 1.6</span><span>9702 3.1, 3.3</span><span>IB A.2</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="dynamics/terminal-velocity.html"><strong>Terminal velocity</strong><em>Weight, drag and resultant force</em><small><span>0625 1.5</span><span>9702 3.2</span><span>IB A.2</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="dynamics/momentum-collisions.html"><strong>Momentum and collisions</strong><em>Elastic, inelastic and explosions</em><small><span>0625 1.6</span><span>9702 3.3</span><span>IB A.2</span></small></a></li>
+      <li data-k="alevel ib"><a href="dynamics/shm.html"><strong>Simple harmonic motion</strong><em>Mass–spring and pendulum</em><small><span>9702 17.1–17.2</span><span>IB C.1</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="dynamics/circular-motion.html"><strong>Circular motion</strong><em>Centripetal force, horizontal and vertical circles</em><small><span>0625 1.5</span><span>9702 12</span><span>IB A.2</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#9a3412">
+    <h2>Forces</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="forces/moments.html"><strong>Moments and equilibrium</strong><em>Principle of moments, couples, angled forces</em><small><span>0625 1.5</span><span>9702 4.1–4.2</span><span>IB A.4 (HL)</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="forces/hookes-law.html"><strong>Hooke's law and springs</strong><em>Load–extension, series and parallel, elastic limit</em><small><span>0625 1.5</span><span>9702 6.1–6.2</span><span>IB A.2, A.3</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="forces/pressure-upthrust.html"><strong>Pressure and upthrust</strong><em>ρgh, floating and sinking</em><small><span>0625 1.8</span><span>9702 4.3</span><span>IB A.2</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#0f766e">
+    <h2>Energy</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="energy/energy-ramp.html"><strong>Energy on a ramp</strong><em>Kinetic, potential and thermal energy stores</em><small><span>0625 1.7</span><span>9702 5.1–5.2</span><span>IB A.3</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#b42318">
+    <h2>Thermal</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="thermal/gas-particles.html"><strong>Gas particles and gas laws</strong><em>Kinetic model, pressure, volume and temperature</em><small><span>0625 2.1</span><span>9702 15</span><span>IB B.3</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#6b3fa0">
+    <h2>Waves</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="waves/wave-types.html"><strong>Transverse, longitudinal and sound</strong><em>Displacement–distance and displacement–time graphs</em><small><span>0625 3.1, 3.4</span><span>9702 7.1–7.2</span><span>IB C.2</span></small></a></li>
+      <li data-k="alevel ib"><a href="waves/standing-waves.html"><strong>Standing waves</strong><em>Strings and air columns</em><small><span>9702 8.1</span><span>IB C.4</span></small></a></li>
+      <li data-k="alevel ib"><a href="waves/superposition.html"><strong>Superposition</strong><em>Stationary waves, two-source interference, double slit and grating</em><small><span>9702 8.1, 8.3–8.4</span><span>IB C.3, C.4</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#a3306b">
+    <h2>Light</h2>
+    <ul class="cards">
+      <li data-k="igcse ib"><a href="light/refraction-tir.html"><strong>Refraction and total internal reflection</strong><em>Snell's law, critical angle, optical fibres</em><small><span>0625 3.2.2</span><span>IB C.3</span></small></a></li>
+      <li data-k="igcse"><a href="light/thin-lens.html"><strong>Thin lenses</strong><em>Ray diagrams for converging and diverging lenses</em><small><span>0625 3.2.3</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#1e7b45">
+    <h2>Electricity</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="electricity/dc-circuits.html"><strong>DC circuits</strong><em>Series, parallel, e.m.f. and potential divider</em><small><span>0625 4.2–4.3</span><span>9702 9, 10</span><span>IB B.5</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="electricity/iv-characteristics.html"><strong>I–V characteristics</strong><em>Resistor, lamp, diode, thermistor, LDR</em><small><span>0625 4.2–4.3</span><span>9702 9.3</span><span>IB B.5</span></small></a></li>
+      <li data-k="igcse alevel ib"><a href="electricity/em-induction.html"><strong>Electromagnetic induction</strong><em>Faraday's and Lenz's laws, a.c. generator</em><small><span>0625 4.5.1–4.5.2</span><span>9702 20.5</span><span>IB D.4 (HL)</span></small></a></li>
+      <li data-k="alevel"><a href="electricity/capacitor-rc.html"><strong>Capacitor charging and discharging</strong><em>RC circuits and the time constant</em><small><span>9702 19.3</span></small></a></li>
+    </ul>
+  </section>
+  <section style="--c:#475467">
+    <h2>Nuclear</h2>
+    <ul class="cards">
+      <li data-k="igcse alevel ib"><a href="nuclear/radioactive-decay.html"><strong>Radioactive decay</strong><em>Random decay, half-life and activity</em><small><span>0625 5.2.4</span><span>9702 23.2</span><span>IB E.3</span></small></a></li>
+    </ul>
+  </section>
+  <details>
+    <summary>Earlier versions</summary>
+    <ul>
+      <li><a href="kinematics/1d-constant-acceleration.html">1D constant acceleration (original)</a></li>
+      <li><a href="kinematics/free-fall.html">Free fall (original)</a></li>
+      <li><a href="kinematics/multi-stage-1d.html">Multi-stage 1D (original)</a></li>
+    </ul>
+  </details>
+  <footer>Each simulation supports only part of the syllabus sections shown.</footer>
+</main>
+<script>
+  document.querySelector('.filter').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var f = b.dataset.f;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    document.querySelectorAll('.cards li').forEach(function (li) { li.hidden = !!f && li.dataset.k.split(' ').indexOf(f) < 0; });
+    document.querySelectorAll('main section').forEach(function (s) { s.hidden = !s.querySelector('li:not([hidden])'); });
+  });
+</script>
 </body>
 </html>
