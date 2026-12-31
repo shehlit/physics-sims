@@ -1467,7 +1467,7 @@
             la: "l",
           }),
           el("amm", "A" + key, [x, 195], { lab: [22, 0], la: "l" }),
-          el("res", "R" + key, [x, 285], {
+          el("res", "R" + key, [x, 270], {
             R: P[rk],
             name: "R" + "\u2081\u2082\u2083".charAt(key - 1),
             lab: [-46, 0],
@@ -1797,7 +1797,7 @@
                 la: "l",
               }),
               el("amm", "A" + key, [x, 195], { lab: [22, 0], la: "l" }),
-              el("res", "R" + key, [x, 285], {
+              el("res", "R" + key, [x, 270], {
                 R: P[rk],
                 name: "R" + "\u2081\u2082\u2083".charAt(key - 1),
                 lab: [-46, 0],
@@ -2034,7 +2034,7 @@
                 to: "RL",
                 off: [48, 0],
                 tp: "b",
-                cap: "across R",
+                cap: "Load",
               },
             ],
           },
@@ -2317,7 +2317,7 @@
                 to: "UP",
                 off: [-48, 0],
                 tp: "b",
-                cap: "upper",
+                cap: "Upper",
               },
               {
                 id: "VO",
@@ -2326,7 +2326,7 @@
                 to: "LOW",
                 off: [-48, 0],
                 tp: "b",
-                cap: "V out",
+                cap: "Output",
                 hi: true,
               },
             ],
@@ -2403,6 +2403,8 @@
         case "rint":
           return ["r = " + sig(e.R) + " \u03a9"];
         case "res":
+          if (P.layout === "parallel" || (P.layout === "comb" && e.id !== "R1"))
+            return [e.name, eng(e.R, "\u03a9", auto)];
           return [e.name + " = " + eng(e.R, "\u03a9", auto)];
         case "var":
           return [
@@ -2415,7 +2417,7 @@
           if (!analysing) return [e.name + " " + e.cond];
           return [e.name + " " + e.cond, "R = " + eng(e.R, "\u03a9", true)];
         case "amm":
-          if (!meterVisible(e.id)) return [e.id];
+          if (!meterVisible(e.id)) return [meterName(e.id)];
           return [eng(Math.abs(e.I), "A", auto)];
         case "sw":
           return [
@@ -2943,13 +2945,42 @@
       }
       return V;
     }
+    function meterName(id) {
+      return id.replace(/[0-9]/g, (digit) => "₀₁₂₃₄₅₆₇₈₉"[digit]);
+    }
+    // Draw indices on their own baseline, independent of font support for Unicode subscripts.
+    const indices = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", ᵥ: "v", ʟ: "L" };
     function text(lines, x, y, al, bold, colr) {
-      cx.font = (bold ? "bold " : "") + "12.5px Arial";
-      cx.fillStyle = colr || "#111827";
-      cx.textAlign = al || "center";
+      cx.save();
+      cx.fillStyle = colr || "#1e3345";
+      cx.textAlign = "left";
+      const font = (bold ? "600 " : "500 ") + "12.5px system-ui, sans-serif";
       lines.forEach(function (s, i) {
-        cx.fillText(s, x, y + 4 + (i - (lines.length - 1) / 2) * 14);
+        const baseline = y + 4 + (i - (lines.length - 1) / 2) * 15;
+        const parts = s
+          .split(/([₀₁₂₃ᵥʟ])/)
+          .filter(Boolean)
+          .map((part) => {
+            const sub = indices[part];
+            const value = sub || part;
+            const face = sub ? "600 9.5px system-ui, sans-serif" : font;
+            cx.font = face;
+            return {
+              value,
+              face,
+              dy: sub ? 3 : 0,
+              width: cx.measureText(value).width,
+            };
+          });
+        const width = parts.reduce((w, p) => w + p.width, 0);
+        let left = al === "left" ? x : x - width / 2;
+        for (const p of parts) {
+          cx.font = p.face;
+          cx.fillText(p.value, left, baseline + p.dy);
+          left += p.width;
+        }
       });
+      cx.restore();
     }
     function drawSym(e, pos, auto) {
       var colorOn = colourEl.checked,
@@ -2968,7 +2999,7 @@
           var gr = cx.createLinearGradient(-22, 0, 22, 0);
           gr.addColorStop(0, mix(e.v0 / E));
           gr.addColorStop(1, mix(e.v1 / E));
-          cx.globalAlpha = 0.5;
+          cx.globalAlpha = 0.18;
           cx.fillStyle = gr;
           cx.fillRect(-22, -8, 44, 16);
           cx.globalAlpha = 1;
@@ -3025,14 +3056,15 @@
         cx.lineTo(-4, 8);
         cx.stroke();
       } else if (e.t === "amm" || e.t === "vm") {
+        cx.strokeStyle = "#0f766e";
         cx.beginPath();
         cx.arc(0, 0, 13, 0, Math.PI * 2);
         cx.fillStyle = "#fff";
         cx.fill();
         cx.stroke();
         cx.rotate(-pos.ang);
-        cx.fillStyle = "#111827";
-        cx.font = "bold 14px Arial";
+        cx.fillStyle = "#0f766e";
+        cx.font = "650 14px system-ui, sans-serif";
         cx.textAlign = "center";
         cx.fillText("A", 0, 5);
       } else if (e.t === "sw") {
@@ -3113,7 +3145,7 @@
           cx.stroke();
           return;
         }
-        cx.lineWidth = 6;
+        cx.lineWidth = 4;
         b.path.segs.forEach(function (g) {
           for (var q = 0; q < g.l; q += 4) {
             var q2 = Math.min(g.l, q + 4.5),
@@ -3155,35 +3187,40 @@
           if (e.t === "sw" && e.id !== "SL")
             hits.push({ x: pos.x, y: pos.y, key: e.key });
           if (e.t === "sw" && e.id === "SL") return;
-          var lines =
+          const lines =
             e.t === "sw"
-              ? [swName(e) + (e.closed ? "" : " (open)")]
+              ? [swName(e) + (e.closed ? "" : " open")]
               : elName(e, auto);
-          if (e.t === "sw" && !e.closed) lines = [swName(e) + " open"];
+          const mainSwitch = e.t === "sw" && e.key === "main";
+          const branchSwitch = e.t === "sw" && !mainSwitch;
           text(
             lines,
-            pos.x + (e.lab ? e.lab[0] : 0),
-            pos.y + (e.lab ? e.lab[1] : 0),
+            pos.x + (branchSwitch ? 27 : e.lab?.[0] || 0),
+            pos.y + (mainSwitch && !e.closed ? -35 : e.lab?.[1] || 0),
             e.la === "l" ? "left" : "center",
             e.t === "amm",
             e.t === "amm" ? "#0f766e" : null,
           );
         });
       });
-      // voltmeters
+      // Taps sit on straight wire, well outside the 22-unit resistor body.
+      // Keep them clear of the dashed cell boundary and moving dots.
+      const taps = [];
       c.meters.forEach(function (m) {
         var b = c.branches.filter(function (x) {
             return x.id === m.br;
           })[0],
           ef = c.byId[m.from],
           et = c.byId[m.to];
-        var p1 = ptAt(b.path, ef.s - HH[ef.t]),
-          p2 = ptAt(b.path, et.s + HH[et.t]);
+        const terminal = m.id === "VT";
+        const p1 = ptAt(b.path, ef.s - (terminal ? 44 : 40)),
+          p2 = ptAt(b.path, et.s + (terminal ? 44 : 40));
+        taps.push(p1, p2);
         var a = { x: p1.x + m.off[0], y: p1.y + m.off[1] },
           z = { x: p2.x + m.off[0], y: p2.y + m.off[1] },
           mid = { x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 };
-        cx.strokeStyle = "#7c3aed";
-        cx.lineWidth = 1.6;
+        cx.strokeStyle = "#6941ba";
+        cx.lineWidth = 1.8;
         cx.beginPath();
         cx.moveTo(p1.x, p1.y);
         cx.lineTo(a.x, a.y);
@@ -3191,9 +3228,9 @@
         cx.lineTo(p2.x, p2.y);
         cx.stroke();
         [p1, p2].forEach(function (p) {
-          cx.fillStyle = "#7c3aed";
+          cx.fillStyle = "#55309d";
           cx.beginPath();
-          cx.arc(p.x, p.y, 3, 0, 7);
+          cx.arc(p.x, p.y, 3.4, 0, 7);
           cx.fill();
         });
         cx.fillStyle = "#fff";
@@ -3202,54 +3239,38 @@
         cx.fill();
         cx.stroke();
         cx.fillStyle = "#6d28d9";
-        cx.font = "bold 14px Arial";
+        cx.font = "650 14px system-ui, sans-serif";
         cx.textAlign = "center";
         cx.fillText("V", mid.x, mid.y + 5);
         hits.push({ x: mid.x, y: mid.y, meter: m.id });
-        if (!meterVisible(m.id)) {
-          if (m.tp === "b")
-            text(
-              [m.cap],
-              mid.x,
-              m.id === "VT" ? 315 : mid.y + 41,
-              "center",
-              true,
-              "#6d28d9",
-            );
-          else
-            text(
-              [m.cap],
-              mid.x + Math.hypot(z.x - a.x, z.y - a.y) / 2 + 10,
-              mid.y,
-              "left",
-              true,
-              "#6d28d9",
-            );
-          return;
-        }
-        var val = eng(m.reading, "V", false);
-        if (m.tp === "b") {
+        const val = meterVisible(m.id) ? eng(m.reading, "V", false) : "";
+        const caption = terminal ? "Terminal" : m.cap;
+        if (m.tp === "r") {
           text(
-            [m.cap, val],
-            mid.x,
-            m.id === "VT" ? 316 : mid.y + 44,
-            "center",
-            true,
-            "#6d28d9",
-          );
-        } else
-          text(
-            [m.cap + " = " + val],
-            mid.x + Math.hypot(z.x - a.x, z.y - a.y) / 2 + 10,
+            [caption + (val ? " = " + val : "")],
+            Math.max(a.x, z.x) + 10,
             mid.y,
             "left",
             true,
-            "#6d28d9",
+            "#5832a3",
           );
+        } else {
+          const divider = P.layout === "divider";
+          const labelX = divider ? mid.x - 55 : mid.x;
+          const labelY = divider ? mid.y : Math.max(a.y, z.y) + (val ? 21 : 15);
+          text(
+            val ? [caption, val] : [caption],
+            labelX,
+            labelY,
+            "center",
+            true,
+            "#5832a3",
+          );
+        }
       });
       // charge dots
       if (dotsEl.checked) {
-        cx.lineWidth = 1.2;
+        cx.lineWidth = 1;
         cx.strokeStyle = "#1f2937";
         cx.fillStyle = "#facc15";
         c.branches.forEach(function (b) {
@@ -3257,16 +3278,18 @@
           var s0 = (((ph[b.id] || 0) % LSP) + LSP) % LSP;
           for (var q = s0; q < b.path.len; q += LSP) {
             var skip = b.els.some(function (e) {
-              return e.t === "sw" && e.id !== "SL"
-                ? Math.abs(q - e.s) < 22
-                : e.t === "amm" || e.t === "cell"
-                  ? Math.abs(q - e.s) < HH[e.t] + 2
-                  : false;
+              return e.id !== "SL" && Math.abs(q - e.s) < HH[e.t] + 4;
             });
             if (skip) continue;
             var p = ptAt(b.path, q);
+            if (
+              taps.some(
+                (t) => Math.abs(p.x - t.x) < 8 && Math.abs(p.y - t.y) < 8,
+              )
+            )
+              continue;
             cx.beginPath();
-            cx.arc(p.x, p.y, 3.8, 0, 7);
+            cx.arc(p.x, p.y, 3.2, 0, 7);
             cx.fill();
             cx.stroke();
           }
@@ -3283,11 +3306,13 @@
         cx.lineWidth = 1;
         cx.strokeRect(470, 388, 200, 8);
         cx.fillStyle = "#334155";
-        cx.font = "11px Arial";
+        cx.font = "11px system-ui, sans-serif";
         cx.textAlign = "left";
-        cx.fillText("0 V", 470, 408);
+        cx.fillText("0 V", 470, 387);
         cx.textAlign = "right";
-        cx.fillText("Potential scale (0 to " + sig(P.E) + " V)", 670, 408);
+        cx.fillText(sig(P.E) + " V", 670, 387);
+        cx.textAlign = "center";
+        cx.fillText("Potential", 570, 387);
       }
     }
     var lastT = null;
@@ -3666,7 +3691,7 @@
         .filter((e) => e.t === "amm")
         .map((e) => [
           e.id,
-          e.id,
+          meterName(e.id),
           eng(Math.abs(e.I), "A", LAYOUTS[P.layout].auto),
         ])
         .concat(
