@@ -6,6 +6,22 @@ The [catalogue](https://shehlit.github.io/physics-sims/) lists 38 standalone sim
 
 Each HTML file contains its own scripts and styles. Open the file directly to use it offline. No guided tasks or external libraries are required.
 
+## Syllabus profiles
+
+Select a course in the catalogue to see the focus of each lesson and open its matching view. Share the address of the simulation, including its `?level=` parameter. The same parameter works on the catalogue:
+
+- [0625 Core](https://shehlit.github.io/physics-sims/?level=igcse_core) and [0625 Extended](https://shehlit.github.io/physics-sims/?level=igcse_extended)
+- [9702 AS](https://shehlit.github.io/physics-sims/?level=cie_as) and [9702 A2](https://shehlit.github.io/physics-sims/?level=cie_a2) are separate teaching stages. For the complete A Level, use both.
+- [IB SL](https://shehlit.github.io/physics-sims/?level=ib_sl) and [IB HL](https://shehlit.github.io/physics-sims/?level=ib_hl)
+
+The syllabus selector restarts the model. Expand the objective for assumptions. Where objectives overlap, courses may use the same model and controls. Full exploration (no level, `full`, or an unsupported level) retains all options. The three original 1D kinematics files remain accessible by direct link only.
+
+The mapping targets selected objectives in [Cambridge 0625, 2026–2028](https://www.cambridgeinternational.org/Images/697209-2026-2028-syllabus.pdf), [Cambridge 9702, 2025–2027](https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf) and [IB Physics, first assessment 2025](https://anatolia.edu.gr/images/highschool/IBDP/Physics%20Guide%202025.pdf). These are teaching aids, not complete syllabus coverage or exam-board endorsements.
+
+### Maintaining profiles
+
+Update the course entries in the simulation and the matching path in `courses` in `index.html`. Local codes are C (Core), E (Extended), S (AS), A (A2), L (SL), H (HL) and F (Full). Circular motion uses the long parameter names directly. Check each new link, mode, preset and reset, then switch back to Full exploration. Ensure omitted controls cannot change the selected model through preset loading.
+
 ## Contents
 
 - `measurement/`: vernier, micrometer and uncertainty

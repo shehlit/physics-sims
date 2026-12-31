@@ -236,6 +236,80 @@ input[type=checkbox] {width: 20px; height: 20px;}
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="C"] :is(#modeBlock,#modePress,#atmLabel),
+html[data-course="E"] :is(#modeBlock,#modePress,#atmLabel){display:none!important}
+html[data-course="C"] :is(#formula,#sideInfo,.readout-card .sub){display:none!important}
+#readout, :has(> table.ro){overflow-x:auto;max-width:100%}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "igcse_core": {
+    "code": "C",
+    "name": "0625 Core",
+    "ref": "1.8",
+    "goal": "Compare how pressure changes with liquid density and depth.",
+    "title": "Pressure in liquids"
+  },
+  "igcse_extended": {
+    "code": "E",
+    "name": "0625 Extended",
+    "ref": "1.8",
+    "goal": "Use Δp = ρgΔh to compare pressures in liquids.",
+    "title": "Pressure in liquids"
+  },
+  "cie_as": {
+    "code": "S",
+    "name": "9702 AS",
+    "ref": "4.3",
+    "goal": "Relate hydrostatic pressure differences to the weight of displaced fluid."
+  },
+  "ib_sl": {
+    "code": "L",
+    "name": "IB SL",
+    "ref": "A.2",
+    "goal": "Compare buoyancy and weight to predict whether an object rises, sinks or floats."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "A.2",
+    "goal": "Compare buoyancy and weight to predict whether an object rises, sinks or floats."
+  }
+}, "The liquid density and gravitational field are uniform. Gauge pressure excludes atmospheric pressure.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     const G = 9.81, PATM = 1.013e5, DT = 0.002;
     const $ = id => document.getElementById(id);
@@ -645,7 +719,7 @@ input[type=checkbox] {width: 20px; height: 20px;}
       const pMax = Math.max(...cfg.tanks.map(T => T.liq.rho)) * G * cfg.H + (cfg.atm ? PATM : 0);
       const XR = niceTicks(0, pMax * 1.02); XR.min = 0;
       const YR = { min: 0, max: cfg.H, step: 10, ticks: [0, 10, 20, 30, 40, 50] };
-      const A = axes(ctx, w, h, k, fs, m, XR, YR, (cfg.atm ? 'total pressure p (kPa)' : 'gauge pressure p = ρgh (kPa)'), 'depth h (m)', true, true);
+      const A = axes(ctx, w, h, k, fs, m, XR, YR, (cfg.atm ? 'total pressure p (kPa)' : coreCourse ? 'liquid pressure (kPa)' : 'gauge pressure p = ρgh (kPa)'), 'depth h (m)', true, true);
       cfg.tanks.forEach((T, i) => {
         const col = cfg.cmp ? (i ? COL.B : COL.A) : COL.P;
         ctx.strokeStyle = col; ctx.lineWidth = 2.5 * k; ctx.beginPath();
@@ -739,7 +813,7 @@ input[type=checkbox] {width: 20px; height: 20px;}
         cfg.tanks.forEach((T, i) => {
           const pg = T.liq.rho * G * hp;
           h += card(tag(i) + 'Density <i>&rho;</i>', sig(T.liq.rho) + ' kg/m³');
-          h += card(tag(i) + 'Gauge pressure <i>&rho;gh</i>', sig(pg) + ' Pa');
+          h += card(tag(i) + (coreCourse ? 'Liquid pressure' : 'Gauge pressure <i>&rho;gh</i>'), sig(pg) + ' Pa');
           if (cfg.atm) h += card(tag(i) + 'Total pressure', sig(PATM + pg) + ' Pa');
         });
       } else if (cfg.cmp) {
@@ -994,6 +1068,16 @@ input[type=checkbox] {width: 20px; height: 20px;}
       ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
       c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
     });
+  </script>
+  <script>
+(function adapt(){
+  const el=id=>document.getElementById(id);
+  const choose=(id,value)=>{const input=el(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const omit=(id,values)=>{for(const option of [...el(id).options])if(values.split(' ').includes(option.value))option.remove()};
+  const off=id=>{if(el(id).checked)el(id).click()};
+  if ("LH".includes(courseCode)) { el('modeBlock').click() }
+
+})();
   </script>
 </body>
 </html>

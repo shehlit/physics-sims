@@ -234,6 +234,76 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="C"] :is(.control-group:has(#v0),.graph-box:has(#vGraph),#rV,#rA,label:has(#showGradient),label:has(#showArea)){display:none!important}
+html[data-course="C"] :is(#tableBox){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "igcse_core": {
+    "code": "C",
+    "name": "0625 Core",
+    "ref": "1.2",
+    "goal": "Observe the speed of an object dropped from rest in a uniform gravitational field."
+  },
+  "igcse_extended": {
+    "code": "E",
+    "name": "0625 Extended",
+    "ref": "1.2",
+    "goal": "Use speed–time graphs to compare falls and explain the effect of gravity."
+  },
+  "cie_as": {
+    "code": "S",
+    "name": "9702 AS",
+    "ref": "2.1",
+    "goal": "Determine acceleration from the velocity–time graph for a falling or rising object."
+  },
+  "ib_sl": {
+    "code": "L",
+    "name": "IB SL",
+    "ref": "A.1",
+    "goal": "Use a consistent sign convention to explain speed and velocity at the turning point."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "A.1",
+    "goal": "Use a consistent sign convention to explain speed and velocity at the turning point."
+  }
+}, "Uniform gravity, no drag. Up is positive; height and distance fallen are different quantities.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     const MAX_TIME = 10;
     const PLAYBACK_SPEED = 1.25;
@@ -554,7 +624,7 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
       const p = toDevice(fallCanvas, e), m = sceneMap;
       if (!dragMode) { if (m && !sim.running) fallCanvas.style.cursor = hit(p) ? 'grab' : 'default'; return; }
       if (dragMode === 'y') y0El.value = Math.max(0, Math.min(250, Math.round((m.bottom - p.y) / m.sh * dragMaxY * 2) / 2)).toFixed(1);
-      else v0El.value = (Math.round((m.ballY - p.y) / m.pxPerMs * 2) / 2).toFixed(1);
+      else if (!coreCourse) v0El.value = (Math.round((m.ballY - p.y) / m.pxPerMs * 2) / 2).toFixed(1);
       toCustom(); resetSimulation();
     });
     const endDrag = () => { dragMode = null; };
@@ -605,7 +675,7 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
     const LISTS = { one: ['d45', 'd20', 'd153', 'down6', 'up24', 'up12'], two: ['ab80', 'ab45'] };
     function fillPresets() {
       presetEl.innerHTML = '';
-      [...LISTS[twoMode ? 'two' : 'one'], 'custom'].forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = PRESETS[id].name; presetEl.appendChild(o); });
+      [...LISTS[twoMode ? 'two' : 'one'].filter(k=>!coreCourse || !['down6','up24','up12'].includes(k)), 'custom'].forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = PRESETS[id].name; presetEl.appendChild(o); });
       presetEl.value = LISTS[twoMode ? 'two' : 'one'][0];
     }
     function setMode(two) {
@@ -700,6 +770,17 @@ input[type=checkbox], input[type=radio] {width: 20px; height: 20px;}
       ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
       c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
     });
+  </script>
+  <script>
+(function adapt(){
+  const el=id=>document.getElementById(id);
+  const choose=(id,value)=>{const input=el(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const omit=(id,values)=>{for(const option of [...el(id).options])if(values.split(' ').includes(option.value))option.remove()};
+  const off=id=>{if(el(id).checked)el(id).click()};
+  if ("C".includes(courseCode)) { omit('preset','down6 up24 up12'); }
+  if ("C".includes(courseCode)) { document.querySelector('.howto').textContent='Drag the ball to set the release height. Press Start and compare the speed and height graphs.' }
+
+})();
   </script>
 </body>
 </html>

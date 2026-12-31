@@ -36,7 +36,7 @@ button.secondary {background: #475569;}
 button.secondary:hover {background: #334155;}
 button.danger {background: #dc2626;}
 button.danger:hover {background: #b91c1c;}
-.g-row {display: flex; gap: 5px; align-items: center;}
+.g-row {display: flex; flex-wrap: wrap; gap: 5px; align-items: center;}
 .g-row input {max-width: 70px; flex: none;}
 .g-row button {flex: none; background: #e2e8f0; color: #1e293b; padding: 4px 8px; font-size: 0.85rem;}
 .g-row button:hover {background: #cbd5e1;}
@@ -224,6 +224,63 @@ input[type=checkbox] {width: 20px; height: 20px;}
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="S"] :is(.control-group:has(#airOn)){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "cie_as": {
+    "code": "S",
+    "name": "9702 AS",
+    "ref": "2.1",
+    "goal": "Resolve initial velocity and combine constant horizontal velocity with vertical acceleration."
+  },
+  "ib_sl": {
+    "code": "L",
+    "name": "IB SL",
+    "ref": "A.1",
+    "goal": "Compare horizontal and angled launches, including the qualitative effect of air resistance."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "A.1",
+    "goal": "Compare horizontal and angled launches, including the qualitative effect of air resistance."
+  }
+}, "The horizontal and vertical axes use the same scale. Without drag only gravity acts.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     const DT = 0.001, REC = 0.01, TCAP = 600;
     const $ = id => document.getElementById(id);
@@ -664,6 +721,16 @@ input[type=checkbox] {width: 20px; height: 20px;}
       ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
       c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
     });
+  </script>
+  <script>
+(function adapt(){
+  const el=id=>document.getElementById(id);
+  const choose=(id,value)=>{const input=el(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const omit=(id,values)=>{for(const option of [...el(id).options])if(values.split(' ').includes(option.value))option.remove()};
+  const off=id=>{if(el(id).checked)el(id).click()};
+  if ("S".includes(courseCode)) { omit('preset','air'); }
+
+})();
   </script>
 </body>
 </html>

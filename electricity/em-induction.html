@@ -167,6 +167,73 @@ input, select { color: #111827; background: #fff; }
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="C"] :is(#modeBtn){display:none!important}
+html[data-course="C"] :is(#readout,#note,.graph-box:has(#gLam)),
+html[data-course="E"] :is(#readout,#note,.graph-box:has(#gLam)){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "igcse_core": {
+    "code": "C",
+    "name": "0625 Core",
+    "ref": "4.5.1",
+    "goal": "Identify changes in motion or field strength that increase the induced e.m.f.",
+    "title": "Electromagnetic induction"
+  },
+  "igcse_extended": {
+    "code": "E",
+    "name": "0625 Extended",
+    "ref": "4.5.1,4.5.2",
+    "goal": "Reverse the magnet motion and relate generator position to induced e.m.f.",
+    "title": "Induction and a.c. generators"
+  },
+  "cie_a2": {
+    "code": "A",
+    "name": "9702 A2",
+    "ref": "20.5",
+    "goal": "Compare flux linkage with its rate of change and apply Lenz’s law."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "D.4",
+    "goal": "Predict the sign and magnitude of induced e.m.f. from the flux linkage graph."
+  }
+}, "A simplified magnet and coil model is used. Meter deflection indicates current direction.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
 
     var W = 600, H = 400;
@@ -563,6 +630,16 @@ input, select { color: #111827; background: #fff; }
       ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
       c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
     });
+  </script>
+  <script>
+(function adapt(){
+  const el=id=>document.getElementById(id);
+  const choose=(id,value)=>{const input=el(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const omit=(id,values)=>{for(const option of [...el(id).options])if(values.split(' ').includes(option.value))option.remove()};
+  const off=id=>{if(el(id).checked)el(id).click()};
+  if ("CE".includes(courseCode)) { el('gEmf').previousElementSibling.textContent='Induced e.m.f. against time';document.querySelector('.howto').textContent='Drag the magnet through the coil. Compare the meter reading for slow and fast motion, then reverse direction.' }
+
+})();
   </script>
 </body>
 </html>

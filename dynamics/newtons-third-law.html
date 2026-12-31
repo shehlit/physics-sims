@@ -175,6 +175,69 @@ canvas:focus-visible {outline-offset: -3px;}
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="E"] :is(.readout-card:nth-child(4),.readout-card:nth-child(5)){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "igcse_extended": {
+    "code": "E",
+    "name": "0625 Extended",
+    "ref": "1.6",
+    "goal": "Compare changes in the momenta of two interacting objects."
+  },
+  "cie_as": {
+    "code": "S",
+    "name": "9702 AS",
+    "ref": "3.1,3.3",
+    "goal": "Identify a third-law pair and relate opposite impulses to changes in momentum."
+  },
+  "ib_sl": {
+    "code": "L",
+    "name": "IB SL",
+    "ref": "A.2",
+    "goal": "Explain why equal forces can cause unequal accelerations in two interacting bodies."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "A.2",
+    "goal": "Explain why equal forces can cause unequal accelerations in two interacting bodies."
+  }
+}, "The surface is frictionless. Paired forces act on different bodies, not on the same body.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     const $ = id => document.getElementById(id);
     const G = 9.81, DT = 1e-4, REC = 10;             // integration step 0.1 ms; one record every 1 ms
@@ -549,6 +612,16 @@ canvas:focus-visible {outline-offset: -3px;}
       ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
       c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
     });
+  </script>
+  <script>
+(function adapt(){
+  const el=id=>document.getElementById(id);
+  const choose=(id,value)=>{const input=el(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const omit=(id,values)=>{for(const option of [...el(id).options])if(values.split(' ').includes(option.value))option.remove()};
+  const off=id=>{if(el(id).checked)el(id).click()};
+  if ("E".includes(courseCode)) { el('modeHit').click() }
+
+})();
   </script>
 </body>
 </html>

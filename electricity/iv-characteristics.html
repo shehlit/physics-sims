@@ -14,7 +14,7 @@ body {margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f7fb;
 h1 {margin: 0; font-size: 1.2rem; color: #0f172a;}
 .panel {background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 8px; margin-bottom: 8px;}
 .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
-.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; white-space: nowrap; }
+.howto { margin: 0 0 8px; font-size: 0.86rem; color: #334155; white-space: normal; }
 .howto kbd { background: #e2e8f0; border-radius: 4px; padding: 0 5px; font: inherit; font-weight: 700; }
 .controls {display: grid; gap: 6px 12px; align-items: start;}
 .controls.top {grid-template-columns: 1.5fr 2.8fr 2.0fr 3.0fr;}
@@ -199,6 +199,76 @@ input:disabled {opacity: 0.55;}
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="C"] :is(label:has(#optTan),label:has(#optModel)),
+html[data-course="E"] :is(label:has(#optTan),label:has(#optModel)){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "igcse_core": {
+    "code": "C",
+    "name": "0625 Core",
+    "ref": "4.2.4",
+    "goal": "Compare current and potential difference for a fixed resistance."
+  },
+  "igcse_extended": {
+    "code": "E",
+    "name": "0625 Extended",
+    "ref": "4.2.4",
+    "goal": "Compare I–V curves for a resistor, a filament lamp and a diode."
+  },
+  "cie_as": {
+    "code": "S",
+    "name": "9702 AS",
+    "ref": "9.3,10.3",
+    "goal": "Distinguish ohmic and non-ohmic behaviour and investigate temperature and light sensors."
+  },
+  "ib_sl": {
+    "code": "L",
+    "name": "IB SL",
+    "ref": "B.5",
+    "goal": "Compare the resistance V/I at different operating points of a component."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "B.5",
+    "goal": "Compare the resistance V/I at different operating points of a component."
+  }
+}, "Meters are ideal. The curves are simplified component models, not manufacturer data.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     var W = 560, H = 330, LSP = 24;
     var $ = function (id) { return document.getElementById(id); };
@@ -661,6 +731,20 @@ input:disabled {opacity: 0.55;}
       ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
       c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
     });
+  </script>
+  <script>
+(function adapt(){
+  const el=id=>document.getElementById(id);
+  const choose=(id,value)=>{const input=el(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const omit=(id,values)=>{for(const option of [...el(id).options])if(values.split(' ').includes(option.value))option.remove()};
+  const off=id=>{if(el(id).checked)el(id).click()};
+  if ("C".includes(courseCode)) { omit('comp','lamp diode'); }
+  if ("C".includes(courseCode)) { omit('preset','lamp df dr'); }
+  if ("CE".includes(courseCode)) { omit('comp','therm ldr'); }
+  if ("CE".includes(courseCode)) { omit('preset','tc th lb ld'); }
+  if ("CE".includes(courseCode)) { off('optTan') }
+
+})();
   </script>
 </body>
 </html>

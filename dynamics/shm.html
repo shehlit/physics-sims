@@ -207,6 +207,63 @@ input:disabled + *, input:disabled { opacity: 0.55; }
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="L"] :is(.readout-card:nth-child(4),.readout-card .sub,#energy,.graph-box:has(#vGraph)){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "cie_a2": {
+    "code": "A",
+    "name": "9702 A2",
+    "ref": "17.1,17.2",
+    "goal": "Relate acceleration to displacement and compare kinetic and potential energies over a period."
+  },
+  "ib_sl": {
+    "code": "L",
+    "name": "IB SL",
+    "ref": "C.1",
+    "goal": "Compare period, frequency and restoring acceleration for a spring and a small-angle pendulum."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "C.1",
+    "goal": "Analyse phase relationships and energy changes using the displacement, velocity and acceleration graphs."
+  }
+}, "No damping or driving. Pendulum motion uses the small-angle approximation.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     const $ = id => document.getElementById(id);
     // numbers: a true minus sign, never "-0.00"
@@ -354,9 +411,11 @@ input:disabled + *, input:disabled { opacity: 0.55; }
         ['Time <i>t</i>', fmt(s.t, 2) + ' s', ''], ['Period <i>T</i> = 2&pi;&radic;(<i>L</i>/<i>g</i>)', sig(T) + ' s', sim.Tm ? 'measured ' + sig(sim.Tm) + ' s' : 'measuring…'],
         ['Frequency <i>f</i> = 1/<i>T</i>', sig(1 / T) + ' Hz', ''], ['Angular frequency &omega;', sig(w0()) + ' rad/s', ''],
         ['Displacement <i>x</i> = <i>L&theta;</i>', sig(s.x) + ' m', '&theta; = ' + sig(s.th * 180 / Math.PI) + '°'], ['Velocity <i>v</i>', sig(s.v) + ' m/s', ''], ['Tangential acceleration <i>a</i>', sig(s.a) + ' m/s²', '']]; }
+      if (courseCode === 'L') cards[1][0] = 'Period T';
       $('readout').innerHTML = cards.map(([h, v, sub]) => '<div class="readout-card"><div class="title">' + h + '</div><div class="value">' + v + '</div><div class="sub">' + sub + '</div></div>').join('');
     }
     function statusText() {
+      if(courseCode==='L')return 'Acceleration points towards equilibrium. It is greatest in magnitude at the ends and zero at the centre.';
       if (P.sys === 's') return 'Mass&ndash;spring: <i>T</i> = 2&pi;&radic;(<i>m</i>/<i>k</i>) depends on <i>m</i> and <i>k</i> only, not on the amplitude. The horizontal spring has no gravity term. The graphs show the last three periods.';
       return 'Pendulum (small-angle oscillations, up to 10°): <i>T</i> = 2&pi;&radic;(<i>L</i>/<i>g</i>) depends on <i>L</i> and <i>g</i> only, not on the mass or the amplitude. <i>x</i> = <i>L&theta;</i> is the arc length. The graphs show the last three periods.';
     }

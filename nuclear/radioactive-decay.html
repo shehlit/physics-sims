@@ -185,6 +185,78 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #4754
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="C"] :is(#optLog,#optBand,.graph-box:has(#atime),.readout-card:nth-child(7),.readout-card:nth-child(8) .sub),
+html[data-course="E"] :is(#optLog,#optBand,.graph-box:has(#atime),.readout-card:nth-child(7),.readout-card:nth-child(8) .sub),
+html[data-course="L"] :is(#optLog,#optBand,.graph-box:has(#atime),.readout-card:nth-child(7),.readout-card:nth-child(8) .sub){display:none!important}
+html[data-course="C"] :is(.readout-card:nth-child(6)){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "igcse_core": {
+    "code": "C",
+    "name": "0625 Core",
+    "ref": "5.2.4",
+    "goal": "Estimate the time taken for the number of undecayed nuclei to halve."
+  },
+  "igcse_extended": {
+    "code": "E",
+    "name": "0625 Extended",
+    "ref": "5.2.4",
+    "goal": "Estimate half-life over several intervals and compare the randomness of different sample sizes."
+  },
+  "cie_a2": {
+    "code": "A",
+    "name": "9702 A2",
+    "ref": "23.2",
+    "goal": "Compare activity with the remaining number of nuclei and relate decay constant to half-life."
+  },
+  "ib_sl": {
+    "code": "L",
+    "name": "IB SL",
+    "ref": "E.3",
+    "goal": "Predict remaining fractions after whole half-lives and compare with random decay."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "E.3",
+    "goal": "Relate decay constant, activity and exponential decay to the slope of a logarithmic plot."
+  }
+}, "Decays are independent and random. This simulation has no detector background.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     const $ = id => document.getElementById(id);
     const sf = x => { if (!Number.isFinite(x)) return '\u2014'; if (Math.abs(x) < 1e-12) return '0.00'; let s = Math.abs(x) >= 999.5 ? Math.round(x).toString() : Number(x).toPrecision(3); if (/e/.test(s)) s = Math.round(x).toString(); return s.replace('-', '\u2212'); };
@@ -251,7 +323,9 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #4754
       $('stepNote').textContent = nuc ? '1 step = 0.1 s; probability per step p = ' + sf(pStep() * 100) + ' %' : '1 step = 1 ' + (mode === 'coin' ? 'toss' : 'throw') + ' of every undecayed ' + (mode === 'coin' ? 'coin' : 'die');
       $('mNuc').setAttribute('aria-pressed', mode === 'nuc'); $('mCoin').setAttribute('aria-pressed', mode === 'coin'); $('mDice').setAttribute('aria-pressed', mode === 'dice');
       $('optLog').setAttribute('aria-pressed', showLog); $('optBand').setAttribute('aria-pressed', showBand);
-      $('modeNote').innerHTML = mode === 'nuc'
+      const simpleDecay = school || courseCode==='L';
+      if(simpleDecay && mode==='dice') $('thNote').textContent='Dice: about 3.8 throws per half-life.';
+      $('modeNote').innerHTML = simpleDecay && nuc ? 'Every undecayed nucleus has the same chance of decaying in the next interval, regardless of its age.' : mode === 'nuc'
         ? 'Every undecayed nucleus has the same probability <i>p</i> = 1 \u2212 2<sup>\u2212\u0394<i>t</i>/<i>T</i><sub>&frac12;</sub></sup> = ' + sf(pStep() * 100) + ' % of decaying in each 0.1 s step, however long it has existed. Click a nucleus to mark it.'
         : (mode === 'coin' ? 'Each step every undecayed coin is tossed once; heads (H) means it has decayed. Probability 1/2 per toss, whatever its history.' : 'Each step every undecayed die is thrown once; a six means it has decayed. Probability 1/6 per throw, whatever its history.');
       startBtn.disabled = running; pauseBtn.disabled = !running; stepBtn.disabled = running || ended();
@@ -354,7 +428,7 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: #4754
       const xs = histN.map((_, i) => i * stepLen()); path(c, A.X, A.Y, xs, histN, '#2563eb', 2.2);
       if (histN.length) { const i = histN.length - 1; if (histN[i] > 0 || !showLog) { c.fillStyle = '#2563eb'; c.beginPath(); c.arc(A.X(xs[i]), A.Y(histN[i]), 3.5, 0, 6.2832); c.fill(); } }
       c.restore();
-      legend(c, A.m.l + A.pw * 0.45, A.m.t + 26, [['simulated N', '#2563eb'], ['theory: N\u2080 \u00D7 2\u207B\u1D57\u2215\u1D40\u00BD', '#111827', [5, 3]]].concat(showBand ? [['\u00B11\u03C3 (expected spread)', '#94a3b8']] : []));
+      legend(c, A.m.l + A.pw * 0.45, A.m.t + 26, [['simulated N', '#2563eb'], [(school || courseCode==='L') ? 'expected number' : 'theory: N\u2080 \u00D7 2\u207B\u1D57\u2215\u1D40\u00BD', '#111827', [5, 3]]].concat(showBand ? [['\u00B11\u03C3 (expected spread)', '#94a3b8']] : []));
     }
     function binned() {
       const bs = binSteps(), out = []; for (let b = 0; (b + 1) * bs <= histD.length; b++) { let s = 0; for (let i = b * bs; i < (b + 1) * bs; i++) s += histD[i]; out.push({ t: (b + 0.5) * bs * stepLen(), a: s / (bs * stepLen()) }); }

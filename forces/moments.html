@@ -216,6 +216,71 @@ input:disabled, select:disabled { opacity: 0.55; }
     </section>
   </div>
 
+  <style>
+#courseBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px;margin:6px auto 10px;font:14px/1.45 system-ui,sans-serif;color:#334155;max-width:1120px}
+#courseBar label{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+#courseBar select{width:auto;min-width:0;padding:5px 8px;border:1px solid #aebed2;background:white;color:#153966;border-radius:6px;font:inherit}
+#courseBar details{flex:1 1 320px;min-width:0}
+#courseBar summary{cursor:pointer;color:#184d78}
+#courseBar details div{padding:4px 0}
+@media(max-width:600px){#courseBar{font-size:13px}}
+html[data-course="C"] :is(.control-group:has(#afOn),.control-group:has(#cpOn),.readout-card:nth-child(4),.readout-card:nth-child(5)),
+html[data-course="E"] :is(.control-group:has(#afOn),.control-group:has(#cpOn),.readout-card:nth-child(4),.readout-card:nth-child(5)){display:none!important}
+html[data-course="C"] :is(.control-group:has(#beamType),.mass-card:nth-child(n+3)){display:none!important}
+</style>
+  <script>
+    const courseCode = (function setup(views,note){
+  const bar=document.createElement('div');
+  bar.id='courseBar';
+  bar.innerHTML='<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+  const select=bar.querySelector('select'),details=bar.querySelector('details');
+  for(const [id,v] of Object.entries(views))select.add(new Option(v.name,id));
+  const url=new URL(location.href),id=url.searchParams.get('level');
+  const view=Object.hasOwn(views,id)?views[id]:null;
+  if(view){
+    select.value=id;
+    if(view.title)document.querySelector('h1').textContent=view.title;
+    details.querySelector('summary').textContent=view.ref+' · '+view.goal;
+  }else details.querySelector('summary').textContent='Model assumptions';
+  details.querySelector('div').textContent=note;
+  document.querySelector('header,.topbar').after(bar);
+  bar.onkeydown=e=>e.stopPropagation();
+  select.onchange=()=>{
+    if(select.value==='full')url.searchParams.delete('level');
+    else url.searchParams.set('level',select.value);
+    location.assign(url);
+  };
+  window.addEventListener('pageshow',()=>select.value=view?id:'full');
+  return view?.code||'F';
+})({
+  "igcse_core": {
+    "code": "C",
+    "name": "0625 Core",
+    "ref": "1.5.2",
+    "goal": "Balance one load on each side of a pivot by changing the distance or mass."
+  },
+  "igcse_extended": {
+    "code": "E",
+    "name": "0625 Extended",
+    "ref": "1.5.2",
+    "goal": "Test equilibrium with several forces and include the weight of the beam."
+  },
+  "cie_as": {
+    "code": "S",
+    "name": "9702 AS",
+    "ref": "4.1,4.2",
+    "goal": "Calculate moments of inclined forces and distinguish a couple from a single force."
+  },
+  "ib_hl": {
+    "code": "H",
+    "name": "IB HL",
+    "ref": "A.4",
+    "goal": "Analyse torque and the conditions for rotational equilibrium."
+  }
+}, "The beam is rigid. Moments are measured about the pivot using perpendicular distances.");
+    const coreCourse = courseCode === "C", school = coreCourse || courseCode === "E";
+    document.documentElement.dataset.course=courseCode;
+  </script>
   <script>
     const G = 9.81, L = 2.0, DT = 0.001, MAX_TILT = 15 * Math.PI / 180;
     const $ = id => document.getElementById(id);
@@ -791,6 +856,18 @@ input:disabled, select:disabled { opacity: 0.55; }
       ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { c.addEventListener(t, function () { grabbed = false; }); });
       c.addEventListener('touchmove', function (e) { if (grabbed && e.cancelable) e.preventDefault(); }, { passive: false });
     });
+  </script>
+  <script>
+(function adapt(){
+  const el=id=>document.getElementById(id);
+  const choose=(id,value)=>{const input=el(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const omit=(id,values)=>{for(const option of [...el(id).options])if(values.split(' ').includes(option.value))option.remove()};
+  const off=id=>{if(el(id).checked)el(id).click()};
+  if ("CE".includes(courseCode)) { omit('preset','a30 a90 couple'); }
+  if ("C".includes(courseCode)) { omit('preset','nonuni beam'); }
+  if ("CE".includes(courseCode)) { document.querySelector('.howto').textContent='Drag the pivot or masses to balance the beam. Press Space to release it and R to reset.' }
+
+})();
   </script>
 </body>
 </html>
