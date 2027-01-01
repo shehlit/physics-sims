@@ -1,4 +1,6 @@
-# physics-sims
+# Physics Sims
+
+Standalone interactive physics models for classroom demonstrations and independent exploration. The 38 listed topics have original and v3 editions. They are not 76 distinct topics.
 
 ## Catalogue
 
@@ -21,6 +23,37 @@ The mapping targets selected objectives in [Cambridge 0625, 2026–2028](https:/
 ### Maintaining profiles
 
 Update the course entries in the simulation and the matching path in `courses` in `index.html`. Local codes are C (Core), E (Extended), S (AS), A (A2), L (SL), H (HL) and F (Full). Circular motion uses the long parameter names directly. Check each new link, mode, preset and reset, then switch back to Full exploration. Ensure omitted controls cannot change the selected model through preset loading.
+
+## Developing new simulations
+
+Use **one model per physical phenomenon**, not one copy per examination board. Keep physics calculations, syllabus choices and display modes separate. The original homepage remains the default. The v3 collection and teacher materials are public by URL, not linked from the student homepage and not access-controlled.
+
+### Version and lesson structure
+
+- Keep new v3 work in `<topic>/<slug>-v3.html`. Keep CSS, JS and model data inside the simulation. Do not overwrite an original or republish an older kinematics entry. Update only the relevant catalogue; do not add v3 links to the original homepage.
+- Use the approved pilots for examples: Projectile Motion for graphs and trajectory replay, DC Circuits for instrument typography, Wave Superposition for probe measurements, Circular Motion for force vectors and Electromagnetic Induction for linked traces. The original Wave Superposition also covers slits and gratings; the v3 pilot instead focuses on signed displacement.
+- For a new v3 entry, provide a real WebP preview under `v3/images/` and maintain the catalogue data in `v3/index.html`. Verify both mode links and the original destination. Do not point to an unrelated original if no equivalent exists.
+- The separate teacher site lives in `teachers/`. Serve the repository locally with `python3 -m http.server 8000` and visit `/teachers/`. Each object in `teachers/lessons.js` holds shared lesson content under `v3`; `original` overrides fields only where the older version differs. Keep stable paths and append new lesson numbers. For v3-only models, add an availability check before exposing any Original action.
+- Include a learning objective, supported levels, concrete settings, prediction vote with three plausible options, observation, correct answer and reasoning, exit question and expected response. Check both versions independently. Keep answers and guided activities outside the student simulation.
+
+### Syllabus and interface standards
+
+1. **Concept:** define a narrow learning objective, assumptions, equations, sign conventions, valid ranges and one likely misconception. Identify at least one reference calculation and one limiting case before writing the interface.
+2. **Depth:** plan qualitative, quantitative and advanced treatments where useful. A profile selects relevant controls, terminology and outcomes. It is not a fixed difficulty score. Full exploration retains unrestricted controls.
+3. **Display:** Explore prioritises the phenomenon and essential controls; Analyse adds measurements, relationships, graphs or comparisons. Changing display should preserve the physical state and syllabus. Support direct loading with `?level=cie_as&mode=analyse` where applicable.
+4. **Usability:** provide reset, sharing, fullscreen, sensible presets and playback controls for time-dependent models. Add step, slow motion, snapshots or probes where appropriate. Restore dependent inputs in order and test the resulting link in a fresh tab.
+5. **Presentation:** use British English, italic variables, upright SI symbols, true subscripts and superscripts, consistent precision and legible labels. Keep labels clear of trajectories, circuit wires and arrows. Provide keyboard access, touch targets and cues other than colour. Use readable, formatted code.
+
+### Extending the curriculum
+
+Keep a concept-first catalogue. A future curriculum mapping should record the board, edition, course or semester, objective reference, learning outcome, relevant controls and whether coverage is direct, partial or enrichment. Add a profile only after checking its source and testing the model. SPM, STPM and Senior UEC are proposed mappings, **not** current filters. Language, curriculum and Explore/Analyse should remain independent choices.
+
+### Before publishing
+
+- Check units, signs, boundary conditions and conservation laws where applicable. Compare numerical outputs with independent worked values. Document any deliberate approximation.
+- Verify all active profiles, mode changes, reset, presets, shared setups, fullscreen and supported playback controls. Check for browser errors, clipped controls, overlapping labels and stale readings.
+- Review at 1920 × 1080, 1366 × 768, 1280 × 720, 1024 × 768, 768 × 1024 and 390 × 844. Confirm the teacher key matches the actual controls and the vote.
+- Test offline opening of the simulation, catalogue search and links, then inspect the Git diff. Seek approval for major conceptual changes, changes to public navigation or retirement of an existing model. After pushing, verify the published pages.
 
 ## Contents
 

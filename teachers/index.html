@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Teacher’s guide | Physics Sims</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="guide.css" />
+    <script defer src="lessons.js"></script>
+    <script defer src="guide.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#154b9b" />
+          <path
+            d="M4 18 Q11 -2 18 18 T32 18"
+            stroke="white"
+            fill="none"
+            stroke-width="2.4"
+          />
+          <circle cx="18" cy="18" r="3" fill="#89edda" />
+        </svg>
+        Physics Sims
+      </div>
+      <a href="../" id="catalogue">Simulation catalogue ↗</a>
+    </header>
+    <main>
+      <div class="bar">
+        <h1>Teacher’s guide</h1>
+        <div class="tabs" role="group" aria-label="Simulation version">
+          <button id="v3">V3</button><button id="original">Original</button>
+        </div>
+      </div>
+      <div class="layout">
+        <aside>
+          <div class="search">
+            <input
+              id="find"
+              type="search"
+              aria-label="Search lessons"
+              placeholder="Find lesson"
+            />
+            <select id="course" aria-label="Filter lessons by syllabus">
+              <option value="">All syllabuses</option>
+            </select>
+            <div class="bar">
+              <span id="count" role="status"></span
+              ><button id="clear">Clear</button>
+            </div>
+          </div>
+          <nav aria-label="Lessons" id="list"></nav>
+          <select id="picker" aria-label="Choose lesson"></select>
+        </aside>
+        <article>
+          <noscript
+            >Please enable JavaScript to open the lesson cards.</noscript
+          >
+          <div class="intro">
+            <div>
+              <div id="topic" class="label"></div>
+              <h2 id="title"></h2>
+              <p id="goal"></p>
+              <div id="links"></div>
+            </div>
+            <img id="preview" alt="" />
+          </div>
+          <div class="body">
+            <div class="bar tools">
+              <span id="levels"></span>
+              <div>
+                <button id="copy">Copy lesson link</button
+                ><button id="print">Print lesson</button>
+              </div>
+            </div>
+            <div id="status" role="status"></div>
+            <details class="adapt">
+              <summary>Adapt for your class</summary>
+              <p id="level"></p>
+              <p id="variant"></p>
+            </details>
+            <section>
+              <h3><span>1</span><b id="start"></b><small>1 min</small></h3>
+              <p id="setup"></p>
+            </section>
+            <section class="vote">
+              <h3><span>2</span>Predict and vote<small>3 min</small></h3>
+              <p id="question"></p>
+              <ol id="options" type="A"></ol>
+              <div class="hint">
+                Vote individually, discuss in pairs, then vote again.
+              </div>
+            </section>
+            <section>
+              <h3><span>3</span><b id="reveal"></b><small>3 min</small></h3>
+              <p id="test"></p>
+              <details class="answer">
+                <summary>Teacher’s answer and reasoning</summary>
+                <p id="why"></p>
+              </details>
+            </section>
+            <section>
+              <h3><span>4</span>Exit question<small>3 min</small></h3>
+              <p id="exit"></p>
+              <details class="answer">
+                <summary>Expected response</summary>
+                <p id="answer"></p>
+              </details>
+            </section>
+            <div class="bar steps">
+              <button id="prev">← Previous lesson</button
+              ><button id="next">Next lesson →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <footer>
+        Teacher reference · Answer keys are public. Share the simulation link,
+        not this page, with students. Print includes answers.
+      </footer>
+    </main>
+  </body>
+</html>

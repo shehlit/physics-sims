@@ -1,0 +1,1082 @@
+// Common lesson content is stored under v3. Original overrides only the fields that differ.
+const lessons = [
+  {
+    title: "Measuring length",
+    topic: "Measurement",
+    file: "measurement/scales.html",
+    path: "measurement/scales-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "scales.webp",
+    v3: {
+      goal: "Correct a signed zero error and distinguish it from scatter.",
+      level:
+        "For Core, assess reading the scale only. For AS and IB, distinguish resolution, scatter and systematic bias.",
+      setup:
+        "Select Vernier. Leave Reading step at 4 and set Zero error to +2 divisions. Ask pupils to identify the aligned division before revealing the corrected length. Then reverse the sign of the zero error and compare corrections.",
+      question: "With the positive offset, what length should we report?",
+      options: ["10.6 mm", "10.2 mm", "10.4 mm"],
+      test: "Keep the indicated length at 10.4 mm. Compare zero errors of 0 and +2 divisions at 0.1 mm per division.",
+      key: "B",
+      why: "The instrument over-reads by 0.2 mm. Subtract that offset: 10.4 − 0.2 = 10.2 mm. If A wins, ask what the jaws would show when closed.",
+      exit: "Would ten repeats remove this offset?",
+      answer:
+        "No. Averaging can reduce random scatter but leaves a fixed zero error.",
+    },
+    original: {
+      setup:
+        "Select Vernier. Leave Reading step at 4 and set Zero error to +2 divisions. Ask pupils to point to the matching line before you discuss the correction. Point to the main scale just left of the vernier zero, then find the aligned division. Cover the corrected value while pupils read.",
+    },
+  },
+  {
+    title: "Constant acceleration",
+    topic: "Motion",
+    file: "kinematics/1d-constant-acceleration-v2.html",
+    path: "kinematics/1d-constant-acceleration-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "1d-constant-acceleration.webp",
+    v3: {
+      goal: "Identify a reversal from position and velocity graphs.",
+      level:
+        "For Core, use Distance and displacement and trace the two legs. Use signed gradients with older learners.",
+      setup:
+        "Choose Right, slowing down, then turning round. Mark the starting position and stop just before the cart reverses. Ask for a hand signal when the direction changes. Use the graphs to settle disagreements about the instant.",
+      question: "At the turn, which must be zero?",
+      options: ["Position", "Acceleration", "Velocity"],
+      test: "Locate the turning point on the position graph and the zero crossing on the velocity graph. Check the sign of acceleration on either side.",
+      key: "C",
+      why: "Velocity changes sign through zero. The position graph has a horizontal tangent there, but the velocity graph still has a negative gradient.",
+      exit: "If it returns to its start, how do distance and displacement compare?",
+      answer:
+        "Displacement is zero. Distance is the sum of both legs and is positive.",
+    },
+    original: {
+      setup:
+        "Choose Right, slowing down, then turning round. Mark the starting position and stop just before the cart reverses. Draw a vertical line through the turning instant on all three graphs. Ask which two features indicate the same event.",
+    },
+  },
+  {
+    title: "Multi-stage motion",
+    topic: "Motion",
+    file: "kinematics/multi-stage-1d-v2.html",
+    path: "kinematics/multi-stage-1d-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "multi-stage-1d.webp",
+    v3: {
+      goal: "Calculate a journey’s displacement from areas on a velocity–time graph.",
+      level:
+        "For Core, name each phase. For AS and IB, ask why position and velocity remain continuous when acceleration jumps.",
+      setup:
+        "Choose the car that accelerates at 2 m/s² for 6 s, cruises for 30 s and stops in 5 s. Sketch the three stages before starting. Ask for a three-part sketch from the cart motion alone, then compare it with the displayed velocity graph.",
+      question: "During the cruise, what happens to position?",
+      options: [
+        "It increases at a constant rate",
+        "It increases more slowly each second",
+        "It stays fixed",
+      ],
+      test: "Mark both changes of stage. Split the area under the velocity graph into two triangles and a rectangle.",
+      key: "A",
+      why: "The car reaches 12 m/s. Its three displacements are 36 m, 360 m and 30 m, giving 426 m in 41 s. A flat velocity graph is not a flat position graph.",
+      exit: "How much further would it go if cruising lasted 5 s longer?",
+      answer: "60 m further because the extra area is 12 m/s × 5 s.",
+    },
+    original: {
+      setup:
+        "Choose the car that accelerates at 2 m/s² for 6 s, cruises for 30 s and stops in 5 s. Sketch the three stages before starting. Sketch the journey as a train timetable before exposing the area readout. Use the simulated clock rather than wall time.",
+    },
+  },
+  {
+    title: "Free fall",
+    topic: "Motion",
+    file: "kinematics/free-fall-v2.html",
+    path: "kinematics/free-fall-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "free-fall.webp",
+    v3: {
+      goal: "Distinguish zero velocity from zero acceleration at the apex.",
+      level:
+        "For Core, switch to a drop from rest. For AS and IB, insist on a signed vertical axis.",
+      setup:
+        "Choose the upward throw from the ground at 24 m/s. Set gravity to 10 m/s² and take upwards as positive. Pause near maximum height. Mark an equal-height pair on the ascent and descent. Ask which quantities reverse and which do not.",
+      question: "What is the acceleration at the top?",
+      options: ["Zero", "−10 m/s²", "+10 m/s²"],
+      test: "Find the instant at which velocity crosses zero. Compare the gradient just before and just after it.",
+      key: "B",
+      why: "Gravity acts throughout. The top is reached after 24 ÷ 10 = 2.4 s at a height of 28.8 m. A zero value is not a zero gradient.",
+      exit: "What is the velocity on returning to launch height without drag?",
+      answer: "−24 m/s. The speed is the same, but the direction is reversed.",
+    },
+    original: {
+      setup:
+        "Choose the upward throw from the ground at 24 m/s. Set gravity to 10 m/s² and take upwards as positive. Pause near maximum height. Use the replay cursor to inspect times equally spaced before and after the apex.",
+    },
+  },
+  {
+    title: "Projectile motion",
+    topic: "Motion",
+    file: "kinematics/projectile-motion.html",
+    path: "kinematics/projectile-motion-v3.html",
+    levels: ["cie_as", "ib_sl", "ib_hl"],
+    image: "projectile-motion.webp",
+    v3: {
+      goal: "Explain why horizontal speed does not affect the time of fall in the ideal model.",
+      level:
+        "For AS, resolve components without drag. For IB, add a qualitative drag comparison only after establishing the ideal case.",
+      setup:
+        "Select the Horizontal launch and a dropped ball scenario. Turn air resistance off. Point out that both start with zero vertical velocity. Hide Path preview for the vote, then use Motion graphs to compare the vertical motion.",
+      question: "Which lands first?",
+      options: ["Both together", "The launched ball", "The dropped ball"],
+      test: "Compare their vertical positions at matching times. Repeat with a larger horizontal launch speed and unchanged height.",
+      key: "A",
+      why: "Their vertical motions are identical. For a 20 m drop at 10 m/s² both take 2.0 s. Horizontal speed changes the range, not the flight time.",
+      exit: "If horizontal speed doubles, what happens to the range?",
+      answer:
+        "It doubles for the same drop height and gravity, provided drag is negligible.",
+    },
+    original: {
+      setup:
+        "Select the horizontal launch and dropped ball from the same height. Turn air resistance off. Point out that both start with zero vertical velocity. Choose the two-ball comparison rather than a single trajectory. Replay both at the same time, not at the same horizontal position.",
+    },
+  },
+  {
+    title: "Resultant force and friction",
+    topic: "Dynamics",
+    file: "dynamics/resultant-force-friction.html",
+    path: "dynamics/resultant-force-friction-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "resultant-force-friction.webp",
+    v3: {
+      goal: "Predict static friction before an object starts sliding.",
+      level:
+        "For Core, ask whether the block starts moving. For IB, distinguish the static limit from sliding friction.",
+      setup:
+        "Set a 2.0 kg block at rest with friction on and coefficient 0.20. Try applied forces of 1 N and 10 N in separate starts. Collect a prediction at rest before showing the resultant. Compare only runs that both begin from rest.",
+      question: "With a 1 N push, how large is friction?",
+      options: ["Zero", "3.92 N", "1 N"],
+      test: "Compare applied force, friction and resultant before the block moves and just after it starts sliding.",
+      key: "C",
+      why: "The limiting value is about 3.92 N, but static friction only needs to balance 1 N. At 10 N the model gives a resultant of about 6.08 N and acceleration of 3.04 m/s².",
+      exit: "What happens if the push is removed while the block is sliding?",
+      answer:
+        "Friction slows it to rest. Friction alone does not then start it moving backwards.",
+    },
+    original: {
+      setup:
+        "Set a 2.0 kg block at rest with friction on and coefficient 0.20. Try applied forces of 1 N and 10 N in separate starts. Place a finger over the numerical friction readout while pupils draw the arrows for the smaller push.",
+    },
+  },
+  {
+    title: "Newton’s third law",
+    topic: "Dynamics",
+    file: "dynamics/newtons-third-law.html",
+    path: "dynamics/newtons-third-law-v3.html",
+    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "newtons-third-law.webp",
+    v3: {
+      goal: "Identify the bodies on which a third-law pair acts.",
+      level:
+        "For 0625 Extended, compare changes in momentum. For AS and IB, require a correctly identified interaction pair.",
+      setup:
+        "Use Push apart with the 60 kg adult and 30 kg child. Show both bodies, then A only and B only during the push. Pause during the push, not after separation. Ask learners to name the agent and recipient of each arrow.",
+      question: "Who experiences the larger interaction force?",
+      options: ["Adult", "Child", "Neither"],
+      test: "Compare the force arrows during contact, then compare the changes in velocity over that same interval.",
+      key: "C",
+      why: "The forces are equal in magnitude and opposite in direction. The child has twice the acceleration magnitude because the mass is half as large. Draw two separate free-body diagrams.",
+      exit: "Why do the two forces not cancel on the child?",
+      answer: "Only one acts on the child. The reaction acts on the adult.",
+    },
+    original: {
+      setup:
+        "Use Push apart with the 60 kg adult and 30 kg child. Show both bodies, then A only and B only during the push. Use the separate body selectors to remove the misleading impression that all arrows act on one object.",
+    },
+  },
+  {
+    title: "Terminal velocity",
+    topic: "Dynamics",
+    file: "dynamics/terminal-velocity.html",
+    path: "dynamics/terminal-velocity-v3.html",
+    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "terminal-velocity.webp",
+    v3: {
+      goal: "Distinguish the direction of motion from the direction of acceleration.",
+      level:
+        "For Extended, explain the two force balances. For AS and IB, infer acceleration from the signed graph gradient.",
+      setup:
+        "Choose Skydiver with parachute. Run until just before opening, then pause immediately after it opens. Keep the direction of motion visible. Ask learners to sketch the motion after opening before showing the graph. Compare the two nearly flat sections.",
+      question: "Just after opening, which is possible?",
+      options: [
+        "Upward velocity and zero acceleration",
+        "Downward velocity and upward acceleration",
+        "Instant rest",
+      ],
+      test: "Compare weight, drag and the slope of the velocity graph during the first descent, opening and final descent.",
+      key: "B",
+      why: "The parachute increases drag above weight while the diver is still falling. Upward acceleration reduces the downward speed until the forces balance again.",
+      exit: "Is the resultant larger at the first or second terminal speed?",
+      answer:
+        "Neither. Both terminal speeds correspond to zero resultant force, despite different speeds.",
+    },
+    original: {
+      setup:
+        "Choose Skydiver with parachute. Run until just before opening, then pause immediately after it opens. Keep the direction of motion visible. Use the replay cursor at the opening instant. Draw a velocity arrow and an acceleration arrow separately.",
+    },
+  },
+  {
+    title: "Momentum and collisions",
+    topic: "Dynamics",
+    file: "dynamics/momentum-collisions.html",
+    path: "dynamics/momentum-collisions-v3.html",
+    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "momentum-collisions.webp",
+    v3: {
+      goal: "Decide which quantities are conserved during an impact.",
+      level:
+        "For Extended, stop at signed momentum. For AS and IB, quantify kinetic energy lost. This is a one-dimensional model.",
+      setup:
+        "Choose the equal-mass inelastic collision with restitution 0.5 and cart 2 initially at rest. Use two 2 kg carts with initial velocities +4 and 0 m/s. Use the motion alone for the first vote. Ask whether sticking together and bouncing apart can both conserve momentum.",
+      question: "Which total is unchanged in both runs?",
+      options: ["Momentum", "Kinetic energy", "Neither"],
+      test: "Compare the signed total momentum and total kinetic energy before and after. Then repeat with an elastic collision.",
+      key: "A",
+      why: "The inelastic run gives +1 and +3 m/s. Total momentum stays at 8 kg m/s, while kinetic energy falls from 16 J to 10 J. Ask where the other 6 J goes.",
+      exit: "What common speed results if the same carts stick together?",
+      answer:
+        "2 m/s to the right: divide 8 kg m/s by the combined mass of 4 kg.",
+    },
+    original: {
+      setup:
+        "Choose the equal-mass inelastic collision with restitution 0.5 and cart 2 initially at rest. Use two 2 kg carts with initial velocities +4 and 0 m/s. Cover the before-and-after totals until each pair has added both signed momenta. Then inspect the energy row.",
+    },
+  },
+  {
+    title: "Simple harmonic motion",
+    topic: "Dynamics",
+    file: "dynamics/shm.html",
+    path: "dynamics/shm-v3.html",
+    levels: ["cie_a2", "ib_sl", "ib_hl"],
+    image: "shm.webp",
+    v3: {
+      goal: "Link displacement to restoring acceleration and test amplitude independence.",
+      level:
+        "For SL, compare periods. For A2 and HL, relate the acceleration graph to the negative of displacement.",
+      setup:
+        "Choose Mass on a spring. Set mass to 0.50 kg, spring constant to 20 N/m and amplitude to 0.15 m. Slow the playback. Pause at an end point and ask for three signs: displacement, velocity and acceleration. Check in the traces.",
+      question: "At maximum positive displacement, which is true?",
+      options: [
+        "Speed is greatest",
+        "Acceleration is most negative",
+        "Acceleration is zero",
+      ],
+      test: "Compare the extreme and equilibrium positions. Reduce amplitude without changing mass or spring constant and time a complete cycle.",
+      key: "B",
+      why: "At release, acceleration is −20 × 0.15 ÷ 0.50 = −6.0 m/s². Speed is zero. The ideal period is about 0.993 s, independent of amplitude.",
+      exit: "If mass quadruples at fixed spring constant, what happens to the period?",
+      answer:
+        "It doubles because the period is proportional to the square root of the mass.",
+    },
+    original: {
+      setup:
+        "Choose Mass on a spring. Set mass to 0.50 kg, spring constant to 20 N/m and amplitude to 0.15 m. Slow the playback. On the three time graphs, align one displacement peak with its corresponding velocity and acceleration values.",
+    },
+  },
+  {
+    title: "Circular motion",
+    topic: "Dynamics",
+    file: "dynamics/circular-motion.html",
+    path: "dynamics/circular-motion-v3.html",
+    levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "circular-motion.webp",
+    v3: {
+      goal: "Predict the release direction and compare inward force at different speeds.",
+      level:
+        "For Extended, compare trends. For A2, check the force ratio. Avoid treating the inward resultant as an extra force.",
+      setup:
+        "Choose a horizontal circle. Show velocity and inward force. Pause and have the class draw the next short section of the path if the string is cut. Hide Tangent until after voting. Use Cut string, then compare Horizontal circle with Double speed in the force plot.",
+      question:
+        "Immediately after release, which way does the object travel in the horizontal plane?",
+      options: ["Along the tangent", "Radially out", "Towards the centre"],
+      test: "After the vote, release the object, then restore the horizontal circle. Double speed at the same mass and radius and compare the inward forces.",
+      key: "A",
+      why: "Removing the inward force leaves the instantaneous tangential velocity. Before release, doubling speed requires four times the inward force at fixed radius.",
+      exit: "At the original speed, what if the radius is halved?",
+      answer:
+        "The required force doubles. This comparison holds linear speed, not angular speed, constant.",
+    },
+    original: {
+      setup:
+        "Choose a horizontal circle. Show velocity and inward force. Pause and have the class draw the next short section of the path if the string is cut. At a chosen point, sketch three possible paths on the board. Cut the string only after pupils commit.",
+      test: "Release the object, then restore the horizontal circle. Double speed at the same mass and radius and compare the inward forces.",
+    },
+  },
+  {
+    title: "Moments and equilibrium",
+    topic: "Forces & energy",
+    file: "forces/moments.html",
+    path: "forces/moments-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_hl"],
+    image: "moments.webp",
+    v3: {
+      goal: "Balance unequal loads using perpendicular distances.",
+      level:
+        "For Core, use vertical forces. For AS and HL, discuss the line of action and the pivot reaction.",
+      setup:
+        "Start with a massless beam and two 2 kg masses 0.6 m either side of the pivot. Move one mass halfway towards the pivot before releasing. Make the class predict a clockwise or anticlockwise turn, then use Release beam to test it.",
+      question: "What mass is needed at 0.3 m to balance 2 kg at 0.6 m?",
+      options: ["1 kg", "2 kg", "4 kg"],
+      test: "Compare clockwise and anticlockwise moments. Restore balance by changing only the nearer mass.",
+      key: "C",
+      why: "Both sides then give about 11.8 N m. Measure distance from the pivot, not the end of the beam. Equal masses alone do not guarantee balance.",
+      exit: "Does zero resultant moment alone guarantee equilibrium?",
+      answer:
+        "No. The resultant force must also be zero. Include the support reaction in the force diagram.",
+    },
+    original: {
+      setup:
+        "Start with a massless beam and two 2 kg masses 0.6 m either side of the pivot. Move one mass halfway towards the pivot before releasing. Do not release the beam until pupils identify which side has the larger moment. Restore the original pivot position before recalculating.",
+    },
+  },
+  {
+    title: "Hooke’s law",
+    topic: "Forces & energy",
+    file: "forces/hookes-law.html",
+    path: "forces/hookes-law-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "hookes-law.webp",
+    v3: {
+      goal: "Infer a spring constant from changes in force and extension.",
+      level:
+        "For Core, identify extension. For AS and IB, compare the area under the force–extension graph with elastic energy.",
+      setup:
+        "Select the single 25 N/m spring. Add 100 g at a time up to 300 g. Ask pupils to distinguish the unloaded length from the change in length. Ask learners to predict the next extension increment. Check whether the readings are evenly spaced in the linear region.",
+      question: "What extension follows from adding the first 100 g?",
+      options: ["About 0.039 m", "0.004 m", "4.00 m"],
+      test: "Compare the extension increments. Find the gradient using force vertically and extension in metres horizontally.",
+      key: "A",
+      why: "A 0.100 kg load weighs 0.981 N. Dividing by 25 N/m gives 0.0392 m. If C wins, check the conversion from grams to newtons.",
+      exit: "What happens to the extension if two identical springs share the same total load in parallel?",
+      answer: "It halves because their combined spring constant doubles.",
+    },
+    original: {
+      setup:
+        "Select the single 25 N/m spring. Add 100 g at a time up to 300 g. Ask pupils to distinguish the unloaded length from the change in length. Use the +100 g button. Tabulate mass, weight, loaded length and extension as separate columns.",
+    },
+  },
+  {
+    title: "Pressure and upthrust",
+    topic: "Forces & energy",
+    file: "forces/pressure-upthrust.html",
+    path: "forces/pressure-upthrust-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "pressure-upthrust.webp",
+    v3: {
+      goal: "Use density and depth to predict liquid pressure.",
+      level:
+        "For Core, compare depths. For AS and IB, use displaced liquid weight to explain flotation.",
+      setup:
+        "Use Pressure in a liquid and Two tanks. Select water and oil at the same non-zero depth. Exclude atmospheric pressure for the comparison. Show two tanks at one depth. Ask learners to rank the pressures before revealing the numbers.",
+      question:
+        "Oil pressure is what fraction of water pressure at the same depth?",
+      options: ["1.25", "1.00", "0.80"],
+      test: "Keep depth fixed. Compare the gauge pressures for densities of 1000 and 800 kg/m³, then double the depth if the scale permits.",
+      key: "C",
+      why: "Gauge pressure is proportional to density at fixed depth. The ratio is 800 ÷ 1000. Adding the same atmospheric pressure changes the ratio of absolute pressures.",
+      exit: "A 600 kg/m³ block floats in water. What fraction of its volume is submerged?",
+      answer: "60%. The displaced water must have the same mass as the block.",
+    },
+    original: {
+      setup:
+        "Use Pressure in a liquid and Two tanks. Select water and oil at the same non-zero depth. Exclude atmospheric pressure for the comparison. Align the two liquid surfaces and compare depths measured from each surface. Switch to upthrust only after the pressure vote.",
+    },
+  },
+  {
+    title: "Energy on a ramp",
+    topic: "Forces & energy",
+    file: "energy/energy-ramp.html",
+    path: "energy/energy-ramp-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "energy-ramp.webp",
+    v3: {
+      goal: "Distinguish bottom speed from travel time on different paths.",
+      level:
+        "For Core, describe changes of store. For AS and IB, calculate the mechanical energy transferred by friction.",
+      setup:
+        "Choose a frictionless ramp. Release a cart from rest at 2.0 m above the bottom. Compare two paths with the same vertical drop. Ask whether the faster arrival must also mean a higher final speed. Compare readings at the same height.",
+      question: "Which path gives the greater bottom speed without friction?",
+      options: ["Steeper path", "Neither", "Longer path"],
+      test: "Compare the bottom speeds rather than arrival times. Repeat with friction and identify the extra thermal energy.",
+      key: "B",
+      why: "A 2.0 m descent gives about 6.26 m/s at 9.81 m/s². Different paths can give different travel times. Height loss determines the speed here.",
+      exit: "If mass doubles, which doubles: speed or kinetic energy at the bottom?",
+      answer:
+        "Kinetic energy doubles. The speed is unchanged for the same frictionless drop.",
+    },
+    original: {
+      setup:
+        "Choose a frictionless ramp. Release a cart from rest at 2.0 m above the bottom. Compare two paths with the same vertical drop. Pause at the bottom and compare energy stores. Repeat at equal height rather than equal elapsed time.",
+    },
+  },
+  {
+    title: "Gas particles",
+    topic: "Thermal physics",
+    file: "thermal/gas-particles.html",
+    path: "thermal/gas-particles-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "gas-particles.webp",
+    v3: {
+      goal: "Connect microscopic wall collisions to mean gas pressure.",
+      level:
+        "For Core, explain collisions. For A2 and IB, use kelvin. Do not infer three-dimensional molecular energy from this two-dimensional display.",
+      setup:
+        "Set 100 particles at 300 K. Hold volume fixed and increase temperature to 600 K. Leave particle number unchanged. Watch wall impacts first. Then collect pressure estimates at several times and compare their average with the ideal prediction.",
+      question: "What should happen to mean pressure?",
+      options: ["Stay unchanged", "Approximately double", "Quadruple"],
+      test: "Compare the ideal pressure with a typical measured value over several collisions. Avoid selecting a single unusually high reading.",
+      key: "B",
+      why: "Faster particles transfer more momentum and strike walls more often. At fixed volume and particle number, ideal pressure is proportional to absolute temperature.",
+      exit: "Why do successive measured pressures differ at one setting?",
+      answer:
+        "Only a finite number of random wall impacts occur in each interval. A longer average reduces fluctuations.",
+    },
+    original: {
+      setup:
+        "Set 100 particles at 300 K. Hold volume fixed and increase temperature to 600 K. Leave particle number unchanged. Use Hold V. Ask learners to list the control variables before changing the temperature slider.",
+    },
+  },
+  {
+    title: "Heating and conduction",
+    topic: "Thermal physics",
+    file: "thermal/heating.html",
+    path: "thermal/heating-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "heating.webp",
+    v3: {
+      goal: "Use the duration of a plateau to account for latent heat.",
+      level:
+        "For Core, describe the change of state. For A2 and IB, infer specific latent heat from power, interval and mass.",
+      setup:
+        "Choose Heating curve with 0.50 kg of ice and a 1 kW heater. Move Progress to the start and advance through melting. Ask pupils to describe what changes when the thermometer stops rising. Check energy and state at two points on the plateau.",
+      question:
+        "While ice melts at constant temperature, where does the supplied energy go?",
+      options: [
+        "Nowhere",
+        "Entirely into faster molecular motion",
+        "Into changing the state",
+      ],
+      test: "Read the energy at the two ends of the 0 °C plateau. Compare the plateau duration with that for a larger heater power at the same mass.",
+      key: "C",
+      why: "Melting 0.50 kg requires 0.50 × 334 = 167 kJ. With no losses, a 1 kW heater supplies this in 167 s. Use the interval, not time from switch-on.",
+      exit: "What happens to melting time at twice the heater power?",
+      answer:
+        "It halves to 83.5 s. The energy needed for the same mass does not change.",
+    },
+    original: {
+      setup:
+        "Choose Heating curve with 0.50 kg of ice and a 1 kW heater. Move Progress to the start and advance through melting. Mark the beginning and end of the flat segment. Have pupils calculate the difference between the two time coordinates.",
+    },
+  },
+  {
+    title: "Thermal radiation",
+    topic: "Thermal physics",
+    file: "thermal/radiation.html",
+    path: "thermal/radiation-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "radiation.webp",
+    v3: {
+      goal: "Relate a black body’s temperature to its peak wavelength.",
+      level:
+        "For 0625, compare emission qualitatively. Reserve numerical peak and power laws for A2 or IB as appropriate.",
+      setup:
+        "Select Black body at 5800 K. Identify the wavelength coordinate of the peak, then lower the temperature to 3200 K. Predict the direction of the peak shift from the temperature change. Read the horizontal scale before comparing curves.",
+      question: "As the body cools, where does the peak move?",
+      options: ["Longer wavelengths", "Shorter wavelengths", "No change"],
+      test: "Compare the peak wavelengths using the horizontal axis. Do not compare apparent peak heights without checking the vertical scale.",
+      key: "A",
+      why: "The peak moves from about 0.50 µm to 0.91 µm. The peak position and the total area under the spectrum describe different properties.",
+      exit: "At half the original absolute temperature, what happens to emitted power per unit area for a black body?",
+      answer:
+        "It falls to one sixteenth because emission per unit area is proportional to absolute temperature to the fourth power.",
+    },
+    original: {
+      setup:
+        "Select Black body at 5800 K. Identify the wavelength coordinate of the peak, then lower the temperature to 3200 K. Write the two peak coordinates on the board using the same unit. Do not treat the coloured peak as a single emitted wavelength.",
+    },
+  },
+  {
+    title: "Travelling waves",
+    topic: "Waves",
+    file: "waves/wave-types.html",
+    path: "waves/wave-types-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "wave-types.webp",
+    v3: {
+      goal: "Distinguish particle displacement from propagation of a wave.",
+      level:
+        "For Core, distinguish the two directions. For AS and IB, link the distance travelled by a crest in one period to wavelength.",
+      setup:
+        "Select the transverse rope at 1 Hz. Mark a particle and follow it through a full cycle. Repeat in the longitudinal view. Ask two pupils to point respectively to a particle and to a travelling feature. Compare how far each moves in one period.",
+      question: "After one cycle, where is the marked particle?",
+      options: [
+        "One wavelength ahead",
+        "Back at its initial position",
+        "Half a wavelength ahead",
+      ],
+      test: "Compare particle motion with the direction of propagation. Return to the same rope and double frequency at fixed wave speed.",
+      key: "B",
+      why: "A particle oscillates locally while the pattern advances one wavelength. Longitudinal motion is parallel to propagation, not a one-way drift.",
+      exit: "What happens to wavelength when frequency doubles on the same rope at fixed speed?",
+      answer:
+        "It halves because wave speed is the product of frequency and wavelength.",
+    },
+    original: {
+      setup:
+        "Select the transverse rope at 1 Hz. Mark a particle and follow it through a full cycle. Repeat in the longitudinal view. Click the scene to select a particle. Ask one learner to track that particle and another to track a crest.",
+    },
+  },
+  {
+    title: "Standing waves",
+    topic: "Waves",
+    file: "waves/standing-waves.html",
+    path: "waves/standing-waves-v3.html",
+    levels: ["cie_as", "ib_sl", "ib_hl"],
+    image: "standing-waves.webp",
+    v3: {
+      goal: "Use boundary conditions to connect harmonics, nodes and wavelength.",
+      level:
+        "For AS, use node spacing to obtain wavelength. For IB, compare boundary conditions. Treat pressure nodes as extension material.",
+      setup:
+        "Choose a 1.00 m string fixed at both ends with wave speed 100 m/s. Compare the fundamental and third harmonic. Predict node positions before enabling labels. Check the prediction after a quarter cycle.",
+      question: "What is the third-harmonic frequency of this string?",
+      options: ["100 Hz", "300 Hz", "150 Hz"],
+      test: "Mark adjacent nodes and count the half-wavelengths across the string. Repeat using the displacement view of a closed–open pipe.",
+      key: "C",
+      why: "The fundamental fits half a wavelength in 1 m, so its frequency is 50 Hz. Three half-wavelengths give 150 Hz. A node is always stationary, not merely passing through zero.",
+      exit: "What displacement condition applies at the closed end of an ideal pipe?",
+      answer:
+        "A displacement node. For an extension, contrast it with the pressure antinode at the same end.",
+    },
+    original: {
+      setup:
+        "Choose a 1.00 m string fixed at both ends with wave speed 100 m/s. Compare the fundamental and third harmonic. Freeze a moment when the string looks nearly straight. Ask whether every point has become a node, then resume.",
+    },
+  },
+  {
+    title: "Wave superposition",
+    topic: "Waves",
+    file: "waves/superposition.html",
+    path: "waves/superposition-v3.html",
+    levels: ["cie_as", "ib_sl", "ib_hl"],
+    image: "superposition.webp",
+    v3: {
+      goal: "Add signed displacements at one point and distinguish cancellation from a stationary wave.",
+      level:
+        "For AS, emphasise superposition and stationary waves. For IB, distinguish a node from an instantaneous crossing.",
+      setup:
+        "Select Two waves · 0° offset. Use equal amplitudes of 1.50 cm and both waves travelling right. Pause, then compare the 180° offset preset. Use the probe and Step ⅛T to check the signed sum more than once. Use the original version for slits and gratings.",
+      question:
+        "For equal waves travelling right at the same frequency and 180° out of phase, what is the resultant?",
+      options: [
+        "Zero everywhere",
+        "A standing wave with isolated nodes",
+        "Twice the amplitude",
+      ],
+      test: "At probe P, read the two displacements at the same instant and add them. Compare the 0°, 90° and 180° resultant amplitudes. Finally select a standing-wave preset.",
+      key: "A",
+      why: "The signed displacements cancel at every position and instant. For component amplitudes of 1.50 cm, the resultant amplitudes are 3.00 cm, 2.12 cm and zero at 0°, 90° and 180° respectively. Equal waves travelling in opposite directions give stationary nodes instead.",
+      exit: "At 180° offset, what if the two co-propagating amplitudes are 1.50 cm and 1.00 cm?",
+      answer:
+        "The resultant amplitude is 0.50 cm, the absolute difference. It still travels to the right.",
+    },
+    original: {
+      goal: "Predict reinforcement and cancellation from path difference.",
+      setup:
+        "Choose Two-source interference with coherent sources in phase. Identify a point equidistant from the sources, then find a point with half a wavelength of path difference. Use the original tabs for spatial interference and grating applications. Keep frequency and phase stable while comparing positions.",
+      question:
+        "For equal amplitudes and in-phase sources, what occurs at a path difference of half a wavelength?",
+      options: ["Cancellation", "Maximum reinforcement", "No fixed pattern"],
+      test: "Compare constructive and destructive regions. Open Double slit and grating and decrease the slit separation at fixed wavelength and screen distance.",
+      why: "One wave arrives half a cycle behind the other. Equal and opposite displacements cancel there. Coherence is what keeps the pattern stable.",
+      exit: "What happens to double-slit fringe spacing if slit separation halves at small angles?",
+      answer:
+        "It doubles at fixed wavelength and screen distance. Distinguish slit separation from the width of one slit.",
+    },
+  },
+  {
+    title: "Doppler effect",
+    topic: "Waves",
+    file: "waves/doppler.html",
+    path: "waves/doppler-v3.html",
+    levels: ["cie_as", "ib_sl", "ib_hl"],
+    image: "doppler.webp",
+    v3: {
+      goal: "Explain the frequency shift using wavefront spacing.",
+      level:
+        "For SL, explain pitch from spacing. For AS and HL, calculate the observed frequency for a stationary observer.",
+      setup:
+        "Set the source frequency to 400 Hz and velocity to +100 m/s. The sound speed is 340 m/s. Identify the approaching side before starting. Pause on the compressed fronts. Ask whether spacing or wave speed changed, then compare both numerical frequencies.",
+      question: "Which observer receives the higher frequency initially?",
+      options: ["Right", "Both equal", "Left"],
+      test: "Compare both observers, then reverse the source velocity. Keep frequency and medium fixed.",
+      key: "A",
+      why: "Fronts ahead are 0.60 m apart, giving about 567 Hz on the right. Behind, the frequency is about 309 Hz. The wave speed in air remains 340 m/s.",
+      exit: "What does the left observer hear after the velocity changes to −100 m/s?",
+      answer:
+        "About 567 Hz. The approaching and receding sides exchange roles.",
+    },
+    original: {
+      setup:
+        "Set the source frequency to 400 Hz and velocity to +100 m/s. The sound speed is 340 m/s. Identify the approaching side before starting. Mark the right side of the screen as positive. Ask pupils to identify the approaching observer before reading frequencies.",
+    },
+  },
+  {
+    title: "Electromagnetic spectrum",
+    topic: "Waves",
+    file: "waves/spectrum.html",
+    path: "waves/spectrum-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "spectrum.webp",
+    v3: {
+      goal: "Use the wave equation to compare regions of the electromagnetic spectrum.",
+      level:
+        "For 0625, assess the band order. For AS, switch to Polarisation and compare parallel and crossed filters.",
+      setup:
+        "Select Spectrum. Start at log₁₀(f / Hz) = 14.75 and move towards higher frequency. Identify the visible region before crossing into ultraviolet. Ask pupils to move towards shorter wavelengths and identify the neighbouring band. Reveal the numerical check afterwards.",
+      question: "As frequency increases in vacuum, what decreases?",
+      options: ["Wave speed", "Wavelength", "Photon energy"],
+      test: "Read the frequency and wavelength at two positions. Multiply each pair after converting wavelengths to metres.",
+      key: "B",
+      why: "At 14.75 the frequency is about 5.62 × 10¹⁴ Hz and the wavelength is about 533 nm. All these waves have the same speed in vacuum.",
+      exit: "What does an increase of one unit on this frequency scale mean?",
+      answer:
+        "Frequency increases by a factor of ten and wavelength falls to a tenth. The scale is logarithmic.",
+    },
+    original: {
+      setup:
+        "Select Spectrum. Start at log₁₀(f / Hz) = 14.75 and move towards higher frequency. Identify the visible region before crossing into ultraviolet. Locate the visible band first. Convert one displayed wavelength from metres to nanometres on the board.",
+    },
+  },
+  {
+    title: "Refraction and total internal reflection",
+    topic: "Light",
+    file: "light/refraction-tir.html",
+    path: "light/refraction-tir-v3.html",
+    levels: ["igcse_core", "igcse_extended", "ib_sl", "ib_hl"],
+    image: "refraction-tir.webp",
+    v3: {
+      goal: "Predict total internal reflection using direction and incidence angle.",
+      level:
+        "For Core, identify the reflected ray. For Extended and IB, calculate the critical angle.",
+      setup:
+        "Select Boundary and use glass of index 1.50 into air of index 1.00. Compare incidence at 30°, at the critical angle and at 50°. Ask pupils to point to the normal and predict the last refracted ray. Then identify the boundary between refraction and total reflection.",
+      question: "When is there total internal reflection?",
+      options: [
+        "Glass to air at 30°",
+        "Air to glass at 50°",
+        "Glass to air at 50°",
+      ],
+      test: "Trace the refracted ray as incidence increases. Then reverse the two media and try the same angle of 50°.",
+      key: "C",
+      why: "The critical angle is sin⁻¹(1.00/1.50), about 41.8°. At that angle the refracted ray grazes the boundary. Above it no propagating refracted ray emerges.",
+      exit: "Why does the reverse journey not give total internal reflection?",
+      answer:
+        "The incident medium has the lower refractive index. A large angle alone is insufficient.",
+    },
+    original: {
+      setup:
+        "Select Boundary and use glass of index 1.50 into air of index 1.00. Compare incidence at 30°, at the critical angle and at 50°. Use the glass-to-air presets just below, at and above the critical angle. Ask for an angle measured from the normal each time.",
+    },
+  },
+  {
+    title: "Thin lenses",
+    topic: "Light",
+    file: "light/thin-lens.html",
+    path: "light/thin-lens-v3.html",
+    levels: ["igcse_core", "igcse_extended"],
+    image: "thin-lens.webp",
+    v3: {
+      goal: "Distinguish real and virtual images by tracing actual rays.",
+      level:
+        "For Core, concentrate on real images. For Extended, use magnification and virtual images. Signed lens calculations are enrichment.",
+      setup:
+        "Choose Converging with focal length 10 cm. Start at object distance 30 cm and move to 15 cm, then to 5 cm. Pause on each side of the focus. Ask where to place a screen before showing the distances. Run the object through the focus slowly and compare both sides.",
+      question: "At 5 cm, which image forms?",
+      options: ["Real and inverted", "No image", "Virtual and upright"],
+      test: "Follow two principal rays and distinguish real ray intersections from intersections of backward extensions.",
+      key: "C",
+      why: "Inside the focal length the rays diverge. Their backward extensions meet 10 cm from the lens on the object side. The image is twice the object height.",
+      exit: "At 30 cm object distance, where would you put a screen?",
+      answer:
+        "15 cm beyond the lens. The real image is inverted and half the object height.",
+    },
+    original: {
+      setup:
+        "Choose Converging with focal length 10 cm. Start at object distance 30 cm and move to 15 cm, then to 5 cm. Pause on each side of the focus. Place a paper screen symbol where pupils think the image forms. Compare the actual rays with the backward extensions.",
+    },
+  },
+  {
+    title: "DC circuits",
+    topic: "Electricity",
+    file: "electricity/dc-circuits.html",
+    path: "electricity/dc-circuits-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "dc-circuits.webp",
+    v3: {
+      goal: "Reconcile equal series currents with unequal potential differences.",
+      level:
+        "For Core, set internal resistance to zero and use equal-current reasoning: both currents are then 1.2 A. For AS and IB, restore 1 Ω and account for the internal drop.",
+      setup:
+        "Choose a closed series circuit with e.m.f. 6 V, internal resistance 1 Ω, R₁ = 2 Ω and R₂ = 3 Ω. Predict the two currents before inspecting the readings. Select A₁ and A₂ together, then V₁ and V₂. Compare the terminal reading with the source e.m.f. in the component table.",
+      question: "Which reading is larger?",
+      options: ["A₁", "Neither", "A₂"],
+      test: "Compare the two ammeters, then add the two external potential differences and compare with the e.m.f. Account for the missing volt.",
+      key: "B",
+      why: "The total resistance is 6 Ω, so both read 1 A. The external drops are 2 V and 3 V. The remaining 1 V is across the internal resistance. Current is not used up.",
+      exit: "What would the current be with an ideal 6 V cell and the same external resistors?",
+      answer:
+        "1.2 A. With zero internal resistance, all 6 V appears across 5 Ω.",
+    },
+    original: {
+      setup:
+        "Choose a closed series circuit with e.m.f. 6 V, internal resistance 1 Ω, R₁ = 2 Ω and R₂ = 3 Ω. Predict the two currents before inspecting the readings. Temporarily mask the component table. Ask for two ammeter readings and two voltmeter readings before revealing the table.",
+    },
+  },
+  {
+    title: "Current–voltage characteristics",
+    topic: "Electricity",
+    file: "electricity/iv-characteristics.html",
+    path: "electricity/iv-characteristics-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "iv-characteristics.webp",
+    v3: {
+      goal: "Distinguish constant resistance from a changing voltage-to-current ratio.",
+      level:
+        "For 0625, compare current at fixed voltage. For AS and IB, distinguish the static resistance from a local gradient.",
+      setup:
+        "Choose Fixed resistor at 10 Ω. Record points at 2 V and 6 V. Switch to Filament lamp and repeat the positive-voltage sweep. Ask for the shape of the graph first. Compare two recorded operating points before and after changing the component.",
+      question: "At 6 V, what is the current through the 10 Ω resistor?",
+      options: ["0.60 A", "1.67 A", "60 A"],
+      test: "Compare the ratios of voltage to current. For the lamp, distinguish the line from the origin to a point from the tangent there.",
+      key: "A",
+      why: "The current is 6 ÷ 10 = 0.60 A. At 2 V it is 0.20 A. The lamp need not preserve this ratio because its temperature changes.",
+      exit: "On a graph with current vertically and voltage horizontally, what is the gradient for a 10 Ω resistor?",
+      answer: "0.10 A/V. The gradient is conductance, not resistance.",
+    },
+    original: {
+      setup:
+        "Choose Fixed resistor at 10 Ω. Record points at 2 V and 6 V. Switch to Filament lamp and repeat the positive-voltage sweep. Use Record point at two voltages before running Sweep. Check which axis is current before discussing the gradient.",
+    },
+  },
+  {
+    title: "Electromagnetic induction",
+    topic: "Electricity",
+    file: "electricity/em-induction.html",
+    path: "electricity/em-induction-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_hl"],
+    image: "em-induction.webp",
+    v3: {
+      goal: "Connect the sign and size of an induced e.m.f. to changing flux linkage.",
+      level:
+        "For 0625, compare motion and meter deflection. For A2 and HL, use the negative slope of flux linkage.",
+      setup:
+        "Move a magnet towards a coil, stop it near the coil, then withdraw it along the same path. Repeat with the opposite pole facing the coil. Use Slow sweep and Fast sweep. Inspect the slope of the flux linkage trace alongside the induced e.m.f. trace, checking axis scales.",
+      question:
+        "A strong magnet is held still beside a stationary coil. What is the induced e.m.f.?",
+      options: ["Zero", "Small but steady", "Maximum"],
+      test: "Match a pause in the motion to the meter reading. Compare faster and slower passes over the same part of the path.",
+      key: "A",
+      why: "A non-zero flux linkage can be constant. Only its rate of change induces an e.m.f. Reversing the same motion reverses the sign at a given position.",
+      exit: "What happens if the number of turns doubles for the same changing flux per turn?",
+      answer:
+        "The magnitude of the induced e.m.f. doubles, assuming the same flux per turn and motion.",
+    },
+    original: {
+      setup:
+        "Move a magnet towards a coil, stop it near the coil, then withdraw it along the same path. Repeat with the opposite pole facing the coil. Use Hold still and Flip magnet poles between runs. Compare meter signs at the same position and direction of travel.",
+    },
+  },
+  {
+    title: "Capacitor charge and discharge",
+    topic: "Electricity",
+    file: "electricity/capacitor-rc.html",
+    path: "electricity/capacitor-rc-v3.html",
+    levels: ["cie_a2"],
+    image: "capacitor-rc.webp",
+    v3: {
+      goal: "Interpret the charge and discharge fractions at one time constant.",
+      level:
+        "For A2, contrast the time constant with the half-time, approximately 0.693 times the time constant.",
+      setup:
+        "Start with an uncharged capacitor, a 6 V supply and a displayed time constant of 1.00 s. Enable Mark τ and select Charge. Pause at one time constant. Ask when the capacitor will be half charged. Compare that instant with the marked time constant.",
+      question:
+        "After one time constant of charging, what is the capacitor voltage?",
+      options: ["3.00 V", "About 2.21 V", "About 3.79 V"],
+      test: "Compare with discharging from a nearly full charge. For precision, use the measured starting voltage of the discharge rather than assuming exactly 6 V.",
+      key: "C",
+      why: "Charging reaches 63.2% of the supply after one time constant. The 36.8% value is the fraction remaining during discharge.",
+      exit: "If resistance doubles at fixed capacitance and supply voltage, what changes?",
+      answer:
+        "The time constant doubles. The eventual charging voltage is unchanged and the initial charging current halves.",
+    },
+    original: {
+      setup:
+        "Start with an uncharged capacitor, a 6 V supply and a displayed time constant of 1.00 s. Enable Mark τ and select Charge. Pause at one time constant. Disable automatic switching if needed. Read time since switching, not total classroom time, and mark one time constant.",
+    },
+  },
+  {
+    title: "Rectification and smoothing",
+    topic: "Electricity",
+    file: "electricity/rectification.html",
+    path: "electricity/rectification-v3.html",
+    levels: ["cie_a2"],
+    image: "rectification.webp",
+    v3: {
+      goal: "Relate rectifier type and smoothing to output frequency and ripple.",
+      level:
+        "For A2, connect each conducting half-cycle to the bridge output. This model uses ideal diodes.",
+      setup:
+        "Select Half-wave with a 50 Hz supply and zero smoothing capacitance. Switch to Full-wave bridge, then add 100 µF at a 1000 Ω load. Ask learners to count pulses before exposing the output frequency. Then inspect ripple while holding the supply fixed.",
+      question: "What is the full-wave ripple frequency?",
+      options: ["50 Hz", "100 Hz", "25 Hz"],
+      test: "Count output peaks over the same time interval. Compare the voltage fall between peaks before and after adding capacitance.",
+      key: "B",
+      why: "Both half-cycles produce positive output pulses. With a capacitor, the load continues to draw charge between peaks, so the voltage still falls slightly.",
+      exit: "What happens to ripple if the load resistance falls at fixed capacitance?",
+      answer:
+        "Ripple generally increases because the capacitor discharges faster through the smaller resistance.",
+    },
+    original: {
+      setup:
+        "Select Half-wave with a 50 Hz supply and zero smoothing capacitance. Switch to Full-wave bridge, then add 100 µF at a 1000 Ω load. Read the output period from successive maxima before adding the smoothing capacitor. Do not confuse peak with r.m.s. voltage.",
+    },
+  },
+  {
+    title: "Electric fields",
+    topic: "Fields",
+    file: "fields/electric.html",
+    path: "fields/electric-v3.html",
+    levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "electric.webp",
+    v3: {
+      goal: "Distinguish the electric field from the force on a test charge.",
+      level:
+        "For Extended, define direction with a positive test charge. For A2 and HL, contrast inverse-square field with inverse-distance potential.",
+      setup:
+        "Choose Point charge with a +2 nC source, 1 m distance and +1 nC test charge. Reverse only the test charge, then restore it and double the distance. Ask pupils which arrow describes the point in space and which describes the particle. Test by reversing the probe alone.",
+      question: "What reverses when only the test charge changes sign?",
+      options: ["Field only", "Both field and force", "Force only"],
+      test: "Compare the field arrow and force arrow separately. Check the two field magnitudes at 1 m and 2 m.",
+      key: "C",
+      why: "The source determines the field. Force depends on the sign of the test charge. The field falls from about 18 N/C to 4.5 N/C when the distance doubles.",
+      exit: "What happens to the force if the magnitude of the test charge doubles at the same point?",
+      answer:
+        "Its magnitude doubles. The source field is unchanged in this test-charge model.",
+    },
+    original: {
+      setup:
+        "Choose Point charge with a +2 nC source, 1 m distance and +1 nC test charge. Reverse only the test charge, then restore it and double the distance. Identify the blue field direction before looking at the red force arrow. Reverse the probe, not the source.",
+    },
+  },
+  {
+    title: "Magnetic forces",
+    topic: "Fields",
+    file: "fields/magnetic.html",
+    path: "fields/magnetic-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "magnetic.webp",
+    v3: {
+      goal: "Explain why magnetic forces bend particle paths without changing speed.",
+      level:
+        "For 0625 Core, use Wire and reverse the current. Ask, “What happens to the force if only the current reverses?” It reverses while its magnitude stays the same. Reserve charged-particle radius calculations for A2 or IB.",
+      setup:
+        "Choose Particle with a proton moving across a 5 mT field at 3 Mm/s. Trace the initial velocity and force. Change to an electron, leaving speed and field fixed. Vote on curvature before changing charge. Compare directions separately from the effect of mass on radius.",
+      question:
+        "In the magnetic field alone, what happens to the particle speed?",
+      options: ["It stays constant", "It rises", "It falls"],
+      test: "Compare the directions of curvature and the radii. For a wire-based lesson, instead choose Wire and reverse current at fixed field.",
+      key: "A",
+      why: "The magnetic force is perpendicular to velocity and does no work. The electron curves in the opposite direction with a much smaller radius because its mass is smaller.",
+      exit: "If proton speed doubles at fixed perpendicular field, what happens to the radius?",
+      answer:
+        "It doubles. The magnetic force also doubles, but the centripetal requirement at fixed radius would quadruple.",
+    },
+    original: {
+      setup:
+        "Choose Particle with a proton moving across a 5 mT field at 3 Mm/s. Trace the initial velocity and force. Change to an electron, leaving speed and field fixed. Draw the initial velocity before revealing curvature. Use Wire instead if the class has not studied particle paths.",
+    },
+  },
+  {
+    title: "Circular orbits",
+    topic: "Fields",
+    file: "fields/orbits.html",
+    path: "fields/orbits-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "orbits.webp",
+    v3: {
+      goal: "Relate orbital radius to gravitational field strength and orbital period.",
+      level:
+        "For Core, identify the inward interaction. For SL, focus on field strength. Use orbital calculations with A2 or HL.",
+      setup:
+        "Select one Earth mass. Compare circular radii of two and four Earth radii. Measure radius from the centre, not from the surface. Ask for a ranking of speed and period before checking the numbers. Keep the central mass fixed.",
+      question: "At twice the radius, what is the field strength?",
+      options: ["One half", "One quarter", "Twice as large"],
+      test: "Record gravitational field strength, orbital speed and period for both radii. Compare ratios, not just differences.",
+      key: "B",
+      why: "The field follows an inverse-square law. Speed falls to about 0.707 of the original and the period rises by a factor of about 2.83.",
+      exit: "Why is an orbiting astronaut apparently weightless if gravity is still present?",
+      answer:
+        "Both astronaut and spacecraft accelerate together under gravity. There is no supporting contact force in ideal free fall.",
+    },
+    original: {
+      setup:
+        "Select one Earth mass. Compare circular radii of two and four Earth radii. Measure radius from the centre, not from the surface. Draw a line from the centre to the satellite. Label radius and altitude separately before comparing orbits.",
+    },
+  },
+  {
+    title: "Radioactive decay",
+    topic: "Nuclear & quantum",
+    file: "nuclear/radioactive-decay.html",
+    path: "nuclear/radioactive-decay-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "radioactive-decay.webp",
+    v3: {
+      goal: "Distinguish an expected decay curve from a single random trial.",
+      level:
+        "For Core, use whole half-lives. For A2 or HL, connect a logarithmic plot to the decay constant.",
+      setup:
+        "Choose 1000 nuclei and a half-life of 10 s. Pause at 10 s and 20 s, then repeat with a new random seed. Contrast with 10 nuclei. Predict a range rather than an exact outcome. Save or write down the number remaining at the same elapsed time in each independent run.",
+      question: "How many nuclei must remain at 20 s?",
+      options: ["Exactly 250", "No exact number is guaranteed", "Exactly 500"],
+      test: "Compare the smooth expectation with actual survivors. Use the same seed to reproduce a run and a different seed to sample again.",
+      key: "B",
+      why: "The expected count is 1000 × ½ × ½ = 250. Random decay produces fluctuations. Replaying the same seed is not an independent repeat.",
+      exit: "Does a nucleus that survived two half-lives have a higher chance of decaying in the next one?",
+      answer:
+        "No. Its probability of decaying during the next half-life remains one half.",
+    },
+    original: {
+      setup:
+        "Choose 1000 nuclei and a half-life of 10 s. Pause at 10 s and 20 s, then repeat with a new random seed. Contrast with 10 nuclei. Mark one nucleus and follow its fate. Write the sample count and the expected count in different columns.",
+    },
+  },
+  {
+    title: "Photoelectric effect",
+    topic: "Nuclear & quantum",
+    file: "nuclear/photoelectric.html",
+    path: "nuclear/photoelectric-v3.html",
+    levels: ["cie_a2", "ib_hl"],
+    image: "photoelectric.webp",
+    v3: {
+      goal: "Separate the effects of frequency and intensity on photoemission.",
+      level:
+        "For A2 and HL, distinguish energy per photon from photons per second. This is a single-photon model.",
+      setup:
+        "Set work function to 2.3 eV. Begin at 4 × 10¹⁴ Hz and raise intensity to 100%. Then set frequency to 8 × 10¹⁴ Hz with non-zero intensity. Compare two intensities at fixed frequency before changing frequency. Reveal the stopping potential only after the vote.",
+      question: "Below threshold, what makes electrons emerge in this model?",
+      options: [
+        "Sufficiently higher frequency",
+        "More intensity alone",
+        "Waiting longer",
+      ],
+      test: "Compare emission below and above threshold. Above threshold, change only intensity and inspect the maximum energy or stopping potential.",
+      key: "A",
+      why: "The threshold is about 5.56 × 10¹⁴ Hz. At 8 × 10¹⁴ Hz, photon energy is about 3.31 eV, leaving about 1.01 eV of maximum kinetic energy.",
+      exit: "What stopping potential corresponds to 1.01 eV maximum kinetic energy?",
+      answer:
+        "A retarding potential of magnitude 1.01 V. Intensity changes the emission rate, not this maximum energy.",
+    },
+    original: {
+      setup:
+        "Set work function to 2.3 eV. Begin at 4 × 10¹⁴ Hz and raise intensity to 100%. Then set frequency to 8 × 10¹⁴ Hz with non-zero intensity. Change intensity below threshold while keeping frequency fixed. Do not adjust both controls until the class has explained the first result.",
+    },
+  },
+  {
+    title: "Alpha scattering",
+    topic: "Nuclear & quantum",
+    file: "nuclear/scattering.html",
+    path: "nuclear/scattering-v3.html",
+    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    image: "scattering.webp",
+    v3: {
+      goal: "Use scattering evidence to distinguish two models of positive charge.",
+      level:
+        "For Extended, AS and SL, focus on evidence for concentrated charge. For HL, investigate energy and approach distance.",
+      setup:
+        "Choose Compact nucleus with atomic number 79 and energy 5 MeV. Reduce the impact parameter to zero. Repeat with Diffuse sphere using the same incident conditions. Ask for a branch prediction: pass through, deflect slightly or reverse. Repeat with a larger impact parameter.",
+      question:
+        "Which observation most strongly challenges diffuse positive charge?",
+      options: [
+        "Most particles going straight",
+        "Many small deflections",
+        "Rare large-angle deflections",
+      ],
+      test: "Compare near-head-on trajectories with distant passes. Distinguish a single selected trajectory from how frequently that trajectory would occur.",
+      key: "C",
+      why: "A concentrated positive charge can exert a very large repulsive force at close approach. A head-on alpha particle can reverse direction without touching a hard surface.",
+      exit: "Why are large deflections rare in a beam?",
+      answer:
+        "Only a small fraction of incident paths pass sufficiently close to the compact nucleus.",
+    },
+    original: {
+      setup:
+        "Choose Compact nucleus with atomic number 79 and energy 5 MeV. Reduce the impact parameter to zero. Repeat with Diffuse sphere using the same incident conditions. Trace the initial direction and the final asymptote. Use the same impact parameter for the two charge distributions.",
+    },
+  },
+  {
+    title: "Binding energy and reactions",
+    topic: "Nuclear & quantum",
+    file: "nuclear/binding.html",
+    path: "nuclear/binding-v3.html",
+    levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "binding.webp",
+    v3: {
+      goal: "Explain fusion and fission using changes in binding energy.",
+      level:
+        "For 0625, identify splitting and joining. Use the binding-energy calculation with A2 and IB.",
+      setup:
+        "Open Binding energy and compare hydrogen-2, helium-4, iron-56 and uranium-235. Switch to Fusion and inspect one reaction. Ask learners to predict the direction of change towards more tightly bound products. Check a single fusion reaction before scaling up.",
+      question: "Why can both fusion and fission release energy?",
+      options: [
+        "Both remove nucleons",
+        "Both always make heavier nuclei",
+        "Both can produce more tightly bound nuclei",
+      ],
+      test: "Compare binding energy per nucleon on the chart, then identify the total energy released for a single fusion event.",
+      key: "C",
+      why: "Light nuclei can fuse and heavy nuclei can split towards more tightly bound products. Compare total binding energies for equal total nucleon number. The displayed D–T reaction releases 17.6 MeV.",
+      exit: "What energy would two identical D–T reactions release?",
+      answer:
+        "35.2 MeV. Multiply the release per reaction, not the binding energy per nucleon.",
+    },
+    original: {
+      setup:
+        "Open Binding energy and compare hydrogen-2, helium-4, iron-56 and uranium-235. Switch to Fusion and inspect one reaction. Ask whether the chart gives a total or a value per nucleon. Read the unit before comparing isotopes.",
+    },
+  },
+  {
+    title: "Stars and expansion",
+    topic: "Space",
+    file: "space/stars.html",
+    path: "space/stars-v3.html",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    image: "stars.webp",
+    v3: {
+      goal: "Interpret a recession-speed graph and distinguish it from an H–R diagram.",
+      level:
+        "For 0625, start with expansion and redshift. For IB, use the H–R diagram instead of the expansion vote. Ask, “At fixed temperature, what happens to luminosity when the radius doubles?” It quadruples because surface area is proportional to radius squared.",
+      setup:
+        "Select Expansion with Hubble constant 70 km/s/Mpc and distance 100 Mpc. Double the distance at fixed Hubble constant. Then open the H–R diagram for a separate stellar comparison. For expansion, predict a second point on the line. For stars, ask which direction is hotter before revealing stellar readings.",
+      question:
+        "At 200 Mpc, what recession speed does the linear model predict?",
+      options: ["14 000 km/s", "7000 km/s", "35 km/s"],
+      test: "Read the gradient of recession speed against distance. For stellar classification, compare stars at a fixed temperature while changing radius.",
+      key: "A",
+      why: "The gradient gives 70 km/s per Mpc, so doubling distance doubles speed. This is a large-scale model that neglects local peculiar velocities.",
+      exit: "On the H–R diagram, why can a cool giant be more luminous than a hot dwarf?",
+      answer:
+        "Its much larger radiating area can outweigh the lower power emitted per unit area. Temperature increases towards the left.",
+    },
+    original: {
+      setup:
+        "Select Expansion with Hubble constant 70 km/s/Mpc and distance 100 Mpc. Double the distance at fixed Hubble constant. Then open the H–R diagram for a separate stellar comparison. Use the expansion plot and stellar diagram as two distinct representations. Read both horizontal axes aloud.",
+    },
+  },
+];
