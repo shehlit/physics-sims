@@ -1,0 +1,2138 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Circular Motion v3 | Physics Sims</title>
+  <link rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #182f4a;
+      --mute: #4c637e;
+      --line: #d6e1ec;
+      --blue: #195ec7;
+      --light: #edf4ff;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      color: var(--ink);
+      background: #f3f6fa;
+      font-variant-numeric: tabular-nums;
+    }
+    body {
+      margin: 0;
+    }
+    main {
+      max-width: 1420px;
+      margin: auto;
+      padding: 16px clamp(12px, 3vw, 44px) 32px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(21px, 2.1vw, 30px);
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 16px;
+    }
+    a {
+      color: var(--mute);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--blue);
+      min-width: 0;
+    }
+    button,
+    select,
+    input[type="number"],
+    input[type="text"] {
+      background: white;
+      border: 1px solid #c6d4e3;
+      border-radius: 7px;
+      padding: 7px 10px;
+      max-width: 100%;
+    }
+    button,
+    select,
+    summary,
+    input[type="range"],
+    input[type="checkbox"] {
+      cursor: pointer;
+    }
+    button,
+    select {
+      font-size: 14px;
+      font-weight: 550;
+    }
+    button:hover,
+    select:hover {
+      border-color: #7399cb;
+      background: #f2f7ff;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    :focus-visible {
+      outline: 3px solid #ec900c;
+      outline-offset: 2px;
+    }
+    .row,
+    header,
+    .switch,
+    .transport,
+    .toolbar,
+    .scope,
+    .field,
+    .opts,
+    .plothead,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 8px 0 14px;
+      justify-content: space-between;
+    }
+    .links,
+    .muted,
+    #hint,
+    .scope,
+    .opts,
+    footer {
+      font-size: 13px;
+      color: var(--mute);
+    }
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .links a + a {
+      border-left: 1px solid var(--line);
+      padding-left: 12px;
+    }
+    .pilot {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: #395879;
+      border: 1px solid #cad9e8;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-weight: 700;
+    }
+    .switch {
+      background: #e2eaf4;
+      border-radius: 9px;
+      padding: 4px;
+      gap: 3px;
+    }
+    .switch button {
+      padding: 7px 20px;
+      border: none;
+      background: none;
+      color: var(--mute);
+    }
+    .switch button[aria-pressed="true"],
+    .primary,
+    .primary:hover {
+      background: var(--blue);
+      color: white;
+      box-shadow: 0 2px 4px #132e5014;
+    }
+    .primary:hover {
+      background: #134caa;
+    }
+    .tools button {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .scope {
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .scope select {
+      padding: 5px 8px;
+      color: var(--ink);
+    }
+    #goal {
+      flex: 1 1 320px;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+      align-items: start;
+    }
+    .card,
+    details {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      box-shadow: 0 2px 4px #19375804;
+      min-width: 0;
+    }
+    .plothead,
+    .toolbar,
+    .transport {
+      padding: 12px 16px;
+    }
+    .plothead {
+      justify-content: space-between;
+    }
+    .plothead label {
+      font-weight: 650;
+      font-size: 14px;
+    }
+    #preset {
+      flex: 1;
+      max-width: 460px;
+      min-width: 0;
+    }
+    .plothead .row {
+      flex: 1;
+      min-width: 0;
+    }
+    #status {
+      font-weight: 650;
+      color: #186755;
+      font-size: 13px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
+    #sceneCanvas {
+      height: clamp(320px, 47vh, 575px);
+      background: #f6faff;
+      cursor: crosshair;
+    }
+    #hint {
+      padding: 8px 16px;
+      min-height: 36px;
+    }
+    .transport {
+      border-top: 1px solid var(--line);
+      flex-wrap: nowrap;
+    }
+    #play {
+      min-width: 94px;
+    }
+    input[type="range"] {
+      margin: 0;
+      height: 22px;
+    }
+    .toolbar {
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      gap: 8px 17px;
+    }
+    .toolbar label,
+    .opts label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+    aside {
+      padding: 16px;
+    }
+    .field {
+      justify-content: space-between;
+      gap: 3px 8px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .field input[type="number"] {
+      width: 83px;
+      text-align: right;
+      padding: 4px 6px;
+    }
+    .field input[type="range"],
+    #shareURL {
+      width: 100%;
+    }
+    details {
+      margin-top: 12px;
+    }
+    summary {
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    summary::marker {
+      color: #5680aa;
+    }
+    .inside {
+      padding: 0 16px 15px;
+    }
+    #formula {
+      display: grid;
+      gap: 8px;
+    }
+    #formula span {
+      padding: 8px 12px;
+      border-left: 3px solid #a8c6f5;
+      background: #f6f9fd;
+    }
+    footer {
+      padding: 16px 2px;
+    }
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      width: min(440px, 94vw);
+      padding: 22px;
+    }
+    dialog::backdrop {
+      background: #10253e66;
+    }
+    dialog p {
+      margin: 10px 0;
+    }
+    dialog input {
+      margin-bottom: 14px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .present main,
+    :fullscreen main {
+      max-width: none;
+    }
+    .present #sceneCanvas,
+    :fullscreen #sceneCanvas {
+      height: 60vh;
+    }
+    .present .links,
+    :fullscreen .links {
+      display: none;
+    }
+    @media (max-width: 1050px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 270px;
+        gap: 10px;
+      }
+      .transport {
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .tools button {
+        font-size: 13px;
+      }
+      .switch button {
+        padding: 7px 12px;
+      }
+    }
+    @media (max-width: 830px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 16px;
+      }
+      aside h2,
+      .opts,
+      #legend,
+      .gravity {
+        grid-column: 1/-1;
+      }
+      .scope {
+        gap: 6px;
+      }
+      .plothead {
+        padding: 10px;
+      }
+      .tools {
+        gap: 5px;
+      }
+      header {
+        gap: 8px;
+      }
+      .toolbar {
+        padding: 10px;
+      }
+      .gravity {
+        margin-bottom: 6px;
+      }
+      #sceneCanvas {
+        height: clamp(240px, 53vw, 410px);
+      }
+    }
+    @media (max-width: 600px) {
+      main {
+        padding-top: 10px;
+      }
+      .tools button {
+        font-size: 12px;
+        padding: 7px;
+      }
+      .tools svg {
+        display: none;
+      }
+      header > .row {
+        width: 100%;
+      }
+      .scope {
+        padding: 8px 0;
+      }
+      #goal {
+        font-size: 12px;
+      }
+      .plothead label,
+      #status {
+        display: none;
+      }
+      .transport {
+        padding: 10px;
+      }
+      #timeline {
+        order: 5;
+        flex-basis: 100%;
+      }
+      #clock {
+        margin-left: auto;
+      }
+      .transport button,
+      .transport select {
+        padding: 7px;
+      }
+      #play {
+        min-width: 75px;
+      }
+      .toolbar {
+        gap: 8px 12px;
+      }
+      aside {
+        padding: 12px;
+        gap: 6px 12px;
+      }
+      .field {
+        margin-top: 4px;
+      }
+      .field label {
+        width: 100%;
+      }
+      .field input[type="number"] {
+        width: 100%;
+        text-align: left;
+      }
+      .switch button {
+        padding: 7px 10px;
+      }
+      .inside {
+        padding: 0 10px 10px;
+      }
+    }
+    @media (max-width: 370px) {
+      .tools,
+      .switch {
+        width: 100%;
+      }
+      .tools button,
+      .switch button {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+    body {
+      --blue: #2656ad;
+      --light: #edf3ff;
+      background: #f3f6fb;
+      min-height: 100vh;
+    }
+    .board {
+      overflow: hidden;
+    }
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) 312px;
+      gap: 14px;
+    }
+    .plothead {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+    #preset {
+      max-width: 390px;
+    }
+    .toolbar,
+    .transport {
+      flex-wrap: wrap;
+    }
+    .transport {
+      gap: 8px;
+    }
+    #cut {
+      background: #fff6ed;
+      border-color: #e5b686;
+      color: #963f09;
+    }
+    #clock {
+      margin-left: auto;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #sceneCanvas {
+      height: clamp(355px, 49vh, 540px);
+      background: #f8fbff;
+      border-block: 1px solid var(--line);
+    }
+    #sceneCanvas.grab {
+      cursor: grab;
+    }
+    #sceneCanvas.grab:active {
+      cursor: grabbing;
+    }
+    .toolbar {
+      font-size: 13px;
+      gap: 10px 18px;
+    }
+    .vel {
+      color: #097049;
+    }
+    .force {
+      color: #b12e26;
+    }
+    .acc {
+      color: #7436c7;
+    }
+    .pivot {
+      color: #0e7490;
+    }
+    .toolbar label {
+      font-weight: 600;
+    }
+    .field label {
+      font-weight: 550;
+    }
+    .field {
+      margin-top: 14px;
+    }
+    #controls {
+      display: grid;
+      gap: 2px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .selector {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    #plane {
+      width: 100%;
+    }
+    #lockBox {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      margin: 9px 0;
+    }
+    .note {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      margin-top: 12px;
+      color: var(--mute);
+      font-size: 13px;
+    }
+    .note p + p,
+    .inside p + p {
+      margin-top: 7px;
+    }
+    #live {
+      display: flex;
+      gap: 8px;
+      background: #eaf1ff;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+    }
+    #live > div {
+      flex: 1;
+      min-width: 92px;
+    }
+    #live small {
+      display: block;
+      font-size: 12px;
+      color: var(--mute);
+    }
+    #live strong {
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    #analysis {
+      padding: 14px;
+    }
+    #analysis h2 {
+      font-size: 15px;
+    }
+    #analysis h2:not(:first-child) {
+      margin-top: 10px;
+    }
+    .plot {
+      height: 175px;
+      touch-action: pan-y;
+      margin: 4px 0;
+    }
+    #analysis p {
+      font-size: 13px;
+      color: var(--mute);
+    }
+    #analysis #finding {
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .inside {
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .analysis .workspace {
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 34%);
+    }
+    .analysis aside {
+      grid-row: 1;
+      grid-column: 1/-1;
+      padding: 12px 16px;
+    }
+    .analysis aside h2,
+    .analysis aside .note {
+      display: none;
+    }
+    .analysis #controls {
+      grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+      align-items: end;
+      gap: 10px 18px;
+    }
+    .analysis .field {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .analysis .field input[type="number"] {
+      width: 100% !important;
+      text-align: left;
+    }
+    .analysis .selector {
+      align-self: center;
+    }
+    .analysis .selector select {
+      width: 100%;
+    }
+    .analysis .field label {
+      font-size: 13px;
+    }
+    .analysis .field input[type="range"] {
+      width: 100%;
+    }
+    .analysis .field {
+      margin: 0;
+    }
+    .analysis #lockBox {
+      margin: 0;
+      grid-column: 1/-1;
+    }
+    .analysis #sceneCanvas {
+      height: clamp(335px, 42vh, 480px);
+    }
+    :fullscreen #sceneCanvas,
+    .present #sceneCanvas {
+      height: 56vh;
+    }
+    @media (max-width: 950px) {
+      .workspace,
+      .analysis .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      aside,
+      .analysis aside {
+        display: block;
+        grid-row: auto;
+      }
+      .analysis aside h2 {
+        display: block;
+      }
+      #controls,
+      .analysis #controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 18px;
+        margin-top: 10px;
+      }
+      .field {
+        margin-top: 0;
+      }
+      #lockBox {
+        grid-column: 1/-1;
+      }
+      #analysis {
+        grid-row: 3;
+      }
+      #sceneCanvas,
+      .analysis #sceneCanvas {
+        height: 380px;
+      }
+    }
+    @media (max-width: 600px) {
+      .plothead {
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .plothead #status {
+        display: block;
+        font-size: 12px;
+      }
+      #preset {
+        min-width: 100%;
+        font-size: 13px;
+      }
+      .transport {
+        gap: 6px;
+      }
+      .transport button,
+      .transport select {
+        padding: 6px;
+        font-size: 13px;
+      }
+      #play {
+        min-width: 64px;
+      }
+      #sceneCanvas,
+      .analysis #sceneCanvas {
+        height: 320px;
+      }
+      #clock {
+        font-size: 13px;
+      }
+      #live {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 8px 12px;
+      }
+      #live strong {
+        font-size: 14px;
+      }
+      .analysis .field input[type="number"] {
+        width: 100%;
+      }
+      #controls,
+      .analysis #controls {
+        gap: 10px;
+      }
+      .selector {
+        grid-column: 1/-1;
+      }
+      #hint {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <main class="container">
+    <nav class="links">
+      <a href="../index.html">← All simulations</a
+      ><a href="circular-motion.html">Original version</a>
+    </nav>
+    <header>
+      <div class="row">
+        <h1>Circular Motion</h1>
+        <span class="pilot">V3 PILOT</span>
+      </div>
+      <div class="switch" role="group" aria-label="Display mode">
+        <button id="explore" aria-pressed="true">Explore</button
+        ><button id="analyse" aria-pressed="false">Analyse</button>
+      </div>
+      <div class="tools">
+        <button id="share">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M9 15l6-6m-4-2 2-2a5 5 0 0 1 7 7l-3 3m-4 2-2 2a5 5 0 0 1-7-7l3-3"
+            /></svg
+          >Share
+        </button>
+        <button id="full">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" /></svg
+          ><span>Full screen</span>
+        </button>
+      </div>
+    </header>
+    <div class="scope">
+      <label for="level">Syllabus</label
+      ><select id="level"></select
+      ><span id="goal"></span>
+    </div>
+    <div class="workspace">
+      <section class="board card" aria-label="Circular motion experiment">
+        <div class="plothead">
+          <label for="preset">Preset</label
+          ><select id="preset" aria-label="Motion preset"></select
+          ><span id="status" role="status"></span>
+        </div>
+        <div id="live" hidden></div>
+        <canvas
+          id="sceneCanvas"
+          role="img"
+          aria-label="Object attached by a string to a central pivot"
+        ></canvas>
+        <p id="hint"></p>
+        <div class="transport">
+          <button class="primary" id="play">Play</button
+          ><button id="step">Step</button> <button id="cut">Cut string</button
+          ><button id="reset">Reset</button>
+          <select id="speed" aria-label="Playback speed">
+            <option value="0.1">0.1×</option>
+            <option value="0.25">0.25×</option>
+            <option value="0.5" selected>0.5×</option>
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+          </select>
+          <span id="clock"></span>
+        </div>
+        <div class="toolbar">
+          <label class="vel"
+            ><input id="velocity" type="checkbox" checked />Velocity</label
+          >
+          <label class="force"
+            ><input id="force" type="checkbox" checked /><span id="forceName"
+              >Inward force</span
+            ></label
+          >
+          <label class="acc" id="accBox"
+            ><input id="acceleration" type="checkbox" />Acceleration</label
+          >
+          <label class="pivot" id="pivotBox"
+            ><input id="reaction" type="checkbox" />Force on pivot</label
+          >
+          <label><input id="trail" type="checkbox" checked />Trail</label>
+          <label><input id="guide" type="checkbox" />Tangent</label>
+          <label><input id="fixed" type="checkbox" />Fixed orbit scale</label>
+        </div>
+      </section>
+      <aside class="card">
+        <h2>Motion settings</h2>
+        <div id="controls">
+          <label id="planeBox" class="selector"
+            >Plane<select id="plane">
+              <option value="h">Horizontal circle</option>
+              <option value="v">Vertical loop</option>
+            </select></label
+          >
+          <div class="field" id="fm"></div>
+          <div class="field" id="fr"></div>
+          <div class="field" id="fv"></div>
+          <div class="field" id="fw"></div>
+          <div class="field" id="fg"></div>
+          <label id="lockBox"
+            ><input id="lock" type="checkbox" /><span
+              >Hold <i>ω</i> when changing radius</span
+            ></label
+          >
+        </div>
+        <div class="note">
+          <p id="model"></p>
+          <p>
+            Changing a setting restarts the motion. Reset returns to the start
+            with your current settings.
+          </p>
+        </div>
+      </aside>
+      <section id="analysis" class="card" hidden>
+        <h2 id="title1"></h2>
+        <p id="desc1"></p>
+        <canvas id="g1" role="img" class="plot"></canvas>
+        <h2 id="title2"></h2>
+        <p id="desc2"></p>
+        <canvas id="g2" role="img" class="plot"></canvas>
+        <p class="note" id="finding"></p>
+      </section>
+    </div>
+    <details id="math">
+      <summary id="mathLabel">Equations and force balance</summary>
+      <div class="inside" id="formula"></div>
+    </details>
+    <details>
+      <summary>Model and controls</summary>
+      <div class="inside">
+        <p id="assumptions"></p>
+        <p>
+          Arrows show directions. Lengths are compressed to fit, with different
+          scales for different quantities. Parallel arrows are offset for
+          clarity. The dashed circle is a reference path, not a physical track.
+          Choose Fixed orbit scale to compare different radii at the same
+          magnification. The view zooms out after release.
+        </p>
+        <p id="handNote">
+          The arrow labelled <i>H</i> shows the force the string exerts on the
+          pivot, not an additional force on the moving object.
+        </p>
+        <p>
+          Drag the object around a horizontal circle to choose a starting point.
+          Step advances by 0.02 s. A run stops after 300 s or when the released
+          object leaves the experiment. Playback speed only changes how quickly
+          time passes on screen.
+        </p>
+        <p id="verticalNote">
+          The string has negligible mass and cannot push. If it slackens, the
+          object moves under gravity. If it becomes taut again, the radial
+          component of velocity is lost. Cutting the string permanently removes
+          the constraint.
+        </p>
+      </div>
+    </details>
+    <footer>
+      Space: play or pause · Right Arrow: step · C: cut string · R: reset · Esc:
+      exit full screen
+    </footer>
+  </main>
+  <dialog id="shareBox">
+    <h2>Share this setup</h2>
+    <p id="shareText">
+      The link opens paused at this instant, including your settings, vectors
+      and any string release.
+    </p>
+    <input id="shareURL" type="text" readonly aria-label="Setup link" />
+    <div class="row">
+      <button class="primary" id="copy">Copy link</button
+      ><button id="closeShare">Close</button
+      ><span id="copied" role="status"></span>
+    </div>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    // numbers: a true minus sign, never "-0.00"
+    const fmt = (x, d = 2) => {
+      const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d);
+      return s.replace("-", "\u2212");
+    };
+    // 3 significant figures
+    const sig = (x) => {
+      if (!isFinite(x)) return "\u2013";
+      if (Math.abs(x) < 1e-9) return "0";
+      let s = (x * (1 + 4 * Number.EPSILON)).toPrecision(3);
+      if (s.indexOf("e") >= 0) s = String(Number(s));
+      return s.replace("-", "\u2212");
+    };
+    const num = (el, def) => {
+      const v = parseFloat(el.value);
+      return Number.isFinite(v) ? v : def;
+    };
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    function setup(cv) {
+      const r = cv.getBoundingClientRect(),
+        dpr = window.devicePixelRatio || 1;
+      const w = Math.round(r.width * dpr),
+        h = Math.round(r.height * dpr);
+      if (!w || !h) return null;
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, r.width, r.height);
+      return { ctx, W: r.width, H: r.height };
+    }
+    function arrow(ctx, x1, y1, x2, y2, col, lw) {
+      const dx = x2 - x1,
+        dy = y2 - y1,
+        L = Math.hypot(dx, dy);
+      if (L < 1.5) return;
+      const ux = dx / L,
+        uy = dy / L,
+        hs = Math.min(10, L * 0.6);
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = lw || 2.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2 - ux * hs * 0.6, y2 - uy * hs * 0.6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * hs - uy * hs * 0.5, y2 - uy * hs + ux * hs * 0.5);
+      ctx.lineTo(x2 - ux * hs + uy * hs * 0.5, y2 - uy * hs - ux * hs * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    const DT = 0.001,
+      TRAIL_DT = 0.02;
+    const CV = "#15803d",
+      CF = "#b91c1c",
+      CA = "#7c3aed",
+      CW = "#334155",
+      CH = "#0e7490";
+    const PRESETS = [
+      ["Horizontal circle", { mode: "h", m: 0.5, r: 1.5, v: 4 }],
+      ["Double speed", { mode: "h", m: 0.5, r: 1.5, v: 8 }],
+      ["Half radius · same speed", { mode: "h", m: 0.5, r: 0.75, v: 4 }],
+      ["Double mass", { mode: "h", m: 1, r: 1.5, v: 4 }],
+      ["Vertical loop · 8 m/s", { mode: "v", m: 0.5, r: 1, v: 8 }],
+      ["Vertical loop · 7.01 m/s", { mode: "v", m: 0.5, r: 1, v: 7.01 }],
+      ["Vertical launch · 6 m/s", { mode: "v", m: 0.5, r: 1, v: 6 }],
+      ["Vertical launch · 4 m/s", { mode: "v", m: 0.5, r: 1, v: 4 }],
+    ];
+    // IB A.2 has the same circular-motion requirements at both levels.
+    const ib = {
+      vertical: true,
+      ib: true,
+      goal: "A.2 · Relate speed, period and angular velocity. Identify the inward resultant at the top and bottom of a vertical circle.",
+    };
+    const profiles = {
+      full: {
+        name: "Full exploration",
+        vertical: true,
+        goal: "Explore horizontal circles, vertical loops, slack strings and release into free flight.",
+      },
+      igcse_extended: {
+        name: "0625 Extended",
+        simple: true,
+        goal: "1.5.1 · Describe how speed, mass and radius affect the force needed to turn. Explain why the speed can stay constant while the direction changes.",
+      },
+      cie_a2: {
+        name: "9702 A2",
+        goal: "12.1–12.2 · Use ω = 2π/T and v = rω. Relate the inward acceleration to v²/r and rω², and identify the force that provides it.",
+      },
+      ib_sl: { ...ib, name: "IB SL" },
+      ib_hl: { ...ib, name: "IB HL" },
+    };
+    const level = $("level");
+    for (const [id, p] of Object.entries(profiles))
+      level.add(new Option(p.name, id));
+    let profile = profiles.full;
+
+    const P = { mode: "h", m: 0.5, r: 1.5, v: 4, g: 9.81 };
+
+    const sim = {
+      running: false,
+      last: null,
+      acc: 0,
+      t: 0,
+      phase: "circle",
+      th: 0,
+      wa: 0,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      cut: null,
+      trail: [],
+      nextTrail: 0,
+      ended: false,
+      freeSteps: 0,
+      tCut: 0,
+      snapped: false,
+    };
+
+    /* ---- physics ---- */
+    const vert = () => P.mode === "v";
+    // position and velocity (world frame, y up, from the centre / pivot)
+    function pos() {
+      if (sim.phase !== "circle") return [sim.x, sim.y];
+      return vert()
+        ? [P.r * Math.sin(sim.th), -P.r * Math.cos(sim.th)]
+        : [P.r * Math.cos(sim.th), P.r * Math.sin(sim.th)];
+    }
+    function vel() {
+      if (sim.phase !== "circle") return [sim.vx, sim.vy];
+      const u = P.r * sim.wa;
+      return vert()
+        ? [u * Math.cos(sim.th), u * Math.sin(sim.th)]
+        : [-u * Math.sin(sim.th), u * Math.cos(sim.th)];
+    }
+    // everything the drawing and the readouts need
+    function cur() {
+      const p = pos(),
+        v = vel(),
+        sp = Math.hypot(v[0], v[1]),
+        taut = sim.phase === "circle";
+      const d = Math.hypot(p[0], p[1]) || 1,
+        n = [-p[0] / d, -p[1] / d]; // unit vector towards the centre
+      let T = 0,
+        F = [0, 0];
+      if (taut) {
+        T = vert()
+          ? P.m * (P.r * sim.wa * sim.wa + P.g * Math.cos(sim.th))
+          : P.m * P.r * sim.wa * sim.wa;
+      }
+      const W = vert() ? [0, -P.m * P.g] : [0, 0];
+      F = [T * n[0] + W[0], T * n[1] + W[1]];
+      return {
+        p,
+        v,
+        sp,
+        taut,
+        n,
+        T,
+        W,
+        F,
+        a: [F[0] / P.m, F[1] / P.m],
+        ang: vert()
+          ? ((Math.atan2(Math.sin(sim.th), Math.cos(sim.th)) * 180) / Math.PI +
+              360) %
+            360
+          : 0,
+      };
+    }
+    function release(kind) {
+      // string cut (kind 'cut') or goes slack (kind 'free')
+      const p = pos(),
+        v = vel();
+      sim.x = p[0];
+      sim.y = p[1];
+      sim.vx = v[0];
+      sim.vy = v[1];
+      sim.phase = kind;
+      sim.freeSteps = 0;
+      if (kind === "cut") {
+        sim.cut = { x: p[0], y: p[1], t: sim.t };
+        sim.tCut = sim.t;
+      }
+    }
+    function rk4(th, w, g, r, dt) {
+      const f = (t, v) => [v, -(g / r) * Math.sin(t)];
+      const a = f(th, w),
+        b = f(th + (dt / 2) * a[0], w + (dt / 2) * a[1]),
+        c = f(th + (dt / 2) * b[0], w + (dt / 2) * b[1]),
+        d = f(th + dt * c[0], w + dt * c[1]);
+      return [
+        th + (dt / 6) * (a[0] + 2 * b[0] + 2 * c[0] + d[0]),
+        w + (dt / 6) * (a[1] + 2 * b[1] + 2 * c[1] + d[1]),
+      ];
+    }
+    function step() {
+      if (sim.phase === "circle") {
+        if (!vert()) sim.th += sim.wa * DT;
+        else {
+          const r = rk4(sim.th, sim.wa, P.g, P.r, DT);
+          sim.th = r[0];
+          sim.wa = r[1];
+          if (P.m * (P.r * sim.wa * sim.wa + P.g * Math.cos(sim.th)) < 0)
+            release("free"); // tension cannot be negative: the string goes slack
+        }
+      } else {
+        sim.freeSteps++;
+        if (vert()) {
+          sim.x += sim.vx * DT;
+          sim.y += sim.vy * DT - 0.5 * P.g * DT * DT;
+          sim.vy -= P.g * DT;
+        } else {
+          sim.x += sim.vx * DT;
+          sim.y += sim.vy * DT;
+        }
+        if (sim.phase === "free" && sim.freeSteps > 3) {
+          // slack string pulls taut again: the radial part of the velocity is lost
+          const d = Math.hypot(sim.x, sim.y);
+          if (d >= P.r) {
+            const th = Math.atan2(sim.x, -sim.y),
+              tx = Math.cos(th),
+              ty = Math.sin(th);
+            sim.wa = (sim.vx * tx + sim.vy * ty) / P.r;
+            sim.th = th;
+            sim.phase = "circle";
+            sim.snapped = true;
+            sim.referenceV2 =
+              (P.r * sim.wa) ** 2 + 2 * P.g * P.r * (1 - Math.cos(th));
+          }
+        }
+      }
+      sim.t += DT;
+      if (sim.t >= sim.nextTrail - 1e-12) {
+        const p = pos();
+        sim.trail.push(p);
+        sim.nextTrail += TRAIL_DT;
+        if (sim.trail.length > 600) sim.trail.shift();
+      }
+      if (
+        (sim.phase === "cut" &&
+          (Math.hypot(sim.x, sim.y) > Math.max(4 * P.r, 5) ||
+            sim.t - sim.tCut >= 8)) ||
+        sim.t >= 300 - 1e-8
+      ) {
+        sim.ended = true;
+        sim.running = false;
+      }
+    }
+    function advance(dt) {
+      sim.acc += dt;
+      let n = 0;
+      while (sim.acc >= DT && n++ < 400 && !sim.ended) {
+        step();
+        sim.acc -= DT;
+      }
+    }
+    function niceStep(x) {
+      const p = Math.pow(10, Math.floor(Math.log10(x))),
+        f = x / p;
+      return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+    }
+    function drawXY(cv, x0, x1, fn, pt, xlab, ylab, col) {
+      const o = setup(cv);
+      if (!o) return;
+      const { ctx, W, H } = o;
+      const m = { l: 56, r: 16, t: 12, b: 39 },
+        pw = W - m.l - m.r,
+        ph = H - m.t - m.b,
+        N = 240,
+        ys = [];
+      for (let i = 0; i <= N; i++) {
+        const y = fn(x0 + ((x1 - x0) * i) / N);
+        ys.push(y);
+      }
+      let hi =
+          Math.max(
+            1e-9,
+            ...ys.filter(Number.isFinite),
+            pt && Number.isFinite(pt[1]) ? pt[1] : 0,
+          ) * 1.1,
+        lo = Math.min(
+          0,
+          ...ys.filter(Number.isFinite),
+          pt && Number.isFinite(pt[1]) ? pt[1] : 0,
+        );
+      if (lo < 0) lo *= 1.1;
+      const tx = (x) => m.l + ((x - x0) / (x1 - x0)) * pw,
+        ty = (y) => m.t + ((hi - y) / (hi - lo)) * ph;
+      ctx.font = "11px Arial";
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      const st = niceStep((hi - lo) / 4);
+      for (let y = Math.ceil(lo / st) * st; y <= hi + 1e-9; y += st) {
+        ctx.beginPath();
+        ctx.moveTo(m.l, ty(y));
+        ctx.lineTo(m.l + pw, ty(y));
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(sig(y), m.l - 4, ty(y) + 4);
+      }
+      const sx = x1 === 360 ? 90 : niceStep((x1 - x0) / 6);
+      for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) {
+        ctx.beginPath();
+        ctx.moveTo(tx(x), m.t);
+        ctx.lineTo(tx(x), m.t + ph);
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillText(
+          String(+x.toFixed(2)),
+          Math.min(W - 13, tx(x)),
+          m.t + ph + 14,
+        );
+      }
+      ctx.textAlign = "center";
+      ctx.fillText(xlab, m.l + pw / 2, H - 5);
+      ctx.save();
+      ctx.translate(10, m.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillText(ylab, 0, 0);
+      ctx.restore();
+      ctx.strokeStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(m.l, m.t);
+      ctx.lineTo(m.l, m.t + ph);
+      ctx.moveTo(m.l, ty(0));
+      ctx.lineTo(m.l + pw, ty(0));
+      ctx.stroke();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let pen = false;
+      ys.forEach((y, i) => {
+        if (!Number.isFinite(y)) {
+          pen = false;
+          return;
+        }
+        const x = x0 + ((x1 - x0) * i) / N;
+        if (pen) ctx.lineTo(tx(x), ty(y));
+        else ctx.moveTo(tx(x), ty(y));
+        pen = true;
+      });
+      ctx.stroke();
+      if (pt && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) {
+        ctx.fillStyle = "#b85400";
+        ctx.beginPath();
+        ctx.arc(tx(clamp(pt[0], x0, x1)), ty(pt[1]), 5, 0, 7);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+    const query = new URLSearchParams(location.search),
+      scene = $("sceneCanvas"),
+      tau = 2 * Math.PI;
+    const options = [
+      "velocity",
+      "force",
+      "acceleration",
+      "reaction",
+      "trail",
+      "guide",
+      "lock",
+      "fixed",
+    ];
+    const preset = $("preset");
+    let analysis = false,
+      base = 0,
+      initialAngle = 0,
+      geometry,
+      drag = null;
+    const fields = {
+      m: ["Mass <i>m</i> (kg)", 0.1, 2, 0.1],
+      r: ["Radius <i>r</i> (m)", 0.5, 3, 0.01],
+      v: ["Speed <i>v</i> (m s⁻¹)", 0.5, 12, 0.01],
+      w: ["Angular speed <i>ω</i> (rad s⁻¹)", 0.1, 24, 0.01],
+      g: ["Gravity <i>g</i> (m s⁻²)", 1, 30, 0.01],
+    };
+    const locked = () => !vert() && !profile.simple && $("lock").checked;
+    const allowed = (i) =>
+      Number.isInteger(i) &&
+      i >= 0 &&
+      i < PRESETS.length &&
+      (i < 4 || (profile.vertical && (!profile.ib || i === 4)));
+    function bounds(k) {
+      const [, lo, hi] = fields[k];
+      if (k === "r" && vert()) return [0.5, 2];
+      if (k === "v" && vert()) return [1, 15];
+      if (k === "w") return [0.5 / P.r, 12 / P.r];
+      if (k === "r" && locked())
+        return [
+          Math.max(0.5, (0.5 * P.r) / P.v),
+          Math.min(3, (12 * P.r) / P.v),
+        ];
+      return [lo, hi];
+    }
+    function sync(skip) {
+      for (const key of Object.keys(fields)) {
+        const [lo, hi] = bounds(key);
+        const value = key === "w" ? P.v / P.r : P[key];
+        for (const el of [$(key), $(key + "Range")]) {
+          el.min = lo;
+          el.max = hi;
+          if (el !== skip) el.value = Number(value.toPrecision(5));
+        }
+      }
+      $("vLabel").innerHTML = vert()
+        ? "Bottom speed <i>v</i><sub>b</sub> (m s⁻¹)"
+        : fields.v[0];
+      $("plane").value = P.mode;
+      $("controls").style.setProperty(
+        "--cols",
+        profile.simple ? 3 : profile.vertical ? 5 : 4,
+      );
+      $("vRange").setAttribute(
+        "aria-label",
+        vert() ? "Bottom speed slider" : "Speed slider",
+      );
+      $("planeBox").hidden = !profile.vertical;
+      $("fg").hidden = !vert();
+      $("lockBox").hidden = $("fw").hidden = vert() || !!profile.simple;
+      $("accBox").hidden = $("pivotBox").hidden = !!profile.simple;
+      $("handNote").hidden = !!profile.simple;
+      $("forceName").textContent = vert()
+        ? "Tension and weight"
+        : "Inward force";
+      $("mathLabel").textContent = profile.simple
+        ? "What changes the turning force?"
+        : "Equations and force balance";
+      $("verticalNote").hidden = !profile.vertical;
+      $("goal").textContent = profile.goal;
+      $("model").textContent = vert()
+        ? "Side view. The object starts at the bottom. Gravity changes its speed as it moves."
+        : "Top view. The string pulls towards the pivot. The table supports the object’s weight.";
+      $("assumptions").textContent =
+        "The object is a point mass. Air resistance and friction are ignored. On the horizontal table the normal force balances weight. Centripetal force describes the inward resultant, not an extra force.";
+    }
+    function reset() {
+      Object.assign(sim, {
+        running: false,
+        last: null,
+        acc: 0,
+        t: 0,
+        phase: "circle",
+        th: vert() ? 0 : initialAngle,
+        wa: P.v / P.r,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        cut: null,
+        trail: [],
+        nextTrail: TRAIL_DT,
+        ended: false,
+        freeSteps: 0,
+        tCut: 0,
+        snapped: false,
+        referenceV2: P.v ** 2,
+      });
+      sim.trail.push(pos());
+    }
+    function load(i) {
+      base = allowed(i) ? i : 0;
+      Object.assign(P, PRESETS[base][1], { g: 9.81 });
+      preset.value = String(base);
+      initialAngle = 0;
+      $("lock").checked = false;
+      reset();
+      sync();
+    }
+    function configure(id) {
+      level.value = Object.hasOwn(profiles, id) ? id : "full";
+      profile = profiles[level.value];
+      preset.replaceChildren();
+      PRESETS.forEach(([name], i) => {
+        if (allowed(i)) preset.add(new Option(name, i));
+      });
+      preset.add(new Option("Custom settings", "custom"));
+      preset.lastChild.disabled = true;
+      if (profile.simple)
+        for (const key of ["lock", "acceleration", "reaction"])
+          $(key).checked = false;
+      load(0);
+    }
+    for (const [key, [title, , , stepSize]] of Object.entries(fields)) {
+      const field = $("f" + key);
+      field.innerHTML =
+        '<label id="' +
+        key +
+        'Label" for="' +
+        key +
+        '">' +
+        title +
+        '</label><input type="number" step="any" id="' +
+        key +
+        '"><input type="range" id="' +
+        key +
+        'Range">';
+      const range = $(key + "Range"),
+        number = $(key);
+      range.step = stepSize;
+      range.setAttribute(
+        "aria-label",
+        field.firstChild.textContent + " slider",
+      );
+      for (const el of [number, range])
+        el.oninput = () => {
+          if (!Number.isFinite(el.valueAsNumber)) return;
+          const value = clamp(el.valueAsNumber, ...bounds(key));
+          if (key === "r" && locked())
+            P.v = clamp((P.v / P.r) * value, 0.5, 12);
+          if (key === "w") P.v = clamp(value * P.r, 0.5, 12);
+          else P[key] = value;
+          preset.value = "custom";
+          reset();
+          sync(el);
+          render();
+        };
+      number.onchange = number.onblur = () => sync();
+    }
+    level.onchange = () => {
+      configure(level.value);
+      render();
+    };
+    preset.onchange = () => {
+      load(+preset.value);
+      render();
+    };
+    $("plane").onchange = () => {
+      load($("plane").value === "v" ? 4 : 0);
+      render();
+    };
+    for (const key of options)
+      $(key).onchange = () => {
+        sync();
+        render();
+      };
+    function display(on) {
+      analysis = on;
+      document.body.classList.toggle("analysis", on);
+      $("explore").setAttribute("aria-pressed", !on);
+      $("analyse").setAttribute("aria-pressed", on);
+      $("analysis").hidden = $("live").hidden = !on;
+      $("math").open = on;
+      render();
+    }
+    $("explore").onclick = () => {
+      if (analysis) display(false);
+    };
+    $("analyse").onclick = () => {
+      if (!analysis) display(true);
+    };
+    function toggle() {
+      if (sim.ended) reset();
+      sim.running = !sim.running;
+      sim.last = null;
+      render();
+    }
+    $("play").onclick = toggle;
+    $("reset").onclick = () => {
+      reset();
+      render();
+    };
+    $("step").onclick = () => {
+      sim.running = false;
+      sim.last = null;
+      for (let i = 0; i < 20 && !sim.ended; i++) step();
+      render();
+    };
+    $("cut").onclick = () => {
+      if (sim.ended || sim.phase === "cut") return;
+      release("cut");
+      sim.running = true;
+      sim.last = null;
+      render();
+    };
+    function frame(now) {
+      if (sim.running) {
+        if (sim.last !== null)
+          advance(Math.min(0.08, (now - sim.last) / 1000) * +$("speed").value);
+        sim.last = now;
+        render();
+      }
+      requestAnimationFrame(frame);
+    }
+    function sceneDraw(c) {
+      const obj = setup(scene);
+      if (!obj) return;
+      const { ctx, W, H } = obj;
+      const cx = W / 2,
+        cy = H / 2,
+        small = Math.min(W, H);
+      const reach = small * 0.33;
+      const extent = $("fixed").checked
+        ? vert()
+          ? 2
+          : 3
+        : Math.min(P.r * 1.95, vert() ? 1.1 : 1.55);
+      const scale = reach / Math.max(P.r, Math.hypot(...c.p), extent);
+      const R = P.r * scale,
+        X = (x) => cx + x * scale,
+        Y = (y) => cy - y * scale;
+      const x = X(c.p[0]),
+        y = Y(c.p[1]);
+      geometry = { cx, cy, x, y, R };
+      function line(a, b, d, e, color, size = 1, dash = []) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = size;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(a, b);
+        ctx.lineTo(d, e);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      function disc(a, b, r, fill, stroke, lw = 1) {
+        ctx.beginPath();
+        ctx.arc(a, b, r, 0, tau);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+      function label(txt, a, b, color = "#385371", italic = false) {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font =
+          (italic ? "italic 650 15px" : "550 12px") + " system-ui,sans-serif";
+        ctx.strokeStyle = "#f8fbff";
+        ctx.lineWidth = 4;
+        ctx.lineJoin = "round";
+        ctx.strokeText(txt, a, b);
+        ctx.fillStyle = color;
+        ctx.fillText(txt, a, b);
+      }
+      // Grid spacing is fixed in metres; keep the grid sparse as the view zooms out.
+      const spacing = scale * (scale < 30 ? 1 : 0.5);
+      for (let a = cx % spacing; a < W; a += spacing)
+        line(a, 0, a, H, "#e6edf6");
+      for (let b = cy % spacing; b < H; b += spacing)
+        line(0, b, W, b, "#e6edf6");
+      ctx.setLineDash([5, 5]);
+      disc(cx, cy, R, "#e9f1ff60", "#91aaca", 1.6);
+      ctx.setLineDash([]);
+      if ($("trail").checked) {
+        ctx.beginPath();
+        ctx.strokeStyle = "#6598d4";
+        ctx.lineWidth = 2.5;
+        for (const [a, b] of sim.trail) ctx.lineTo(X(a), Y(b));
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+      if (sim.cut) disc(X(sim.cut.x), Y(sim.cut.y), 4, "white", "#b45309", 2);
+      if (c.taut) line(cx, cy, x, y, "#637894", 2);
+      if ($("guide").checked && c.sp > 1e-7) {
+        const dx = (c.v[0] / c.sp) * W,
+          dy = (-c.v[1] / c.sp) * W;
+        line(x - dx, y - dy, x + dx, y + dy, "#488974", 1.4, [6, 5]);
+      }
+      const used = [
+          { x: cx, y: cy },
+          { x, y },
+        ],
+        segments = [],
+        labels = [];
+      function nearArrow(px, py, [a, b, u, v]) {
+        const dx = u - a,
+          dy = v - b;
+        const t = clamp(
+          ((px - a) * dx + (py - b) * dy) / (dx * dx + dy * dy || 1),
+          0,
+          1,
+        );
+        return Math.hypot(px - a - t * dx, py - b - t * dy) < 10;
+      }
+      function tag(s, u, v, dx, dy, color) {
+        const offsets = [
+          [-dy * 16, dx * 16],
+          [dy * 16, -dx * 16],
+          [dx * 14, dy * 14],
+          [dx * 24, dy * 24],
+          [-dy * 27, dx * 27],
+          [dy * 27, -dx * 27],
+        ];
+        for (const radius of [24, 36, 48])
+          for (let i = 0; i < 12; i++)
+            offsets.push([
+              radius * Math.cos((i * tau) / 12),
+              radius * Math.sin((i * tau) / 12),
+            ]);
+        for (const [a, b] of offsets) {
+          const px = u + a,
+            py = v + b;
+          if (
+            px < 11 ||
+            px > W - 11 ||
+            py < 13 ||
+            py > H - 13 ||
+            used.some((p) => Math.hypot(px - p.x, py - p.y) < 19) ||
+            segments.some((seg) => nearArrow(px, py, seg))
+          )
+            continue;
+          label(s, px, py, color, true);
+          used.push({ x: px, y: py });
+          break;
+        }
+      }
+      function vector(
+        originX,
+        originY,
+        vector,
+        color,
+        name,
+        unit,
+        offset = 0,
+        cap = 1000,
+      ) {
+        const mag = Math.hypot(...vector);
+        if (mag < 1e-7) return;
+        const dx = vector[0] / mag,
+          dy = -vector[1] / mag;
+        const a = originX - offset * dy,
+          b = originY + offset * dx;
+        const length = Math.min(
+          cap,
+          small * (0.055 + (0.185 * mag) / (unit + mag)),
+          (dx > 0 ? W - a - 12 : a - 12) / (Math.abs(dx) || 1e-9),
+          (dy > 0 ? H - b - 12 : b - 12) / (Math.abs(dy) || 1e-9),
+        );
+        const u = a + length * dx,
+          v = b + length * dy;
+        arrow(ctx, a, b, u, v, color, 2.8);
+        segments.push([a, b, u, v]);
+        labels.push([name, u, v, dx, dy, color]);
+      }
+      const forces = $("force").checked,
+        acc = !profile.simple && $("acceleration").checked;
+      const hand = !profile.simple && $("reaction").checked;
+      if (hand && c.taut)
+        vector(
+          cx,
+          cy,
+          c.n.map((n) => -n * c.T),
+          CH,
+          "H",
+          6,
+          0,
+          R * 0.68,
+        );
+      if (forces) {
+        if (c.taut)
+          vector(
+            x,
+            y,
+            c.n.map((n) => n * c.T),
+            CF,
+            vert() ? "T" : "F",
+            6,
+            vert() || acc || hand ? -8 : 0,
+            R * 0.73,
+          );
+        if (vert()) vector(x, y, c.W, CW, "W", 6, 6);
+      }
+      if (acc)
+        vector(
+          x,
+          y,
+          c.a,
+          CA,
+          "a",
+          10,
+          forces ? 13 : 0,
+          c.taut ? R * 0.78 : 1000,
+        );
+      if ($("velocity").checked) vector(x, y, c.v, CV, "v", 4);
+      for (const args of labels) tag(...args);
+      disc(cx, cy, 6, "#48617e", "white", 2);
+      disc(x, y, 10, "#245bbe", "white", 2.5);
+      const unit = scale > 190 ? 0.25 : scale > 110 ? 0.5 : 1;
+      if (scale * unit < 0.32 * W) {
+        const a = 18,
+          b = H - 17,
+          z = a + unit * scale;
+        line(a, b, z, b, "#607991", 1.5);
+        line(a, b - 4, a, b + 4, "#607991");
+        line(z, b - 4, z, b + 4, "#607991");
+        label(unit + " m", (a + z) / 2, b - 13);
+      }
+      if (W > 390) label("r = " + sig(P.r) + " m", 56, 20);
+    }
+    function graphs(c) {
+      const g1 = $("g1"),
+        g2 = $("g2");
+      const F = (P.m * P.v ** 2) / P.r,
+        omega = P.v / P.r;
+      if (!vert()) {
+        $("title1").textContent = "Inward force against speed";
+        $("title2").textContent = "Inward force against radius";
+        $("desc1").textContent = "Mass and radius fixed";
+        $("desc2").textContent = locked()
+          ? "Mass and angular speed fixed"
+          : "Mass and linear speed fixed";
+        drawXY(
+          g1,
+          0,
+          Math.max(6, P.v * 1.2),
+          (v) => (P.m * v * v) / P.r,
+          c.taut ? [P.v, F] : null,
+          "Speed / m s⁻¹",
+          "Force / N",
+          CF,
+        );
+        drawXY(
+          g2,
+          0.5,
+          3,
+          (r) => (locked() ? P.m * r * omega ** 2 : (P.m * P.v ** 2) / r),
+          c.taut ? [P.r, F] : null,
+          "Radius / m",
+          "Force / N",
+          CF,
+        );
+      } else {
+        const speed2 = (a) =>
+          sim.referenceV2 - 2 * P.g * P.r * (1 - Math.cos((a * Math.PI) / 180));
+        const tension = (a) =>
+          P.m * (speed2(a) / P.r + P.g * Math.cos((a * Math.PI) / 180));
+        const valid = (a) => speed2(a) >= 0 && tension(a) >= 0;
+        $("title1").textContent = "Speed around the loop";
+        $("title2").textContent = "String tension around the loop";
+        $("desc1").textContent = "0° at the bottom, 180° at the top";
+        $("desc2").textContent = "Gaps: no taut motion at this energy";
+        drawXY(
+          g1,
+          0,
+          360,
+          (a) => (valid(a) ? Math.sqrt(speed2(a)) : NaN),
+          c.taut ? [c.ang, c.sp] : null,
+          "Angle / °",
+          "Speed / m s⁻¹",
+          CV,
+        );
+        drawXY(
+          g2,
+          0,
+          360,
+          (a) => (valid(a) ? tension(a) : NaN),
+          c.taut ? [c.ang, c.T] : null,
+          "Angle / °",
+          "Tension / N",
+          CF,
+        );
+      }
+      for (let i = 1; i <= 2; i++)
+        $("g" + i).setAttribute(
+          "aria-label",
+          $("title" + i).textContent + ". " + $("desc" + i).textContent,
+        );
+      $("finding").textContent = !c.taut
+        ? "The curves describe motion with a taut string. There is no current point on either curve."
+        : vert()
+          ? "The orange points show the current speed and tension. Weight acts downwards at every position."
+          : locked()
+            ? "At fixed angular speed, increasing radius increases the required force."
+            : "At fixed speed, increasing radius reduces the required force. Doubling speed at fixed radius needs four times the force.";
+    }
+    function readings(c) {
+      const items = [
+        ["Speed", sig(c.sp) + " m s⁻¹"],
+        [vert() ? "Tension" : "Inward force", sig(c.T) + " N"],
+      ];
+      if (!profile.simple) {
+        items.push([
+          vert() ? "Total acceleration" : "Acceleration",
+          sig(Math.hypot(...c.a)) + " m s⁻²",
+        ]);
+        if (vert()) items.push(["Weight", sig(P.m * P.g) + " N"]);
+        else
+          items.push([
+            "Period",
+            c.taut ? sig((tau * P.r) / P.v) + " s" : "Not circular",
+          ]);
+      }
+      $("live").innerHTML = items
+        .map(
+          ([title, value]) =>
+            "<div><small>" +
+            title +
+            "</small><strong>" +
+            value +
+            "</strong></div>",
+        )
+        .join("");
+    }
+    function explain(c) {
+      let lines = [];
+      if (!c.taut)
+        lines = [
+          vert()
+            ? "Only weight acts. Horizontal velocity remains constant and acceleration is " +
+              sig(P.g) +
+              " m s⁻² downwards."
+            : "The support force balances weight. With no horizontal force, the object continues in a straight line at " +
+              sig(c.sp) +
+              " m s⁻¹.",
+        ];
+      else if (profile.simple)
+        lines = [
+          "At the same speed and radius, a larger mass needs a greater turning force. At fixed mass and radius, a greater speed needs a greater force. At fixed mass and speed, a larger radius needs less force.",
+          "The string changes the direction of the velocity, not the speed. Here the inward force is " +
+            sig(c.T) +
+            " N.",
+        ];
+      else if (!vert())
+        lines = [
+          "Angular speed: <i>ω</i> = <i>v</i>/<i>r</i> = " +
+            sig(P.v / P.r) +
+            " rad s⁻¹. Period: <i>T</i> = 2π/<i>ω</i> = " +
+            sig((tau * P.r) / P.v) +
+            " s.",
+          "Centripetal acceleration: <i>a</i> = <i>v</i>²/<i>r</i> = <i>rω</i>² = " +
+            sig(P.v ** 2 / P.r) +
+            " m s⁻².",
+          "String tension provides the inward resultant: <i>F</i> = <i>mv</i>²/<i>r</i> = " +
+            sig(P.m) +
+            " × " +
+            sig(P.v) +
+            "² / " +
+            sig(P.r) +
+            " = " +
+            sig(c.T) +
+            " N.",
+        ];
+      else {
+        const top2 = sim.referenceV2 - 4 * P.g * P.r;
+        lines = [
+          "At " +
+            fmt(c.ang, 1) +
+            "° from the bottom, the inward component is <i>T</i> − <i>mg</i> cos <i>θ</i> = <i>mv</i>²/<i>r</i> = " +
+            sig((P.m * c.sp ** 2) / P.r) +
+            " N. Weight can also change the speed.",
+          "Bottom: <i>T</i> − <i>mg</i> = <i>mv</i>²/<i>r</i>. Tension at the bottom for this energy: " +
+            sig(P.m * (sim.referenceV2 / P.r + P.g)) +
+            " N.",
+          "Top: <i>T</i> + <i>mg</i> = <i>mv</i>²/<i>r</i>. " +
+            (top2 >= P.g * P.r
+              ? "Tension at the top: " + sig(P.m * (top2 / P.r - P.g)) + " N."
+              : "The object cannot complete a taut loop at this energy."),
+        ];
+        if (!profile.ib)
+          lines.push(
+            "Minimum launch speed for a complete taut loop: √(5<i>gr</i>) = " +
+              sig(Math.sqrt(5 * P.g * P.r)) +
+              " m s⁻¹.",
+          );
+      }
+      $("formula").innerHTML = lines
+        .map((s) => "<span>" + s + "</span>")
+        .join("");
+    }
+    function render() {
+      const c = cur();
+      sceneDraw(c);
+      const text = (id, s) => {
+        if ($(id).textContent !== s) $(id).textContent = s;
+      };
+      text(
+        "status",
+        sim.ended
+          ? "Run finished"
+          : sim.phase === "cut"
+            ? "String cut"
+            : !c.taut
+              ? "String slack"
+              : sim.snapped
+                ? "Taut again"
+                : "String taut",
+      );
+      text("clock", fmt(sim.t) + " s");
+      text("play", sim.ended ? "Replay" : sim.running ? "Pause" : "Play");
+      $("cut").disabled = sim.ended || sim.phase === "cut";
+      $("step").disabled = sim.ended;
+      scene.classList.toggle("grab", !vert() && c.taut);
+      text(
+        "hint",
+        !c.taut
+          ? vert()
+            ? "Gravity acts downwards. The tension is zero."
+            : "The object travels along the tangent at release."
+          : vert()
+            ? "Side view · T is tension towards the pivot. W is weight vertically downwards."
+            : "Top view · Drag the blue object to set the starting position. Cut the string to release it.",
+      );
+      const alt =
+        (!c.taut
+          ? "Free motion"
+          : vert()
+            ? "Vertical motion"
+            : "Horizontal motion") +
+        ". " +
+        $("hint").textContent;
+      if (scene.getAttribute("aria-label") !== alt)
+        scene.setAttribute("aria-label", alt);
+      if (analysis) {
+        readings(c);
+        graphs(c);
+      }
+      if ($("math").open) explain(c);
+    }
+    $("math").ontoggle = render;
+    function resize() {
+      render();
+    }
+    function pointer(e) {
+      const rect = scene.getBoundingClientRect();
+      return [e.clientX - rect.left, e.clientY - rect.top];
+    }
+    scene.onpointerdown = (e) => {
+      if (vert() || sim.phase !== "circle") return;
+      const [x, y] = pointer(e);
+      if (Math.hypot(x - geometry.x, y - geometry.y) > 30) return;
+      drag = e.pointerId;
+      scene.setPointerCapture(drag);
+      sim.running = false;
+      render();
+    };
+    scene.onpointermove = (e) => {
+      if (drag !== e.pointerId) return;
+      const [x, y] = pointer(e);
+      initialAngle = Math.atan2(geometry.cy - y, x - geometry.cx);
+      reset();
+      render();
+    };
+    scene.onlostpointercapture = () => (drag = null);
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.repeat ||
+        $("shareBox").open ||
+        e.target.closest("button,summary,input,select,a")
+      )
+        return;
+      const id = {
+        Space: "play",
+        KeyC: "cut",
+        KeyR: "reset",
+        ArrowRight: "step",
+      }[e.code];
+      if (id) {
+        e.preventDefault();
+        $(id).click();
+      }
+    });
+    function setupURL() {
+      const u = new URL(location.href);
+      u.search = "";
+      u.hash = "";
+      const q = u.searchParams;
+      q.set("mode", analysis ? "analyse" : "explore");
+      q.set("level", level.value);
+      q.set("preset", base);
+      for (const k of ["m", "r", "v", "g"]) q.set(k, P[k]);
+      q.set("angle", initialAngle);
+      q.set("speed", $("speed").value);
+      for (const k of options) q.set(k, Number($(k).checked));
+      q.set("ticks", Math.round(sim.t / DT));
+      if (sim.cut) q.set("cut", Math.round(sim.tCut / DT));
+      return u;
+    }
+    $("share").onclick = () => {
+      $("shareURL").value = setupURL().href;
+      $("copied").textContent = "";
+      $("shareBox").showModal();
+      $("shareURL").select();
+    };
+    function readNumber(key, fallback, lo, hi) {
+      const raw = query.get(key);
+      return raw?.trim() && Number.isFinite(+raw)
+        ? clamp(+raw, lo, hi)
+        : fallback;
+    }
+    configure(query.get("level"));
+    load(+query.get("preset"));
+    for (const k of ["m", "r", "v", "g"]) {
+      if (k === "g" && !vert()) continue;
+      const val = readNumber(k, P[k], ...bounds(k));
+      if (val !== P[k]) preset.value = "custom";
+      P[k] = val;
+    }
+    initialAngle = vert() ? 0 : readNumber("angle", 0, -tau, tau);
+    if ([...$("speed").options].some((o) => o.value === query.get("speed")))
+      $("speed").value = query.get("speed");
+    for (const k of options) {
+      if (profile.simple && ["acceleration", "reaction", "lock"].includes(k))
+        continue;
+      if (query.has(k)) $(k).checked = query.get(k) === "1";
+    }
+    sync();
+    reset();
+    // Reconstruct the trajectory from validated initial conditions, never arbitrary solver state.
+    const ticks = Math.floor(readNumber("ticks", 0, 0, 300000)),
+      cutTick = Math.floor(readNumber("cut", -1, 0, 300000));
+    for (let i = 0; i <= ticks && !sim.ended; i++) {
+      if (i === cutTick) release("cut");
+      if (i < ticks) step();
+    }
+    display(query.get("mode") === "analyse");
+    new ResizeObserver(resize).observe(scene);
+    window.addEventListener("resize", resize);
+    requestAnimationFrame(frame);
+
+    $("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("shareURL").value);
+        $("copied").textContent = "Copied";
+      } catch {
+        $("shareURL").select();
+        $("copied").textContent = "Select and copy the link.";
+      }
+    };
+    $("closeShare").onclick = () => $("shareBox").close();
+    function screenLabel() {
+      $("full").querySelector("span").textContent =
+        document.fullscreenElement ||
+        document.body.classList.contains("present")
+          ? "Exit full screen"
+          : "Full screen";
+      resize();
+    }
+    $("full").onclick = async () => {
+      if (document.fullscreenElement) return document.exitFullscreen();
+      if (document.body.classList.contains("present"))
+        document.body.classList.remove("present");
+      else
+        try {
+          await document.documentElement.requestFullscreen();
+        } catch {
+          document.body.classList.add("present");
+        }
+      screenLabel();
+    };
+    document.onfullscreenchange = screenLabel;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.body.classList.remove("present");
+        screenLabel();
+      }
+    });
+
+    (function () {
+      if (window.parent === window) return;
+      var last = 0;
+      function height() {
+        var c = document.querySelector(".container"),
+          cs = getComputedStyle(document.body);
+        return Math.ceil(
+          c.getBoundingClientRect().bottom +
+            window.scrollY +
+            parseFloat(cs.paddingBottom) +
+            parseFloat(cs.marginBottom) +
+            4,
+        );
+      }
+      function send(force) {
+        var h = height();
+        if (!force && Math.abs(h - last) < 2) return;
+        last = h;
+        window.parent.postMessage(
+          {
+            type: "pim-height",
+            page: location.pathname.split("/").pop(),
+            height: h,
+          },
+          "*",
+        );
+      }
+      new ResizeObserver(function () {
+        send(false);
+      }).observe(document.querySelector(".container"));
+      window.addEventListener("load", function () {
+        send(true);
+      });
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "pim-height?") send(true);
+      });
+      send(true);
+    })();
+  </script>
+</html>
