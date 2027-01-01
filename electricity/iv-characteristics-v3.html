@@ -1884,25 +1884,75 @@
         });
         cx.stroke();
       }
-      function label(lines, x, y, al, colr, bold) {
-        cx.font = (bold ? "bold " : "") + "13px Arial";
-        cx.fillStyle = colr || "#111827";
-        cx.textAlign = al || "center";
-        lines.forEach(function (s, i) {
-          cx.fillText(s, x, y + 4 + (i - (lines.length - 1) / 2) * 15);
-        });
+      // Typeset quantity symbols separately from upright values and units.
+      function quantity(symbol, sub, value, x, y, colour, size) {
+        cx.save();
+        cx.fillStyle = colour;
+        cx.textAlign = "left";
+        cx.textBaseline = "middle";
+        const runs = [
+          [symbol, "italic " + (size + 2) + "px Georgia", 0],
+          [sub ? " " : "", size + "px Arial", 0],
+          [sub, Math.round(size * 0.74) + "px Arial", size * 0.29],
+          [" = " + value, "600 " + size + "px Arial", 0],
+        ];
+        const width = runs.reduce((sum, [s, font]) => {
+          cx.font = font;
+          return sum + cx.measureText(s).width;
+        }, 0);
+        let left = x - width / 2;
+        for (const [s, font, offset] of runs) {
+          cx.font = font;
+          if (s) cx.fillText(s, left, y + offset);
+          left += cx.measureText(s).width;
+        }
+        cx.restore();
       }
-      function compLabel() {
-        if (S.comp === "res") return ["R = " + sig(S.R) + " \u03a9"];
-        if (S.comp === "lamp") return ["filament lamp"];
-        if (S.comp === "diode") return ["diode"];
-        if (S.comp === "therm")
-          return [
-            "thermistor",
-            sig(S.T) + " \u00b0C",
-            "R = " + eng(thermR(S.T), "\u03a9"),
-          ];
-        return ["LDR", sig(S.L) + " lux", "R = " + eng(ldrR(S.L), "\u03a9")];
+      function caption(text, x, y, size, colour = "#1e293b") {
+        cx.save();
+        cx.fillStyle = colour;
+        cx.font = "500 " + size + "px Arial";
+        cx.textAlign = "center";
+        cx.textBaseline = "middle";
+        cx.fillText(text, x, y);
+        cx.restore();
+      }
+      function componentLabel(size) {
+        const x = 278;
+        if (S.comp === "res")
+          quantity("R", "", sig(S.R) + " Ω", x, 190, "#1e293b", size);
+        else if (S.comp === "lamp") caption("Filament lamp", x, 190, size);
+        else if (S.comp === "diode") caption("Diode", x, 190, size);
+        else {
+          const ntc = S.comp === "therm";
+          caption(ntc ? "NTC thermistor" : "LDR", x, 165, size);
+          caption(ntc ? sig(S.T) + " °C" : sig(S.L) + " lx", x, 190, size);
+          quantity(
+            "R",
+            "",
+            eng(compR(S.comp, S), "Ω"),
+            x,
+            215,
+            "#1e293b",
+            size,
+          );
+        }
+      }
+      function meter(x, y, symbol, colour) {
+        cx.save();
+        cx.beginPath();
+        cx.arc(x, y, 18, 0, 2 * Math.PI);
+        cx.fillStyle = "#fff";
+        cx.fill();
+        cx.strokeStyle = colour;
+        cx.lineWidth = 2.3;
+        cx.stroke();
+        cx.textAlign = "center";
+        cx.textBaseline = "middle";
+        cx.fillStyle = colour;
+        cx.font = "bold 19px Arial";
+        cx.fillText(symbol, x, y + 1);
+        cx.restore();
       }
       function drawComponent(x, y) {
         // drawn vertical, centred at (x, y)
@@ -1964,8 +2014,6 @@
           cx.stroke();
         } else if (S.comp === "diode") {
           // triangle points from anode (local −x) to cathode (local +x)
-          cx.fillStyle = "#fff";
-          cx.fillRect(-16, -14, 32, 28);
           cx.fillStyle = "#e5e7eb";
           cx.beginPath();
           cx.moveTo(-11, -12);
@@ -1982,164 +2030,149 @@
         }
         cx.restore();
       }
-      var LOOP = [
-        [80, 320],
-        [80, 60],
-        [450, 60],
-        [450, 320],
+      // A single path defines both the copper leads and the moving charges.
+      const leftLead = 48,
+        rightLead = 400,
+        topLead = 66,
+        bottomLead = 314;
+      const ammeterX = 224,
+        voltmeterX = 510;
+      const LOOP = [
+        [leftLead, bottomLead],
+        [leftLead, topLead],
+        [rightLead, topLead],
+        [rightLead, bottomLead],
       ];
+      const LOOPLEN = 2 * (bottomLead - topLead + rightLead - leftLead);
       function loopPoint(s) {
-        var segs = [
-            [
-              [80, 320],
-              [80, 60],
-            ],
-            [
-              [80, 60],
-              [450, 60],
-            ],
-            [
-              [450, 60],
-              [450, 320],
-            ],
-            [
-              [450, 320],
-              [80, 320],
-            ],
-          ],
-          i;
-        for (i = 0; i < 4; i++) {
-          var a = segs[i][0],
-            b = segs[i][1],
-            l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          if (s <= l) {
-            var t = s / l;
-            return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-          }
-          s -= l;
+        for (let i = 0; i < LOOP.length; i++) {
+          const a = LOOP[i],
+            b = LOOP[(i + 1) % LOOP.length];
+          const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (s <= length)
+            return [
+              a[0] + ((b[0] - a[0]) * s) / length,
+              a[1] + ((b[1] - a[1]) * s) / length,
+            ];
+          s -= length;
         }
-        return [80, 320];
+        return LOOP[0];
       }
-      var LOOPLEN = 2 * 260 + 2 * 370;
       function draw() {
         if (!cv._w) return;
-        var s = cv._w / W,
-          dpr = window.devicePixelRatio || 1;
-        cx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
+        const scale = cv.width / W;
+        cx.setTransform(scale, 0, 0, scale, 0, 0);
         cx.clearRect(0, 0, W, H);
         cx.lineJoin = "round";
         cx.lineCap = "round";
-        var I = cur(S.comp, S.Vs, S),
+        const I = cur(S.comp, S.Vs, S),
           rev = S.Vs < 0;
-        // wires
-        cx.strokeStyle = "#334155";
+        const size = cv._w < 440 ? 19 : 15;
+        const ink = "#1e293b",
+          current = "#0f766e",
+          voltage = "#6d28d9";
+        cx.strokeStyle = ink;
         cx.lineWidth = 2.5;
-        wire(LOOP.concat([[80, 320]]));
-        // variable supply on the left side
+        wire([...LOOP, LOOP[0]]);
+        // Opaque component bodies cover the conductor only up to their terminals.
+        drawComponent(rightLead, 190);
+        componentLabel(size);
+        // Adjustable d.c. source with reversible polarity.
+        cx.beginPath();
+        cx.arc(leftLead, 190, 23, 0, 2 * Math.PI);
         cx.fillStyle = "#fff";
-        cx.beginPath();
-        cx.arc(80, 190, 22, 0, 7);
         cx.fill();
-        cx.strokeStyle = "#111827";
-        cx.lineWidth = 2;
         cx.stroke();
-        cx.lineWidth = 2;
-        cx.beginPath();
-        cx.moveTo(62, 212);
-        cx.lineTo(98, 168);
-        cx.stroke();
-        cx.beginPath();
-        cx.moveTo(98, 168);
-        cx.lineTo(90, 171);
-        cx.moveTo(98, 168);
-        cx.lineTo(96, 176);
-        cx.stroke();
-        cx.font = "bold 15px Arial";
-        cx.textAlign = "center";
-        cx.fillStyle = rev ? "#1d4ed8" : "#b91c1c";
-        cx.fillText(rev ? MINUS : "+", 96, 138);
-        cx.fillStyle = rev ? "#b91c1c" : "#1d4ed8";
-        cx.fillText(rev ? "+" : MINUS, 96, 252);
-        label(["variable supply"], 114, 150, "left");
-        label(["Vs = " + sig(S.Vs) + " V"], 114, 232, "left", "#111827", true);
-        // ammeter on top
-        cx.fillStyle = "#fff";
-        cx.beginPath();
-        cx.arc(215, 60, 14, 0, 7);
-        cx.fill();
-        cx.strokeStyle = "#111827";
-        cx.lineWidth = 2;
-        cx.stroke();
-        cx.fillStyle = "#111827";
-        cx.font = "bold 14px Arial";
-        cx.fillText("A", 215, 65);
-        label([eng(I, "A")], 215, 32, "center", "#0f766e", true);
-        // component on right side
-        cx.fillStyle = "#eef6ff";
-        cx.fillRect(444, 160, 12, 60);
-        drawComponent(450, 190);
-        label(compLabel(), 420, 190, "right");
-        // voltmeter across the component
-        cx.strokeStyle = "#7c3aed";
-        cx.lineWidth = 1.6;
         wire([
-          [450, 130],
-          [510, 130],
-          [510, 250],
-          [450, 250],
+          [leftLead - 22, 214],
+          [leftLead + 22, 166],
         ]);
-        [130, 250].forEach(function (y) {
-          cx.fillStyle = "#7c3aed";
+        wire([
+          [leftLead + 12, 169],
+          [leftLead + 22, 166],
+          [leftLead + 20, 176],
+        ]);
+        if (S.Vs !== 0) {
+          caption(
+            rev ? MINUS : "+",
+            leftLead - 21,
+            151,
+            23,
+            rev ? "#1d4ed8" : "#b91c1c",
+          );
+          caption(
+            rev ? "+" : MINUS,
+            leftLead - 21,
+            229,
+            23,
+            rev ? "#b91c1c" : "#1d4ed8",
+          );
+        }
+        caption("Variable", 137, 158, size);
+        caption("d.c. supply", 137, 180, size);
+        quantity("V", "s", sig(S.Vs) + " V", 137, 215, ink, size);
+        // Keep the meter reference terminals fixed when the supply reverses.
+        meter(ammeterX, topLead, "A", current);
+        caption("+", ammeterX - 32, topLead - 17, 18, current);
+        caption(MINUS, ammeterX + 32, topLead - 17, 18, current);
+        quantity("I", "", eng(I, "A"), ammeterX, 21, current, size + 1);
+        cx.strokeStyle = voltage;
+        cx.lineWidth = 2;
+        wire([
+          [rightLead, 130],
+          [voltmeterX, 130],
+          [voltmeterX, 250],
+          [rightLead, 250],
+        ]);
+        for (const y of [130, 250]) {
+          cx.fillStyle = voltage;
           cx.beginPath();
-          cx.arc(450, y, 3, 0, 7);
+          cx.arc(rightLead, y, 4, 0, 2 * Math.PI);
           cx.fill();
-        });
-        cx.fillStyle = "#fff";
-        cx.beginPath();
-        cx.arc(510, 190, 14, 0, 7);
-        cx.fill();
-        cx.stroke();
-        cx.fillStyle = "#6d28d9";
-        cx.font = "bold 14px Arial";
-        cx.textAlign = "center";
-        cx.fillText("V", 510, 195);
-        label([sig(S.Vs) + " V"], 510, 214, "center", "#6d28d9", true);
-        // charge dots: speed proportional to current
+        }
+        meter(voltmeterX, 190, "V", voltage);
+        caption("+", voltmeterX + 17, 158, 18, voltage);
+        caption(MINUS, voltmeterX + 17, 222, 18, voltage);
+        quantity("V", "", sig(S.Vs) + " V", 478, 104, voltage, size);
+        // Charge markers stay on the main loop, clear of all contacts.
         cx.lineWidth = 1.2;
         cx.strokeStyle = "#1f2937";
         cx.fillStyle = "#facc15";
-        var s0 = ((ph % LSP) + LSP) % LSP;
-        for (var q = s0; q < LOOPLEN; q += LSP) {
-          var p = loopPoint(q);
-          var skip =
-            (Math.abs(p[0] - 80) < 1 && Math.abs(p[1] - 190) < 26) ||
-            (Math.abs(p[1] - 60) < 1 && Math.abs(p[0] - 215) < 17) ||
-            (Math.abs(p[0] - 450) < 1 && Math.abs(p[1] - 190) < 26);
-          if (skip) continue;
+        const s0 = ((ph % LSP) + LSP) % LSP;
+        for (let q = s0; q < LOOPLEN; q += LSP) {
+          const [x, y] = loopPoint(q);
+          if (
+            (x === leftLead && Math.abs(y - 190) < 30) ||
+            (y === topLead && Math.abs(x - ammeterX) < 25) ||
+            (x === rightLead &&
+              (Math.abs(y - 190) < 30 ||
+                Math.abs(y - 130) < 10 ||
+                Math.abs(y - 250) < 10))
+          )
+            continue;
           cx.beginPath();
-          cx.arc(p[0], p[1], 3.8, 0, 7);
+          cx.arc(x, y, 3.2, 0, 2 * Math.PI);
           cx.fill();
           cx.stroke();
         }
-        // conventional current arrow on the bottom wire
         if (Math.abs(I) > 1e-9) {
-          var dir = I > 0 ? -1 : 1,
-            ax = 265,
-            ay = 296;
-          cx.strokeStyle = "#0f766e";
-          cx.fillStyle = "#0f766e";
+          const dir = I > 0 ? -1 : 1,
+            ax = ammeterX,
+            ay = 291;
+          cx.strokeStyle = current;
+          cx.fillStyle = current;
           cx.lineWidth = 2.5;
-          cx.beginPath();
-          cx.moveTo(ax - dir * 22, ay);
-          cx.lineTo(ax + dir * 18, ay);
-          cx.stroke();
+          wire([
+            [ax - dir * 22, ay],
+            [ax + dir * 18, ay],
+          ]);
           cx.beginPath();
           cx.moveTo(ax + dir * 26, ay);
           cx.lineTo(ax + dir * 16, ay - 5);
           cx.lineTo(ax + dir * 16, ay + 5);
           cx.closePath();
           cx.fill();
-          label(["conventional current"], ax, ay - 16, "center", "#0f766e");
+          caption("Conventional current", ax, 269, size, current);
         }
       }
 
@@ -2274,13 +2307,26 @@
             Y(ii) + 4,
           );
         }
-        ctx.fillText("0", x0 - 6, y0 + 14);
+        // The I–V curves pass through the lower-left quadrant, not the upper-left.
+        ctx.fillText("0", x0 - 7, y0 - 7);
         ctx.fillStyle = "#111827";
-        ctx.font = "13px Arial";
-        ctx.textAlign = "right";
-        ctx.fillText("V (V)", M.l + pw, Math.min(GH - 6, y0 + 30));
-        ctx.textAlign = "left";
-        ctx.fillText("I (" + U[1] + ")", Math.max(4, x0 + 8), M.t + 10);
+        // Italic quantities and upright SI units, as on the circuit.
+        function axisTitle(symbol, unit, x, y, right) {
+          ctx.save();
+          ctx.textAlign = "left";
+          ctx.font = "13px Arial";
+          const suffix = " / " + unit;
+          const suffixWidth = ctx.measureText(suffix).width;
+          ctx.font = "italic 15px Georgia";
+          const symbolWidth = ctx.measureText(symbol).width;
+          const start = right ? x - symbolWidth - suffixWidth : x;
+          ctx.fillText(symbol, start, y);
+          ctx.font = "13px Arial";
+          ctx.fillText(suffix, start + symbolWidth, y);
+          ctx.restore();
+        }
+        axisTitle("V", "V", M.l + pw, Math.min(GH - 6, y0 + 30), true);
+        axisTitle("I", U[1], Math.max(4, x0 + 8), M.t + 10, false);
         ctx.save();
         ctx.beginPath();
         ctx.rect(M.l, M.t, pw, phh);
