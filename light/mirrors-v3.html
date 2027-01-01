@@ -449,7 +449,7 @@
           a: "Calculate signed image distance and test whether a screen can capture the image.",
         },
         limits:
-          "Paraxial spherical mirror represented by its vertex plane. Positive image distances lie on the object side. Dashed paths are extensions. The screen marker does not block rays. The diagram rescales with object distance.",
+          "Paraxial mirror model. The curved outline is schematic; rays are constructed at the pole plane. F is the principal focus and C is the centre of curvature. Positive image distances are on the object side. Dashed red lines are backward extensions, not light travelling through the mirror. The purple screen is a movable reference. The diagram rescales to fit.",
         duration: 0,
         restart: false,
         inputs: [
@@ -639,49 +639,120 @@
         readings = [],
         rows = [],
         advanced = false;
+      function drawMirror(pole, convex) {
+        // Exaggerate the rim, keeping the paraxial construction at the pole.
+        const face = (y) => {
+          const r = y / 130;
+          return pole + (convex ? 1 : -1) * (11 * r ** 2 + 22 * r ** 4);
+        };
+        for (let y = -126; y <= 126; y += 12) {
+          line(face(y), 213 + y, face(y) + 10, 221 + y, grey, 1.6);
+        }
+        curve((t) => [face(260 * t - 130), 83 + 260 * t], grey, 5);
+      }
+      function ray(x, y, endX, endY, colour) {
+        line(x, y, endX, endY, colour, 2.3);
+        const dx = endX - x,
+          dy = endY - y;
+        const length = hypot(dx, dy);
+        if (length < 22) return;
+        const at =
+          colour === teal ? (dy === 0 ? 0.36 : 0.67) : min(0.58, 88 / length);
+        const a = atan2(dy, dx);
+        for (const angle of [a - 0.46, a + 0.46]) {
+          const tipX = x + at * dx,
+            tipY = y + at * dy;
+          line(
+            tipX,
+            tipY,
+            tipX - 9 * cos(angle),
+            tipY - 9 * sin(angle),
+            colour,
+            2.3,
+          );
+        }
+      }
       function model(values, t) {
         const [type, F, u, s, show] = values,
           f = type ? -F : F,
           v = u === f ? Infinity : (f * u) / (u - f),
           m = -v / u,
           finite = isFinite(v);
-        const k = min(
-            13,
-            446 / max(2 * F, u, s, finite && v > 0 ? min(80, v) : 0),
-            218 / max(2 * F, finite && v < 0 ? min(50, -v) : 0),
-          ),
-          X = (d) => 493 - d * k,
-          h = min(62, 116 / max(1, finite ? min(6, abs(m)) : 1));
+        const left = max(u, s, 2 * f, finite ? v : 0);
+        const right = max(0, -2 * f, finite ? -v : 0);
+        const k = min(18, 644 / (left + right));
+        const pole = min(688, max(52 + left * k, min(490, 696 - right * k)));
+        const X = (d) => pole - d * k;
+        const h = min(51, finite ? 113 / abs(m) : 51);
         heading(type ? "Convex mirror" : "Concave mirror");
         line(15, 213, 745, 213);
-        box(493, 69, 8, 277, grey);
-        for (let j = 70; j < 337; j += 14) line(501, j, 509, j + 8, grey, 1);
-        for (let [d, label] of [
-          [f, "F"],
-          [2 * f, "C"],
-        ]) {
-          circle(X(d), 213, 4, ink);
-          txt(label, X(d), 233, ink, 16);
-        }
         line(X(s), 65, X(s), 338, purple, 2, [6, 5]);
         txt("Screen", X(s), 52, purple, 15);
-        arrow(X(u), 213, X(u), 213 - h, blue, 4);
+        drawMirror(pole, type === 1);
         clip(10, 69, 735, 273, () => {
           if (show)
             for (let q of show === 1 ? [h] : [h, 0]) {
-              line(X(u), 213 - h, 493, 213 - q, teal, 2);
-              let slope = q === 0 ? h / (u * k) : h / (f * k);
-              line(493, 213 - q, 10, 213 - q + 483 * slope, red, 2.4);
+              ray(X(u), 213 - h, pole, 213 - q, teal);
+              // The parallel ray passes through F (or appears to come from F).
+              // The pole ray reflects at the same angle to the principal axis.
+              const slope = q === 0 ? h / (u * k) : h / (f * k);
+              ray(pole, 213 - q, 10, 213 - q + (pole - 10) * slope, red);
               if (v < 0)
-                line(493, 213 - q, 746, 213 - q - 253 * slope, red, 2, [5, 5]);
+                line(pole, 213 - q, X(v), 213 - m * h, red, 1.9, [6, 5]);
             }
-          if (show === 2 && finite)
-            arrow(X(v), 213, X(v), 213 - m * h, gold, 4);
+          for (const [x, height, colour] of [
+            [X(u), h, blue],
+            ...(show === 2 && finite ? [[X(v), m * h, gold]] : []),
+          ]) {
+            const tip = 213 - height,
+              head = min(11, abs(height) * 0.6) * Math.sign(height);
+            line(x, 213, x, tip + head * 0.5, colour, 4);
+            path(
+              [
+                [x, tip],
+                [x - 5, tip + head],
+                [x + 5, tip + head],
+              ],
+              colour,
+              1,
+              true,
+            );
+          }
         });
-        txt("Object", 96, 368, blue);
-        txt("Reflected rays", 308, 368, red);
-        txt("Image", 520, 368, gold);
-        txt("Mirror", 670, 368, grey);
+        for (const [d, label] of [
+          [f, "F"],
+          [2 * f, "C"],
+        ]) {
+          const x = X(d);
+          circle(x, 213, 3.5, ink);
+          // Keep labels clear of the rays, the screen and any inverted image.
+          const near = (target) => abs(x - target) < 13;
+          const shift =
+            (show === 2 && finite && v > 0 && near(X(v))) || near(X(s));
+          const labelX = shift ? x + (d === f ? 15 : -15) : x;
+          const distance = (pole - labelX) / k;
+          const crossings = [];
+          if (show && distance > 0) crossings.push(h * (distance / f - 1));
+          if (show === 2 && distance > 0) crossings.push((h * distance) / u);
+          let below = 22;
+          while (below < 106 && crossings.some((y) => abs(y - below) < 13))
+            below += 5;
+          txt(label, labelX, 213 + below, ink, 16);
+        }
+        txt("Object", 71, 371, blue, 16);
+        txt("Incident rays", 233, 371, teal, 16);
+        txt("Reflected rays", 417, 371, red, 16);
+        txt(
+          show === 2 && finite
+            ? v > 0
+              ? "Real image"
+              : "Virtual image"
+            : "Image",
+          626,
+          371,
+          gold,
+          16,
+        );
         return [
           [
             ["Image distance", finite ? v : "∞", "cm"],
@@ -692,10 +763,9 @@
             ? "Parallel reflected rays: no finite image."
             : show < 2
               ? "Predict the image position before revealing both rays."
-              : (v > 0 ? "Real and inverted. " : "Virtual and upright. ") +
-                (X(v) < 10 || X(v) > 744 || abs(m * h) > 125
-                  ? "Image extends beyond this view."
-                  : "Move the screen to test whether the image is real."),
+              : v > 0
+                ? "Real and inverted. Move the screen to the intersection of the reflected rays."
+                : "Virtual and upright. Only the dashed extensions meet behind the mirror.",
           "1/<i>f</i> = 1/<i>u</i> + 1/<i>v</i> &nbsp; · &nbsp; <i>m</i> = −<i>v</i>/<i>u</i>",
         ];
       }
