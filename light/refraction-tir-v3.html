@@ -172,26 +172,17 @@
         position: relative;
       }
       .overlay {
-        position: absolute;
-        top: 6px;
-        right: 6px;
-        z-index: 2;
-        margin-top: 0;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 3px;
+        position: static;
+        margin: 0 0 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 16px;
         background: rgba(255, 255, 255, 0.92);
         border: 1px solid #efd0e0;
         border-radius: 8px;
         padding: 4px 8px;
         font-size: 0.8rem;
       }
-      .overlay[data-m="bd"] {
-        top: auto;
-        bottom: 40px;
-        right: auto;
-        left: 6px;
-      } /* bottom-left: clear of the reflected ray at large angles and in TIR */
       .overlay[data-m="fib"] {
         flex-direction: row;
         align-items: center;
@@ -1653,6 +1644,29 @@
             R = atC ? 1 : fresnel(n1, n2, i);
           return { s1, s2, n1, n2, i, r, tir, R, T: 1 - R, c, atC };
         }
+        // The origin is the slit. The local positive x-axis follows the beam.
+        function rayBox(ctx, src, dx, dy) {
+          ctx.save();
+          ctx.translate(...src);
+          ctx.rotate(Math.atan2(dy, dx));
+          ctx.fillStyle = "#33465e";
+          ctx.strokeStyle = "#182a40";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.roundRect(-39, -12, 35, 24, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#96acc2";
+          for (let x = -32; x <= -20; x += 4) ctx.fillRect(x, -6, 1.6, 12);
+          ctx.fillStyle = "#182a40";
+          ctx.fillRect(-7, -10, 7, 20);
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(-6, -3, 6, 6);
+          ctx.fillStyle = COL.inc;
+          ctx.fillRect(-5, -1.5, 6, 3);
+          ctx.restore();
+        }
+
         function drawBoundary() {
           const cv = $("scene"),
             c = setup(cv);
@@ -1661,7 +1675,7 @@
             g = bdCalc();
           const cy = Math.round(H * 0.47),
             cx = Math.round(W * 0.5),
-            L = Math.min(cy - 34, W * 0.42),
+            L = Math.min(cy - 46, cx - 46),
             Lb = Math.min(H - cy - 30, W * 0.42);
           // media
           ctx.fillStyle = FILL[g.s1];
@@ -1701,7 +1715,7 @@
             1.4,
             [6, 5],
           );
-          txt(ctx, "normal", cx + 5, 20, COL.norm, "12px Arial");
+          txt(ctx, "normal", cx + 22, 20, COL.norm, "12px Arial");
           const si = Math.sin(g.i),
             ci = Math.cos(g.i);
           const src = [cx - L * si, cy - L * ci];
@@ -1722,24 +1736,19 @@
           }
           // incident ray and ray box
           ray(ctx, src[0], src[1], si, ci, L, COL.inc, 3, 1, 0.62);
-          ctx.save();
-          ctx.translate(src[0], src[1]);
-          ctx.rotate(g.i);
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(-11, -34, 22, 34);
-          ctx.fillStyle = COL.inc;
-          ctx.fillRect(-4, -3, 8, 4);
-          ctx.restore();
-          txt(
-            ctx,
-            "ray box",
-            src[0] - 18 * ci - 10,
-            src[1] + 18 * si - 22,
-            "#334155",
-            "12px Arial",
-            "center",
-          );
-          dot(ctx, src[0], src[1], 5, "#fff", "#334155");
+          rayBox(ctx, src, si, ci);
+          const midX = src[0] - 21 * si,
+            midY = src[1] - 21 * ci;
+          if (W >= 500)
+            txt(
+              ctx,
+              "Ray box",
+              midX > 90 ? midX - 28 : Math.max(30, midX),
+              midX > 90 ? Math.max(37, midY + 4) : midY - 28,
+              "#334155",
+              "12px Arial",
+              midX > 90 ? "right" : "center",
+            );
           // reflected ray (partial, or all in TIR)
           const showRefl = $("reflOn").checked || g.tir;
           if (showRefl)
@@ -1787,9 +1796,9 @@
               ey = cy - ci * L;
             txt(
               ctx,
-              g.tir ? "reflected" : "reflected (partial)",
-              clamp(ex + 8, 0, W - 100),
-              Math.max(ey - 6, 14),
+              g.tir || W < 500 ? "reflected" : "reflected (partial)",
+              clamp(ex + 22, 0, W - (W < 500 ? 65 : 105)),
+              Math.max(ey - 10, 36),
               COL.refl,
               "bold 12px Arial",
             );
@@ -2034,12 +2043,20 @@
           ctx.strokeStyle = STROKE[g.sB];
           ctx.lineWidth = 2;
           ctx.strokeRect(x0, cyT, x1 - x0, t);
-          txt(ctx, "air, n = 1.00", 10, 20, "#334155", "bold 13px Arial");
+          txt(
+            ctx,
+            "air, n = 1.00",
+            W - 10,
+            20,
+            "#334155",
+            "bold 13px Arial",
+            "right",
+          );
           txt(
             ctx,
             medName(g.sB) + ", n = " + n2s(g.n),
-            x0 + 8,
-            cyB - 8,
+            W < 580 ? 10 : x0 + 8,
+            W < 580 ? H - 12 : cyB - 8,
             "#334155",
             "bold 13px Arial",
           );
@@ -2071,15 +2088,14 @@
             ci = Math.cos(g.i),
             sr = Math.sin(g.r),
             cr = Math.cos(g.r),
-            L = Math.min(150, cyT - 26);
+            L = Math.min(
+              150,
+              (cyT - 46) / Math.max(ci, 0.01),
+              (Ax - 46) / Math.max(si, 0.01),
+            );
           const src = [Ax - L * si, cyT - L * ci];
           ray(ctx, src[0], src[1], si, ci, L, COL.inc, 3, 1, 0.6);
-          ctx.save();
-          ctx.translate(src[0], src[1]);
-          ctx.rotate(g.i);
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(-11, -30, 22, 30);
-          ctx.restore();
+          rayBox(ctx, src, si, ci);
           if ($("reflBlk").checked)
             ray(
               ctx,
@@ -2218,7 +2234,7 @@
           const { ctx, W, H } = c;
           const Ox = W * 0.56,
             Oy = H * 0.52,
-            R = Math.min(H * 0.36, W * 0.24);
+            R = Math.min(H * 0.36, W * 0.24, H - Oy - 72);
           ctx.fillStyle = "#f8fafc";
           ctx.fillRect(0, 0, W, H);
           ctx.fillStyle = FILL[g.sB];
@@ -2233,11 +2249,11 @@
           txt(
             ctx,
             medName(g.sB) + ", n = " + n2s(g.n),
-            Ox - R * 0.62,
-            Oy + R * 0.62,
+            W - 10,
+            H - 12,
             "#334155",
             "bold 13px Arial",
-            "center",
+            "right",
           );
           // normal to the flat face is horizontal
           line(
@@ -2262,15 +2278,14 @@
             ci = Math.cos(g.i);
           // incident ray from lower left towards O, hitting the curved surface at P
           const P = [Ox - R * ci, Oy + R * si],
-            Ls = Math.min(120, Ox - R - 40);
+            Ls = Math.min(
+              120,
+              (P[0] - 46) / Math.max(ci, 0.01),
+              (H - P[1] - 46) / Math.max(si, 0.01),
+            );
           const src = [P[0] - Ls * ci, P[1] + Ls * si];
           ray(ctx, src[0], src[1], ci, -si, Ls, COL.inc, 3, 1, 0.55);
-          ctx.save();
-          ctx.translate(src[0], src[1]);
-          ctx.rotate(Math.PI / 2 - g.i);
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(-11, -30, 22, 30);
-          ctx.restore();
+          rayBox(ctx, src, ci, -si);
           ray(ctx, P[0], P[1], ci, -si, R, COL.inc, 3, 1, 0.55);
           const Lo = Math.min(170, W - Ox - 20, Oy - 30); // refracted ray leaves up and to the right
           if (!g.tir) {
@@ -2677,17 +2692,12 @@
             walls.endT = (p, d) => (d[1] > 1e-12 ? (yEnd - p[1]) / d[1] : null);
           }
           // ray before entry, from air
-          const Ls = 80,
+          const Ls = Math.min(80, entryFace.x - 46, H - entryFace.yc - 46),
             sa = Math.sin(g.th),
             ca = Math.cos(g.th);
           const src = [entryFace.x - Ls * ca, entryFace.yc + Ls * sa];
           ray(ctx, src[0], src[1], ca, -sa, Ls, COL.inc, 3, 1, 0.55);
-          ctx.save();
-          ctx.translate(src[0], src[1]);
-          ctx.rotate(-g.th);
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(-30, -11, 30, 22);
-          ctx.restore();
+          rayBox(ctx, src, ca, -sa);
           line(
             ctx,
             [
@@ -2712,8 +2722,8 @@
           txt(
             ctx,
             "entry " + deg(S.i),
-            entryFace.x - 56,
-            entryFace.yc + 44,
+            entryFace.x - 14,
+            entryFace.yc + 86,
             COL.inc,
             "bold 12px Arial",
             "right",
@@ -2797,7 +2807,7 @@
                 ctx,
                 "emerges",
                 last.b[0] - 6,
-                H - 10,
+                H - 34,
                 COL.fib,
                 "bold 12px Arial",
                 "right",
@@ -2813,9 +2823,11 @@
           if (T.leaks.length)
             txt(
               ctx,
-              "Light escapes into the " +
-                (g.clad ? "cladding" : "air") +
-                ": angle at the wall < c",
+              W < 500
+                ? "Light escapes: wall angle < c"
+                : "Light escapes into the " +
+                    (g.clad ? "cladding" : "air") +
+                    ": angle at the wall < c",
               10,
               H - 10,
               "#c2410c",
