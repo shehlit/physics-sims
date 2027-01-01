@@ -957,10 +957,18 @@
         seq(n, (i) => f(i / (n - 1)).join(",") + " ") +
         '"/>',
       plot = (xl, yl, x0, x1, y0, y1, fn, x, c = blue) => {
+        const peak = Math.max(Math.abs(y0), Math.abs(y1));
+        const exponent = peak >= 1e4 ? Math.floor(Math.log10(peak)) : 0;
+        const power = String(exponent).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
         let X = (u) => 85 + (510 * (u - x0)) / (x1 - x0),
           Y = (v) => 295 - (235 * (v - y0)) / (y1 - y0);
         return (
-          txt(24, 30, yl, "start") +
+          txt(
+            24,
+            30,
+            exponent ? yl.replace(" / ", " / 10" + power + " ") : yl,
+            "start",
+          ) +
           txt(340, 353, xl) +
           seq(5, (i) => {
             let a = x0 + ((x1 - x0) * i) / 4,
@@ -969,12 +977,7 @@
               line(X(a), 60, X(a), 295, "#dce6ef") +
               line(85, Y(b), 595, Y(b), "#dce6ef") +
               txt(X(a), 320, fmt(a)) +
-              txt(
-                76,
-                Y(b) + 6,
-                Math.abs(b) > 9999 ? b.toExponential(1) : fmt(b),
-                "end",
-              )
+              txt(76, Y(b) + 6, fmt(b / 10 ** exponent), "end")
             );
           }) +
           line(85, 60, 85, 295, ink) +

@@ -528,7 +528,7 @@
       .home-link:hover {
         background: #f1f5f9;
       }
-      @media (max-width: 700px) {
+      @media (max-width: 900px) {
         .sim-grid {
           grid-template-columns: minmax(0, 1fr) !important;
         }
@@ -1909,9 +1909,14 @@
             ctx.fill();
           });
           ctx.fillStyle = k === 1 ? "#93a8e8" : "#e8a0bf";
-          ctx.fillRect(x + 8, gy - h - 7 - bh + 2, w - 16, bh); // load block, taller for more mass
+          const inset = Math.min(8, w * 0.15);
+          ctx.fillRect(x + inset, gy - h - 7 - bh + 2, w - 2 * inset, bh);
           ctx.fillStyle = "#0f172a";
-          ctx.fillText(sig(m) + " kg", x + w / 2, gy - h - 7 - bh / 2 + 6);
+          ctx.fillText(
+            sig(m) + " kg",
+            x + w / 2 + (w < 56 ? ((k === 1 ? -1 : 1) * (56 - w)) / 2 : 0),
+            gy - h - 7 - bh / 2 + 6,
+          );
           const cx = x + w / 2;
           if (view.vArrows) {
             const L = clamp(v * 18, -110, 110);
@@ -1926,11 +1931,11 @@
         ctx.font = "11px Arial";
         if (view.vArrows) {
           ctx.fillStyle = "#15803d";
-          ctx.fillText("v (1 m/s = 18 px)", 10, 76);
+          ctx.fillText("v (1 m/s = 18 px)", 10, W < 700 ? 20 : 76);
         }
         if (view.pArrows) {
           ctx.fillStyle = "#7c3aed";
-          ctx.fillText("p (1 kg m/s = 4.5 px)", 10, 96);
+          ctx.fillText("p (1 kg m/s = 4.5 px)", 10, W < 700 ? 36 : 96);
         }
         // event marker
         if (S.ev && sim.t >= TEV) {
@@ -2154,7 +2159,7 @@
           ctx.fillRect(lx, m.t + 4, 14, 3);
           ctx.fillStyle = "#1f2937";
           ctx.fillText(n, lx + 18, m.t + 9);
-          lx += 62;
+          lx += Math.min(62, (W - m.l - 12) / 3);
         });
       }
       function niceStep(x) {

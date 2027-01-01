@@ -658,7 +658,17 @@
         txt("C", 277, 167);
         txt("E", 277, 264);
         txt("B", 133, 189);
-        txt("V(C–E) = " + fmt(v) + " V", 183, 363, teal);
+        ctx.fillStyle = teal;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const reading = " = " + fmt(v) + " V";
+        ctx.font = "18px system-ui";
+        const xLabel = 183 - (32 + ctx.measureText(reading).width) / 2;
+        ctx.fillText(reading, xLabel + 32, 363);
+        ctx.font = "italic 19px Georgia";
+        ctx.fillText("V", xLabel, 363);
+        ctx.font = "13px system-ui";
+        ctx.fillText("CE", xLabel + 13, 369);
         chart(
           413,
           76,

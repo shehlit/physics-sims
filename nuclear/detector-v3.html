@@ -689,6 +689,10 @@
           ],
           [x, mean + b],
         );
+        line(68, 16, 94, 16, blue, 3);
+        txt("Gross", 102, 16, ink, 16, "left");
+        line(212, 16, 238, 16, teal, 3);
+        txt("Source only", 246, 16, ink, 16, "left");
         txt("Corrected rates · 10 trials", 590, 47, ink, 17);
         let ys = data.map(([n, m]) => (n - m) / T),
           low = min(0, ...ys),

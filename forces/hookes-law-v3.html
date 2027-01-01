@@ -1835,7 +1835,8 @@
         if (!c) return;
         const { ctx, W, H } = c;
         CW = W;
-        const top = 26,
+        const compact = W < 570;
+        const top = compact ? 85 : 26,
           nMass = Math.round(P.m / DM);
         const need = Math.max(
           1.0,
@@ -1844,7 +1845,7 @@
         const ppm = Math.min(330, (H - top - 12) / need);
         const ruleMax = Math.min(need, (H - top - 12) / ppm);
         const Y = (m) => top + m * ppm;
-        const rx = 64,
+        const rx = compact ? 19 : 64,
           rw = 34; // ruler left edge and width
         // clamp / support
         ctx.fillStyle = "#94a3b8";
@@ -1894,7 +1895,7 @@
         const x = sim.x,
           f = forceAt(x),
           Ln = natLen();
-        const cx = rx + rw + (W - rx - rw) * 0.47;
+        const cx = rx + rw + (W - rx - rw) * (compact ? 0.42 : 0.47);
         const yNat = Y(Ln),
           yEnd = Y(Ln + x);
         const linkH = 6;
@@ -1932,7 +1933,28 @@
         ctx.fillStyle = "#334155";
         ctx.textAlign = "left";
         const name = P.mat === "rubber" ? "rubber band" : "spring";
-        if (P.arr === "single")
+        if (compact) {
+          const paired = P.arr !== "single";
+          label(
+            ctx,
+            "<i>k</i>" +
+              (paired ? "<sub>1</sub>" : "") +
+              " = " +
+              sig(P.k1) +
+              " N/m",
+            W / 4,
+            16,
+            "#334155",
+          );
+          if (paired)
+            label(
+              ctx,
+              "<i>k</i><sub>2</sub> = " + sig(P.k2) + " N/m",
+              W * 0.75,
+              16,
+              "#334155",
+            );
+        } else if (P.arr === "single")
           label(
             ctx,
             "<i>k</i> = " + sig(P.k1) + " N/m",
@@ -2020,11 +2042,14 @@
         ctx.setLineDash([]);
         label(
           ctx,
-          "natural length <i>L</i><sub>0</sub> = " + fmt(Ln, 3) + " m",
-          rx + rw + 6,
-          yNat - 11,
+          (compact ? "" : "natural length ") +
+            "<i>L</i><sub>0</sub> = " +
+            fmt(Ln, 3) +
+            " m",
+          compact ? W / 4 : rx + rw + 6,
+          compact ? 40 : yNat - 11,
           COL.nat,
-          "left",
+          compact ? "center" : "left",
         );
         // permanent set marker
         const pe = permExt();
@@ -2041,37 +2066,37 @@
           if (P.m === 0)
             label(
               ctx,
-              "permanent extension " + sig(pe) + " m",
-              rx + rw + 6,
-              yp + 12,
+              (compact ? "Set " : "permanent extension ") + sig(pe) + " m",
+              compact ? W / 2 + 5 : rx + rw + 6,
+              compact ? 62 : yp + 12,
               COL.perm,
               "left",
             );
         }
         // extension arrow
-        const xa = rx + rw + 185;
+        const xa = compact ? cx - 52 : rx + rw + 185;
         if (x > 0.004) {
           dimArrow(ctx, xa, yNat, yEnd, COL.ext);
           label(
             ctx,
-            "extension <i>x</i> = " + sig(x) + " m",
-            xa - 8,
-            (yNat + yEnd) / 2,
+            (compact ? "" : "extension ") + "<i>x</i> = " + sig(x) + " m",
+            compact ? W / 4 : xa - 8,
+            compact ? 62 : (yNat + yEnd) / 2,
             COL.ext,
-            "right",
+            compact ? "center" : "right",
           );
         }
         // length arrow
         if (lenEl.checked) {
-          const xl = W - 150;
+          const xl = compact ? W - 10 : W - 150;
           dimArrow(ctx, xl, top, yEnd, COL.len);
           label(
             ctx,
-            "length <i>L</i> = " + sig(Ln + x) + " m",
-            xl + 8,
-            top + 14,
+            (compact ? "" : "length ") + "<i>L</i> = " + sig(Ln + x) + " m",
+            compact ? W * 0.75 : xl + 8,
+            compact ? 40 : top + 14,
             COL.len,
-            "left",
+            compact ? "center" : "left",
           );
         }
         // load arrow on the masses

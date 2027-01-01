@@ -1740,8 +1740,17 @@
         );
         // voltmeter
         meter(568, 180, "V", "#1d4ed8");
-        text("V_C =", 568, 216, 11, "center", "#1d4ed8", true);
-        text(sig(S.vc) + " V", 568, 229, 11, "center", "#1d4ed8", true);
+        text(
+          "Capacitor voltage",
+          540,
+          269,
+          11,
+          "center",
+          "#1d4ed8",
+          true,
+          true,
+        );
+        text(sig(S.vc) + " V", 540, 284, 12, "center", "#1d4ed8", true, true);
         // energy panel
         cx.fillStyle = "#ffffff";
         cx.strokeStyle = "#cbd5e1";
@@ -1805,11 +1814,10 @@
           msg =
             "Throw the switch to Charge to start. The capacitor begins uncharged.";
         else if (S.sw === "chg")
-          msg =
-            "Charging: I = (V\u2080 \u2212 V_C)/R falls as V_C rises, so the current is not constant.";
+          msg = "Charging: current falls as the capacitor voltage rises.";
         else
           msg =
-            "Discharging: the current reverses and I = V_C/R falls as the charge falls.";
+            "Discharging: the current reverses and its magnitude falls as charge decreases.";
         text(msg, 300, 347, 12, "center", "#0f172a");
         cx.restore();
         drawGraphs();
@@ -1957,7 +1965,7 @@
           c.font = "12px Arial";
           c.textAlign = "center";
           c.fillText(
-            "Waiting for the switch to be thrown",
+            pw < 210 ? "Switch open" : "Waiting for the switch to be thrown",
             ml + pw / 2,
             mt + ph / 2,
           );
@@ -1994,7 +2002,7 @@
           lo: 0,
           hi: vhi,
           col: "#1d4ed8",
-          name: "V_C",
+          name: "Capacitor voltage",
           unit: "V",
           pre: "",
           f: 1,

@@ -2233,17 +2233,17 @@
           ctx.stroke();
         }
         ctx.restore();
-        // scale labels below the beam (kept upright)
+        // Keep numbers above the beam, away from the suspended masses.
         ctx.fillStyle = "#334155";
         ctx.font = "11px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        for (let i = 0; i <= 20; i += 2) {
-          const p = P(i / 10, -bh / 2 - 4);
-          ctx.fillText((i / 10).toFixed(1), p.x, p.y + 2);
+        for (let i = 0; i <= 20; i += ppm < 130 ? 5 : 2) {
+          const p = P(i / 10, bh / 2 + 13);
+          ctx.fillText((i / 10).toFixed(1), p.x, p.y);
         }
-        const lp = P(L, -bh / 2 - 4);
-        ctx.fillText("m", lp.x + 20, lp.y + 2);
+        const lp = P(L, bh / 2 + 13);
+        ctx.fillText("m", lp.x + 20, lp.y);
 
         // centre of gravity of the beam
         if (beamMass() > 0) {

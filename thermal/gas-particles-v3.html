@@ -1883,7 +1883,7 @@
         return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
       }
       function axes(c, w, h, o) {
-        const m = { l: 46, r: 10, t: 8, b: 30 },
+        const m = { l: 46, r: 17, t: 8, b: 30 },
           pw = w - m.l - m.r,
           ph = h - m.t - m.b;
         const X = (x) => m.l + ((x - o.x0) / (o.x1 - o.x0)) * pw,
@@ -2091,7 +2091,9 @@
         c.textAlign = "left";
         c.fillStyle = "#475569";
         c.fillText(
-          "Box 16 nm high \u00D7 10 nm deep. Particle diameter 0.200 nm, fixed.",
+          w < 435
+            ? "16 nm high × 10 nm deep · Diameter 0.200 nm"
+            : "Box 16 nm high \u00D7 10 nm deep. Particle diameter 0.200 nm, fixed.",
           bx,
           dy + 24,
         );

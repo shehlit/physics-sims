@@ -1014,7 +1014,11 @@
                 (k) => [85 + 510 * k, 177.5 - (117.5 * u(4 * k)) / V],
                 blue,
                 1.2,
-              ),
+              ) +
+              line(362, 25, 393, 25, blue, 2) +
+              txt(401, 30, "Input", "start") +
+              line(479, 25, 510, 25, green, 3) +
+              txt(518, 30, "Output", "start"),
             {
               "Supply r.m.s.": fmt(V / Math.SQRT2) + " V",
               "Output frequency": fmt((m === 2 ? 2 : 1) * f) + " Hz",

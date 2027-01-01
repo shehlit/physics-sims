@@ -1934,8 +1934,12 @@
           const lab = (txt, lx, ly, color, align) => {
             ctx.fillStyle = color;
             ctx.font = fs + "px Arial";
-            ctx.textAlign = align;
-            ctx.fillText(txt, lx, ly);
+            const width = ctx.measureText(txt).width;
+            const start =
+              lx -
+              (align === "center" ? width / 2 : align === "right" ? width : 0);
+            ctx.textAlign = "left";
+            ctx.fillText(txt, Math.max(3, Math.min(start, w - width - 3)), ly);
           };
           const pxi = vacTwo ? (56 * k) / (S.W || 1) : pxN;
           const dW = S.W * pxi,
@@ -1986,7 +1990,7 @@
             lab(
               (liquid ? "drag " : "air res. ") + fN(S.D) + " N",
               xD + 7 * k,
-              Math.max(46 * k, dTip + 4 * k),
+              Math.max(40 * k, dTip - 9 * k),
               COL.D,
               "left",
             );
@@ -2021,8 +2025,8 @@
             // resultant label beside the arrow's tip, to the right, clear of the drag label
             const tip = nowY + Math.sign(S.R) * dR;
             lab(
-              "resultant " + fN(S.R) + " N",
-              xR + 8 * k,
+              (w < 360 * k ? "Net " : "resultant ") + fN(S.R) + " N",
+              w < 360 * k ? xR : xR + 8 * k,
               Math.max(
                 46 * k,
                 Math.min(
@@ -2033,7 +2037,7 @@
                 ),
               ),
               COL.R,
-              "left",
+              w < 360 * k ? "center" : "left",
             );
           }
         });
@@ -2267,7 +2271,11 @@
           const items = [
             ["weight", COL.W, []],
             [
-              cfg.medium === "liquid" ? "viscous drag" : "air resistance",
+              w < 375 * k
+                ? "drag"
+                : cfg.medium === "liquid"
+                  ? "viscous drag"
+                  : "air resistance",
               COL.D,
               [6, 3],
             ],

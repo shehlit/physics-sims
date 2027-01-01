@@ -1976,9 +1976,11 @@
               TRACKS[cart.track].name +
               ", <i>m</i> = " +
               sf(cart.m) +
-              " kg. Dashed line: start height <i>h</i><sub>0</sub> = " +
-              sf(P.h0) +
-              " m",
+              (W < 500
+                ? " kg"
+                : " kg. Dashed line: start height <i>h</i><sub>0</sub> = " +
+                  sf(P.h0) +
+                  " m"),
             10,
             top + 12,
           );

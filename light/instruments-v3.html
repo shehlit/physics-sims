@@ -670,9 +670,9 @@
             let col = [blue, teal, red][z + 1];
             let start = kind ? O : 20,
               startY = kind ? (-h * u) / v : a - (h * (A - 20)) / (I - A);
-            line(start, y + startY, A, y + a, col, 2);
-            line(A, y + a, B, y + q, col, 2);
-            line(B, y + q, 740, y + q - (148 * h) / (B - I), col, 2);
+            ray(start, y + startY, A, y + a, col);
+            ray(A, y + a, B, y + q, col);
+            ray(B, y + q, 740, y + q - (148 * h) / (B - I), col);
           }
           if (kind) arrow(O, y, O, y - (h * u) / v, ink, 4);
           arrow(I, y, I, y + h, gold, 4);
@@ -695,6 +695,23 @@
             ? "|<i>M</i>| = (<i>v</i>ₒ / <i>u</i>ₒ) × (25 cm / <i>f</i>ₑ)"
             : "|<i>M</i>| = <i>f</i>ₒ / <i>f</i>ₑ · separation = <i>f</i>ₒ + <i>f</i>ₑ",
         ];
+      }
+      function ray(x, y, u, v, colour) {
+        line(x, y, u, v, colour, 2);
+        const t = 0.32;
+        const mx = x + t * (u - x),
+          my = y + t * (v - y);
+        const angle = atan2(v - y, u - x);
+        for (const offset of [-0.46, 0.46]) {
+          line(
+            mx,
+            my,
+            mx - 10 * cos(angle + offset),
+            my - 10 * sin(angle + offset),
+            colour,
+            2.5,
+          );
+        }
       }
       function updateControls() {
         const fields = $("fields").children;

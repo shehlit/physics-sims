@@ -193,8 +193,10 @@
         left: 8px;
       }
       .ov.tr {
-        top: 8px;
-        right: 8px;
+        position: static;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 4px;
       }
       .ov button {
         flex: none;
@@ -1629,14 +1631,22 @@
           if (S.prin) {
             const ky = 60;
             let xx = 0;
-            const items = [
-              ["1  parallel to axis", COL.r1],
-              ["2  through the centre", COL.r2],
-              ["3  emerges parallel to axis", COL.r3],
-            ];
+            const items =
+              W < 480
+                ? [
+                    ["1  Parallel in", COL.r1],
+                    ["2  Centre", COL.r2],
+                    ["3  Parallel out", COL.r3],
+                  ]
+                : [
+                    ["1  parallel to axis", COL.r1],
+                    ["2  through the centre", COL.r2],
+                    ["3  emerges parallel to axis", COL.r3],
+                  ];
             ctx.font = "bold 11px Arial";
             let kw = 0;
-            items.forEach(([t]) => (kw += ctx.measureText(t).width + 44));
+            const gap = W < 480 ? 28 : 44;
+            items.forEach(([t]) => (kw += ctx.measureText(t).width + gap));
             xx = (W - kw) / 2;
             items.forEach(([t, col]) => {
               line(
@@ -1649,7 +1659,7 @@
                 2.5,
               );
               txt(ctx, t, xx + 23, ky, col, "bold 11px Arial");
-              xx += ctx.measureText(t).width + 44;
+              xx += ctx.measureText(t).width + gap;
             });
           }
           // scale note

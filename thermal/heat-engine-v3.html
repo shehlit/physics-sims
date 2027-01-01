@@ -639,8 +639,21 @@
         box(50, 322, 420, 57, "#cfebff");
         txt("Cold reservoir · " + C + " K", 260, 350, blue, 20);
         function flow(x, y, u, v, c, f) {
-          line(x, y, u, v, c, 27 * f);
-          arrow(x, y, u, v, c, 3);
+          const angle = atan2(v - y, u - x);
+          const width = max(1, 27 * f);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          const length = hypot(u - x, v - y);
+          ctx.fillStyle = c;
+          ctx.fillRect(0, -width / 2, length - 17, width);
+          ctx.beginPath();
+          ctx.moveTo(length, 0);
+          ctx.lineTo(length - 18, -width / 2 - 6);
+          ctx.lineTo(length - 18, width / 2 + 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         }
         flow(260, 77, 260, 145, red, 1);
         circle(260, 199, 57, ink);

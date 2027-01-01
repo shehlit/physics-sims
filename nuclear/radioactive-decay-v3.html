@@ -1931,7 +1931,8 @@
         c.textBaseline = "middle";
         c.textAlign = "left";
         const ly = h - 22;
-        let lx = 14;
+        if (w < 380) c.font = "11px Arial";
+        let lx = w < 300 ? 5 : 14;
         const items = [
           [
             COL.alive,
@@ -1960,8 +1961,14 @@
           c.fill();
           if (q[0] === COL.dead) c.stroke();
           c.fillStyle = "#334155";
-          c.fillText(q[1], lx + 16, ly);
-          lx += 26 + c.measureText(q[1]).width;
+          const name =
+            w < 300 && q[0] === COL.flash
+              ? "new decay"
+              : w < 380
+                ? q[1].replace(/^.*\((.*)\)$/, "$1")
+                : q[1];
+          c.fillText(name, lx + 16, ly);
+          lx += (w < 380 ? 20 : 26) + c.measureText(name).width;
         });
         c.strokeStyle = COL.ring;
         c.lineWidth = 2;
@@ -2021,14 +2028,11 @@
           }
           c.setLineDash([]);
           c.fillStyle = "#6d28d9";
-          c.textAlign = k === TMAXH ? "right" : "left";
+          c.textAlign = "right";
           c.textBaseline = "top";
-          c.fillText(
-            (k === 1 ? "" : k) + "T\u00BD",
-            k === TMAXH ? x - 3 : x + 3,
-            A.m.t + 1,
-          );
+          c.fillText((k === 1 ? "" : k) + "T\u00BD", x - 3, A.m.t + 1);
           if (k <= 3) {
+            c.textAlign = "left";
             c.textBaseline = "bottom";
             c.fillText("N\u2080/" + Math.pow(2, k), A.m.l + 4, y - 1);
           }
@@ -2145,7 +2149,12 @@
         });
         c.restore();
         legend(c, A.m.l + A.pw * 0.45, A.m.t + 12, [
-          ["measured (decays per bin \u00F7 bin time)", "#2563eb"],
+          [
+            A.pw < 420
+              ? "measured rate"
+              : "measured (decays per bin \u00F7 bin time)",
+            "#2563eb",
+          ],
           [
             "theory: \u03BBN\u2080 \u00D7 2\u207B\u1D57\u2215\u1D40\u00BD",
             "#111827",

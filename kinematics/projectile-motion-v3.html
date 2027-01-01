@@ -1889,7 +1889,13 @@
       }
       for (const y of ticks(my, 31)) {
         line(x0, Y(y), right, Y(y), "#dce7f2");
-        if (y) label(String(+y.toPrecision(4)), x0 - 21, Y(y) + 4, "right");
+        if (y)
+          label(
+            String(+y.toPrecision(4)),
+            x0 - (w < 500 ? 8 : 21),
+            Y(y) + 4,
+            "right",
+          );
       }
       label("y (m)", x0 - 8, 16, "right");
       label("x (m)", right, ground - 10, "right");

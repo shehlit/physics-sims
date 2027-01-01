@@ -180,6 +180,21 @@
       .stage {
         position: relative;
         margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        justify-content: space-between;
+      }
+      .stage .ov {
+        position: static;
+        max-width: 100%;
+      }
+      .stage .ov.tl,
+      .stage .ov.tr {
+        order: -1;
+      }
+      .stage .seg {
+        flex-wrap: wrap;
       }
       #scene {
         border: 1px solid #dcd0ea;
