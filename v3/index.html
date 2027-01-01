@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Physics simulations | V3 catalogue</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f7fb;
+        color: #142d4d;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1260px;
+        margin: auto;
+        padding: 0 clamp(14px, 3.5vw, 40px) 50px;
+      }
+      header,
+      .row,
+      .buttons,
+      nav,
+      .fields,
+      .byline {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        justify-content: space-between;
+        padding: 20px 0;
+        border-bottom: 1px solid #d6e1ef;
+      }
+      a {
+        text-decoration: none;
+        color: #1857a5;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        letter-spacing: -0.35px;
+        font-weight: 720;
+      }
+      .brand svg {
+        border-radius: 10px;
+      }
+      .badge {
+        display: inline-block;
+        border: 1px solid #bfd1e5;
+        color: #245797;
+        font: 700 11px system-ui;
+        border-radius: 5px;
+        letter-spacing: 0.8px;
+        padding: 4px 7px;
+      }
+      header a,
+      .original {
+        font-size: 13px;
+        color: #426181;
+      }
+      h1 {
+        font-size: clamp(32px, 4.8vw, 48px);
+        line-height: 1.12;
+        letter-spacing: -1.5px;
+        margin: 35px 0 12px;
+        font-weight: 720;
+      }
+      p {
+        margin: 0;
+        color: #465f7d;
+      }
+      .intro {
+        font-size: 16px;
+        max-width: 820px;
+        text-wrap: pretty;
+      }
+      .fields {
+        margin: 26px 0 16px;
+        align-items: end;
+        flex-wrap: wrap;
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-weight: 600;
+        font-size: 13px;
+        flex: 1 1 176px;
+        min-width: 0;
+      }
+      label:first-child {
+        flex: 2 1 320px;
+      }
+      select,
+      input,
+      button {
+        padding: 10px 12px;
+        background: #fff;
+        font: inherit;
+        font-size: 15px;
+        color: #142d4d;
+        border: 1px solid #bfcee1;
+        border-radius: 8px;
+        min-width: 0;
+        width: 100%;
+        height: 44px;
+      }
+      select,
+      button {
+        cursor: pointer;
+      }
+      input {
+        font-weight: 400;
+        padding-left: 40px;
+        background: white
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' fill='none' stroke='%23566f88' stroke-width='1.8'%3E%3Ccircle cx='9' cy='9' r='6.5'/%3E%3Cpath d='M14 14l5 5'/%3E%3C/svg%3E")
+          no-repeat 11px center;
+      }
+      button {
+        width: auto;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      button:hover,
+      select:hover {
+        border-color: #4983c1;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 15px 0;
+      }
+      nav a {
+        font-weight: 550;
+        font-size: 13px;
+        padding: 5px 12px;
+        border: 1px solid #d8e3ef;
+        border-radius: 18px;
+        background: #fff;
+        color: #29496b;
+      }
+      nav a:hover {
+        background: #e5efff;
+      }
+      .byline {
+        font-size: 14px;
+        color: #506a85;
+        justify-content: space-between;
+        border-top: 1px solid #d8e2ed;
+        padding-top: 14px;
+        margin-top: 20px;
+      }
+      .byline a {
+        font-size: 13px;
+      }
+      section {
+        scroll-margin-top: 16px;
+      }
+      .row {
+        margin: 26px 0 13px;
+      }
+      .row span {
+        font-size: 13px;
+        font-weight: 650;
+        background: #e2ebf7;
+        color: #36577c;
+        border-radius: 7px;
+        padding: 2px 8px;
+      }
+      h2 {
+        font-size: 23px;
+        letter-spacing: -0.6px;
+        margin: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #d5e1ef;
+        box-shadow: 0 2px 4px #122e5005;
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        transition:
+          box-shadow 0.15s,
+          border-color 0.15s;
+      }
+      article:hover {
+        border-color: #adc4e0;
+        box-shadow: 0 5px 16px #1834510d;
+      }
+      .picture {
+        display: block;
+        background: white;
+        border-bottom: 1px solid #e0e9f3;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 170px;
+        object-fit: contain;
+        background: #f9fbfe;
+      }
+      .inside {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        padding: 16px;
+        gap: 10px;
+      }
+      .inside p {
+        font-size: 14px;
+      }
+      h3 {
+        font-size: 19px;
+        margin: 0;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
+      }
+      h3 a {
+        color: #152f50;
+      }
+      .labels {
+        margin-top: auto;
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        padding: 4px 0;
+      }
+      .labels span {
+        font-size: 11px;
+        font-weight: 630;
+        background: #edf3fa;
+        border-radius: 5px;
+        padding: 3px 6px;
+        color: #355578;
+      }
+      .labels .match {
+        background: #d8f3e8;
+        color: #0f684c;
+      }
+      .buttons {
+        gap: 8px;
+      }
+      .buttons a:not(.original) {
+        border-radius: 7px;
+        border: 1px solid #bfcee1;
+        padding: 8px 14px;
+        font: 620 14px system-ui;
+        text-align: center;
+      }
+      .buttons a:first-child {
+        background: #205bb2;
+        border-color: #205bb2;
+        color: #fff;
+      }
+      .buttons a:first-child:hover {
+        background: #104893;
+      }
+      .buttons a:nth-child(2):hover {
+        background: #eef5ff;
+      }
+      .original {
+        margin-left: auto;
+      }
+      .original:hover,
+      h3 a:hover,
+      header a:hover {
+        text-decoration: underline;
+      }
+      @media (min-width: 790px) {
+        .grid:has(> article:only-child) {
+          grid-template-columns: 1fr;
+        }
+        .grid article:only-child {
+          display: grid;
+          grid-template-columns: 36% minmax(0, 1fr);
+        }
+        article:only-child .picture {
+          border-bottom: none;
+          border-right: 1px solid #dce6f0;
+        }
+        article:only-child img {
+          height: 100%;
+          max-height: 218px;
+        }
+        article:only-child .inside {
+          padding: 20px 24px;
+        }
+        article:only-child .buttons {
+          max-width: 360px;
+        }
+      }
+      #empty {
+        padding: 32px 0;
+      }
+      footer {
+        margin-top: 40px;
+        padding-top: 18px;
+        border-top: 1px solid #d6e1ef;
+        font-size: 14px;
+      }
+      :focus-visible {
+        outline: 3px solid #639beb;
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1000px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .buttons a:not(.original) {
+          padding: 8px 11px;
+        }
+      }
+      @media (max-width: 690px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding: 14px 0;
+        }
+        .brand {
+          font-size: 16px;
+          gap: 7px;
+        }
+        .badge {
+          font-size: 10px;
+        }
+        .intro {
+          font-size: 15px;
+        }
+        h1 {
+          margin-top: 24px;
+        }
+        .fields {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        label:first-child {
+          grid-column: 1/-1;
+        }
+        .fields button {
+          grid-column: 1/-1;
+          height: 36px;
+        }
+        nav {
+          flex-wrap: nowrap;
+          overflow: auto;
+          padding-bottom: 5px;
+        }
+        nav a {
+          white-space: nowrap;
+        }
+        input,
+        select {
+          font-size: 14px;
+          padding-right: 4px;
+        }
+        header a {
+          font-size: 12px;
+        }
+        .row {
+          margin: 20px 0 12px;
+        }
+        header {
+          flex-wrap: wrap;
+        }
+        .buttons a:not(.original) {
+          padding: 8px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="top">
+      <header>
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <rect width="34" height="34" fill="#1958ac" />
+            <path d="M4 17h26" stroke="#a2bfee" />
+            <path
+              d="M4 17C10 -10 16 44 23 17Q26 7 30 12"
+              stroke="white"
+              fill="none"
+              stroke-width="2.1"
+              stroke-linecap="round"
+            />
+            <circle cx="23" cy="17" r="2.6" fill="#95f1d2" /></svg
+          >Physics Sims <span class="badge">V3</span>
+        </div>
+        <a href="../index.html">Original catalogue ↗</a>
+      </header>
+      <h1>Physics simulations</h1>
+      <p class="intro">
+        Start with <strong>Explore</strong> to see what changes. Switch to
+        <strong>Analyse</strong> for measurements and graphs without restarting
+        the experiment.
+      </p>
+      <div class="fields">
+        <label
+          >Search simulations<input
+            type="search"
+            id="search"
+            placeholder="Try friction, half-life or Snell’s law"
+            autocomplete="off"
+        /></label>
+        <label
+          >Syllabus<select id="level">
+            <option value="full">All syllabuses</option>
+          </select></label
+        >
+        <label
+          >Topic<select id="topic">
+            <option value="">All topics</option>
+          </select></label
+        >
+        <button id="clear">Reset filters</button>
+      </div>
+      <nav aria-label="Jump to a topic"></nav>
+      <div class="byline">
+        <span id="count" role="status"></span
+        ><a id="copy" href="#top">Copy filtered link</a>
+      </div>
+      <div id="collection"></div>
+      <p id="empty" hidden>
+        No simulations match these filters. Try a broader term or reset the
+        filters.
+      </p>
+      <footer>
+        <p>
+          Choose a syllabus to open the matching version of each experiment. The
+          9702 A2 filter shows A2 topics only; choose 9702 AS for first-year
+          topics. A match indicates a relevant learning objective, not complete
+          syllabus coverage.
+        </p>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+      <noscript
+        >Enable JavaScript to browse the interactive catalogue.</noscript
+      >
+    </main>
+    <script>
+      const catalogue = [
+          {
+            file: "measurement/scales.html",
+            path: "measurement/scales-v3.html",
+            title: "Measuring length",
+            topic: "Measurement",
+            brief:
+              "Read a vernier or micrometer and compare repeated measurements.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "scales.webp",
+            search:
+              "measuring length measurement read a vernier or micrometer and compare repeated measurements subtract the signed zero error from the indicated reading averaging can reduce random variation but cannot remove a fixed offset read length from a graduated scale and identify the smallest division read length from a graduated scale and identify the smallest division correct a zero error and estimate absolute and percentage uncertainty from repeated readings distinguish systematic zero error from the spread of repeated measurements distinguish systematic zero error from the spread of repeated measurements micrometer uncertainty caliper calliper ruler length precision 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Read length from a graduated scale and identify the smallest division.",
+              igcse_extended:
+                "Read length from a graduated scale and identify the smallest division.",
+              cie_as:
+                "Correct a zero error and estimate absolute and percentage uncertainty from repeated readings.",
+              ib_sl:
+                "Distinguish systematic zero error from the spread of repeated measurements.",
+              ib_hl:
+                "Distinguish systematic zero error from the spread of repeated measurements.",
+            },
+          },
+          {
+            file: "kinematics/1d-constant-acceleration-v2.html",
+            path: "kinematics/1d-constant-acceleration-v3.html",
+            title: "Constant acceleration",
+            topic: "Motion",
+            brief:
+              "Follow a cart or compare distance with displacement on a return trip.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "1d-constant-acceleration.webp",
+            search:
+              "constant acceleration motion follow a cart or compare distance with displacement on a return trip the slope of a position graph gives velocity a return to the starting point cancels displacement not distance compare distance travelled with start and finish positions on an outward and return journey distinguish speed from velocity and identify acceleration from a velocity time gradient use graph gradients and signed areas to analyse uniformly accelerated motion connect displacement velocity and acceleration including changes of direction connect displacement velocity and acceleration including changes of direction kinematics suvat displacement acceleration 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Compare distance travelled with start and finish positions on an outward and return journey.",
+              igcse_extended:
+                "Distinguish speed from velocity and identify acceleration from a velocity–time gradient.",
+              cie_as:
+                "Use graph gradients and signed areas to analyse uniformly accelerated motion.",
+              ib_sl:
+                "Connect displacement, velocity and acceleration, including changes of direction.",
+              ib_hl:
+                "Connect displacement, velocity and acceleration, including changes of direction.",
+            },
+          },
+          {
+            file: "kinematics/multi-stage-1d-v2.html",
+            path: "kinematics/multi-stage-1d-v3.html",
+            title: "Multi-stage motion",
+            topic: "Motion",
+            brief: "Build a journey with acceleration, cruising and braking.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "multi-stage-1d.webp",
+            search:
+              "multi stage motion motion build a journey with acceleration cruising and braking velocity is continuous at each boundary a sudden change of slope changes acceleration not position or velocity identify acceleration cruising and slowing down on a train journey with no reversal compare acceleration between stages using velocity time gradients use continuity and signed graph areas to analyse a sequence of motion stages relate piecewise motion graphs to changes of velocity and displacement relate piecewise motion graphs to changes of velocity and displacement kinematics train speed velocity 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Identify acceleration, cruising and slowing down on a train journey with no reversal.",
+              igcse_extended:
+                "Compare acceleration between stages using velocity–time gradients.",
+              cie_as:
+                "Use continuity and signed graph areas to analyse a sequence of motion stages.",
+              ib_sl:
+                "Relate piecewise motion graphs to changes of velocity and displacement.",
+              ib_hl:
+                "Relate piecewise motion graphs to changes of velocity and displacement.",
+            },
+          },
+          {
+            file: "kinematics/free-fall-v2.html",
+            path: "kinematics/free-fall-v3.html",
+            title: "Free fall",
+            topic: "Motion",
+            brief:
+              "Compare drops and vertical launches under different gravitational fields.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "free-fall.webp",
+            search:
+              "free fall motion compare drops and vertical launches under different gravitational fields changing the origin shifts the position graph without changing acceleration at the highest point velocity is zero but gravity still acts observe the speed of an object dropped from rest in a uniform gravitational field use speed time graphs to compare falls and explain the effect of gravity determine acceleration from the velocity time graph for a falling or rising object use a consistent sign convention to explain speed and velocity at the turning point use a consistent sign convention to explain speed and velocity at the turning point gravity kinematics ball thrown vertical 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Observe the speed of an object dropped from rest in a uniform gravitational field.",
+              igcse_extended:
+                "Use speed–time graphs to compare falls and explain the effect of gravity.",
+              cie_as:
+                "Determine acceleration from the velocity–time graph for a falling or rising object.",
+              ib_sl:
+                "Use a consistent sign convention to explain speed and velocity at the turning point.",
+              ib_hl:
+                "Use a consistent sign convention to explain speed and velocity at the turning point.",
+            },
+          },
+          {
+            file: "kinematics/projectile-motion.html",
+            path: "kinematics/projectile-motion-v3.html",
+            title: "Projectile motion",
+            topic: "Motion",
+            brief:
+              "Compare horizontal and vertical motion, launch angles and trajectories.",
+            levels: ["cie_as", "ib_sl", "ib_hl"],
+            image: "projectile-motion.webp",
+            search:
+              "projectile motion motion compare horizontal and vertical motion launch angles and trajectories for an ideal trajectory the horizontal speed stays constant while the vertical component changes under gravity resolve initial velocity and combine constant horizontal velocity with vertical acceleration compare horizontal and angled launches including the qualitative effect of air resistance compare horizontal and angled launches including the qualitative effect of air resistance kinematics parabolic trajectory range flight 9702 as ib sl ib hl",
+            goals: {
+              cie_as:
+                "Resolve initial velocity and combine constant horizontal velocity with vertical acceleration.",
+              ib_sl:
+                "Compare horizontal and angled launches, including the qualitative effect of air resistance.",
+              ib_hl:
+                "Compare horizontal and angled launches, including the qualitative effect of air resistance.",
+            },
+          },
+          {
+            file: "dynamics/resultant-force-friction.html",
+            path: "dynamics/resultant-force-friction-v3.html",
+            title: "Resultant force and friction",
+            topic: "Dynamics",
+            brief:
+              "Change the applied force and watch a block stick, slide or stop.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "resultant-force-friction.webp",
+            search:
+              "resultant force and friction dynamics change the applied force and watch a block stick slide or stop static friction can adjust up to a limit it need not equal its maximum a zero resultant allows a constant non zero velocity distinguish balanced forces from a resultant that changes speed or direction compare resultant force with mass and acceleration using f ma relate the resultant force to acceleration before and after the applied force changes distinguish static and dynamic friction and apply newtons second law distinguish static and dynamic friction and apply newtons second law newton laws static dynamic dynamics 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Distinguish balanced forces from a resultant that changes speed or direction.",
+              igcse_extended:
+                "Compare resultant force with mass and acceleration using F = ma.",
+              cie_as:
+                "Relate the resultant force to acceleration before and after the applied force changes.",
+              ib_sl:
+                "Distinguish static and dynamic friction and apply Newton’s second law.",
+              ib_hl:
+                "Distinguish static and dynamic friction and apply Newton’s second law.",
+            },
+          },
+          {
+            file: "dynamics/newtons-third-law.html",
+            path: "dynamics/newtons-third-law-v3.html",
+            title: "Newton’s third law",
+            topic: "Dynamics",
+            brief:
+              "Separate a force pair by selecting the body on which each force acts.",
+            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            image: "newtons-third-law.webp",
+            search:
+              "newtons third law dynamics separate a force pair by selecting the body on which each force acts equal and opposite interaction forces act on different bodies their impulses have equal magnitude even when the accelerations differ compare changes in the momenta of two interacting objects identify a third law pair and relate opposite impulses to changes in momentum explain why equal forces can cause unequal accelerations in two interacting bodies explain why equal forces can cause unequal accelerations in two interacting bodies action reaction force impulse 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_extended:
+                "Compare changes in the momenta of two interacting objects.",
+              cie_as:
+                "Identify a third-law pair and relate opposite impulses to changes in momentum.",
+              ib_sl:
+                "Explain why equal forces can cause unequal accelerations in two interacting bodies.",
+              ib_hl:
+                "Explain why equal forces can cause unequal accelerations in two interacting bodies.",
+            },
+          },
+          {
+            file: "dynamics/terminal-velocity.html",
+            path: "dynamics/terminal-velocity-v3.html",
+            title: "Terminal velocity",
+            topic: "Dynamics",
+            brief: "Change mass and drag, compare falls and open a parachute.",
+            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            image: "terminal-velocity.webp",
+            search:
+              "terminal velocity dynamics change mass and drag compare falls and open a parachute at terminal speed drag balances weight opening the parachute can give upward acceleration while the object still moves down explain why a falling object reaches constant velocity when drag balances weight relate the changing resultant force to the gradient of the velocity time graph compare fluid resistance models and identify when acceleration becomes zero compare fluid resistance models and identify when acceleration becomes zero parachute air resistance drag 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_extended:
+                "Explain why a falling object reaches constant velocity when drag balances weight.",
+              cie_as:
+                "Relate the changing resultant force to the gradient of the velocity–time graph.",
+              ib_sl:
+                "Compare fluid resistance models and identify when acceleration becomes zero.",
+              ib_hl:
+                "Compare fluid resistance models and identify when acceleration becomes zero.",
+            },
+          },
+          {
+            file: "dynamics/momentum-collisions.html",
+            path: "dynamics/momentum-collisions-v3.html",
+            title: "Momentum and collisions",
+            topic: "Dynamics",
+            brief: "Compare elastic collisions, sticking carts and explosions.",
+            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            image: "momentum-collisions.webp",
+            search:
+              "momentum and collisions dynamics compare elastic collisions sticking carts and explosions compare the total momentum before and after the event kinetic energy need not be conserved even when momentum is use signed momenta to check conservation in one dimensional collisions compare momentum and kinetic energy before and after elastic and inelastic collisions analyse changes in momentum and energy for collisions and separations analyse changes in momentum and energy for collisions and separations conservation explosion elastic 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_extended:
+                "Use signed momenta to check conservation in one-dimensional collisions.",
+              cie_as:
+                "Compare momentum and kinetic energy before and after elastic and inelastic collisions.",
+              ib_sl:
+                "Analyse changes in momentum and energy for collisions and separations.",
+              ib_hl:
+                "Analyse changes in momentum and energy for collisions and separations.",
+            },
+          },
+          {
+            file: "dynamics/shm.html",
+            path: "dynamics/shm-v3.html",
+            title: "Simple harmonic motion",
+            topic: "Dynamics",
+            brief: "Compare an oscillating spring with a small-angle pendulum.",
+            levels: ["cie_a2", "ib_sl", "ib_hl"],
+            image: "shm.webp",
+            search:
+              "simple harmonic motion dynamics compare an oscillating spring with a small angle pendulum acceleration points towards equilibrium at an extreme speed vanishes but the magnitude of acceleration is greatest relate acceleration to displacement and compare kinetic and potential energies over a period compare period frequency and restoring acceleration for a spring and a small angle pendulum analyse phase relationships and energy changes using the displacement velocity and acceleration graphs shm simple harmonic oscillator spring oscillations period 9702 a2 ib sl ib hl",
+            goals: {
+              cie_a2:
+                "Relate acceleration to displacement and compare kinetic and potential energies over a period.",
+              ib_sl:
+                "Compare period, frequency and restoring acceleration for a spring and a small-angle pendulum.",
+              ib_hl:
+                "Analyse phase relationships and energy changes using the displacement, velocity and acceleration graphs.",
+            },
+          },
+          {
+            file: "dynamics/circular-motion.html",
+            path: "dynamics/circular-motion-v3.html",
+            title: "Circular motion",
+            topic: "Dynamics",
+            brief:
+              "Relate speed and radius to the inward force needed for a turn.",
+            levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+            image: "circular-motion.webp",
+            search:
+              "circular motion dynamics relate speed and radius to the inward force needed for a turn the centripetal force is the inward resultant not an additional interaction compare how mass speed and radius affect the inward force investigate angular speed centripetal acceleration and force compare horizontal motion with forces at the top and bottom of a vertical circle compare horizontal motion with forces at the top and bottom of a vertical circle centripetal acceleration string rotation 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_extended:
+                "Compare how mass, speed and radius affect the inward force.",
+              cie_a2:
+                "Investigate angular speed, centripetal acceleration and force.",
+              ib_sl:
+                "Compare horizontal motion with forces at the top and bottom of a vertical circle.",
+              ib_hl:
+                "Compare horizontal motion with forces at the top and bottom of a vertical circle.",
+            },
+          },
+          {
+            file: "forces/moments.html",
+            path: "forces/moments-v3.html",
+            title: "Moments and equilibrium",
+            topic: "Forces & energy",
+            brief: "Move loads and the pivot to balance a beam.",
+            levels: ["igcse_core", "igcse_extended", "cie_as", "ib_hl"],
+            image: "moments.webp",
+            search:
+              "moments and equilibrium forces energy move loads and the pivot to balance a beam use the perpendicular distance from the pivot to the line of action rotational balance alone does not guarantee translational equilibrium balance one load on each side of a pivot by changing the distance or mass test equilibrium with several forces and include the weight of the beam calculate moments of inclined forces and distinguish a couple from a single force analyse torque and the conditions for rotational equilibrium torque rotational balance lever centre of gravity 0625 core 0625 extended 9702 as ib hl",
+            goals: {
+              igcse_core:
+                "Balance one load on each side of a pivot by changing the distance or mass.",
+              igcse_extended:
+                "Test equilibrium with several forces and include the weight of the beam.",
+              cie_as:
+                "Calculate moments of inclined forces and distinguish a couple from a single force.",
+              ib_hl:
+                "Analyse torque and the conditions for rotational equilibrium.",
+            },
+          },
+          {
+            file: "forces/hookes-law.html",
+            path: "forces/hookes-law-v3.html",
+            title: "Hooke’s law",
+            topic: "Forces & energy",
+            brief: "Load a spring and compare single and combined springs.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "hookes-law.webp",
+            search:
+              "hookes law forces energy load a spring and compare single and combined springs extension is measured from the unloaded length a straight force extension line through the origin indicates proportionality observe how the extension of a spring changes as masses are added determine spring constant and identify the limit of proportionality interpret the gradient and area of force extension graphs and compare loading with unloading investigate restoring force and elastic potential energy for ideal springs investigate restoring force and elastic potential energy for ideal springs springs extension elasticity load deformation 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Observe how the extension of a spring changes as masses are added.",
+              igcse_extended:
+                "Determine spring constant and identify the limit of proportionality.",
+              cie_as:
+                "Interpret the gradient and area of force–extension graphs and compare loading with unloading.",
+              ib_sl:
+                "Investigate restoring force and elastic potential energy for ideal springs.",
+              ib_hl:
+                "Investigate restoring force and elastic potential energy for ideal springs.",
+            },
+          },
+          {
+            file: "forces/pressure-upthrust.html",
+            path: "forces/pressure-upthrust-v3.html",
+            title: "Pressure and upthrust",
+            topic: "Forces & energy",
+            brief:
+              "Move a pressure probe or compare floating and sinking objects.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "pressure-upthrust.webp",
+            search:
+              "pressure and upthrust forces energy move a pressure probe or compare floating and sinking objects gauge pressure depends on depth and liquid density not vessel width a freely floating object displaces its own weight of liquid compare how pressure changes with liquid density and depth use p g h to compare pressures in liquids relate hydrostatic pressure differences to the weight of displaced fluid compare buoyancy and weight to predict whether an object rises sinks or floats compare buoyancy and weight to predict whether an object rises sinks or floats density archimedes buoyancy depth 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Compare how pressure changes with liquid density and depth.",
+              igcse_extended: "Use Δp = ρgΔh to compare pressures in liquids.",
+              cie_as:
+                "Relate hydrostatic pressure differences to the weight of displaced fluid.",
+              ib_sl:
+                "Compare buoyancy and weight to predict whether an object rises, sinks or floats.",
+              ib_hl:
+                "Compare buoyancy and weight to predict whether an object rises, sinks or floats.",
+            },
+          },
+          {
+            file: "energy/energy-ramp.html",
+            path: "energy/energy-ramp-v3.html",
+            title: "Energy on a ramp",
+            topic: "Forces & energy",
+            brief:
+              "Follow energy transfers as carts descend and climb different tracks.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "energy-ramp.webp",
+            search:
+              "energy on a ramp forces energy follow energy transfers as carts descend and climb different tracks friction converts mechanical energy into thermal energy include that transfer when accounting for the initial energy trace transfers between gravitational kinetic and thermal energy stores use energy conservation to compare speeds at different heights account for work against friction when comparing kinetic and potential energy compare mechanical energy and dissipation along different paths compare mechanical energy and dissipation along different paths friction potential kinetic heat work 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Trace transfers between gravitational, kinetic and thermal energy stores.",
+              igcse_extended:
+                "Use energy conservation to compare speeds at different heights.",
+              cie_as:
+                "Account for work against friction when comparing kinetic and potential energy.",
+              ib_sl:
+                "Compare mechanical energy and dissipation along different paths.",
+              ib_hl:
+                "Compare mechanical energy and dissipation along different paths.",
+            },
+          },
+          {
+            file: "thermal/gas-particles.html",
+            path: "thermal/gas-particles-v3.html",
+            title: "Gas particles",
+            topic: "Thermal physics",
+            brief: "Change temperature or volume and observe particle impacts.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "gas-particles.webp",
+            search:
+              "gas particles thermal physics change temperature or volume and observe particle impacts pressure comes from momentum transfer to the walls compare averages rather than individual fluctuations in this two dimensional model explain gas pressure through particle collisions with the walls compare pressure and volume at constant temperature for a fixed number of particles compare measured pressure with pv nkt and interpret microscopic fluctuations investigate gas laws using absolute temperature and fixed control variables investigate gas laws using absolute temperature and fixed control variables kinetic theory ideal gas boyle pressure 0625 core 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Explain gas pressure through particle collisions with the walls.",
+              igcse_extended:
+                "Compare pressure and volume at constant temperature for a fixed number of particles.",
+              cie_a2:
+                "Compare measured pressure with pV = NkT and interpret microscopic fluctuations.",
+              ib_sl:
+                "Investigate gas laws using absolute temperature and fixed control variables.",
+              ib_hl:
+                "Investigate gas laws using absolute temperature and fixed control variables.",
+            },
+          },
+          {
+            file: "thermal/heating.html",
+            path: "thermal/heating-v3.html",
+            title: "Heating and conduction",
+            topic: "Thermal physics",
+            brief:
+              "Follow phase changes or vary the thickness of a conducting wall.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "heating.webp",
+            search:
+              "heating and conduction thermal physics follow phase changes or vary the thickness of a conducting wall during a plateau energy changes the state not the temperature for a fixed area and temperature difference a thicker wall reduces heat flow identify constant temperature changes of state and compare heat transfer through walls relate supplied energy to temperature change and explain the flat parts of a heating curve distinguish specific heat capacity from specific latent heat using a heating curve compare thermal energy changes and investigate conduction through a uniform wall compare thermal energy changes and investigate conduction through a uniform wall specific heat capacity latent fusion boiling conduction 0625 core 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Identify constant-temperature changes of state and compare heat transfer through walls.",
+              igcse_extended:
+                "Relate supplied energy to temperature change and explain the flat parts of a heating curve.",
+              cie_a2:
+                "Distinguish specific heat capacity from specific latent heat using a heating curve.",
+              ib_sl:
+                "Compare thermal energy changes and investigate conduction through a uniform wall.",
+              ib_hl:
+                "Compare thermal energy changes and investigate conduction through a uniform wall.",
+            },
+          },
+          {
+            file: "thermal/radiation.html",
+            path: "thermal/radiation-v3.html",
+            title: "Thermal radiation",
+            topic: "Thermal physics",
+            brief:
+              "Compare emission spectra and the energy balance of a planet.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "radiation.webp",
+            search:
+              "thermal radiation thermal physics compare emission spectra and the energy balance of a planet a hotter black body peaks at a shorter wavelength a taller peak is not the same quantity as the total emitted power compare thermal emission from surfaces at different temperatures compare thermal emission from surfaces at different temperatures use the peak wavelength and total emitted flux to infer stellar surface temperature relate the black body spectrum to temperature and compare planetary radiation balances relate the black body spectrum to temperature and compare planetary radiation balances blackbody black body greenhouse effect wien stefan boltzmann climate 0625 core 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Compare thermal emission from surfaces at different temperatures.",
+              igcse_extended:
+                "Compare thermal emission from surfaces at different temperatures.",
+              cie_a2:
+                "Use the peak wavelength and total emitted flux to infer stellar surface temperature.",
+              ib_sl:
+                "Relate the black-body spectrum to temperature and compare planetary radiation balances.",
+              ib_hl:
+                "Relate the black-body spectrum to temperature and compare planetary radiation balances.",
+            },
+          },
+          {
+            file: "waves/wave-types.html",
+            path: "waves/wave-types-v3.html",
+            title: "Travelling waves",
+            topic: "Waves",
+            brief:
+              "Switch between transverse and longitudinal particle motion.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "wave-types.webp",
+            search:
+              "travelling waves waves switch between transverse and longitudinal particle motion particle displacement is perpendicular or parallel to propagation the particles oscillate locally rather than travelling with the pattern compare particle motion with wave travel for transverse and longitudinal waves relate wavelength and frequency to speed and identify compressions and rarefactions distinguish displacement distance snapshots from displacement time histories compare phase particle oscillation and energy propagation in travelling waves compare phase particle oscillation and energy propagation in travelling waves transverse longitudinal sound frequency phase 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Compare particle motion with wave travel for transverse and longitudinal waves.",
+              igcse_extended:
+                "Relate wavelength and frequency to speed and identify compressions and rarefactions.",
+              cie_as:
+                "Distinguish displacement–distance snapshots from displacement–time histories.",
+              ib_sl:
+                "Compare phase, particle oscillation and energy propagation in travelling waves.",
+              ib_hl:
+                "Compare phase, particle oscillation and energy propagation in travelling waves.",
+            },
+          },
+          {
+            file: "waves/standing-waves.html",
+            path: "waves/standing-waves-v3.html",
+            title: "Standing waves",
+            topic: "Waves",
+            brief:
+              "Locate nodes on a string and compare open and closed air columns.",
+            levels: ["cie_as", "ib_sl", "ib_hl"],
+            image: "standing-waves.webp",
+            search:
+              "standing waves waves locate nodes on a string and compare open and closed air columns successive displacement nodes are half a wavelength apart at a closed pipe end there is a displacement node and a pressure antinode identify nodes and antinodes and infer wavelength from their spacing compare the allowed harmonics of fixed strings and open and closed pipes compare the allowed harmonics of fixed strings and open and closed pipes air columns harmonics strings stationary waves nodes antinodes 9702 as ib sl ib hl",
+            goals: {
+              cie_as:
+                "Identify nodes and antinodes and infer wavelength from their spacing.",
+              ib_sl:
+                "Compare the allowed harmonics of fixed strings and open and closed pipes.",
+              ib_hl:
+                "Compare the allowed harmonics of fixed strings and open and closed pipes.",
+            },
+          },
+          {
+            file: "waves/superposition.html",
+            path: "waves/superposition-v3.html",
+            title: "Wave superposition",
+            topic: "Waves",
+            brief:
+              "Compare stationary waves, two-source interference and slit patterns.",
+            levels: ["cie_as", "ib_sl", "ib_hl"],
+            image: "superposition.webp",
+            search:
+              "wave superposition waves compare stationary waves two source interference and slit patterns for coherent in phase sources whole wavelength path differences give constructive interference compare stationary waves two source interference and diffraction grating maxima relate path difference to interference and compare with standing waves and double slits compare double slit and multiple slit maxima and the effect of slit separation interference double slit diffraction grating coherence 9702 as ib sl ib hl",
+            goals: {
+              cie_as:
+                "Compare stationary waves, two-source interference and diffraction-grating maxima.",
+              ib_sl:
+                "Relate path difference to interference and compare with standing waves and double slits.",
+              ib_hl:
+                "Compare double-slit and multiple-slit maxima and the effect of slit separation.",
+            },
+          },
+          {
+            file: "waves/doppler.html",
+            path: "waves/doppler-v3.html",
+            title: "Doppler effect",
+            topic: "Waves",
+            brief:
+              "Compare wavefront spacing ahead of and behind a moving source.",
+            levels: ["cie_as", "ib_sl", "ib_hl"],
+            image: "doppler.webp",
+            search:
+              "doppler effect waves compare wavefront spacing ahead of and behind a moving source the medium sets the wave speed moving the source changes wavefront spacing not the speed of the sound in still air calculate the frequency received by stationary observers as a sound source moves explain a change in observed pitch from the spacing of sound wavefronts calculate observed sound frequencies ahead of and behind a moving source sound observed frequency pitch 9702 as ib sl ib hl",
+            goals: {
+              cie_as:
+                "Calculate the frequency received by stationary observers as a sound source moves.",
+              ib_sl:
+                "Explain a change in observed pitch from the spacing of sound wavefronts.",
+              ib_hl:
+                "Calculate observed sound frequencies ahead of and behind a moving source.",
+            },
+          },
+          {
+            file: "waves/spectrum.html",
+            path: "waves/spectrum-v3.html",
+            title: "Electromagnetic spectrum",
+            topic: "Waves",
+            brief:
+              "Explore the spectrum and how a polariser changes transmitted intensity.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "spectrum.webp",
+            search:
+              "electromagnetic spectrum waves explore the spectrum and how a polariser changes transmitted intensity frequency increases as vacuum wavelength decreases a polariser selects a component of the electric field order electromagnetic regions by frequency and wavelength in vacuum order electromagnetic regions by frequency and wavelength in vacuum compare spectrum regions and use maluss law for transmitted intensity relate electromagnetic wave frequency to wavelength in vacuum relate electromagnetic wave frequency to wavelength in vacuum em spectrum em waves polarisation malus law 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Order electromagnetic regions by frequency and wavelength in vacuum.",
+              igcse_extended:
+                "Order electromagnetic regions by frequency and wavelength in vacuum.",
+              cie_as:
+                "Compare spectrum regions and use Malus’s law for transmitted intensity.",
+              ib_sl:
+                "Relate electromagnetic wave frequency to wavelength in vacuum.",
+              ib_hl:
+                "Relate electromagnetic wave frequency to wavelength in vacuum.",
+            },
+          },
+          {
+            file: "light/refraction-tir.html",
+            path: "light/refraction-tir-v3.html",
+            title: "Refraction and total internal reflection",
+            topic: "Light",
+            brief: "Trace a ray across boundaries, blocks and optical fibres.",
+            levels: ["igcse_core", "igcse_extended", "ib_sl", "ib_hl"],
+            image: "refraction-tir.webp",
+            search:
+              "refraction and total internal reflection light trace a ray across boundaries blocks and optical fibres angles are measured from the normal total internal reflection requires travel towards the lower refractive index above the critical angle trace rays through a boundary or glass block and identify total internal reflection relate incidence and refraction angles to refractive index and explain optical fibres use snells law and the critical angle to predict the path of light use snells law and the critical angle to predict the path of light snells law snell critical angle optical fibre tir 0625 core 0625 extended ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Trace rays through a boundary or glass block and identify total internal reflection.",
+              igcse_extended:
+                "Relate incidence and refraction angles to refractive index and explain optical fibres.",
+              ib_sl:
+                "Use Snell’s law and the critical angle to predict the path of light.",
+              ib_hl:
+                "Use Snell’s law and the critical angle to predict the path of light.",
+            },
+          },
+          {
+            file: "light/thin-lens.html",
+            path: "light/thin-lens-v3.html",
+            title: "Thin lenses",
+            topic: "Light",
+            brief:
+              "Move the object and follow the principal rays through a lens.",
+            levels: ["igcse_core", "igcse_extended"],
+            image: "thin-lens.webp",
+            search:
+              "thin lenses light move the object and follow the principal rays through a lens only a real image can be caught on a screen at a converging lenss focal point the emerging rays are parallel trace principal rays and describe real images formed by a converging lens compare real and virtual images orientation and linear magnification lens optics converging diverging image 0625 core 0625 extended",
+            goals: {
+              igcse_core:
+                "Trace principal rays and describe real images formed by a converging lens.",
+              igcse_extended:
+                "Compare real and virtual images, orientation and linear magnification.",
+            },
+          },
+          {
+            file: "electricity/dc-circuits.html",
+            path: "electricity/dc-circuits-v3.html",
+            title: "DC circuits",
+            topic: "Electricity",
+            brief:
+              "Connect meters and compare series, parallel and divider circuits.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "dc-circuits.webp",
+            search:
+              "dc circuits electricity connect meters and compare series parallel and divider circuits potential differences add around a loop current is conserved at a junction not consumed by a resistor compare current and potential difference in simple series and parallel circuits calculate combined resistance and investigate potential dividers apply kirchhoffs laws and distinguish e m f from terminal potential difference investigate series and parallel circuits internal resistance and power transfer investigate series and parallel circuits internal resistance and power transfer circuit meter voltmeter ohm kirchhoff divider emf 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Compare current and potential difference in simple series and parallel circuits.",
+              igcse_extended:
+                "Calculate combined resistance and investigate potential dividers.",
+              cie_as:
+                "Apply Kirchhoff’s laws and distinguish e.m.f. from terminal potential difference.",
+              ib_sl:
+                "Investigate series and parallel circuits, internal resistance and power transfer.",
+              ib_hl:
+                "Investigate series and parallel circuits, internal resistance and power transfer.",
+            },
+          },
+          {
+            file: "electricity/iv-characteristics.html",
+            path: "electricity/iv-characteristics-v3.html",
+            title: "Current–voltage characteristics",
+            topic: "Electricity",
+            brief:
+              "Sweep the voltage across components and record operating points.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "iv-characteristics.webp",
+            search:
+              "current voltage characteristics electricity sweep the voltage across components and record operating points at a chosen operating point resistance is voltage divided by current a curved characteristic need not have a constant ratio compare current and potential difference for a fixed resistance compare i v curves for a resistor a filament lamp and a diode distinguish ohmic and non ohmic behaviour and investigate temperature and light sensors compare the resistance v i at different operating points of a component compare the resistance v i at different operating points of a component i v iv resistance diode lamp ohm thermistor ldr 0625 core 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Compare current and potential difference for a fixed resistance.",
+              igcse_extended:
+                "Compare I–V curves for a resistor, a filament lamp and a diode.",
+              cie_as:
+                "Distinguish ohmic and non-ohmic behaviour and investigate temperature and light sensors.",
+              ib_sl:
+                "Compare the resistance V/I at different operating points of a component.",
+              ib_hl:
+                "Compare the resistance V/I at different operating points of a component.",
+            },
+          },
+          {
+            file: "electricity/em-induction.html",
+            path: "electricity/em-induction-v3.html",
+            title: "Electromagnetic induction",
+            topic: "Electricity",
+            brief:
+              "Move a magnet or rotate a generator coil and watch the meter reverse.",
+            levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_hl"],
+            image: "em-induction.webp",
+            search:
+              "electromagnetic induction electricity move a magnet or rotate a generator coil and watch the meter reverse the induced e m f is determined by the change in flux linkage not its instantaneous magnitude identify changes in motion or field strength that increase the induced e m f reverse the magnet motion and relate generator position to induced e m f compare flux linkage with its rate of change and apply lenzs law predict the sign and magnitude of induced e m f from the flux linkage graph faraday lenz generator ac flux emf 0625 core 0625 extended 9702 a2 ib hl",
+            goals: {
+              igcse_core:
+                "Identify changes in motion or field strength that increase the induced e.m.f.",
+              igcse_extended:
+                "Reverse the magnet motion and relate generator position to induced e.m.f.",
+              cie_a2:
+                "Compare flux linkage with its rate of change and apply Lenz’s law.",
+              ib_hl:
+                "Predict the sign and magnitude of induced e.m.f. from the flux linkage graph.",
+            },
+          },
+          {
+            file: "electricity/capacitor-rc.html",
+            path: "electricity/capacitor-rc-v3.html",
+            title: "Capacitor charge and discharge",
+            topic: "Electricity",
+            brief:
+              "Switch between charging and discharging and vary the circuit time constant.",
+            levels: ["cie_a2"],
+            image: "capacitor-rc.webp",
+            search:
+              "capacitor charge and discharge electricity switch between charging and discharging and vary the circuit time constant after one time constant a discharge retains about 37 of its initial voltage charging from zero reaches about 63 of the supply voltage measure the discharge time constant and relate potential difference to stored energy rc time constant charge discharge capacitance 9702 a2",
+            goals: {
+              cie_a2:
+                "Measure the discharge time constant and relate potential difference to stored energy.",
+            },
+          },
+          {
+            file: "electricity/rectification.html",
+            path: "electricity/rectification-v3.html",
+            title: "Rectification and smoothing",
+            topic: "Electricity",
+            brief:
+              "Compare alternating, half-wave and bridge outputs with a capacitor.",
+            levels: ["cie_a2"],
+            image: "rectification.webp",
+            search:
+              "rectification and smoothing electricity compare alternating half wave and bridge outputs with a capacitor full wave rectification produces two peaks per supply cycle a larger capacitance slows the falling voltage between peaks compare peak and r m s voltage and investigate how smoothing changes ripple ripple diode ac bridge smoothing 9702 a2",
+            goals: {
+              cie_a2:
+                "Compare peak and r.m.s. voltage and investigate how smoothing changes ripple.",
+            },
+          },
+          {
+            file: "fields/electric.html",
+            path: "fields/electric-v3.html",
+            title: "Electric fields",
+            topic: "Fields",
+            brief:
+              "Probe a radial field and trace particles between parallel plates.",
+            levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+            image: "electric.webp",
+            search:
+              "electric fields fields probe a radial field and trace particles between parallel plates field direction is defined by a positive test charge a negative charge experiences force in the opposite direction use a positive test charge to identify the field direction around a point charge compare field strength and potential and predict deflection between parallel plates relate electric field direction to the force on either sign of charge relate field and potential to distance and analyse charged particle deflection point charge field potential plates 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_extended:
+                "Use a positive test charge to identify the field direction around a point charge.",
+              cie_a2:
+                "Compare field strength and potential and predict deflection between parallel plates.",
+              ib_sl:
+                "Relate electric field direction to the force on either sign of charge.",
+              ib_hl:
+                "Relate field and potential to distance and analyse charged-particle deflection.",
+            },
+          },
+          {
+            file: "fields/magnetic.html",
+            path: "fields/magnetic-v3.html",
+            title: "Magnetic forces",
+            topic: "Fields",
+            brief:
+              "Reverse a field, change the charge or vary the current in a wire.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "magnetic.webp",
+            search:
+              "magnetic forces fields reverse a field change the charge or vary the current in a wire reversing either current or field reverses the force in a purely magnetic field a moving charge changes direction without gaining kinetic energy reverse the current or field and observe the direction of the force on a wire and coil predict force directions for moving charges and currents and explain the split ring motor use magnetic force to determine the radius of a charged particles path compare forces on moving charges and wires and predict the curvature of a particle track compare forces on moving charges and wires and predict the curvature of a particle track motor current wire particle field 0625 core 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Reverse the current or field and observe the direction of the force on a wire and coil.",
+              igcse_extended:
+                "Predict force directions for moving charges and currents and explain the split-ring motor.",
+              cie_a2:
+                "Use magnetic force to determine the radius of a charged particle’s path.",
+              ib_sl:
+                "Compare forces on moving charges and wires and predict the curvature of a particle track.",
+              ib_hl:
+                "Compare forces on moving charges and wires and predict the curvature of a particle track.",
+            },
+          },
+          {
+            file: "fields/orbits.html",
+            path: "fields/orbits-v3.html",
+            title: "Circular orbits",
+            topic: "Fields",
+            brief: "Change the central mass and radius of a circular orbit.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "orbits.webp",
+            search:
+              "circular orbits fields change the central mass and radius of a circular orbit a larger circular orbit around the same body has a lower speed and a longer period radius is measured from the centre identify gravity as the inward force keeping a body in orbit relate orbital speed and period to orbital radius around a fixed mass use gravitational attraction as the centripetal force and compare speed and period investigate gravitational field strength orbital radius and period investigate gravitational field strength orbital radius and period gravity gravitation satellite planet 0625 core 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Identify gravity as the inward force keeping a body in orbit.",
+              igcse_extended:
+                "Relate orbital speed and period to orbital radius around a fixed mass.",
+              cie_a2:
+                "Use gravitational attraction as the centripetal force and compare speed and period.",
+              ib_sl:
+                "Investigate gravitational field strength, orbital radius and period.",
+              ib_hl:
+                "Investigate gravitational field strength, orbital radius and period.",
+            },
+          },
+          {
+            file: "nuclear/radioactive-decay.html",
+            path: "nuclear/radioactive-decay-v3.html",
+            title: "Radioactive decay",
+            topic: "Nuclear & quantum",
+            brief:
+              "Follow random decays and compare nuclei with coin or dice models.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "radioactive-decay.webp",
+            search:
+              "radioactive decay nuclear quantum follow random decays and compare nuclei with coin or dice models one half life halves the expected number of survivors an individual sample fluctuates especially when few nuclei remain estimate the time taken for the number of undecayed nuclei to halve estimate half life over several intervals and compare the randomness of different sample sizes compare activity with the remaining number of nuclei and relate decay constant to half life predict remaining fractions after whole half lives and compare with random decay relate decay constant activity and exponential decay to the slope of a logarithmic plot random probability half life radiation nuclei 0625 core 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Estimate the time taken for the number of undecayed nuclei to halve.",
+              igcse_extended:
+                "Estimate half-life over several intervals and compare the randomness of different sample sizes.",
+              cie_a2:
+                "Compare activity with the remaining number of nuclei and relate decay constant to half-life.",
+              ib_sl:
+                "Predict remaining fractions after whole half-lives and compare with random decay.",
+              ib_hl:
+                "Relate decay constant, activity and exponential decay to the slope of a logarithmic plot.",
+            },
+          },
+          {
+            file: "nuclear/photoelectric.html",
+            path: "nuclear/photoelectric-v3.html",
+            title: "Photoelectric effect",
+            topic: "Nuclear & quantum",
+            brief:
+              "Vary frequency, intensity and work function to test the emission threshold.",
+            levels: ["cie_a2", "ib_hl"],
+            image: "photoelectric.webp",
+            search:
+              "photoelectric effect nuclear quantum vary frequency intensity and work function to test the emission threshold a brighter beam below threshold cannot liberate electrons in this model above threshold frequency controls maximum kinetic energy use the threshold frequency and maximum kinetic energy to determine the work function compare the effects of intensity and frequency on stopping potential and emission rate photons work function planck emission threshold 9702 a2 ib hl",
+            goals: {
+              cie_a2:
+                "Use the threshold frequency and maximum kinetic energy to determine the work function.",
+              ib_hl:
+                "Compare the effects of intensity and frequency on stopping potential and emission rate.",
+            },
+          },
+          {
+            file: "nuclear/scattering.html",
+            path: "nuclear/scattering-v3.html",
+            title: "Alpha scattering",
+            topic: "Nuclear & quantum",
+            brief:
+              "Compare deflections from compact and diffuse positive charge.",
+            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            image: "scattering.webp",
+            search:
+              "alpha scattering nuclear quantum compare deflections from compact and diffuse positive charge rare large deflections support a concentrated positive charge most alpha particles pass far from the nucleus explain why large deflections support a small concentrated positive nucleus contrast diffuse and concentrated positive charge using alpha particle trajectories explain how scattering evidence led to the nuclear model relate scattering angle to incident energy and approach distance for a compact charge alpha particles rutherford geiger nucleus gold foil 0625 extended 9702 as ib sl ib hl",
+            goals: {
+              igcse_extended:
+                "Explain why large deflections support a small concentrated positive nucleus.",
+              cie_as:
+                "Contrast diffuse and concentrated positive charge using alpha-particle trajectories.",
+              ib_sl:
+                "Explain how scattering evidence led to the nuclear model.",
+              ib_hl:
+                "Relate scattering angle to incident energy and approach distance for a compact charge.",
+            },
+          },
+          {
+            file: "nuclear/binding.html",
+            path: "nuclear/binding-v3.html",
+            title: "Binding energy and reactions",
+            topic: "Nuclear & quantum",
+            brief:
+              "Compare binding per nucleon, idealised fission chains and fusion energy.",
+            levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+            image: "binding.webp",
+            search:
+              "binding energy and reactions nuclear quantum compare binding per nucleon idealised fission chains and fusion energy compare total binding energy not just binding per nucleon when accounting for reaction energy distinguish the splitting of heavy nuclei from the joining of light nuclei compare binding energy per nucleon and account for energy released in nuclear reactions connect binding energy with fission chain reactions and fusion connect binding energy with fission chain reactions and fusion fusion fission nuclear binding mass defect 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_extended:
+                "Distinguish the splitting of heavy nuclei from the joining of light nuclei.",
+              cie_a2:
+                "Compare binding energy per nucleon and account for energy released in nuclear reactions.",
+              ib_sl:
+                "Connect binding energy with fission, chain reactions and fusion.",
+              ib_hl:
+                "Connect binding energy with fission, chain reactions and fusion.",
+            },
+          },
+          {
+            file: "space/stars.html",
+            path: "space/stars-v3.html",
+            title: "Stars and expansion",
+            topic: "Space",
+            brief:
+              "Explore galaxy recession or locate stars by temperature and luminosity.",
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+            ],
+            image: "stars.webp",
+            search:
+              "stars and expansion space explore galaxy recession or locate stars by temperature and luminosity on the h r diagram temperature increases to the left a cool star can be very luminous if its radius is large connect the redshift of distant galaxies with an expanding universe use the recession speed distance relationship and estimate a cosmic timescale compare stellar luminosity temperature and radius and infer the hubble constant from a graph locate stars on the h r diagram and compare temperature radius and luminosity locate stars on the h r diagram and compare temperature radius and luminosity galaxy redshift hubble hr diagram luminosity astrophysics 0625 core 0625 extended 9702 a2 ib sl ib hl",
+            goals: {
+              igcse_core:
+                "Connect the redshift of distant galaxies with an expanding Universe.",
+              igcse_extended:
+                "Use the recession speed–distance relationship and estimate a cosmic timescale.",
+              cie_a2:
+                "Compare stellar luminosity, temperature and radius and infer the Hubble constant from a graph.",
+              ib_sl:
+                "Locate stars on the H–R diagram and compare temperature, radius and luminosity.",
+              ib_hl:
+                "Locate stars on the H–R diagram and compare temperature, radius and luminosity.",
+            },
+          },
+        ],
+        profiles = {
+          igcse_core: "0625 Core",
+          igcse_extended: "0625 Extended",
+          cie_as: "9702 AS",
+          cie_a2: "9702 A2",
+          ib_sl: "IB SL",
+          ib_hl: "IB HL",
+        };
+      const $ = (id) => document.getElementById(id),
+        search = $("search"),
+        level = $("level"),
+        topic = $("topic");
+      const params = new URLSearchParams(location.search),
+        topics = [...new Set(catalogue.map((x) => x.topic))];
+      for (const [key, label] of Object.entries(profiles))
+        level.add(new Option(label, key));
+      for (const t of topics) topic.add(new Option(t, t));
+      search.value = params.get("q") || "";
+      if (Object.hasOwn(profiles, params.get("level")))
+        level.value = params.get("level");
+      if (topics.includes(params.get("topic")))
+        topic.value = params.get("topic");
+      const normal = (s) =>
+        s
+          .toLowerCase()
+          .replace(/[’']/g, "")
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+      function render() {
+        const current = level.value,
+          query = normal(search.value).split(" ");
+        const filtered = catalogue.filter(
+          (c) =>
+            (!topic.value || topic.value === c.topic) &&
+            (current === "full" || c.levels.includes(current)) &&
+            query.every((word) => c.search.includes(word)),
+        );
+        $("count").textContent =
+          filtered.length + " of " + catalogue.length + " simulations";
+        $("empty").hidden = !!filtered.length;
+        const nav = document.querySelector("nav");
+        nav.innerHTML = "";
+        $("collection").innerHTML = "";
+        topics.forEach((t, k) => {
+          const matches = filtered.filter((c) => c.topic === t);
+          if (!matches.length) return;
+          const section = document.createElement("section");
+          section.id = "group" + k;
+          section.innerHTML =
+            '<div class="row"><h2>' +
+            t +
+            "</h2><span>" +
+            matches.length +
+            '</span></div><div class="grid"></div>';
+          const jump = document.createElement("a");
+          jump.textContent = t;
+          jump.href = "#" + section.id;
+          nav.append(jump);
+          for (const c of matches) {
+            const card = document.createElement("article");
+            const url = "../" + c.path + "?level=" + current + "&mode=";
+            card.innerHTML = `<a class="picture" tabindex="-1" aria-hidden="true" href="${url}explore"><img loading="lazy" src="images/${c.image}" alt=""></a>
+   <div class="inside"><h3><a href="${url}explore">${c.title}</a></h3>
+   <p>${current === "full" ? c.brief : c.goals[current]}</p>
+   <div class="labels">${c.levels.map((key) => '<span class="' + (current === key ? "match" : "") + '">' + profiles[key] + "</span>").join("")}</div>
+   <div class="buttons"><a href="${url}explore" aria-label="Explore ${c.title}">Explore</a><a href="${url}analyse" aria-label="Analyse ${c.title}">Analyse</a><a class="original" href="../${c.file}" aria-label="Original ${c.title}">Original ↗</a></div></div>`;
+            section.lastChild.append(card);
+          }
+          $("collection").append(section);
+        });
+        nav.hidden = nav.children.length < 2;
+        const u = new URL(location.href);
+        u.search = "";
+        u.hash = "";
+        if (current !== "full") u.searchParams.set("level", current);
+        if (topic.value) u.searchParams.set("topic", topic.value);
+        if (search.value) u.searchParams.set("q", search.value);
+        $("copy").href = u.href;
+        $("copy").textContent = "Copy filtered link";
+        try {
+          history.replaceState(null, "", u.href);
+        } catch {}
+      }
+      $("copy").onclick = async (e) => {
+        e.preventDefault();
+        try {
+          await navigator.clipboard.writeText($("copy").href);
+          $("copy").textContent = "Copied";
+        } catch {
+          prompt("Copy this filtered link", $("copy").href);
+        }
+      };
+      search.oninput = level.onchange = topic.onchange = render;
+      $("clear").onclick = () => {
+        search.value = topic.value = "";
+        level.value = "full";
+        render();
+        search.focus();
+      };
+      render();
+    </script>
+  </body>
+</html>

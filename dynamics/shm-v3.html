@@ -860,7 +860,7 @@
       .vlab:not(.analysing) #formula {
         display: none !important;
       }
-      .vlab:not(.analysing) .vvisual + #view {
+      .vlab:not(.analysing) .vvisual:not([hidden]) + #view {
         display: none;
       }
       .vlab.analysing .vvisual {
@@ -2206,7 +2206,9 @@
  <label id="vRateBox">Playback<select id="vRate"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
  <button id="vStep" title="Pause and advance one playback frame">Step</button></div>`;
       id("courseBar").after(bench);
-      one(".vbrief").textContent = schoolView ? goal : brief;
+      one(".vbrief").textContent =
+        (schoolView ? goal : brief) +
+        (i === 17 ? " The spectrum axes rescale with temperature." : "");
       one(".vfocus").textContent = schoolView
         ? "Compare the readings as you change one setting. " + message
         : message;
@@ -2330,7 +2332,7 @@
                 !o.disabled &&
                 !o.hidden &&
                 o.value === String(val) &&
-                o.value !== "custom",
+                (o.value !== "custom" || e.id !== "preset"),
             )
           )
             return;
@@ -2391,6 +2393,11 @@
       function settings() {
         return {
           model: svg ? mode : 0,
+          switches: Object.fromEntries(
+            all(
+              "#modeExp,#sysPend,#divBtn,#optColl,#optFlash,#optColour,#optHist,#tV,#tP,#tG",
+            ).map((e) => [e.id, e.getAttribute("aria-pressed") === "true"]),
+          ),
           buttons: choices
             .map((e, j) =>
               e.getAttribute("aria-pressed") === "true" ||
@@ -2426,6 +2433,15 @@
             !button.classList.contains("on")
           )
             button.click();
+        if (i === 13) apply(id("cmpOn"), setup.fields.cmpOn);
+        for (const e of all("#modeExp,#sysPend,#divBtn")) {
+          if (
+            setup.switches?.[e.id] === true &&
+            visible(e) &&
+            e.getAttribute("aria-pressed") !== "true"
+          )
+            e.click();
+        }
         for (const [j, e] of controls().entries()) {
           if (
             !visible(e) &&
@@ -2441,6 +2457,15 @@
           )
             continue;
           apply(e, setup.fields[key(e, j)]);
+        }
+        for (const e of all(
+          "#optColl,#optFlash,#optColour,#optHist,#tV,#tP,#tG",
+        )) {
+          if (
+            typeof setup.switches?.[e.id] === "boolean" &&
+            e.getAttribute("aria-pressed") !== String(setup.switches[e.id])
+          )
+            e.click();
         }
         apply(id("vRate"), setup.rate);
         apply(id("vMeter"), setup.readings);

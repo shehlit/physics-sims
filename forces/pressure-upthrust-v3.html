@@ -832,7 +832,7 @@
       .vlab:not(.analysing) #formula {
         display: none !important;
       }
-      .vlab:not(.analysing) .vvisual + #view {
+      .vlab:not(.analysing) .vvisual:not([hidden]) + #view {
         display: none;
       }
       .vlab.analysing .vvisual {
@@ -3256,7 +3256,9 @@
  <label id="vRateBox">Playback<select id="vRate"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
  <button id="vStep" title="Pause and advance one playback frame">Step</button></div>`;
       id("courseBar").after(bench);
-      one(".vbrief").textContent = schoolView ? goal : brief;
+      one(".vbrief").textContent =
+        (schoolView ? goal : brief) +
+        (i === 17 ? " The spectrum axes rescale with temperature." : "");
       one(".vfocus").textContent = schoolView
         ? "Compare the readings as you change one setting. " + message
         : message;
@@ -3380,7 +3382,7 @@
                 !o.disabled &&
                 !o.hidden &&
                 o.value === String(val) &&
-                o.value !== "custom",
+                (o.value !== "custom" || e.id !== "preset"),
             )
           )
             return;
@@ -3476,6 +3478,7 @@
             !button.classList.contains("on")
           )
             button.click();
+        if (i === 13) apply(id("cmpOn"), setup.fields.cmpOn);
         for (const [j, e] of controls().entries()) {
           if (
             !visible(e) &&
