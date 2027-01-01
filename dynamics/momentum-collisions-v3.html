@@ -1,0 +1,2861 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Momentum and collisions v3 | Physics Sims</title>
+    <meta
+      name="description"
+      content="Interactive 1D collisions of two carts with a coefficient of restitution from 0 to 1 and an explosion mode. Momentum is conserved in every case; kinetic energy is lost in inelastic collisions."
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #0f172a;
+      }
+      .panel {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        padding: 8px;
+        margin-bottom: 8px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+      }
+      .howto {
+        margin: 0 0 8px;
+        font-size: 0.86rem;
+        color: #334155;
+      }
+      .howto kbd {
+        background: #e2e8f0;
+        border-radius: 4px;
+        padding: 0 5px;
+        font: inherit;
+        font-weight: 700;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 2.7fr 1.6fr 1.3fr 1.4fr 0.8fr 1.45fr;
+        gap: 8px 12px;
+        align-items: start;
+      }
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .control-group select {
+        width: 100%;
+        max-width: 100%;
+      }
+      .controls label {
+        line-height: 1.2;
+      }
+      .controls label sub {
+        line-height: 0;
+      }
+      .controls input[type="number"],
+      .controls select,
+      .controls button {
+        height: 34px;
+      }
+      label {
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      input,
+      select,
+      button {
+        font-size: 0.95rem;
+        padding: 6px 8px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+      }
+      input[type="number"] {
+        width: 100%;
+        max-width: 110px;
+      }
+      .pair {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .pair input[type="range"] {
+        flex: 1 1 60px;
+        min-width: 50px;
+        padding: 0;
+        height: 34px;
+        border: none;
+      }
+      .pair input[type="number"] {
+        flex: 0 0 78px;
+        max-width: 78px;
+      }
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+        margin-top: 2px;
+      }
+      .checks label,
+      .dirnote {
+        font-size: 0.78rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+      }
+      .dirnote {
+        color: #475569;
+        font-weight: 400;
+        cursor: default;
+      }
+      .buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      button {
+        cursor: pointer;
+        background: #b85400;
+        color: white;
+        border: none;
+        min-width: 0;
+        flex: 1;
+      }
+      button:hover {
+        background: #944400;
+      }
+      button.secondary {
+        background: #475569;
+      }
+      button.secondary:hover {
+        background: #334155;
+      }
+      button.danger {
+        background: #dc2626;
+      }
+      button.danger:hover {
+        background: #b91c1c;
+      }
+      button:disabled,
+      button:disabled:hover {
+        background: #94a3b8;
+        cursor: default;
+      }
+      .readout {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .readout-card {
+        background: #fdf0e6;
+        border-radius: 8px;
+        padding: 6px 6px;
+        text-align: center;
+      }
+      .readout-card .title {
+        font-size: 0.78rem;
+        color: #475569;
+        margin-bottom: 2px;
+      }
+      .readout-card .value {
+        font-size: 1rem;
+        font-weight: bold;
+      }
+      .readout-card .sub {
+        font-size: 0.72rem;
+        color: #475569;
+        min-height: 0.9rem;
+      }
+      .sim-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 8px;
+        align-items: start;
+      }
+      .note {
+        margin-top: 4px;
+        font-size: 0.8rem;
+        color: #334155;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border-radius: 10px;
+        background: white;
+      }
+      #scene {
+        height: 372px;
+        border: 1px solid #f0d3bd;
+        touch-action: pan-y;
+        background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);
+      }
+      .graphs {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .graph-box {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 6px;
+      }
+      .graph-title {
+        font-weight: 700;
+        margin: 0 0 4px;
+        font-size: 0.88rem;
+      }
+      .graph-canvas {
+        height: 158px;
+        touch-action: pan-y;
+      }
+      :focus-visible {
+        outline: 3px solid #b85400;
+        outline-offset: 2px;
+      }
+      canvas:focus-visible {
+        outline-offset: -3px;
+      }
+      input,
+      select {
+        color: #111827;
+        background: #fff;
+      }
+      input:disabled + *,
+      input:disabled {
+        opacity: 0.55;
+      }
+      @media (max-width: 1100px) {
+        .controls {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 900px) {
+        .readout {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 700px) {
+        h1 {
+          font-size: 1rem;
+        }
+        .sim-grid {
+          grid-template-columns: 1fr;
+        }
+        .controls {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #scene {
+          height: 320px;
+        }
+        .graph-canvas {
+          height: 150px;
+        }
+        .readout {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (pointer: coarse) {
+        input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+          font-size: 16px;
+        }
+        button {
+          min-height: 36px;
+        }
+        input[type="checkbox"],
+        input[type="radio"] {
+          width: 20px;
+          height: 20px;
+        }
+        .controls input[type="number"],
+        .controls select,
+        .controls button {
+          height: 36px;
+        }
+      }
+
+      /* topic accent */
+      .topbar {
+        border-bottom: 3px solid #b85400;
+        padding-bottom: 4px;
+      }
+      .topbar h1,
+      h1 {
+        color: #b85400 !important;
+      }
+      input[type="range"],
+      input[type="checkbox"],
+      input[type="radio"] {
+        accent-color: #b85400;
+      }
+
+      /* controls placed over the simulation window */
+      .scene-wrap {
+        position: relative;
+      }
+      .overlay {
+        position: absolute;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        flex-wrap: wrap;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid #f0d3bd;
+        border-radius: 8px;
+        padding: 3px 4px;
+        z-index: 2;
+        font-size: 0.78rem;
+      }
+      .overlay.tl {
+        top: 6px;
+        left: 6px;
+      }
+      .overlay.tr {
+        top: 6px;
+        right: 6px;
+      }
+      .overlay.bl {
+        bottom: 6px;
+        left: 6px;
+      }
+      .overlay.br {
+        bottom: 6px;
+        right: 6px;
+      }
+      .overlay .ovl {
+        font-weight: 700;
+        color: #475569;
+        padding: 0 2px;
+        font-size: 0.74rem;
+      }
+      .overlay button {
+        flex: 0 0 auto;
+        height: 28px;
+        padding: 3px 9px;
+        font-size: 0.8rem;
+        background: #fff;
+        color: #1f2937;
+        border: 1px solid #94a3b8;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      .overlay button:hover {
+        background: #fdf0e6;
+      }
+      .overlay button[aria-pressed="true"] {
+        background: #b85400;
+        color: #fff;
+        border-color: #b85400;
+      }
+      .overlay button.act {
+        background: #dc2626;
+        color: #fff;
+        border-color: #dc2626;
+      }
+      .overlay button.act:hover {
+        background: #b91c1c;
+      }
+      .overlay button:disabled {
+        background: #e2e8f0;
+        color: #475569;
+        border-color: #cbd5e1;
+        cursor: default;
+      }
+      @media (pointer: coarse) {
+        .overlay button {
+          min-height: 36px;
+        }
+      }
+
+      .controls {
+        grid-template-columns: 2.6fr 1.3fr 1.3fr 2fr 2.2fr;
+        align-items: start;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .two .sub {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .two input[type="number"] {
+        max-width: none;
+      }
+      .controls .buttons button {
+        padding: 6px 2px;
+      }
+      #scene {
+        height: 236px;
+        touch-action: pan-y;
+      }
+      .bottom {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 6px;
+        align-items: start;
+      }
+      .bottom.nog {
+        grid-template-columns: 1fr;
+      }
+      .bottom.nog .leftcol {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 8px;
+        align-items: start;
+      }
+      .bottom.nog .graph-box {
+        display: none;
+      }
+      .graph-canvas {
+        height: 244px;
+      }
+      #bars {
+        height: 150px;
+        margin-top: 4px;
+        border: 1px solid #e5e7eb;
+      }
+      .bottom.nog #bars {
+        height: 200px;
+        margin-top: 0;
+      }
+      table.tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.78rem;
+        background: #fff;
+      }
+      .tbl th,
+      .tbl td {
+        border: 1px solid #e2e8f0;
+        padding: 2px 4px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .tbl th {
+        background: #fdf0e6;
+        font-weight: 700;
+        color: #334155;
+        text-align: center;
+      }
+      .tbl td:first-child,
+      .tbl th:first-child {
+        text-align: left;
+        font-weight: 700;
+      }
+      .tbl tr.tot td {
+        font-weight: 700;
+        background: #f8fafc;
+      }
+      .tbl tr.chg td {
+        background: #fff7ed;
+        font-weight: 700;
+      }
+      .c1 {
+        color: #1d4ed8;
+      }
+      .c2 {
+        color: #be185d;
+      }
+      .status {
+        margin-top: 4px;
+        font-size: 0.86rem;
+        color: #1f2937;
+        min-height: 2.4em;
+        line-height: 1.25;
+      }
+      .status b {
+        color: #7c2d12;
+      }
+      .two label.dirnote {
+        display: block;
+      }
+      .tbl th {
+        line-height: 1.15;
+        font-size: 0.72rem;
+      }
+
+      /* home link and small-screen fit */
+      .home-link {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #334155;
+        text-decoration: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        padding: 4px 8px;
+        white-space: nowrap;
+        background: #fff;
+      }
+      .home-link:hover {
+        background: #f1f5f9;
+      }
+      @media (max-width: 700px) {
+        .sim-grid {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .sim-grid > *,
+        .sim-grid > * > *,
+        .controls > * {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .overlay,
+        .seg,
+        .checks,
+        .inline,
+        .buttons,
+        .topbar {
+          flex-wrap: wrap !important;
+        }
+        .howto {
+          white-space: normal;
+        }
+        .overlay {
+          position: static !important;
+          transform: none !important;
+          max-width: 100%;
+          margin: 4px 0;
+        }
+        .overlay button {
+          flex: 0 0 auto;
+        }
+        .row2.overlay {
+          position: static;
+          max-width: 100%;
+        }
+        .bottom,
+        .side {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .bottom > *,
+        .side > * {
+          min-width: 0;
+          grid-column: auto;
+        }
+        .seg {
+          max-width: 100%;
+        }
+        :has(> table) {
+          overflow-x: auto;
+          max-width: 100%;
+        }
+        .readout-card,
+        .masses,
+        .mass-card {
+          min-width: 0;
+        }
+      }
+      @media (max-width: 420px) {
+        .controls {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .controls > * {
+          grid-column: auto !important;
+        }
+        .readout {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        input[type="number"],
+        select {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <a class="home-link" href="../index.html">&larr; All sims</a>
+        <h1>Momentum and Collisions</h1>
+      </div>
+      <p class="howto">
+        Choose a scenario or set the masses and velocities, then press
+        <kbd>Start</kbd> (or the space bar). Change the collision type with the
+        buttons on the track. Drag across a graph to replay a moment.
+        <kbd>R</kbd> resets. Right is positive.
+      </p>
+
+      <section
+        class="panel sim-panel"
+        aria-label="Momentum and collisions simulation"
+      >
+        <div class="controls" id="simControls">
+          <div class="control-group">
+            <label for="preset">Scenario</label>
+            <select id="preset"></select>
+            <div class="dirnote" id="modeNote"></div>
+          </div>
+          <div class="control-group">
+            <label class="c1" for="m1">Cart 1 (left)</label>
+            <div class="two">
+              <div class="sub">
+                <label for="m1" class="dirnote"><i>m</i><sub>1</sub> (kg)</label
+                ><input
+                  id="m1"
+                  type="number"
+                  step="0.1"
+                  min="0.5"
+                  max="10"
+                  value="2"
+                />
+              </div>
+              <div class="sub">
+                <label for="v1" class="dirnote"
+                  ><i>v</i><sub>1</sub> (m/s)</label
+                ><input
+                  id="v1"
+                  type="number"
+                  step="0.1"
+                  min="-5"
+                  max="5"
+                  value="4"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="c2" for="m2">Cart 2 (right)</label>
+            <div class="two">
+              <div class="sub">
+                <label for="m2" class="dirnote"><i>m</i><sub>2</sub> (kg)</label
+                ><input
+                  id="m2"
+                  type="number"
+                  step="0.1"
+                  min="0.5"
+                  max="10"
+                  value="2"
+                />
+              </div>
+              <div class="sub">
+                <label for="v2" class="dirnote"
+                  ><i>v</i><sub>2</sub> (m/s)</label
+                ><input
+                  id="v2"
+                  type="number"
+                  step="0.1"
+                  min="-5"
+                  max="5"
+                  value="0"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="control-group" id="eGroup">
+            <label for="e">Coefficient of restitution <i>e</i></label>
+            <div class="pair">
+              <input
+                id="eRange"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.5"
+                aria-label="Coefficient of restitution slider, 0 to 1"
+              /><input
+                id="e"
+                type="number"
+                step="0.01"
+                min="0"
+                max="1"
+                value="0.5"
+              />
+            </div>
+            <div class="dirnote">
+              <i>e</i> = 1 elastic, <i>e</i> = 0 carts stick
+            </div>
+          </div>
+          <div class="control-group" id="EGroup" hidden>
+            <label for="E">Energy released by the spring <i>E</i> (J)</label>
+            <div class="pair">
+              <input
+                id="ERange"
+                type="range"
+                min="1"
+                max="100"
+                step="1"
+                value="20"
+                aria-label="Energy released, in joules"
+              /><input
+                id="E"
+                type="number"
+                step="1"
+                min="1"
+                max="100"
+                value="20"
+              />
+            </div>
+            <div class="dirnote">Both carts start together at velocity v1</div>
+          </div>
+          <div class="control-group button-group">
+            <label>Controls</label>
+            <div class="buttons">
+              <button id="startBtn" type="button">Start</button>
+              <button id="pauseBtn" class="secondary" type="button">
+                Pause
+              </button>
+              <button id="resetBtn" class="danger" type="button">Reset</button>
+            </div>
+            <div class="dirnote">
+              <label for="speed" style="font-size: 0.78rem">Speed</label>
+              <select id="speed" style="height: 26px; padding: 0 4px">
+                <option value="1">1×</option>
+                <option value="0.5">0.5×</option>
+                <option value="0.25">0.25×</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-wrap" style="margin-top: 8px">
+          <canvas
+            id="scene"
+            tabindex="0"
+            role="img"
+            aria-label="Two carts on a track with velocity and momentum arrows"
+          ></canvas>
+          <div class="overlay tl" role="group" aria-label="Type of event">
+            <span class="ovl">Event</span>
+            <button type="button" id="modeCol" aria-pressed="true">
+              Collision
+            </button>
+            <button type="button" id="modeExp" aria-pressed="false">
+              Explosion
+            </button>
+            <span id="typeBox" style="display: contents"
+              ><span class="ovl">Type</span>
+              <button type="button" id="tEl" aria-pressed="false" title="e = 1">
+                Elastic
+              </button>
+              <button
+                type="button"
+                id="tIn"
+                aria-pressed="false"
+                title="e = 0.5"
+              >
+                Inelastic
+              </button>
+              <button type="button" id="tSt" aria-pressed="false" title="e = 0">
+                Stick together
+              </button></span
+            >
+          </div>
+          <div class="overlay tr" role="group" aria-label="Display options">
+            <button type="button" id="tV" aria-pressed="true">
+              Velocity arrows
+            </button>
+            <button type="button" id="tP" aria-pressed="true">
+              Momentum arrows
+            </button>
+            <button type="button" id="tG" aria-pressed="true">Graphs</button>
+          </div>
+        </div>
+        <div class="status" id="status" aria-live="polite"></div>
+
+        <div class="bottom" id="bottom">
+          <div class="leftcol">
+            <div id="tableBox"></div>
+            <canvas
+              id="bars"
+              role="img"
+              aria-label="Bar charts of momentum and kinetic energy before and now"
+            ></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title">
+              Momentum&ndash;time graph, <i>p</i>&ndash;<i>t</i>
+            </div>
+            <canvas
+              id="pGraph"
+              class="graph-canvas"
+              role="img"
+              aria-label="Momentum against time"
+            ></canvas>
+          </div>
+          <div class="graph-box">
+            <div class="graph-title">
+              Velocity&ndash;time graph, <i>v</i>&ndash;<i>t</i>
+            </div>
+            <canvas
+              id="vGraph"
+              class="graph-canvas"
+              role="img"
+              aria-label="Velocity against time"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <style>
+      #courseBar {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 5px 16px;
+        margin: 6px auto 10px;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        color: #334155;
+        max-width: 1120px;
+      }
+      #courseBar label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        margin: 0;
+      }
+      #courseBar select {
+        width: auto;
+        min-width: 0;
+        padding: 5px 8px;
+        border: 1px solid #aebed2;
+        background: white;
+        color: #153966;
+        border-radius: 6px;
+        font: inherit;
+      }
+      #courseBar details {
+        flex: 1 1 320px;
+        min-width: 0;
+      }
+      #courseBar summary {
+        cursor: pointer;
+        color: #184d78;
+      }
+      #courseBar details div {
+        padding: 4px 0;
+      }
+      @media (max-width: 600px) {
+        #courseBar {
+          font-size: 13px;
+        }
+      }
+      html[data-course="E"] :is(#eGroup, #modeExp, #modeCol, #tIn) {
+        display: none !important;
+      }
+    </style>
+    <style>
+      html body {
+        background: #f3f7fb;
+        color: #162f50;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        max-width: 1300px;
+        padding: 0 16px 24px;
+      }
+      body .container {
+        max-width: 1240px;
+        margin: auto;
+        padding: 0;
+      }
+      body .topbar,
+      body header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: none;
+        border: 0 !important;
+        margin: 0;
+        padding: 0;
+      }
+      body :is(header, .topbar) h1 {
+        display: none;
+      }
+      .vhead,
+      .vlinks,
+      .vactions,
+      .vgroup,
+      .vbench,
+      .vbar,
+      .vtools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .vlinks {
+        padding-top: 12px;
+        font-size: 13px;
+      }
+      .vlinks a {
+        color: #345e8e;
+        text-decoration: none;
+      }
+      .vlinks a:hover {
+        text-decoration: underline;
+      }
+      .vlinks span {
+        color: #8799ae;
+      }
+      .vlab :is(.vhead, .vbar, .vbench, .vmodal) button {
+        flex: none;
+        white-space: nowrap;
+      }
+      .vlab .vlinks a {
+        background: none;
+        border: 0;
+        padding: 0;
+        font-weight: 500;
+      }
+      .vlab #courseBar {
+        max-width: none;
+      }
+      .vlab:not(.analysing) #formula {
+        display: none !important;
+      }
+      .vlab:not(.analysing) .vvisual + #view {
+        display: none;
+      }
+      .vlab.analysing .vvisual {
+        display: none;
+      }
+      .vvisual svg {
+        display: block;
+        max-width: 100%;
+        width: 100%;
+        height: auto;
+        max-height: 440px;
+      }
+      .vlab:not(.analysing) #pageSim .animation-wrap {
+        max-width: none;
+      }
+      .vhead {
+        padding: 9px 0 13px;
+        border-bottom: 1px solid #d3dfed;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      body .vhead h1 {
+        display: block !important;
+        color: #142e50 !important;
+        font: 700 clamp(20px, 2vw, 27px) / 1.23 system-ui;
+        letter-spacing: -0.65px;
+        margin: 0;
+        padding: 0;
+      }
+      .vhead small {
+        display: inline-block;
+        font: 700 10px system-ui;
+        color: #1b559e;
+        letter-spacing: 1px;
+        vertical-align: middle;
+        border: 1px solid #bfcee4;
+        border-radius: 5px;
+        padding: 3px 6px;
+        margin-left: 6px;
+      }
+      .vgroup {
+        border-radius: 10px;
+        background: #e2eaf4;
+        padding: 4px;
+        gap: 2px;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) :is(button, select) {
+        appearance: auto;
+        cursor: pointer;
+        border: 1px solid #bed0e4;
+        border-radius: 7px;
+        font: 600 14px system-ui;
+        background: white;
+        color: #152e4f;
+        min-height: 35px;
+        margin: 0;
+        padding: 6px 13px;
+        width: auto;
+        box-shadow: none;
+      }
+      body .vgroup button {
+        border: 0;
+        padding: 7px 22px;
+        background: transparent;
+        color: #45617e;
+      }
+      body .vgroup button[aria-pressed="true"],
+      body .vbar button:first-of-type {
+        background: #1d59ad;
+        color: #fff;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) button:hover {
+        box-shadow: inset 0 0 0 2px #699bdb;
+      }
+      .vbar,
+      .vbench {
+        justify-content: space-between;
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      .vbench {
+        background: #e8f0fa;
+        border-radius: 9px;
+        padding: 9px 14px;
+        color: #234974;
+      }
+      .vbench p,
+      .vbar p {
+        flex: 1 1 390px;
+        margin: 0;
+        font-size: 14px;
+        color: inherit;
+      }
+      .vbench label,
+      .vtools label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 13px;
+        color: #264b72;
+      }
+      .vbench input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+      .vlab button,
+      .vlab select {
+        min-height: 32px;
+      }
+      .vlab button:focus-visible,
+      .vlab a:focus-visible {
+        outline: 3px solid #4484d4;
+        outline-offset: 2px;
+      }
+      .vlab :is(.panel, aside, main > section, .vrecords) {
+        border: 1px solid #d4e0ed;
+        border-radius: 13px;
+        background: #fff;
+        padding: 14px;
+        box-shadow: 0 1px 3px #183c6406;
+      }
+      .vlab .controls {
+        background: #f5f8fc;
+        padding: 10px;
+        border-radius: 9px;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .vlab .readout-card,
+      .vlab #results > div {
+        border-radius: 8px;
+        background: #edf4ff;
+        border-color: #d4e0ed;
+      }
+      .vlab .readout-card .title {
+        color: #3e5a79;
+      }
+      .vlab :is(.graph-box, .scene-wrap, .stage, canvas) {
+        border-color: #d9e4f2;
+      }
+      .vlab :is(.howto, #howto) {
+        font-size: 13px;
+        color: #455f7c;
+      }
+      .vlab .graph-title {
+        color: #254b78;
+      }
+      .vlab .vrecords {
+        margin: 12px 0;
+        padding: 12px 16px;
+      }
+      .vrecords h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .vrecords .vrow {
+        border-top: 1px solid #d9e4f2;
+        padding: 10px 0;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .vrow strong {
+        color: #2059a9;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .vrecords .vrow span {
+        display: inline-block;
+        margin: 2px 14px 2px 0;
+      }
+      .vmodal {
+        padding: 24px;
+        border: 1px solid #cad9eb;
+        border-radius: 14px;
+        max-width: min(460px, 88vw);
+        color: #152e4f;
+      }
+      .vmodal::backdrop {
+        background: #152e4f65;
+      }
+      .vmodal input {
+        width: 100%;
+        padding: 10px;
+        margin: 0 0 16px;
+        border: 1px solid #b0c4db;
+        border-radius: 6px;
+        font: 14px system-ui;
+      }
+      .vmodal h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .vlab #courseBar {
+        align-items: center;
+      }
+      .vlab #courseBar summary {
+        font-size: 13px;
+      }
+      .vlab .vhidden,
+      .vlab [hidden].vtools,
+      .vlab [hidden].vrecords {
+        display: none !important;
+      }
+      .vlab:not(.analysing)
+        :is(
+          #results,
+          #law,
+          #note,
+          #work,
+          #sideInfo,
+          #tableBox,
+          #walkSum,
+          .graphtoggle,
+          #tG,
+          #optHist,
+          #optLog,
+          #optBand,
+          .vrecords,
+          .vdetail,
+          #energy,
+          .grid2,
+          .vextra
+        ) {
+        display: none !important;
+      }
+      .vlab:not(.analysing):not(.meterOn) .readout {
+        display: none !important;
+      }
+      .vlab:not(.analysing) :is(.sim-grid, .ms-grid, #simGrid) {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .vlab:not(.analysing) .vplot {
+        position: fixed !important;
+        left: -2400px !important;
+        top: 0 !important;
+        width: 540px !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .vlab:not(.analysing) :is(.scene-wrap, .stage, .animation-wrap) {
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .sim-grid > div:first-child {
+        width: 100%;
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .vfocus {
+        display: none;
+      }
+      .vlab.analysing .vbrief,
+      .vlab.analysing .vcheck {
+        display: none;
+      }
+      .vlab.vsvg > p:first-of-type {
+        display: none;
+      }
+      .vlab.vsvg main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 305px;
+        gap: 14px;
+        align-items: start;
+        margin: 12px 0;
+      }
+      .vlab.vsvg aside {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .vlab.vsvg main > section {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+      }
+      .vlab.vsvg #view svg {
+        max-height: 480px;
+      }
+      .vlab.vsvg nav {
+        margin: 10px 0;
+      }
+      .vlab.vsvg #fields label {
+        display: block;
+        padding: 10px 0;
+      }
+      .vlab.vsvg .actions {
+        flex-wrap: wrap;
+      }
+      .vlab.vsvg output {
+        color: #184f9b;
+        font-variant-numeric: tabular-nums;
+      }
+      .vlab.vsvg #law {
+        font-weight: 600;
+        color: #1e5087;
+      }
+      .vlab.vsvg .vchoices {
+        border-bottom: 1px solid #d9e4f2;
+        padding-bottom: 10px;
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .vchoices select {
+        width: 100%;
+        font: 14px system-ui;
+        padding: 7px;
+        border: 1px solid #bfcee2;
+        border-radius: 6px;
+        background: white;
+        color: #17385b;
+      }
+      .vlab.present {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: auto;
+        max-width: none;
+      }
+      @media (max-width: 900px) {
+        .vlab.vsvg main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .vlab.vsvg aside {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .vlab.vsvg #fields {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 18px;
+        }
+        .vhead {
+          gap: 8px;
+        }
+        .vactions {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 620px) {
+        html body {
+          padding: 0 9px 20px;
+        }
+        .vlab :is(.panel, aside, main > section) {
+          padding: 8px;
+        }
+        .vlab .controls {
+          padding: 6px;
+          gap: 7px;
+        }
+        .vhead {
+          gap: 7px;
+          padding-bottom: 8px;
+        }
+        .vhead h1 {
+          width: 100%;
+        }
+        body .vhead button,
+        body .vbench :is(button, select) {
+          font-size: 12px;
+          padding: 5px 8px;
+        }
+        .vbench {
+          padding: 8px 10px;
+          gap: 6px;
+        }
+        .vbench p {
+          font-size: 13px;
+        }
+        .vlinks {
+          padding-top: 8px;
+        }
+        .vlab.vsvg #fields {
+          display: block;
+        }
+        .vlab.vsvg #fields label {
+          padding: 6px 0;
+        }
+        .vlab .readout-card {
+          overflow-wrap: anywhere;
+        }
+        .vlab .howto,
+        .vlab #howto {
+          font-size: 12px;
+        }
+      }
+    </style>
+    <script>
+      // Use one pending callback per animation, including on rapid pause/resume.
+      const labClock = (() => {
+        const pending = new Map();
+        let elapsed = 0,
+          previous = null,
+          rate = 1;
+        function queue(fn) {
+          if (pending.has(fn)) return pending.get(fn);
+          const id = requestAnimationFrame((now) => {
+            pending.delete(fn);
+            if (previous !== null)
+              elapsed += Math.max(0, Math.min(100, now - previous)) * rate;
+            previous = now;
+            fn(elapsed);
+          });
+          pending.set(fn, id);
+          return id;
+        }
+        function step(fn) {
+          for (let i = 0; i < 2; i++) {
+            cancelAnimationFrame(pending.get(fn));
+            pending.delete(fn);
+            if (i) elapsed += 1000 / 60;
+            fn(elapsed);
+          }
+          previous = null;
+        }
+        return {
+          queue,
+          step,
+          time: () => elapsed,
+          setRate: (value) => (rate = value),
+        };
+      })();
+    </script>
+    <script>
+      const courseCode = (function setup(views, note) {
+        const bar = document.createElement("div");
+        bar.id = "courseBar";
+        bar.innerHTML =
+          '<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+        const select = bar.querySelector("select"),
+          details = bar.querySelector("details");
+        for (const [id, v] of Object.entries(views))
+          select.add(new Option(v.name, id));
+        const url = new URL(location.href),
+          id = url.searchParams.get("level");
+        const view = Object.hasOwn(views, id) ? views[id] : null;
+        if (view) {
+          select.value = id;
+          if (view.title) document.querySelector("h1").textContent = view.title;
+          details.querySelector("summary").textContent =
+            view.ref + " · " + view.goal;
+        } else
+          details.querySelector("summary").textContent = "Model assumptions";
+        details.querySelector("div").textContent = note;
+        document.querySelector("header,.topbar").after(bar);
+        bar.onkeydown = (e) => e.stopPropagation();
+        select.onchange = () => {
+          if (select.value === "full") url.searchParams.delete("level");
+          else url.searchParams.set("level", select.value);
+          url.searchParams.set(
+            "mode",
+            document.body.classList.contains("analysing")
+              ? "analyse"
+              : "explore",
+          );
+          url.searchParams.delete("setup");
+          location.assign(url);
+        };
+        window.addEventListener(
+          "pageshow",
+          () => (select.value = view ? id : "full"),
+        );
+        return view?.code || "F";
+      })(
+        {
+          igcse_extended: {
+            code: "E",
+            name: "0625 Extended",
+            ref: "1.6",
+            goal: "Use signed momenta to check conservation in one-dimensional collisions.",
+          },
+          cie_as: {
+            code: "S",
+            name: "9702 AS",
+            ref: "3.3",
+            goal: "Compare momentum and kinetic energy before and after elastic and inelastic collisions.",
+          },
+          ib_sl: {
+            code: "L",
+            name: "IB SL",
+            ref: "A.2",
+            goal: "Analyse changes in momentum and energy for collisions and separations.",
+          },
+          ib_hl: {
+            code: "H",
+            name: "IB HL",
+            ref: "A.2",
+            goal: "Analyse changes in momentum and energy for collisions and separations.",
+          },
+        },
+        "External horizontal forces are ignored. The instantaneous collision model predicts before and after states, not contact forces.",
+      );
+      const coreCourse = courseCode === "C",
+        school = coreCourse || courseCode === "E";
+      document.documentElement.dataset.course = courseCode;
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      // numbers: a true minus sign, never "-0.00"
+      const fmt = (x, d = 2) => {
+        const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d);
+        return s.replace("-", "\u2212");
+      };
+      // 3 significant figures
+      const sig = (x) => {
+        if (!isFinite(x)) return "\u2013";
+        if (Math.abs(x) < 1e-9) return "0";
+        let s = Number(x).toPrecision(3);
+        if (s.indexOf("e") >= 0) s = String(Number(s));
+        return s.replace("-", "\u2212");
+      };
+      const num = (el, def) => {
+        const v = parseFloat(el.value);
+        return Number.isFinite(v) ? v : def;
+      };
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      function setup(cv) {
+        const r = cv.getBoundingClientRect(),
+          dpr = window.devicePixelRatio || 1;
+        const w = Math.round(r.width * dpr),
+          h = Math.round(r.height * dpr);
+        if (!w || !h) return null;
+        if (cv.width !== w || cv.height !== h) {
+          cv.width = w;
+          cv.height = h;
+        }
+        const ctx = cv.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, r.width, r.height);
+        return { ctx, W: r.width, H: r.height };
+      }
+      function arrow(ctx, x1, y1, x2, y2, col, lw) {
+        const dx = x2 - x1,
+          dy = y2 - y1,
+          L = Math.hypot(dx, dy);
+        if (L < 1.5) return;
+        const ux = dx / L,
+          uy = dy / L,
+          hs = Math.min(10, L * 0.6);
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = lw || 2.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - ux * hs * 0.6, y2 - uy * hs * 0.6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - ux * hs - uy * hs * 0.5, y2 - uy * hs + ux * hs * 0.5);
+        ctx.lineTo(x2 - ux * hs + uy * hs * 0.5, y2 - uy * hs - ux * hs * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      // overlay switch buttons: one pressed in a group, or a single on/off toggle
+      function setPressed(btn, on) {
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      // keyboard: Space = start / pause, R = reset; both ignored while typing
+      function installKeys(ctlIds, toggle, reset) {
+        const ctl = new Set(ctlIds);
+        function typing(t) {
+          return (
+            t &&
+            (t.tagName === "SELECT" ||
+              t.tagName === "TEXTAREA" ||
+              (t.tagName === "INPUT" &&
+                t.type !== "checkbox" &&
+                t.type !== "button") ||
+              t.isContentEditable)
+          );
+        }
+        document.addEventListener("keydown", (e) => {
+          if (
+            e.ctrlKey ||
+            e.metaKey ||
+            e.altKey ||
+            e.repeat ||
+            typing(e.target)
+          )
+            return;
+          const onCtl = e.target && ctl.has(e.target.id);
+          if (e.key === " " || e.code === "Space") {
+            if (e.target && e.target.tagName === "BUTTON" && !onCtl) return; // Space still presses other buttons
+            if (e.target && e.target.type === "checkbox") return;
+            e.preventDefault();
+            toggle();
+          } else if (e.key === "r" || e.key === "R") {
+            reset();
+          }
+        });
+        document.addEventListener("keyup", (e) => {
+          if (
+            (e.key === " " || e.code === "Space") &&
+            e.target &&
+            ctl.has(e.target.id)
+          )
+            e.preventDefault();
+        });
+      }
+
+      const TRACK = 16,
+        XC = 8,
+        TEV = 1,
+        TMAX = 3,
+        CW = 1.0;
+      const C1 = "#1d4ed8",
+        C2 = "#be185d",
+        CT = "#334155";
+      const ERl = $("ERange"),
+        m1El = $("m1"),
+        v1El = $("v1"),
+        m2El = $("m2"),
+        v2El = $("v2"),
+        eEl = $("e"),
+        eREl = $("eRange"),
+        EEl = $("E"),
+        EREl = $("ERange");
+      const presetEl = $("preset"),
+        startBtn = $("startBtn"),
+        pauseBtn = $("pauseBtn"),
+        resetBtn = $("resetBtn"),
+        speedEl = $("speed");
+      const scene = $("scene"),
+        pGraph = $("pGraph"),
+        vGraph = $("vGraph"),
+        barsCv = $("bars");
+
+      const PRESETS = [
+        [
+          "Inelastic collision (e = 0.5), equal masses, cart 2 at rest",
+          { mode: "c", m1: 2, v1: 4, m2: 2, v2: 0, e: 0.5 },
+        ],
+        [
+          "Elastic collision, equal masses, cart 2 at rest",
+          { mode: "c", m1: 2, v1: 3, m2: 2, v2: 0, e: 1 },
+        ],
+        [
+          "Elastic collision, heavy cart hits light cart at rest",
+          { mode: "c", m1: 4, v1: 3, m2: 1, v2: 0, e: 1 },
+        ],
+        [
+          "Elastic collision, light cart hits heavy cart at rest",
+          { mode: "c", m1: 1, v1: 4, m2: 4, v2: 0, e: 1 },
+        ],
+        [
+          "Elastic collision, unequal masses moving towards each other",
+          { mode: "c", m1: 3, v1: 2, m2: 1, v2: -2, e: 1 },
+        ],
+        [
+          "Perfectly inelastic (stick), cart 2 at rest",
+          { mode: "c", m1: 2, v1: 3, m2: 2, v2: 0, e: 0 },
+        ],
+        [
+          "Perfectly inelastic (stick), equal and opposite momenta",
+          { mode: "c", m1: 2, v1: 3, m2: 2, v2: -3, e: 0 },
+        ],
+        [
+          "Explosion from rest, equal masses",
+          { mode: "x", m1: 2, v1: 0, m2: 2, v2: 0, E: 20 },
+        ],
+        [
+          "Explosion from rest, unequal masses",
+          { mode: "x", m1: 3, v1: 0, m2: 1, v2: 0, E: 20 },
+        ],
+        [
+          "Explosion while moving at 2 m/s",
+          { mode: "x", m1: 2, v1: 2, m2: 2, v2: 2, E: 20 },
+        ],
+      ];
+      presetEl.innerHTML =
+        PRESETS.map(
+          (p, i) => '<option value="' + i + '">' + p[0] + "</option>",
+        ).join("") + '<option value="custom" hidden>Custom</option>';
+
+      const P = { mode: "c", m1: 2, v1: 4, m2: 2, v2: 0, e: 0.5, E: 20 };
+      const view = { vArrows: true, pArrows: true, graphs: true };
+      const sim = { running: false, last: null, t: 0, ended: false };
+
+      // ---- physics: exact, closed-form (constant velocities before and after the single event) ----
+      function solve(p) {
+        const m1 = p.m1,
+          m2 = p.m2,
+          M = m1 + m2;
+        let v1b = p.v1,
+          v2b = p.v2,
+          v1a,
+          v2a,
+          x1R0,
+          x2L0,
+          ev;
+        if (p.mode === "x") {
+          v2b = v1b;
+          ev = true;
+          const q = Math.sqrt((2 * p.E * m1 * m2) / M); // each cart gains momentum +-q in the centre-of-mass frame
+          v1a = v1b - q / m1;
+          v2a = v2b + q / m2;
+          x1R0 = x2L0 = XC - v1b * TEV;
+        } else {
+          ev = v1b > v2b;
+          const pt = m1 * v1b + m2 * v2b;
+          if (ev) {
+            v1a = (pt + m2 * p.e * (v2b - v1b)) / M;
+            v2a = (pt + m1 * p.e * (v1b - v2b)) / M;
+            x1R0 = XC - v1b * TEV;
+            x2L0 = XC - v2b * TEV;
+          } else {
+            v1a = v1b;
+            v2a = v2b;
+            x1R0 = XC - 2;
+            x2L0 = XC + 2;
+          }
+        }
+        const S = { m1, m2, v1b, v2b, v1a, v2a, ev, x1R0, x2L0, mode: p.mode };
+        S.p1b = m1 * v1b;
+        S.p2b = m2 * v2b;
+        S.p1a = m1 * v1a;
+        S.p2a = m2 * v2a;
+        S.k1b = 0.5 * m1 * v1b * v1b;
+        S.k2b = 0.5 * m2 * v2b * v2b;
+        S.k1a = 0.5 * m1 * v1a * v1a;
+        S.k2a = 0.5 * m2 * v2a * v2a;
+        S.pb = S.p1b + S.p2b;
+        S.pa = S.p1a + S.p2a;
+        S.kb = S.k1b + S.k2b;
+        S.ka = S.k1a + S.k2a;
+        // run ends at TMAX, or when a cart reaches the end of the track
+        S.tEnd = TMAX;
+        for (let t = 0; t <= TMAX + 1e-9; t += 0.005) {
+          const s = stateAt(S, t);
+          if (s.R1 - CW < 0 || s.L2 + CW > TRACK) {
+            S.tEnd = Math.max(0.5, t);
+            break;
+          }
+        }
+        return S;
+      }
+      function stateAt(S, t) {
+        const after = S.ev && t >= TEV;
+        if (!S.ev)
+          return {
+            R1: S.x1R0 + S.v1b * t,
+            L2: S.x2L0 + S.v2b * t,
+            v1: S.v1b,
+            v2: S.v2b,
+          };
+        if (!after)
+          return {
+            R1: S.x1R0 + S.v1b * t,
+            L2: S.x2L0 + S.v2b * t,
+            v1: S.v1b,
+            v2: S.v2b,
+          };
+        return {
+          R1: XC + S.v1a * (t - TEV),
+          L2: XC + S.v2a * (t - TEV),
+          v1: S.v1a,
+          v2: S.v2a,
+        };
+      }
+      let S = solve(P);
+
+      // ---- inputs ----
+      function readInputs() {
+        P.m1 = clamp(num(m1El, 2), 0.5, 10);
+        P.m2 = clamp(num(m2El, 2), 0.5, 10);
+        P.v1 = clamp(num(v1El, 0), -5, 5);
+        P.v2 = P.mode === "x" ? P.v1 : clamp(num(v2El, 0), -5, 5);
+        P.e = clamp(num(eEl, 1), 0, 1);
+        P.E = clamp(num(EEl, 20), 1, 100);
+      }
+      function writeInputs() {
+        m1El.value = P.m1;
+        m2El.value = P.m2;
+        v1El.value = P.v1;
+        v2El.value = P.mode === "x" ? P.v1 : P.v2;
+        eEl.value = P.e;
+        eREl.value = P.e;
+        EEl.value = P.E;
+        ERl.value = P.E;
+      }
+      function syncUI() {
+        const x = P.mode === "x";
+        $("eGroup").hidden = x;
+        $("EGroup").hidden = !x;
+        $("typeBox").style.display = x ? "none" : "contents";
+        v2El.disabled = x;
+        v2El.value = x ? P.v1 : P.v2;
+        $("modeNote").textContent = x
+          ? "Explosion: two carts pushed apart by a spring."
+          : "Collision: cart 1 moves into cart 2.";
+        setPressed($("modeCol"), !x);
+        setPressed($("modeExp"), x);
+        setPressed($("tEl"), P.e === 1);
+        setPressed($("tIn"), P.e === 0.5);
+        setPressed($("tSt"), P.e === 0);
+      }
+      function resetSim() {
+        readInputs();
+        S = solve(P);
+        sim.running = false;
+        sim.last = null;
+        sim.t = 0;
+        sim.ended = false;
+        pauseBtn.textContent = "Pause";
+        syncUI();
+        updateAll();
+      }
+      function inputsChanged() {
+        presetEl.value = "custom";
+        resetSim();
+      }
+      function applyPreset(i) {
+        const p = PRESETS[i][1];
+        P.mode = p.mode;
+        P.m1 = p.m1;
+        P.v1 = p.v1;
+        P.m2 = p.m2;
+        P.v2 = p.v2;
+        if (p.e !== undefined) P.e = p.e;
+        if (p.E !== undefined) P.E = p.E;
+        eEl.value = P.e;
+        eREl.value = P.e;
+        EEl.value = P.E;
+        ERl.value = P.E;
+        m1El.value = P.m1;
+        m2El.value = P.m2;
+        v1El.value = P.v1;
+        v2El.value = P.v2;
+        resetSim();
+      }
+
+      // ---- run control ----
+      function advance(dt) {
+        sim.t = Math.min(S.tEnd, sim.t + dt);
+        if (sim.t >= S.tEnd - 1e-12) {
+          sim.ended = true;
+          sim.running = false;
+          pauseBtn.textContent = "Pause";
+        }
+      }
+      function loop(ts) {
+        if (!sim.running) return;
+        if (sim.last == null) sim.last = ts;
+        const dt =
+          clamp((ts - sim.last) / 1000, 0, 0.05) * parseFloat(speedEl.value);
+        sim.last = ts;
+        advance(dt);
+        updateAll();
+        if (sim.running) labClock.queue(loop);
+      }
+      function play() {
+        if (sim.running) return;
+        if (sim.ended) {
+          sim.t = 0;
+          sim.ended = false;
+        }
+        sim.running = true;
+        sim.last = null;
+        pauseBtn.textContent = "Pause";
+        labClock.queue(loop);
+      }
+      function pause() {
+        sim.running = false;
+        sim.last = null;
+        pauseBtn.textContent = "Play";
+        updateAll();
+      }
+      function appToggle() {
+        if (sim.running) pause();
+        else play();
+      }
+      startBtn.addEventListener("click", () => {
+        if (sim.running) return;
+        if (sim.ended || sim.t > 0) {
+          sim.t = 0;
+          sim.ended = false;
+        }
+        play();
+      });
+      pauseBtn.addEventListener("click", () => {
+        if (sim.running) pause();
+        else if (sim.t > 0 && !sim.ended) play();
+      });
+      resetBtn.addEventListener("click", resetSim);
+
+      // ---- drawing ----
+      const px = (X, W) => 24 + (X * (W - 48)) / TRACK;
+      function drawScene() {
+        const o = setup(scene);
+        if (!o) return;
+        const { ctx, W, H } = o,
+          s = (W - 48) / TRACK;
+        const st = stateAt(S, sim.t),
+          gy = 168;
+        ctx.font = "12px Arial";
+        ctx.textAlign = "center";
+        // ground and ruler
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, gy + 2, W, 8);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1;
+        ctx.fillStyle = "#334155";
+        for (let X = 0; X <= TRACK; X += 1) {
+          const x = px(X, W);
+          ctx.beginPath();
+          ctx.moveTo(x, gy + 10);
+          ctx.lineTo(x, gy + (X % 2 ? 15 : 19));
+          ctx.stroke();
+          if (X % 2 === 0) ctx.fillText(String(X), x, gy + 32);
+        }
+        ctx.textAlign = "right";
+        ctx.fillText("position x (m)", W - 8, gy + 48);
+        ctx.textAlign = "center";
+        const carts = [
+          [st.R1 - CW, S.m1, C1, "Cart 1", st.v1, 1],
+          [st.L2, S.m2, C2, "Cart 2", st.v2, 2],
+        ];
+        const together =
+          S.ev &&
+          sim.t >= TEV &&
+          Math.abs(st.v1 - st.v2) < 1e-9 &&
+          S.mode === "c";
+        carts.forEach(([x0, m, col, nm, v, k]) => {
+          const x = px(x0, W),
+            w = CW * s,
+            h = 34,
+            bh = 12 + 9 * Math.cbrt(m);
+          ctx.fillStyle = col;
+          ctx.fillRect(x + 1, gy - h - 7, w - 2, h);
+          ctx.fillStyle = "#0f172a";
+          [0.22, 0.78].forEach((f) => {
+            ctx.beginPath();
+            ctx.arc(x + w * f, gy - 3, 6, 0, 7);
+            ctx.fill();
+          });
+          ctx.fillStyle = k === 1 ? "#93a8e8" : "#e8a0bf";
+          ctx.fillRect(x + 8, gy - h - 7 - bh + 2, w - 16, bh); // load block, taller for more mass
+          ctx.fillStyle = "#0f172a";
+          ctx.fillText(sig(m) + " kg", x + w / 2, gy - h - 7 - bh / 2 + 6);
+          const cx = x + w / 2;
+          if (view.vArrows) {
+            const L = clamp(v * 18, -110, 110);
+            arrow(ctx, cx, 72, cx + L, 72, "#15803d", 3);
+          }
+          if (view.pArrows) {
+            const L = clamp(m * v * 4.5, -110, 110);
+            arrow(ctx, cx, 92, cx + L, 92, "#7c3aed", 3);
+          }
+        });
+        ctx.textAlign = "left";
+        ctx.font = "11px Arial";
+        if (view.vArrows) {
+          ctx.fillStyle = "#15803d";
+          ctx.fillText("v (1 m/s = 18 px)", 10, 76);
+        }
+        if (view.pArrows) {
+          ctx.fillStyle = "#7c3aed";
+          ctx.fillText("p (1 kg m/s = 4.5 px)", 10, 96);
+        }
+        // event marker
+        if (S.ev && sim.t >= TEV) {
+          ctx.fillStyle = "#b85400";
+          ctx.textAlign = "center";
+          ctx.font = "bold 12px Arial";
+          ctx.fillText(
+            S.mode === "x"
+              ? "after the explosion"
+              : together
+                ? "after the collision: carts stuck together"
+                : "after the collision",
+            W / 2,
+            62,
+          );
+        } else if (!S.ev && S.mode === "c") {
+          ctx.fillStyle = "#b91c1c";
+          ctx.textAlign = "center";
+          ctx.font = "bold 12px Arial";
+          ctx.fillText(
+            "v\u2081 is not greater than v\u2082: the carts do not meet",
+            W / 2,
+            62,
+          );
+        }
+      }
+      function drawBars() {
+        const o = setup(barsCv);
+        if (!o) return;
+        const { ctx, W, H } = o;
+        const st = stateAt(S, sim.t),
+          nowP1 = S.m1 * st.v1,
+          nowP2 = S.m2 * st.v2,
+          nowK1 = 0.5 * S.m1 * st.v1 * st.v1,
+          nowK2 = 0.5 * S.m2 * st.v2 * st.v2;
+        const charts = [
+          {
+            title: "Momentum p (kg m/s)",
+            before: [S.p1b, S.p2b],
+            now: [nowP1, nowP2],
+            max: Math.max(
+              1e-9,
+              Math.abs(S.p1b),
+              Math.abs(S.p2b),
+              Math.abs(S.pb),
+              Math.abs(S.p1a),
+              Math.abs(S.p2a),
+            ),
+            signed: true,
+          },
+          {
+            title: "Kinetic energy (J)",
+            before: [S.k1b, S.k2b],
+            now: [nowK1, nowK2],
+            max: Math.max(1e-9, S.kb, S.ka),
+            signed: false,
+          },
+        ];
+        const cw = W / 2;
+        charts.forEach((c, i) => {
+          const x0 = i * cw + 6,
+            w = cw - 12,
+            top = 18,
+            bot = H - 14,
+            mid = c.signed ? (top + bot) / 2 : bot,
+            scale = (c.signed ? (bot - top) / 2 - 12 : bot - top - 12) / c.max;
+          ctx.fillStyle = "#1f2937";
+          ctx.font = "bold 11px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(c.title, x0 + w / 2, 11);
+          ctx.strokeStyle = "#94a3b8";
+          ctx.beginPath();
+          ctx.moveTo(x0, mid);
+          ctx.lineTo(x0 + w, mid);
+          ctx.stroke();
+          [
+            ["Before", c.before],
+            ["Now", c.now],
+          ].forEach(([lab, vals], g) => {
+            const gx = x0 + g * (w / 2) + 6,
+              bw = (w / 2 - 14) / 3;
+            const all = [vals[0], vals[1], vals[0] + vals[1]],
+              cols = [C1, C2, CT];
+            all.forEach((v, k) => {
+              const h = v * scale,
+                x = gx + k * (bw + 2);
+              ctx.fillStyle = cols[k];
+              ctx.fillRect(x, h >= 0 ? mid - h : mid, bw, Math.abs(h));
+              if (k === 2) {
+                ctx.fillStyle = "#0f172a";
+                ctx.font = "10px Arial";
+                ctx.textAlign = "center";
+                const ty = h >= 0 ? mid - h - 3 : mid - h + 11;
+                ctx.fillText(sig(v), x + bw / 2, clamp(ty, 22, H - 16));
+              }
+            });
+            ctx.fillStyle = "#475569";
+            ctx.font = "10px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(lab, gx + (3 * bw + 4) / 2, H - 3);
+          });
+        });
+      }
+      function clipPts(pts, t) {
+        const out = [];
+        for (let i = 0; i < pts.length; i++) {
+          if (pts[i][0] <= t + 1e-12) out.push(pts[i]);
+          else {
+            if (i > 0) {
+              const a = pts[i - 1],
+                b = pts[i];
+              out.push([
+                t,
+                b[0] === a[0]
+                  ? b[1]
+                  : a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]),
+              ]);
+            }
+            break;
+          }
+        }
+        return out;
+      }
+      function series(vb, va) {
+        return S.ev
+          ? [
+              [0, vb],
+              [TEV, vb],
+              [TEV, va],
+              [S.tEnd, va],
+            ]
+          : [
+              [0, vb],
+              [S.tEnd, vb],
+            ];
+      }
+      function drawGraph(cv, lines, ylab, vals) {
+        const o = setup(cv);
+        if (!o) return;
+        const { ctx, W, H } = o;
+        const m = { l: 46, r: 12, t: 10, b: 30 },
+          pw = W - m.l - m.r,
+          ph = H - m.t - m.b;
+        let lo = Math.min(0, ...vals),
+          hi = Math.max(0, ...vals);
+        if (hi - lo < 1e-9) {
+          hi = 1;
+          lo = -1;
+        }
+        const pad = 0.12 * (hi - lo);
+        lo -= pad;
+        hi += pad;
+        const tx = (t) => m.l + (t / S.tEnd) * pw,
+          ty = (y) => m.t + ((hi - y) / (hi - lo)) * ph;
+        ctx.font = "11px Arial";
+        ctx.fillStyle = "#475569";
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        const step = niceStep((hi - lo) / 5);
+        for (let y = Math.ceil(lo / step) * step; y <= hi + 1e-9; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(m.l, ty(y));
+          ctx.lineTo(m.l + pw, ty(y));
+          ctx.stroke();
+          ctx.textAlign = "right";
+          ctx.fillText(fmt(y, step < 1 ? 1 : 0), m.l - 4, ty(y) + 4);
+        }
+        const ts = niceStep(S.tEnd / 6);
+        for (let t = 0; t <= S.tEnd + 1e-9; t += ts) {
+          ctx.beginPath();
+          ctx.moveTo(tx(t), m.t);
+          ctx.lineTo(tx(t), m.t + ph);
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.fillText(fmt(t, ts < 1 ? 1 : 0), tx(t), m.t + ph + 14);
+        }
+        ctx.fillText("time t (s)", m.l + pw / 2, H - 3);
+        ctx.save();
+        ctx.translate(11, m.t + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(ylab, 0, 0);
+        ctx.restore();
+        ctx.strokeStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(m.l, m.t);
+        ctx.lineTo(m.l, m.t + ph);
+        ctx.moveTo(m.l, ty(0));
+        ctx.lineTo(m.l + pw, ty(0));
+        ctx.stroke();
+        lines.forEach((L) => {
+          const pts = clipPts(L.pts, sim.t);
+          if (pts.length < 1) return;
+          ctx.strokeStyle = L.col;
+          ctx.lineWidth = L.w || 2.5;
+          ctx.setLineDash(L.dash || []);
+          ctx.beginPath();
+          pts.forEach((p, i) => {
+            if (i) ctx.lineTo(tx(p[0]), ty(p[1]));
+            else ctx.moveTo(tx(p[0]), ty(p[1]));
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (!L.nodot) {
+            const e = pts[pts.length - 1];
+            ctx.fillStyle = L.col;
+            ctx.beginPath();
+            ctx.arc(tx(e[0]), ty(e[1]), 3.5, 0, 7);
+            ctx.fill();
+          }
+        });
+        // legend
+        ctx.textAlign = "left";
+        let lx = m.l + 6;
+        [
+          ["cart 1", C1],
+          ["cart 2", C2],
+          ["total", CT],
+        ].forEach(([n, c]) => {
+          if (n === "total" && ylab[0] === "v") return;
+          ctx.fillStyle = c;
+          ctx.fillRect(lx, m.t + 4, 14, 3);
+          ctx.fillStyle = "#1f2937";
+          ctx.fillText(n, lx + 18, m.t + 9);
+          lx += 62;
+        });
+      }
+      function niceStep(x) {
+        const p = Math.pow(10, Math.floor(Math.log10(x))),
+          f = x / p;
+        return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+      }
+      function drawGraphs() {
+        if (!view.graphs) return;
+        drawGraph(
+          pGraph,
+          [
+            { pts: series(S.p1b, S.p1a), col: C1 },
+            { pts: series(S.p2b, S.p2a), col: C2 },
+            { pts: series(S.pb, S.pa), col: CT, dash: [6, 4], w: 2 },
+          ],
+          "momentum p (kg m/s)",
+          [S.p1b, S.p2b, S.pb, S.p1a, S.p2a, S.pa],
+        );
+        drawGraph(
+          vGraph,
+          [
+            { pts: series(S.v1b, S.v1a), col: C1 },
+            { pts: series(S.v2b, S.v2a), col: C2 },
+          ],
+          "velocity v (m/s)",
+          [S.v1b, S.v2b, S.v1a, S.v2a],
+        );
+      }
+      function table() {
+        const r = (nm, cls, vb, va, pb, pa, kb, ka) =>
+          '<tr><td class="' +
+          cls +
+          '">' +
+          nm +
+          "</td><td>" +
+          sig(vb) +
+          "</td><td>" +
+          sig(va) +
+          "</td><td>" +
+          sig(pb) +
+          "</td><td>" +
+          sig(pa) +
+          "</td><td>" +
+          sig(kb) +
+          "</td><td>" +
+          sig(ka) +
+          "</td></tr>";
+        const dK = S.ka - S.kb,
+          dP = S.pa - S.pb;
+        $("tableBox").innerHTML =
+          '<table class="tbl" aria-label="Momentum and kinetic energy before and after"><thead><tr><th></th><th><i>v</i> before<br>(m/s)</th><th><i>v</i> after<br>(m/s)</th><th><i>p</i> before<br>(kg m/s)</th><th><i>p</i> after<br>(kg m/s)</th><th>KE before<br>(J)</th><th>KE after<br>(J)</th></tr></thead><tbody>' +
+          r("Cart 1", "c1", S.v1b, S.v1a, S.p1b, S.p1a, S.k1b, S.k1a) +
+          r("Cart 2", "c2", S.v2b, S.v2a, S.p2b, S.p2a, S.k2b, S.k2a) +
+          '<tr class="tot"><td>Total</td><td></td><td></td><td>' +
+          sig(S.pb) +
+          "</td><td>" +
+          sig(S.pa) +
+          "</td><td>" +
+          sig(S.kb) +
+          "</td><td>" +
+          sig(S.ka) +
+          "</td></tr>" +
+          '<tr class="chg"><td>Change</td><td colspan="2"></td><td colspan="2">&Delta;<i>p</i> = ' +
+          sig(dP) +
+          ' kg m/s</td><td colspan="2">&Delta;KE = ' +
+          sig(dK) +
+          " J</td></tr></tbody></table>";
+      }
+      function statusText() {
+        const dK = S.ka - S.kb;
+        if (S.mode === "c" && !S.ev)
+          return "Cart 1 is not moving faster than cart 2 (<i>v</i><sub>1</sub> &le; <i>v</i><sub>2</sub>), so they never meet: nothing changes, and momentum and kinetic energy stay the same.";
+        let t =
+          "Total momentum: " +
+          sig(S.pb) +
+          " kg m/s before, " +
+          sig(S.pa) +
+          " kg m/s after &mdash; <b>conserved</b>. ";
+        if (S.mode === "x")
+          t +=
+            "Kinetic energy: " +
+            sig(S.kb) +
+            " J before, " +
+            sig(S.ka) +
+            " J after: the spring\u2019s " +
+            sig(P.E) +
+            " J of stored energy becomes kinetic energy.";
+        else if (P.e === 1 || Math.abs(dK) < 1e-9 * Math.max(1, S.kb))
+          t +=
+            "Kinetic energy is also conserved (" +
+            sig(S.kb) +
+            " J): an elastic collision.";
+        else
+          t +=
+            "Kinetic energy: " +
+            sig(S.kb) +
+            " J before, " +
+            sig(S.ka) +
+            " J after &mdash; <b>" +
+            sig(-dK) +
+            " J (" +
+            sig((-dK / S.kb) * 100) +
+            "%) is lost</b> as heat, sound and deformation. " +
+            (P.e === 0
+              ? "The carts stick and move together at " + sig(S.v1a) + " m/s."
+              : "Relative speed after = " +
+                sig(P.e) +
+                " &times; relative speed before.");
+        return t;
+      }
+      function updateAll() {
+        drawScene();
+        drawBars();
+        drawGraphs();
+        table();
+        $("status").innerHTML = statusText();
+        setPressed($("tV"), view.vArrows);
+        setPressed($("tP"), view.pArrows);
+        setPressed($("tG"), view.graphs);
+      }
+      function redraw() {
+        drawScene();
+        drawBars();
+        drawGraphs();
+      }
+
+      // ---- events ----
+      [m1El, v1El, m2El, v2El].forEach((el) =>
+        el.addEventListener("input", inputsChanged),
+      );
+      eEl.addEventListener("input", () => {
+        eREl.value = eEl.value;
+        inputsChanged();
+      });
+      eREl.addEventListener("input", () => {
+        eEl.value = eREl.value;
+        inputsChanged();
+      });
+      EEl.addEventListener("input", () => {
+        ERl.value = EEl.value;
+        inputsChanged();
+      });
+      ERl.addEventListener("input", () => {
+        EEl.value = ERl.value;
+        inputsChanged();
+      });
+      presetEl.addEventListener("change", () => {
+        if (presetEl.value !== "custom") applyPreset(+presetEl.value);
+      });
+      $("modeCol").addEventListener("click", () => {
+        P.mode = "c";
+        v2El.value = P.v2;
+        inputsChanged();
+      });
+      $("modeExp").addEventListener("click", () => {
+        P.mode = "x";
+        inputsChanged();
+      });
+      [
+        ["tEl", 1],
+        ["tIn", 0.5],
+        ["tSt", 0],
+      ].forEach(([id, e]) =>
+        $(id).addEventListener("click", () => {
+          eEl.value = e;
+          eREl.value = e;
+          inputsChanged();
+        }),
+      );
+      $("tV").addEventListener("click", () => {
+        view.vArrows = !view.vArrows;
+        redraw();
+        setPressed($("tV"), view.vArrows);
+      });
+      $("tP").addEventListener("click", () => {
+        view.pArrows = !view.pArrows;
+        redraw();
+        setPressed($("tP"), view.pArrows);
+      });
+      $("tG").addEventListener("click", () => {
+        view.graphs = !view.graphs;
+        $("bottom").classList.toggle("nog", !view.graphs);
+        updateAll();
+      });
+      // replay: drag across a graph
+      [pGraph, vGraph].forEach((cv) => {
+        let down = false;
+        const scrub = (e) => {
+          const r = cv.getBoundingClientRect(),
+            t =
+              clamp((e.clientX - r.left - 46) / (r.width - 58), 0, 1) * S.tEnd;
+          sim.running = false;
+          sim.ended = false;
+          sim.t = t;
+          pauseBtn.textContent = "Play";
+          updateAll();
+        };
+        cv.addEventListener("pointerdown", (e) => {
+          down = true;
+          cv.setPointerCapture(e.pointerId);
+          scrub(e);
+        });
+        cv.addEventListener("pointermove", (e) => {
+          cv.style.cursor = "ew-resize";
+          if (down) scrub(e);
+        });
+        cv.addEventListener("pointerup", () => {
+          down = false;
+        });
+        cv.addEventListener("pointercancel", () => {
+          down = false;
+        });
+        cv.tabIndex = 0;
+        cv.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            sim.running = false;
+            sim.t = clamp(
+              sim.t + (e.key === "ArrowRight" ? 0.05 : -0.05),
+              0,
+              S.tEnd,
+            );
+            pauseBtn.textContent = "Play";
+            updateAll();
+          }
+        });
+      });
+      installKeys(["startBtn", "pauseBtn", "resetBtn"], appToggle, () =>
+        resetBtn.click(),
+      );
+      window.addEventListener("resize", redraw);
+      applyPreset(0);
+    </script>
+
+    <script>
+      // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+      // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+      (function () {
+        if (window.parent === window) return;
+        var last = 0;
+        function height() {
+          var c = document.querySelector(".container"),
+            cs = getComputedStyle(document.body);
+          return Math.ceil(
+            c.getBoundingClientRect().bottom +
+              window.scrollY +
+              parseFloat(cs.paddingBottom) +
+              parseFloat(cs.marginBottom) +
+              4,
+          );
+        }
+        function send(force) {
+          var h = height();
+          if (!force && Math.abs(h - last) < 2) return;
+          last = h;
+          window.parent.postMessage(
+            {
+              type: "pim-height",
+              page: location.pathname.split("/").pop(),
+              height: h,
+            },
+            "*",
+          );
+        }
+        new ResizeObserver(function () {
+          send(false);
+        }).observe(document.querySelector(".container"));
+        window.addEventListener("load", function () {
+          send(true);
+        });
+        window.addEventListener("message", function (e) {
+          if (e.data && e.data.type === "pim-height?") send(true);
+        });
+        send(true);
+      })();
+    </script>
+    <script>
+      // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+      // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out: a sideways drag
+      // scrubs them and an up-down one scrolls.
+      document
+        .querySelectorAll("canvas:not(.graph-canvas)")
+        .forEach(function (c) {
+          var grabbed = false,
+            capture = c.setPointerCapture;
+          c.setPointerCapture = function (id) {
+            grabbed = true;
+            return capture.call(this, id);
+          };
+          ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(
+            function (t) {
+              c.addEventListener(t, function () {
+                grabbed = false;
+              });
+            },
+          );
+          c.addEventListener(
+            "touchmove",
+            function (e) {
+              if (grabbed && e.cancelable) e.preventDefault();
+            },
+            { passive: false },
+          );
+        });
+    </script>
+    <script>
+      (function adapt() {
+        const el = (id) => document.getElementById(id);
+        const choose = (id, value) => {
+          const input = el(id);
+          input.value = value;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        const omit = (id, values) => {
+          for (const option of [...el(id).options])
+            if (values.split(" ").includes(option.value)) option.remove();
+        };
+        const off = (id) => {
+          if (el(id).checked) el(id).click();
+        };
+        if ("E".includes(courseCode)) {
+          choose("preset", "1");
+        }
+        if ("E".includes(courseCode)) {
+          omit("preset", "0 7 8 9");
+        }
+      })();
+    </script>
+  </body>
+  <script>
+    (() => {
+      const config = {
+        i: 8,
+        file: "dynamics/momentum-collisions.html",
+        svg: false,
+        path: "dynamics/momentum-collisions-v3.html",
+        topic: "Dynamics",
+        title: "Momentum and collisions",
+        brief: "Compare elastic collisions, sticking carts and explosions.",
+        analysis:
+          "Compare the total momentum before and after the event. Kinetic energy need not be conserved even when momentum is.",
+        gap: "Add oblique collisions and two-dimensional vector resolution.",
+        batch: 0,
+      };
+      const { i, svg, brief, analysis, title, examples } = config;
+      const one = (s) => document.querySelector(s),
+        all = (s) => Array.from(document.querySelectorAll(s)),
+        id = (s) => document.getElementById(s);
+      const visible = (e) =>
+        !!e?.getClientRects().length &&
+        getComputedStyle(e).visibility !== "hidden";
+      const params = new URLSearchParams(location.search);
+      const old = one("header,.topbar"),
+        name = one("h1");
+      const root = old.parentElement;
+      document.body.classList.add("vlab", svg ? "vsvg" : "vcanvas");
+      old.querySelector("a")?.remove();
+      const heading = document.createElement("div");
+      heading.innerHTML = `<div class="vlinks"><a href="../v3/index.html">← V3 catalogue</a><span>/</span><a href="${config.file.split("/")[1]}">Original version</a></div>
+ <div class="vhead"><h1>${title}<small>V3</small></h1>
+ <div class="vgroup" role="group" aria-label="Display mode"><button id="explore">Explore</button><button id="analyse">Analyse</button></div>
+ <div class="vactions"><button id="share">Share</button><button id="full">Full screen</button></div></div>`;
+      name.remove();
+      old.before(heading);
+      const bench = document.createElement("div");
+      bench.className = "vbench";
+      const schoolView = ["igcse_core", "igcse_extended"].includes(
+        id("level").value,
+      );
+      const goal = one("#courseBar summary").textContent.replace(/^.*? · /, "");
+      const message = schoolView ? goal : analysis;
+      bench.innerHTML = `<p class="vbrief"></p><p class="vfocus"></p><div class="vtools">
+ <label class="vcheck"><input type="checkbox" id="vMeter">Readings</label>
+ <label id="vRateBox">Playback<select id="vRate"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
+ <button id="vStep" title="Pause and advance one playback frame">Step</button></div>`;
+      id("courseBar").after(bench);
+      one(".vbrief").textContent = schoolView ? goal : brief;
+      one(".vfocus").textContent = schoolView
+        ? "Compare the readings as you change one setting. " + message
+        : message;
+      if (svg || i === 8) one(".vcheck").classList.add("vhidden");
+      id("vMeter").onchange = () =>
+        document.body.classList.toggle("meterOn", id("vMeter").checked);
+      id("vRate").onchange = () => labClock.setRate(+id("vRate").value);
+      const records = document.createElement("section");
+      records.className = "vrecords";
+      records.innerHTML =
+        '<div class="vbar"><h2>Compare readings</h2><p>Keep up to six snapshots while changing settings.</p><button id="vKeep">Save reading</button><button id="vClear">Clear</button></div><div id="vData" aria-live="polite"></div>';
+      root.append(records);
+      // Keep the original canvas dimensions available to the plotting code while hidden.
+      for (const el of all(
+        ".sim-grid > :not(:first-child),.ms-grid > :last-child,#pageSim #graphs,#bottom",
+      )) {
+        el.classList.add("vplot");
+      }
+      for (const el of all(
+        ".howto,#howto,.ehead,#bars,#status,#sceneNote,#modeNote,#optControls,#readout + .note",
+      ))
+        el.classList.add("vdetail");
+      if (i === 26)
+        for (const el of all("#recBtn,#clearBtn,#optChord,#optTan,#optModel"))
+          (el.closest("label") || el).classList.add("vdetail");
+      if (i === 23 && !id("graphsOn").checked && visible(id("graphsOn")))
+        id("graphsOn").click();
+      function display(on) {
+        document.body.classList.toggle("analysing", on);
+        id("analyse").setAttribute("aria-pressed", String(on));
+        id("explore").setAttribute("aria-pressed", String(!on));
+        for (const el of all(".vplot")) el.inert = !on;
+        window.dispatchEvent(new Event("resize"));
+      }
+      id("explore").onclick = () => display(false);
+      id("analyse").onclick = () => display(true);
+      function updateTools() {
+        const animated = svg
+          ? !id("run").hidden
+          : ![11, 12, 24, 33].includes(i) &&
+            (i !== 13 || visible(id("startBtn")));
+        id("vStep").classList.toggle("vhidden", !animated);
+        id("vRateBox").classList.toggle(
+          "vhidden",
+          !animated || !!one("#speed,#spd,#spdBtns"),
+        );
+      }
+      function stepOnce() {
+        if (svg) {
+          pause();
+          t += 1 / 60;
+          draw();
+          return;
+        }
+        if (i === 15) {
+          running = false;
+          sync();
+          simulate((RATE * speedMul) / 60);
+          draw();
+          readouts();
+          return;
+        }
+        if (i === 28) {
+          if (!S.started) setSwitch("chg");
+          S.paused = true;
+          runFor(S.speed / 60);
+          syncUI();
+          return;
+        }
+        if (i === 23 || i === 26) {
+          const ctl = id(i === 23 ? "iS" : "vs_r");
+          if (i === 26) stopSweep();
+          else if (window.__sim.S.sweeping) id("pauseBtn").click();
+          if (+ctl.value >= +ctl.max) ctl.value = ctl.min;
+          else ctl.stepUp(i === 23 ? 100 : 1);
+          ctl.dispatchEvent(new Event("input", { bubbles: true }));
+          return;
+        }
+        const walking = i === 1 && visible(id("wStart"));
+        if (i === 18 || i === 19) {
+          const lab = window.__sim,
+            s = lab.S;
+          if (s.running) id("pauseBtn").click();
+          const dt = 1 / (16 * (i === 18 ? s.f : lab.calc().f));
+          s.th += Math.PI / 8;
+          s.t += dt;
+          if (i === 18) s.dist += s.v * dt;
+          lab.drawAll();
+          return;
+        }
+        const model = walking ? walk : sim;
+        const fn = walking
+          ? walkLoop
+          : [1, 2, 3, 7, 13].includes(i)
+            ? animationLoop
+            : i === 6
+              ? frame
+              : loop;
+        const pauseControl = id(walking ? "wPause" : "pauseBtn");
+        if (!model.running) {
+          if (model.t > 0 && !model.ended) pauseControl.click();
+          if (!model.running) id(walking ? "wStart" : "startBtn").click();
+        }
+        model.last = model.lastFrameTime = null;
+        labClock.step(fn);
+        if (model.running) pauseControl.click();
+      }
+      id("vStep").onclick = stepOnce;
+      const send = (e, type) =>
+        e.dispatchEvent(new Event(type, { bubbles: true }));
+      function apply(e, val) {
+        if (!e || e.disabled || val === undefined || val === null) return;
+        if (e.type === "checkbox") {
+          if (e.checked !== !!val) e.click();
+          return;
+        }
+        if (e.tagName === "SELECT") {
+          if (
+            ![...e.options].some(
+              (o) =>
+                !o.disabled &&
+                !o.hidden &&
+                o.value === String(val) &&
+                o.value !== "custom",
+            )
+          )
+            return;
+        } else if (
+          !Number.isFinite(+val) ||
+          Math.abs(+val) > 1e8 ||
+          (e.min !== "" && +val < +e.min) ||
+          (e.max !== "" && +val > +e.max)
+        )
+          return;
+        if (e.value === String(val)) return;
+        e.value = String(val);
+        send(e, "input");
+        send(e, "change");
+      }
+      if (svg) {
+        const pick = document.createElement("label");
+        pick.className = "vchoices";
+        pick.innerHTML = 'Preset<select id="vPreset"></select>';
+        id("fields").before(pick);
+        function refresh() {
+          const input = id("vPreset");
+          input.replaceChildren(
+            new Option("Default settings", "base"),
+            new Option(examples[mode][0], "variant"),
+            new Option("Custom settings", "custom"),
+          );
+          input.lastChild.disabled = true;
+          updateTools();
+        }
+        id("vPreset").onchange = () => {
+          const variant = id("vPreset").value === "variant";
+          init(mode);
+          if (variant)
+            inputs.forEach((e, j) => apply(e, examples[mode][j + 1]));
+          id("vPreset").value = variant ? "variant" : "base";
+        };
+        id("fields").addEventListener(
+          "input",
+          () => (id("vPreset").value = "custom"),
+        );
+        window.addEventListener("modelchange", refresh);
+        refresh();
+      }
+      // Save only model controls, never markup, timestamps or playback history.
+      const choices = all(
+        ".topbar button,.seg button,#nStages button,.stage-box button,#typeBox button,#spdBtns button,#gqBtns button,#showBtns button,#holdT,#holdV,#mNuc,#mDice,#mCoin",
+      ).filter((e) => !e.closest(".vhead"));
+      function controls() {
+        return all("input,select").filter(
+          (e) =>
+            !e.closest(".vmodal,.vbench,.vchoices,#courseBar") &&
+            e.type !== "hidden" &&
+            (e.id || e.closest("#fields,#stageBoxes")),
+        );
+      }
+      const key = (e, j) => e.id || "field" + j;
+      function settings() {
+        return {
+          model: svg ? mode : 0,
+          buttons: choices
+            .map((e, j) =>
+              e.getAttribute("aria-pressed") === "true" ||
+              e.classList.contains("on")
+                ? j
+                : -1,
+            )
+            .filter((j) => j >= 0),
+          fields: Object.fromEntries(
+            controls().map((e, j) => [
+              key(e, j),
+              e.type === "checkbox" ? e.checked : e.value,
+            ]),
+          ),
+          rate: id("vRate").value,
+          readings: id("vMeter").checked,
+        };
+      }
+      function restore() {
+        let setup;
+        try {
+          setup = JSON.parse(params.get("setup") || "null");
+        } catch {
+          return;
+        }
+        if (!setup || !setup.fields || !Array.isArray(setup.buttons)) return;
+        if (svg && courseModes.includes(setup.model)) init(setup.model);
+        for (const [j, button] of choices.entries())
+          if (
+            setup.buttons.includes(j) &&
+            visible(button) &&
+            button.getAttribute("aria-pressed") !== "true" &&
+            !button.classList.contains("on")
+          )
+            button.click();
+        for (const [j, e] of controls().entries()) {
+          if (
+            !visible(e) &&
+            !svg &&
+            !e.closest(".vplot,.vdetail") &&
+            e.type !== "checkbox"
+          )
+            continue;
+          if (
+            e.type === "range" &&
+            e.id &&
+            id(e.id.replace(/Range$|_r$/, ""))?.type === "number"
+          )
+            continue;
+          apply(e, setup.fields[key(e, j)]);
+        }
+        apply(id("vRate"), setup.rate);
+        apply(id("vMeter"), setup.readings);
+      }
+      const dialog = document.createElement("dialog");
+      dialog.className = "vmodal";
+      dialog.innerHTML =
+        '<h2>Share this setup</h2><p>Opens this display, syllabus and experiment settings. Elapsed time, saved readings and traces are not included.</p><input readonly id="shareURL" aria-label="Setup link"><div class="vtools"><button id="vCopy">Copy link</button><button id="vClose">Close</button></div>';
+      document.body.append(dialog);
+      dialog.onkeydown = (e) => e.stopPropagation();
+      id("share").onclick = () => {
+        const url = new URL(location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set(
+          "mode",
+          document.body.classList.contains("analysing") ? "analyse" : "explore",
+        );
+        url.searchParams.set("level", id("level").value);
+        url.searchParams.set("setup", JSON.stringify(settings()));
+        id("shareURL").value = url.href;
+        id("vCopy").textContent = "Copy link";
+        dialog.showModal();
+        id("shareURL").select();
+      };
+      id("vClose").onclick = () => dialog.close();
+      id("vCopy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(id("shareURL").value);
+          id("vCopy").textContent = "Copied";
+        } catch {
+          id("shareURL").select();
+          id("vCopy").textContent = "Use Ctrl/Cmd + C";
+        }
+      };
+      const screenLabel = () => {
+        id("full").textContent =
+          document.fullscreenElement ||
+          document.body.classList.contains("present")
+            ? "Exit full screen"
+            : "Full screen";
+        window.dispatchEvent(new Event("resize"));
+      };
+      id("full").onclick = async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.body.classList.contains("present"))
+          document.body.classList.remove("present");
+        else {
+          try {
+            await document.documentElement.requestFullscreen();
+          } catch {
+            document.body.classList.add("present");
+          }
+        }
+        screenLabel();
+      };
+      document.addEventListener("fullscreenchange", screenLabel);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.body.classList.remove("present");
+          screenLabel();
+        }
+      });
+      let count = 0;
+      id("vClear").onclick = () => {
+        id("vData").replaceChildren();
+        count = 0;
+      };
+      id("vKeep").onclick = () => {
+        const out = id("vData"),
+          row = document.createElement("div");
+        row.className = "vrow";
+        const label = document.createElement("strong");
+        label.textContent =
+          "Reading " +
+          ++count +
+          " · " +
+          (svg
+            ? modes[mode][0]
+            : id("preset")?.selectedOptions[0]?.textContent || title);
+        row.append(label);
+        let parts = all(
+          "#results>div,.readout-card,#readout tr,#tableBox tr",
+        ).filter(visible);
+        if (!parts.length) parts = all("#readout,#status,#law").filter(visible);
+        const add = (value) => {
+          const span = document.createElement("span");
+          span.textContent = value.replace(/\s+/g, " ").trim();
+          row.append(span);
+        };
+        if (svg)
+          inputs.forEach((e, j) =>
+            add(
+              modes[mode][1][j][0] +
+                ": " +
+                (e.selectedOptions?.[0]?.textContent ||
+                  e.value + " " + (modes[mode][1][j][5] || "")),
+            ),
+          );
+        parts.forEach((e) => add(e.innerText));
+        out.prepend(row);
+        if (out.childElementCount > 6) out.lastChild.remove();
+      };
+      document.addEventListener("click", () => queueMicrotask(updateTools));
+      display(params.get("mode") === "analyse");
+      restore();
+      updateTools();
+      window.dispatchEvent(new Event("resize"));
+    })();
+  </script>
+</html>
