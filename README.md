@@ -1,6 +1,6 @@
 # Physics Sims
 
-Standalone interactive physics models for classroom demonstrations and independent exploration. The 38 listed topics have original and v3 editions. They are not 76 distinct topics.
+Standalone interactive physics models for classroom demonstrations and independent exploration. The original catalogue has 38 topics. The separate v3 collection has 66: those 38 plus [28 additional experiments](CURRICULUM.md) with matching teacher lessons. The three older 1D pages remain accessible but unlisted.
 
 ## Catalogue
 
@@ -32,7 +32,7 @@ Use **one model per physical phenomenon**, not one copy per examination board. K
 
 - Keep new v3 work in `<topic>/<slug>-v3.html`. Keep CSS, JS and model data inside the simulation. Do not overwrite an original or republish an older kinematics entry. Update only the relevant catalogue; do not add v3 links to the original homepage.
 - Use the approved pilots for examples: Projectile Motion for graphs and trajectory replay, DC Circuits for instrument typography, Wave Superposition for probe measurements, Circular Motion for force vectors and Electromagnetic Induction for linked traces. The original Wave Superposition also covers slits and gratings; the v3 pilot instead focuses on signed displacement.
-- For a new v3 entry, provide a real WebP preview under `v3/images/` and maintain the catalogue data in `v3/index.html`. Verify both mode links and the original destination. Do not point to an unrelated original if no equivalent exists.
+- For a new v3 entry, provide a real WebP preview under `v3/images/` and maintain the catalogue data in `v3/index.html`. Verify both mode links and the original destination. Set `file: null` in both the catalogue and the teacher lesson when there is no original. Do not point to an unrelated model.
 - The separate teacher site lives in `teachers/`. Serve the repository locally with `python3 -m http.server 8000` and visit `/teachers/`. Each object in `teachers/lessons.js` holds shared lesson content under `v3`; `original` overrides fields only where the older version differs. Keep stable paths and append new lesson numbers. For v3-only models, add an availability check before exposing any Original action.
 - Include a learning objective, supported levels, concrete settings, prediction vote with three plausible options, observation, correct answer and reasoning, exit question and expected response. Check both versions independently. Keep answers and guided activities outside the student simulation.
 
@@ -46,7 +46,9 @@ Use **one model per physical phenomenon**, not one copy per examination board. K
 
 ### Extending the curriculum
 
-Keep a concept-first catalogue. A future curriculum mapping should record the board, edition, course or semester, objective reference, learning outcome, relevant controls and whether coverage is direct, partial or enrichment. Add a profile only after checking its source and testing the model. SPM, STPM and Senior UEC are proposed mappings, **not** current filters. Language, curriculum and Explore/Analyse should remain independent choices.
+Keep a concept-first catalogue. Record the board, edition, course or semester, objective reference, learning outcome, relevant controls and whether coverage is direct, partial or enrichment. Malaysian filters in the v3 catalogue and teacher guide cover selected outcomes of the 28 additional experiments, not the earlier 38. Use `spm`, `stpm` or `uec` as the level parameter. See [curriculum index and scope](CURRICULUM.md).
+
+These 28 experiments support `depth=auto` (default), `b` (Foundation), `s` (Standard) and `a` (Advanced). Foundation removes the formula panel. Advanced highlights the analysis objective and opens the model assumptions. The physical model and permitted input ranges stay the same. A profile recommends a depth; the teacher can override it without resetting the experiment. Explore and Analyse remain independent. The UI is in English.
 
 ### Before publishing
 
@@ -55,7 +57,7 @@ Keep a concept-first catalogue. A future curriculum mapping should record the bo
 - Review at 1920 × 1080, 1366 × 768, 1280 × 720, 1024 × 768, 768 × 1024 and 390 × 844. Confirm the teacher key matches the actual controls and the vote.
 - Test offline opening of the simulation, catalogue search and links, then inspect the Git diff. Seek approval for major conceptual changes, changes to public navigation or retirement of an existing model. After pushing, verify the published pages.
 
-## Contents
+## Original collection contents
 
 - `measurement/`: vernier, micrometer and uncertainty
 - `kinematics/`: 1D constant acceleration, free fall, multi-stage motion and projectile motion

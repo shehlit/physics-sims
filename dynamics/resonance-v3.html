@@ -357,6 +357,13 @@
           >Syllabus<select id="level">
             <option value="full">Full exploration</option>
           </select></label
+        ><label
+          >Depth<select id="depth">
+            <option value="auto">Recommended</option>
+            <option value="b">Foundation</option>
+            <option value="s">Standard</option>
+            <option value="a">Advanced</option>
+          </select></label
         ><span id="goal"></span>
       </nav>
       <div class="grid">
@@ -411,6 +418,7 @@
             </select></label
           >
           <div id="fields"></div>
+          <div id="extra"></div>
           <details>
             <summary>Model assumptions</summary>
             <p id="limits"></p>
@@ -435,6 +443,11 @@
       const config = {
         title: "Damping and resonance",
         goal: "Compare free decay with the steady response to a periodic driving force.",
+        depths: {
+          b: "Identify how damping changes oscillations and resonance.",
+          s: "Compare free decay with the steady response to a periodic driving force.",
+          a: "Compare the frequency of maximum displacement with the undamped natural frequency.",
+        },
         limits:
           "Linear mass–spring oscillator. Free motion starts at rest at 5 cm. Driven motion shows the steady response only, without the transient. The oscillator position is scaled to the selected amplitude. The graph rescales vertically.",
         duration: -8,
@@ -455,22 +468,27 @@
           cie_a2: [
             "9702 A2",
             "17.3 · Compare free decay with the steady response to a periodic driving force.",
+            "s",
           ],
           ib_hl: [
             "IB HL",
             "C.4 · Compare free decay with the steady response to a periodic driving force.",
+            "s",
           ],
           ib_sl: [
             "IB SL",
             "C.4 · Identify how damping changes oscillations and resonance.",
+            "b",
           ],
           spm: [
             "SPM",
             "F4 5.2 · Identify how damping changes oscillations and resonance.",
+            "b",
           ],
           stpm: [
             "STPM",
             "20.4–20.5 · Compare the frequency of maximum displacement with the undamped natural frequency.",
+            "a",
           ],
         },
       };
@@ -744,6 +762,12 @@
             : "Free motion: <i>x</i>″ + 2ζω₀<i>x</i>′ + ω₀²<i>x</i> = 0",
         ];
       }
+      function updateControls() {
+        const fields = $("fields").children;
+        const visible = (index, ok) =>
+          (fields[index].style.display = ok ? "block" : "none");
+        visible(2, values[0] !== 0);
+      }
       function draw() {
         ctx.setTransform(2, 0, 0, 2, 0, 0);
         ctx.clearRect(0, 0, 760, 400);
@@ -841,10 +865,21 @@
         $("level").add(new Option(name, key));
       if (config.profiles[params.get("level")])
         $("level").value = params.get("level");
+      if (["a", "b", "s"].includes(params.get("depth")))
+        $("depth").value = params.get("depth");
       function profile() {
-        let entry = config.profiles[$("level").value];
-        $("goal").textContent = entry ? entry[1] : config.goal;
+        const entry = config.profiles[$("level").value],
+          key =
+            $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
+        $("goal").textContent =
+          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+        $("law").hidden = key === "b";
+        $("limits").parentElement.open = key === "a";
+        $("depth").options[0].textContent =
+          "Auto: " +
+          { b: "Foundation", s: "Standard", a: "Advanced" }[entry?.[2] || "s"];
       }
+      $("depth").onchange = profile;
       $("level").onchange = profile;
       $("limits").textContent = config.limits;
       $("foot").textContent = config.duration
@@ -896,6 +931,7 @@
                 pause();
                 t = 0;
               }
+              updateControls();
               draw();
             }
           }
@@ -903,6 +939,7 @@
           if (num) num.onchange = () => update(num.value, true);
           update(list[i], false);
         });
+        updateControls();
         draw();
       }
       $("preset").onchange = () =>
@@ -948,6 +985,7 @@
         let url = new URL(location.href);
         url.search = new URLSearchParams({
           mode,
+          depth: $("depth").value,
           level: $("level").value,
           settings: values.join(","),
         });
@@ -980,6 +1018,7 @@
         ($("full").textContent = document.fullscreenElement
           ? "Exit full screen"
           : "Full screen");
+
       profile();
       let saved = params.get("settings")?.split(",");
       install(saved || defaults);

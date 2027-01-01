@@ -1381,4 +1381,409 @@ const lessons = [
     },
     original: {},
   },
+  {
+    title: "Uncertainty and graphical analysis",
+    topic: "Measurement",
+    path: "measurement/uncertainty-v3.html",
+    image: "uncertainty.webp",
+    levels: ["cie_as", "ib_sl", "ib_hl", "stpm"],
+    file: null,
+    v3: {
+      goal: "Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
+      level:
+        "Start: Distinguish random scatter from a common zero offset. Extend: Compare a least-squares gradient with the steepest and shallowest acceptable lines.",
+      setup:
+        "Display gradient bounds. Increase the common zero offset while leaving all other inputs fixed.",
+      question: "Which fitted quantity changes?",
+      options: ["Gradient only", "Intercept only", "Both"],
+      key: "B",
+      why: "The same vertical shift cancels in every force difference. A free-intercept fit shifts vertically without changing slope.",
+      test: "Compare the best gradient and the last-point ratio before and after adding the offset.",
+      exit: "Why might F/x at one point be misleading?",
+      answer:
+        "It assumes a zero intercept. A common offset changes the ratio even when the fitted gradient stays constant.",
+    },
+    original: {},
+  },
+  {
+    title: "Two-dimensional collisions",
+    topic: "Dynamics",
+    path: "dynamics/planar-collisions-v3.html",
+    image: "planar-collisions.webp",
+    levels: ["cie_as", "ib_hl", "stpm"],
+    file: null,
+    v3: {
+      goal: "Resolve an oblique collision into normal and tangential components and check momentum in both axes.",
+      level:
+        "Start: Predict which way the stationary puck will move. Extend: Test conservation of both momentum components and the effect of restitution on kinetic energy.",
+      setup:
+        "Use equal masses, restitution 1 and a 35° normal. Stop at contact, then continue.",
+      question: "What is the angle between the outgoing velocity vectors?",
+      options: ["35°", "55°", "90°"],
+      key: "C",
+      why: "For equal masses and elastic contact the incoming normal component transfers to B while A retains the perpendicular tangential component.",
+      test: "Check opposite vertical momenta. Lower restitution and compare kinetic energies.",
+      exit: "Does lost kinetic energy imply lost momentum?",
+      answer:
+        "No. Both momentum components remain conserved for this isolated pair.",
+    },
+    original: {},
+  },
+  {
+    title: "Banked roads and friction",
+    topic: "Dynamics",
+    path: "dynamics/banked-turn-v3.html",
+    image: "banked-turn.webp",
+    levels: ["cie_a2", "ib_sl", "ib_hl", "uec"],
+    file: null,
+    v3: {
+      goal: "Resolve the forces on a vehicle following a horizontal circular path on a banked road.",
+      level:
+        "Start: Identify which force components provide the inward resultant. Extend: Find the static friction needed at a chosen speed and compare with the available limit.",
+      setup:
+        "Choose a 20° bank with radius 60 m. Compare speeds of 5 and 25 m/s.",
+      question:
+        "At a speed well below the design speed, friction must act in which direction to hold the path?",
+      options: ["Up the slope", "Down the slope", "Vertically down"],
+      key: "A",
+      why: "At low speed gravity would cause sliding down the bank. Friction must oppose that tendency.",
+      test: "Compare required friction with its maximum. Set the coefficient to zero and identify the design speed.",
+      exit: "Does vehicle mass change the frictionless design speed?",
+      answer:
+        "No. It cancels when the horizontal and vertical component equations are divided.",
+    },
+    original: {},
+  },
+  {
+    title: "Stress, strain and Young modulus",
+    topic: "Forces & energy",
+    path: "forces/stress-strain-v3.html",
+    image: "stress-strain.webp",
+    levels: ["cie_as", "stpm"],
+    file: null,
+    v3: {
+      goal: "Distinguish a material’s Young modulus from the stiffness of a particular wire.",
+      level:
+        "Start: Compare extensions of wires with different lengths and areas. Extend: Find the initial gradient and estimate permanent strain after unloading beyond yield.",
+      setup:
+        "Choose 200 GPa and 0.15% peak strain. Double cross-sectional area while holding the strain fixed.",
+      question: "Which quantity doubles?",
+      options: ["Stress", "Force", "Young modulus"],
+      key: "B",
+      why: "Fixed elastic strain gives fixed stress. Force is stress times cross-sectional area.",
+      test: "Compare the force and extension at two areas. Select the permanent-extension preset and follow the unloading line.",
+      exit: "Does a return to zero force imply zero extension?",
+      answer:
+        "Only for fully recoverable deformation. Plastic strain remains after unloading.",
+    },
+    original: {},
+  },
+  {
+    title: "Calorimetry and heat loss",
+    topic: "Thermal physics",
+    path: "thermal/calorimetry-v3.html",
+    image: "calorimetry.webp",
+    levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl", "spm", "uec"],
+    file: null,
+    v3: {
+      goal: "Measure the bias in a specific heat capacity estimate when heat escapes.",
+      level:
+        "Start: Compare temperature rises with and without heat loss. Extend: Use an energy balance to interpret heating and cooling gradients.",
+      setup:
+        "Run the heater for 120 s with heat loss at 4 W/K, then repeat with zero loss.",
+      question:
+        "Ignoring heat loss makes the calculated specific heat capacity what?",
+      options: ["Too small", "Unchanged", "Too large"],
+      key: "C",
+      why: "Not all the electrical energy warms the sample. Dividing the full input by a smaller temperature rise overestimates the specific heat capacity.",
+      test: "Compare temperatures at switch-off. Explain why the insulated trace stays flat after 120 s.",
+      exit: "Why does the cooling rate decrease?",
+      answer:
+        "As the temperature excess falls, less energy escapes per second.",
+    },
+    original: {},
+  },
+  {
+    title: "Heat engines and efficiency",
+    topic: "Thermal physics",
+    path: "thermal/heat-engine-v3.html",
+    image: "heat-engine.webp",
+    levels: ["ib_hl"],
+    file: null,
+    v3: {
+      goal: "Track energy transfers and compare an engine’s efficiency with the Carnot limit.",
+      level:
+        "Start: Balance energy input against useful work and rejected heat. Extend: Test how reservoir temperatures constrain work and entropy generation.",
+      setup:
+        "Choose 600 K and 300 K with 1000 J input. Set the engine to 60% of the ideal efficiency.",
+      question: "What work is delivered per cycle?",
+      options: ["300 J", "500 J", "600 J"],
+      key: "A",
+      why: "The ideal efficiency is 0.5, so the actual efficiency is 0.6 × 0.5 = 0.3.",
+      test: "Select the reversible limit. Compare rejected heat and reservoir entropy change.",
+      exit: "Can a reversible engine turn all the heat into work at these temperatures?",
+      answer: "No. It must reject 500 J per cycle.",
+    },
+    original: {},
+  },
+  {
+    title: "Beats and tuning forks",
+    topic: "Waves",
+    path: "waves/beats-v3.html",
+    image: "beats.webp",
+    levels: ["stpm"],
+    file: null,
+    v3: {
+      goal: "Relate periodic changes in loudness to the difference between two frequencies.",
+      level:
+        "Start: Count amplitude maxima and predict what happens as pitches approach one another. Extend: Compare the beat rate with the much higher frequency of the sound oscillations.",
+      setup:
+        "Compare 440 and 444 Hz. Reduce the second frequency to 441 Hz, then 440 Hz.",
+      question: "How many loudness maxima per second occur for the first pair?",
+      options: ["2", "4", "442"],
+      key: "B",
+      why: "The amplitude envelope repeats four times per second, even though the carrier oscillates hundreds of times.",
+      test: "Use the marked peaks or listen briefly. Lower the second amplitude to 50%.",
+      exit: "Do unequal amplitudes give complete silence at the beats’ minima?",
+      answer: "No. The smaller wave cannot fully cancel the larger one.",
+    },
+    original: {},
+  },
+  {
+    title: "Ripple tank",
+    topic: "Waves",
+    path: "waves/ripple-tank-v3.html",
+    image: "ripple-tank.webp",
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "spm",
+      "uec",
+      "ib_sl",
+      "ib_hl",
+      "cie_as",
+    ],
+    file: null,
+    v3: {
+      goal: "Compare reflection, refraction and two-source interference in a ripple tank.",
+      level:
+        "Start: Track wavefront direction and spacing on either side of a boundary. Extend: Use phase continuity to relate wave speed, wavelength and direction.",
+      setup:
+        "Select Refraction and reduce the speed ratio from 1 to 0.6. Keep wavelength and angle fixed in the upper medium.",
+      question: "Which quantity crosses the boundary unchanged?",
+      options: ["Frequency", "Wave speed", "Wavelength"],
+      key: "A",
+      why: "The source fixes the frequency. A slower wave has a shorter wavelength and bends towards the normal at oblique incidence.",
+      test: "Read the new wavelength. Compare with the reflection view and then the two coherent sources.",
+      exit: "What happens on the perpendicular bisector of two in-phase sources?",
+      answer: "The paths are equal, so the waves reinforce.",
+    },
+    original: {},
+  },
+  {
+    title: "Microscope and telescope",
+    topic: "Light",
+    path: "light/instruments-v3.html",
+    image: "instruments.webp",
+    levels: ["spm", "uec"],
+    file: null,
+    v3: {
+      goal: "Trace the intermediate image through two converging lenses in normal adjustment.",
+      level:
+        "Start: Identify which lens forms the real intermediate image. Extend: Calculate angular magnification and the lens separation for relaxed viewing.",
+      setup:
+        "Select the telescope at 20 cm and 5 cm. Halve the eyepiece focal length.",
+      question: "What happens to angular magnification?",
+      options: ["It halves", "It is unchanged", "It doubles"],
+      key: "C",
+      why: "The ratio of the objective focal length to the eyepiece focal length doubles.",
+      test: "Check that the lens spacing changes to keep outgoing rays parallel. Switch to the microscope.",
+      exit: "Where must the intermediate image be for relaxed viewing?",
+      answer: "At the front focal plane of the eyepiece.",
+    },
+    original: {},
+  },
+  {
+    title: "Thin-film interference",
+    topic: "Light",
+    path: "light/thin-film-v3.html",
+    image: "thin-film.webp",
+    levels: ["stpm"],
+    file: null,
+    v3: {
+      goal: "Relate optical path and reflection phase changes to the reflected intensity.",
+      level:
+        "Start: Identify when reflection introduces a half-cycle change. Extend: Predict maxima and minima for one or two phase reversals.",
+      setup:
+        "Set a 100 nm film of index 1.5 at 600 nm wavelength with air on both sides.",
+      question: "With one phase reversal, what is the reflected result?",
+      options: ["Maximum", "Minimum", "Half maximum"],
+      key: "A",
+      why: "The round trip adds half a cycle. The relative reflection shift adds another half cycle, so they reinforce.",
+      test: "Switch to higher-index backing and compare the reflected intensity.",
+      exit: "What thickness increment restores the original intensity pattern?",
+      answer: "λ/(2n), or 200 nm at these settings.",
+    },
+    original: {},
+  },
+  {
+    title: "Wheatstone bridge and potentiometer",
+    topic: "Electricity",
+    path: "electricity/null-methods-v3.html",
+    image: "null-methods.webp",
+    levels: ["cie_as", "stpm"],
+    file: null,
+    v3: {
+      goal: "Balance a bridge or a potentiometer using a zero detector reading.",
+      level:
+        "Start: Locate a null without drawing current from the test source. Extend: Infer an unknown resistance or e.m.f. from a balance condition.",
+      setup:
+        "Select the bridge at 100, 150, 200 and 300 Ω. Double supply voltage from 4 to 8 V.",
+      question: "What changes at the balanced bridge?",
+      options: [
+        "The required ratio",
+        "The branch currents",
+        "The detector reading",
+      ],
+      key: "B",
+      why: "Each branch current doubles but both midpoint potentials scale equally. Their difference remains zero.",
+      test: "Disturb one arm. Recover the null. Select the potentiometer and move its contact towards balance.",
+      exit: "What if the test e.m.f. exceeds the supply across the entire wire?",
+      answer: "No contact position can produce a null.",
+    },
+    original: {},
+  },
+  {
+    title: "Resistivity and wire dimensions",
+    topic: "Electricity",
+    path: "electricity/resistivity-v3.html",
+    image: "resistivity.webp",
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_hl",
+      "ib_sl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
+    file: null,
+    v3: {
+      goal: "Connect the resistance of a uniform wire to its length, cross-section and material.",
+      level:
+        "Start: Predict the effect of changing length or diameter. Extend: Determine resistivity from the gradient of resistance against length.",
+      setup:
+        "Choose copper wire, length 2 m and diameter 0.5 mm. Double the diameter.",
+      question: "What happens to resistance?",
+      options: ["Halved", "Doubled", "Reduced to one quarter"],
+      key: "C",
+      why: "The area is proportional to diameter squared. At fixed length and resistivity the resistance falls to one quarter.",
+      test: "Compare the length graph with the inverse-area graph. Record resistance at three lengths.",
+      exit: "How can resistivity be determined from the length graph?",
+      answer:
+        "Multiply its gradient by the cross-sectional area in square metres.",
+    },
+    original: {},
+  },
+  {
+    title: "Moving-coil galvanometer",
+    topic: "Electricity",
+    path: "electricity/galvanometer-v3.html",
+    image: "galvanometer.webp",
+    levels: ["cie_a2", "cie_as", "spm"],
+    file: null,
+    v3: {
+      goal: "Link the turning effect on a current-carrying coil to a pointer reading.",
+      level:
+        "Start: Observe the direction of deflection and identify a null current. Extend: Balance magnetic torque against spring torque and calculate current sensitivity.",
+      setup:
+        "Choose +30 µA. Predict the pointer direction when the current is reversed.",
+      question: "What changes when only current reverses?",
+      options: ["Deflection sign", "Deflection magnitude", "Spring constant"],
+      key: "A",
+      why: "The magnetic torque reverses but has the same magnitude. The balancing spring twist reverses too.",
+      test: "Compare the reversed preset and zero current. Double the turn count within the scale.",
+      exit: "Would a stiffer spring increase sensitivity?",
+      answer: "No. It requires more torque per radian of rotation.",
+    },
+    original: {},
+  },
+  {
+    title: "Velocity selector and mass spectrometer",
+    topic: "Fields",
+    path: "fields/velocity-selector-v3.html",
+    image: "velocity-selector.webp",
+    levels: ["cie_a2", "ib_hl", "ib_sl"],
+    file: null,
+    v3: {
+      goal: "Balance electric and magnetic forces, then separate transmitted ions by mass-to-charge ratio.",
+      level:
+        "Start: Predict which way a positive ion deflects in crossed fields. Extend: Find the selected speed and compare radii in a separate analysing field.",
+      setup:
+        "Set 10 kV/m and 0.10 T. Compare 80, 100 and 120 km/s. Re-select 100 km/s before changing mass.",
+      question: "Which speed passes straight through?",
+      options: ["80 km/s", "100 km/s", "120 km/s"],
+      key: "B",
+      why: "Balance gives 10 000 ÷ 0.10 = 100 000 m/s. The charge cancels and mass is absent.",
+      test: "Compare the analyser radii for masses 20 u and 22 u with equal charges. Check the axis scale.",
+      exit: "What if the ion charge doubles at the same speed and mass?",
+      answer:
+        "The selected speed stays the same but the analysing radius halves.",
+    },
+    original: {},
+  },
+  {
+    title: "Electron diffraction",
+    topic: "Nuclear & quantum",
+    path: "nuclear/electron-diffraction-v3.html",
+    image: "electron-diffraction.webp",
+    levels: ["cie_a2", "ib_hl", "stpm", "uec"],
+    file: null,
+    v3: {
+      goal: "Predict how accelerating voltage changes an electron diffraction ring.",
+      level:
+        "Start: Compare the ring radius at two electron speeds. Extend: Combine the de Broglie relation with Bragg diffraction and screen geometry.",
+      setup:
+        "Compare 1000 V with 4000 V at fixed screen distance and crystal spacing.",
+      question:
+        "What happens to wavelength when accelerating voltage quadruples?",
+      options: ["It doubles", "It falls to a quarter", "It halves"],
+      key: "C",
+      why: "Momentum is proportional to the square root of voltage. The de Broglie wavelength is inversely proportional to momentum.",
+      test: "Compare wavelength and radius ratios. Explain why the radius ratio is only approximately one half.",
+      exit: "What if the screen distance doubles at fixed voltage?",
+      answer:
+        "The physical radius doubles while the scattering angle is unchanged.",
+    },
+    original: {},
+  },
+  {
+    title: "Absorption and detector statistics",
+    topic: "Nuclear & quantum",
+    path: "nuclear/detector-v3.html",
+    image: "detector.webp",
+    levels: ["igcse_core", "igcse_extended", "cie_a2", "stpm", "ib_hl"],
+    file: null,
+    v3: {
+      goal: "Separate background fluctuations from attenuation in repeated photon counts.",
+      level:
+        "Start: Estimate a corrected count rate by subtracting the background rate. Extend: Compare Poisson uncertainty in background-subtracted counts for different counting times.",
+      setup:
+        "Measure counts at zero, one and two half-value layers. Change the trial number for an independent repeat.",
+      question: "After one half-value layer which expected quantity halves?",
+      options: [
+        "Source contribution",
+        "Total including background",
+        "Background alone",
+      ],
+      key: "A",
+      why: "The source rate halves, while the background rate is unchanged. Subtract the separately measured background rate before comparing trials.",
+      test: "At large thickness try several trial numbers. Compare corrected counts at 5 s and 100 s.",
+      exit: "Can a measured corrected rate be negative?",
+      answer:
+        "Yes. Two noisy readings can subtract to a negative estimate even though the physical source rate cannot be negative.",
+    },
+    original: {},
+  },
 ];

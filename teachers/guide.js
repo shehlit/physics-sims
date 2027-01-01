@@ -59,7 +59,9 @@ function show(item, scroll = false) {
     item.topic +
     " · " +
     (v3 ? "V3" : "Original");
-  $("levels").textContent = item.levels.map((k) => levels[k]).join(" · ");
+  $("levels").textContent =
+    (item.file ? "" : "V3 only · ") +
+    item.levels.map((k) => levels[k]).join(" · ");
   $("start").textContent = v3 ? "Explore" : "Set up";
   $("reveal").textContent = v3 ? "Analyse" : "Reveal and compare";
   $("why").textContent = lesson.key + ". " + lesson.why;
@@ -111,6 +113,10 @@ function filter() {
   const q = $("find").value.toLowerCase().trim();
   const course = $("course").value;
   const available = lessons.filter((item) => version === "v3" || item.file);
+  const topicOrder = [...new Set(available.map((item) => item.topic))];
+  available.sort(
+    (a, b) => topicOrder.indexOf(a.topic) - topicOrder.indexOf(b.topic),
+  );
   matches = available.filter(
     (item) =>
       (!course || item.levels.includes(course)) &&

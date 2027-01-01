@@ -357,6 +357,13 @@
           >Syllabus<select id="level">
             <option value="full">Full exploration</option>
           </select></label
+        ><label
+          >Depth<select id="depth">
+            <option value="auto">Recommended</option>
+            <option value="b">Foundation</option>
+            <option value="s">Standard</option>
+            <option value="a">Advanced</option>
+          </select></label
         ><span id="goal"></span>
       </nav>
       <div class="grid">
@@ -411,6 +418,7 @@
             </select></label
           >
           <div id="fields"></div>
+          <div id="extra"></div>
           <details>
             <summary>Model assumptions</summary>
             <p id="limits"></p>
@@ -435,6 +443,11 @@
       const config = {
         title: "Single-slit diffraction",
         goal: "Relate the spread of a wave to the ratio of wavelength to gap width.",
+        depths: {
+          b: "Compare the spread from wide and narrow openings at fixed wavelength.",
+          s: "Relate the spread of a wave to the ratio of wavelength to gap width.",
+          a: "Predict the first minima and measure the width of the central maximum.",
+        },
         limits:
           "Left: schematic ripple-tank wavefronts at the chosen gap ratio, not a near-field solution. Right: monochromatic light, uniform single slit, normal incidence and a far-field screen or focal plane. Intensity normalised to its own peak. The two scales are independent.",
         duration: -4,
@@ -452,34 +465,42 @@
           igcse_core: [
             "0625 Core",
             "3.1 · Compare the spread from wide and narrow openings at fixed wavelength.",
+            "b",
           ],
           igcse_extended: [
             "0625 Extended",
             "3.1 · Compare the spread from wide and narrow openings at fixed wavelength.",
+            "b",
           ],
           cie_as: [
             "9702 AS",
             "8.2 · Compare the spread from wide and narrow openings at fixed wavelength.",
+            "b",
           ],
           ib_sl: [
             "IB SL",
             "C.3 · Compare the spread from wide and narrow openings at fixed wavelength.",
+            "b",
           ],
           ib_hl: [
             "IB HL",
             "C.3 · Predict the first minima and measure the width of the central maximum.",
+            "a",
           ],
           spm: [
             "SPM",
             "F4 5.5 · Compare the spread from wide and narrow openings at fixed wavelength.",
+            "b",
           ],
           stpm: [
             "STPM",
             "24.5 · Predict the first minima and measure the width of the central maximum.",
+            "a",
           ],
           uec: [
             "Senior UEC",
             "4.3.3 · Predict the first minima and measure the width of the central maximum.",
+            "a",
           ],
         },
       };
@@ -721,6 +742,11 @@
           "<i>a</i> sin <i>θ</i>₁ = <i>λ</i> &nbsp; · &nbsp; width = 2<i>D</i> tan <i>θ</i>₁",
         ];
       }
+      function updateControls() {
+        const fields = $("fields").children;
+        const visible = (index, ok) =>
+          (fields[index].style.display = ok ? "block" : "none");
+      }
       function draw() {
         ctx.setTransform(2, 0, 0, 2, 0, 0);
         ctx.clearRect(0, 0, 760, 400);
@@ -818,10 +844,21 @@
         $("level").add(new Option(name, key));
       if (config.profiles[params.get("level")])
         $("level").value = params.get("level");
+      if (["a", "b", "s"].includes(params.get("depth")))
+        $("depth").value = params.get("depth");
       function profile() {
-        let entry = config.profiles[$("level").value];
-        $("goal").textContent = entry ? entry[1] : config.goal;
+        const entry = config.profiles[$("level").value],
+          key =
+            $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
+        $("goal").textContent =
+          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+        $("law").hidden = key === "b";
+        $("limits").parentElement.open = key === "a";
+        $("depth").options[0].textContent =
+          "Auto: " +
+          { b: "Foundation", s: "Standard", a: "Advanced" }[entry?.[2] || "s"];
       }
+      $("depth").onchange = profile;
       $("level").onchange = profile;
       $("limits").textContent = config.limits;
       $("foot").textContent = config.duration
@@ -873,6 +910,7 @@
                 pause();
                 t = 0;
               }
+              updateControls();
               draw();
             }
           }
@@ -880,6 +918,7 @@
           if (num) num.onchange = () => update(num.value, true);
           update(list[i], false);
         });
+        updateControls();
         draw();
       }
       $("preset").onchange = () =>
@@ -925,6 +964,7 @@
         let url = new URL(location.href);
         url.search = new URLSearchParams({
           mode,
+          depth: $("depth").value,
           level: $("level").value,
           settings: values.join(","),
         });
@@ -957,6 +997,7 @@
         ($("full").textContent = document.fullscreenElement
           ? "Exit full screen"
           : "Full screen");
+
       profile();
       let saved = params.get("settings")?.split(",");
       install(saved || defaults);

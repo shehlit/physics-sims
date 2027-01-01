@@ -357,6 +357,13 @@
           >Syllabus<select id="level">
             <option value="full">Full exploration</option>
           </select></label
+        ><label
+          >Depth<select id="depth">
+            <option value="auto">Recommended</option>
+            <option value="b">Foundation</option>
+            <option value="s">Standard</option>
+            <option value="a">Advanced</option>
+          </select></label
         ><span id="goal"></span>
       </nav>
       <div class="grid">
@@ -411,6 +418,7 @@
             </select></label
           >
           <div id="fields"></div>
+          <div id="extra"></div>
           <details>
             <summary>Model assumptions</summary>
             <p id="limits"></p>
@@ -435,6 +443,11 @@
       const config = {
         title: "Hydraulic lift",
         goal: "Explain why a hydraulic lift multiplies force but not work.",
+        depths: {
+          b: "Compare piston travel for two different cross-sectional areas.",
+          s: "Explain why a hydraulic lift multiplies force but not work.",
+          a: "Check the work done at each piston and the volume displaced.",
+        },
         limits:
           "Ideal incompressible fluid, negligible height correction, no friction. Output force is the balancing load. The drawing uses indicative widths; motion represents the linked piston strokes. A prescribed stroke is shown, not acceleration under a net force.",
         duration: 5,
@@ -451,6 +464,7 @@
           spm: [
             "SPM",
             "F5 2.4 · Explain why a hydraulic lift multiplies force but not work.",
+            "s",
           ],
         },
       };
@@ -659,6 +673,11 @@
           "<i>F</i>₁ / <i>A</i>₁ = <i>F</i>₂ / <i>A</i>₂ · <i>A</i>₁<i>s</i>₁ = <i>A</i>₂<i>s</i>₂",
         ];
       }
+      function updateControls() {
+        const fields = $("fields").children;
+        const visible = (index, ok) =>
+          (fields[index].style.display = ok ? "block" : "none");
+      }
       function draw() {
         ctx.setTransform(2, 0, 0, 2, 0, 0);
         ctx.clearRect(0, 0, 760, 400);
@@ -756,10 +775,21 @@
         $("level").add(new Option(name, key));
       if (config.profiles[params.get("level")])
         $("level").value = params.get("level");
+      if (["a", "b", "s"].includes(params.get("depth")))
+        $("depth").value = params.get("depth");
       function profile() {
-        let entry = config.profiles[$("level").value];
-        $("goal").textContent = entry ? entry[1] : config.goal;
+        const entry = config.profiles[$("level").value],
+          key =
+            $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
+        $("goal").textContent =
+          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+        $("law").hidden = key === "b";
+        $("limits").parentElement.open = key === "a";
+        $("depth").options[0].textContent =
+          "Auto: " +
+          { b: "Foundation", s: "Standard", a: "Advanced" }[entry?.[2] || "s"];
       }
+      $("depth").onchange = profile;
       $("level").onchange = profile;
       $("limits").textContent = config.limits;
       $("foot").textContent = config.duration
@@ -811,6 +841,7 @@
                 pause();
                 t = 0;
               }
+              updateControls();
               draw();
             }
           }
@@ -818,6 +849,7 @@
           if (num) num.onchange = () => update(num.value, true);
           update(list[i], false);
         });
+        updateControls();
         draw();
       }
       $("preset").onchange = () =>
@@ -863,6 +895,7 @@
         let url = new URL(location.href);
         url.search = new URLSearchParams({
           mode,
+          depth: $("depth").value,
           level: $("level").value,
           settings: values.join(","),
         });
@@ -895,6 +928,7 @@
         ($("full").textContent = document.fullscreenElement
           ? "Exit full screen"
           : "Full screen");
+
       profile();
       let saved = params.get("settings")?.split(",");
       install(saved || defaults);

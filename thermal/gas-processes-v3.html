@@ -357,6 +357,13 @@
           >Syllabus<select id="level">
             <option value="full">Full exploration</option>
           </select></label
+        ><label
+          >Depth<select id="depth">
+            <option value="auto">Recommended</option>
+            <option value="b">Foundation</option>
+            <option value="s">Standard</option>
+            <option value="a">Advanced</option>
+          </select></label
         ><span id="goal"></span>
       </nav>
       <div class="grid">
@@ -411,6 +418,7 @@
             </select></label
           >
           <div id="fields"></div>
+          <div id="extra"></div>
           <details>
             <summary>Model assumptions</summary>
             <p id="limits"></p>
@@ -435,6 +443,11 @@
       const config = {
         title: "First law and gas processes",
         goal: "Compare work, heat and internal energy along four ideal-gas paths.",
+        depths: {
+          b: "Identify which variable stays fixed on each path.",
+          s: "Compare work, heat and internal energy along four ideal-gas paths.",
+          a: "Reconcile the signed area under a pressure–volume graph with the first law.",
+        },
         limits:
           "One mole of monatomic ideal gas. Reversible paths. Positive work is done by the gas. For the Cambridge convention, work done on the gas is the negative of this reading. The slider sets the final temperature ratio only in the constant-volume process.",
         duration: 6,
@@ -451,18 +464,22 @@
           cie_a2: [
             "9702 A2",
             "16.2 · Compare work, heat and internal energy along four ideal-gas paths.",
+            "s",
           ],
           ib_hl: [
             "IB HL",
             "B.4 · Compare work, heat and internal energy along four ideal-gas paths.",
+            "s",
           ],
           stpm: [
             "STPM",
             "11.3–11.4 · Reconcile the signed area under a pressure–volume graph with the first law.",
+            "a",
           ],
           uec: [
             "Senior UEC",
             "2.5.6 · Reconcile the signed area under a pressure–volume graph with the first law.",
+            "a",
           ],
         },
       };
@@ -697,6 +714,11 @@
           "Δ<i>U</i> = <i>Q</i> − <i>W</i>ᵦᵧ · <i>pV</i> = <i>nRT</i> · Δ<i>U</i> = ³⁄₂<i>nR</i> Δ<i>T</i>",
         ];
       }
+      function updateControls() {
+        const fields = $("fields").children;
+        const visible = (index, ok) =>
+          (fields[index].style.display = ok ? "block" : "none");
+      }
       function draw() {
         ctx.setTransform(2, 0, 0, 2, 0, 0);
         ctx.clearRect(0, 0, 760, 400);
@@ -794,10 +816,21 @@
         $("level").add(new Option(name, key));
       if (config.profiles[params.get("level")])
         $("level").value = params.get("level");
+      if (["a", "b", "s"].includes(params.get("depth")))
+        $("depth").value = params.get("depth");
       function profile() {
-        let entry = config.profiles[$("level").value];
-        $("goal").textContent = entry ? entry[1] : config.goal;
+        const entry = config.profiles[$("level").value],
+          key =
+            $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
+        $("goal").textContent =
+          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+        $("law").hidden = key === "b";
+        $("limits").parentElement.open = key === "a";
+        $("depth").options[0].textContent =
+          "Auto: " +
+          { b: "Foundation", s: "Standard", a: "Advanced" }[entry?.[2] || "s"];
       }
+      $("depth").onchange = profile;
       $("level").onchange = profile;
       $("limits").textContent = config.limits;
       $("foot").textContent = config.duration
@@ -849,6 +882,7 @@
                 pause();
                 t = 0;
               }
+              updateControls();
               draw();
             }
           }
@@ -856,6 +890,7 @@
           if (num) num.onchange = () => update(num.value, true);
           update(list[i], false);
         });
+        updateControls();
         draw();
       }
       $("preset").onchange = () =>
@@ -901,6 +936,7 @@
         let url = new URL(location.href);
         url.search = new URLSearchParams({
           mode,
+          depth: $("depth").value,
           level: $("level").value,
           settings: values.join(","),
         });
@@ -933,6 +969,7 @@
         ($("full").textContent = document.fullscreenElement
           ? "Exit full screen"
           : "Full screen");
+
       profile();
       let saved = params.get("settings")?.split(",");
       install(saved || defaults);

@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Uncertainty and graphical analysis | Physics Sims</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f6fb;
+        color: #142e50;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        accent-color: #175bad;
+      }
+      main {
+        width: min(1380px, 96%);
+        margin: auto;
+        padding: 14px 0 32px;
+      }
+      header,
+      nav,
+      .row,
+      .group,
+      .badge,
+      .play {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      .row,
+      nav {
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 15px;
+      }
+      h1 {
+        font-size: clamp(21px, 2.3vw, 30px);
+        line-height: 1.2;
+        letter-spacing: -0.7px;
+        margin: 4px 0;
+      }
+      a,
+      button {
+        color: #16559c;
+        text-decoration: none;
+        font-weight: 650;
+      }
+      a,
+      small,
+      .muted,
+      footer {
+        font-size: 13px;
+      }
+      button,
+      select,
+      input[type="number"] {
+        max-width: 100%;
+        font: inherit;
+        font-size: 14px;
+        color: inherit;
+        border: 1px solid #c8d6e8;
+        border-radius: 8px;
+        background: white;
+        padding: 8px 12px;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 620;
+      }
+      button:hover,
+      a:hover {
+        text-decoration: underline;
+      }
+      button[aria-pressed="true"],
+      .primary {
+        background: #1556a1;
+        color: white;
+        border-color: #1556a1;
+      }
+      :focus-visible {
+        outline: 3px solid #009588;
+        outline-offset: 2px;
+      }
+      nav,
+      section,
+      aside,
+      details {
+        background: white;
+        border: 1px solid #d3dfed;
+        border-radius: 13px;
+      }
+      nav {
+        padding: 10px 15px;
+        margin-bottom: 13px;
+        background: #eaf2fe;
+        border-color: #ccdef4;
+      }
+      nav label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        flex-wrap: wrap;
+      }
+      nav span {
+        flex: 1 1 280px;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 318px;
+        gap: 14px;
+        align-items: start;
+      }
+      section,
+      aside {
+        padding: 15px;
+        min-width: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        max-height: 55vh;
+        aspect-ratio: 760/400;
+        object-fit: contain;
+        background: #f9fbfe;
+        border: 1px solid #e3ebf6;
+        border-radius: 9px;
+      }
+      .play {
+        margin: 12px 0 0;
+      }
+      .play input {
+        flex: 1;
+        min-width: 75px;
+        width: 20%;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.3px;
+        margin: 0;
+      }
+      p {
+        margin: 6px 0 0;
+      }
+      aside label {
+        display: block;
+        margin-top: 13px;
+        font-size: 14px;
+        font-weight: 580;
+      }
+      aside select {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+      }
+      aside input[type="range"] {
+        width: 100%;
+        margin: 6px 0;
+        display: block;
+      }
+      input[type="number"] {
+        font-variant-numeric: tabular-nums;
+        width: 87px;
+        padding: 5px 6px;
+        text-align: right;
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .chips div {
+        border-radius: 8px;
+        padding: 9px 12px;
+        background: #edf4ff;
+        overflow-wrap: anywhere;
+      }
+      .chips strong {
+        display: block;
+        font-variant-numeric: tabular-nums;
+        font-size: 18px;
+        color: #134a89;
+      }
+      #law {
+        background: #ecf8f5;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 8px;
+        color: #145b53;
+        font-size: 16px;
+      }
+      #insight {
+        font-size: 14px;
+        margin: 12px 0 0;
+      }
+      .muted,
+      footer,
+      small {
+        color: #4a617c;
+      }
+      details {
+        margin-top: 12px;
+        padding: 11px 15px;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .records {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        font-size: 13px;
+        width: 100%;
+      }
+      td,
+      th {
+        text-align: left;
+        border-bottom: 1px solid #dde5ef;
+        padding: 7px;
+        vertical-align: top;
+        min-width: 110px;
+      }
+      #analysis {
+        margin-top: 12px;
+      }
+      #analysis .row {
+        margin-top: 12px;
+      }
+      #msg {
+        overflow-wrap: anywhere;
+        color: #105d57;
+      }
+      dialog {
+        width: min(460px, 92%);
+        color: inherit;
+        border: 1px solid #bfd2ec;
+        border-radius: 14px;
+      }
+      dialog input {
+        width: 100%;
+        padding: 9px;
+        margin: 10px 0;
+      }
+      dialog::backdrop {
+        background: #142f5066;
+      }
+      body:fullscreen,
+      body.present {
+        overflow: auto;
+        background: #f3f6fb;
+      }
+      body.present main {
+        width: 99%;
+      }
+      footer {
+        padding-top: 10px;
+      }
+      @media (max-width: 930px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr) 265px;
+        }
+        button {
+          padding: 8px;
+        }
+        section,
+        aside {
+          padding: 10px;
+        }
+      }
+      @media (max-width: 760px) {
+        .grid {
+          display: flex;
+          flex-direction: column;
+        }
+        section,
+        aside {
+          width: 100%;
+        }
+        #fields {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 12px;
+        }
+        input[type="number"] {
+          width: 76px;
+        }
+        header {
+          gap: 6px;
+        }
+        nav {
+          padding: 8px;
+        }
+        .group {
+          gap: 5px;
+        }
+        .chips {
+          grid-template-columns: 1fr 1fr;
+        }
+        .play {
+          gap: 5px;
+        }
+        .play input {
+          order: 5;
+          flex-basis: 100%;
+        }
+        canvas {
+          max-height: none;
+        }
+        button,
+        select {
+          padding: 7px;
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 480px) {
+        #fields {
+          display: block;
+        }
+        .chips strong {
+          font-size: 15px;
+        }
+        nav span {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <a href="../v3/index.html">← V3 catalogue</a>
+          <h1>Uncertainty and graphical analysis</h1>
+        </div>
+        <div class="group">
+          <button id="explore">Explore</button
+          ><button id="analyse">Analyse</button><button id="share">Share</button
+          ><button id="full">Full screen</button>
+        </div>
+      </header>
+      <nav>
+        <label
+          >Syllabus<select id="level">
+            <option value="full">Full exploration</option>
+          </select></label
+        ><label
+          >Depth<select id="depth">
+            <option value="auto">Recommended</option>
+            <option value="b">Foundation</option>
+            <option value="s">Standard</option>
+            <option value="a">Advanced</option>
+          </select></label
+        ><span id="goal"></span>
+      </nav>
+      <div class="grid">
+        <section>
+          <canvas
+            id="scene"
+            width="1520"
+            height="800"
+            aria-label="Uncertainty and graphical analysis interactive diagram"
+          ></canvas>
+          <div class="play" id="player">
+            <button id="run" class="primary">Play</button
+            ><button id="step">Step</button
+            ><input
+              id="time"
+              type="range"
+              value="0"
+              min="0"
+              max="1000"
+              aria-label="Replay position"
+            /><select id="rate" aria-label="Playback rate">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option></select
+            ><button id="rewind">Rewind</button>
+          </div>
+          <p id="insight"></p>
+          <div id="analysis">
+            <div id="results" class="chips"></div>
+            <div id="law"></div>
+            <div class="row">
+              <h2>Compare readings</h2>
+              <div class="group">
+                <button id="save">Save reading</button
+                ><button id="clear">Clear</button>
+              </div>
+            </div>
+            <div class="records"><table id="history"></table></div>
+            <div id="msg" role="status"></div>
+          </div>
+        </section>
+        <aside>
+          <div class="row">
+            <h2>Experiment</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <label
+            >Preset<select id="preset">
+              <option>Starting setup</option>
+              <option id="alt"></option>
+              <option disabled>Custom settings</option>
+            </select></label
+          >
+          <div id="fields"></div>
+          <div id="extra"></div>
+          <details>
+            <summary>Model assumptions</summary>
+            <p id="limits"></p>
+          </details>
+        </aside>
+      </div>
+      <footer id="foot"></footer>
+      <dialog id="dialog">
+        <h2>Share this setup</h2>
+        <p>
+          Includes settings and display mode, not saved readings or playback
+          position.
+        </p>
+        <input id="shareURL" readonly aria-label="Setup link" />
+        <div class="row">
+          <button id="copy">Copy link</button><button id="close">Close</button>
+        </div>
+      </dialog>
+    </main>
+    <script>
+      "use strict";
+      const config = {
+        title: "Uncertainty and graphical analysis",
+        goal: "Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
+        depths: {
+          b: "Distinguish random scatter from a common zero offset.",
+          s: "Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
+          a: "Compare a least-squares gradient with the steepest and shallowest acceptable lines.",
+        },
+        limits:
+          "Synthetic force–extension data at five exact extensions. Vertical uncertainties are absolute bounds, not standard deviations. Free intercept. All pairs of points constrain the acceptable slope. For F/x the conservative first-order percentage rule uses the last reading and an assumed ruler uncertainty only in that separate calculation.",
+        duration: 0,
+        restart: false,
+        inputs: [
+          ["Force constant (N/m)", 25, 10, 60, 1],
+          ["Force uncertainty (N)", 0.15, 0.05, 0.4, 0.01],
+          ["Scatter fraction", 0.6, 0, 1, 0.05],
+          ["Zero offset (N)", 0, -0.5, 0.5, 0.05],
+          ["Ruler uncertainty (mm)", 1, 0.1, 3, 0.1],
+          ["Show", 1, ["Best fit", "Gradient bounds"]],
+        ],
+        alt: "Fixed offset",
+        variant: [25, 0.15, 0.6, 0.35, 1, 1],
+        profiles: {
+          cie_as: [
+            "9702 AS",
+            "1.3 · Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
+            "s",
+          ],
+          ib_sl: [
+            "IB SL",
+            "Tools · Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
+            "s",
+          ],
+          ib_hl: [
+            "IB HL",
+            "Tools · Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
+            "s",
+          ],
+          stpm: [
+            "STPM",
+            "1.3 · Compare a least-squares gradient with the steepest and shallowest acceptable lines.",
+            "a",
+          ],
+        },
+      };
+      const $ = (id) => document.getElementById(id),
+        ctx = $("scene").getContext("2d");
+      const blue = "#1c5ca5",
+        red = "#c3492e",
+        teal = "#007e77",
+        ink = "#153458",
+        grey = "#657b97",
+        gold = "#ad690a",
+        light = "#d3e2f3",
+        purple = "#7649b7";
+      const {
+          abs,
+          sin,
+          cos,
+          sqrt,
+          pow,
+          atan,
+          atan2,
+          acos,
+          asin,
+          log,
+          exp,
+          max,
+          min,
+          round,
+          floor,
+          hypot,
+          tan,
+          PI: pi,
+        } = Math,
+        rad = pi / 180;
+      const fmt = (v, n = 4) =>
+        typeof v === "number"
+          ? String(+v.toPrecision(n)).replace(/^-/, "−")
+          : v;
+      function line(x, y, u, v, c = grey, w = 2, dash = []) {
+        ctx.beginPath();
+        ctx.setLineDash(dash);
+        ctx.moveTo(x, y);
+        ctx.lineTo(u, v);
+        ctx.lineWidth = w;
+        ctx.strokeStyle = c;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      function arrow(x, y, u, v, c = blue, w = 3) {
+        line(x, y, u, v, c, w);
+        let a = atan2(v - y, u - x);
+        if (hypot(u - x, v - y) > 6)
+          for (let s of [-0.48, 0.48])
+            line(u, v, u - 10 * cos(a + s), v - 10 * sin(a + s), c, w);
+      }
+      function txt(s, x, y, c = ink, size = 18, align = "center", limit = 730) {
+        ctx.fillStyle = c;
+        ctx.font = "550 " + size + "px system-ui";
+        ctx.textAlign = align;
+        ctx.textBaseline = "middle";
+        ctx.fillText(s, x, y, limit);
+      }
+      function box(x, y, w, h, c = light) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x, y, w, h);
+      }
+      function circle(x, y, r, c = blue, fill = true, w = 2) {
+        ctx.beginPath();
+        ctx.arc(x, y, max(0, r), 0, 2 * pi);
+        ctx.lineWidth = w;
+        if (fill) {
+          ctx.fillStyle = c;
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = c;
+          ctx.stroke();
+        }
+      }
+      function path(pts, c = blue, w = 3, fill = false) {
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        if (fill) {
+          ctx.closePath();
+          ctx.fillStyle = c;
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = w;
+          ctx.stroke();
+        }
+      }
+      function curve(f, c = blue, w = 3, n = 320) {
+        path(
+          Array.from({ length: n + 1 }, (_, i) => f(i / n)),
+          c,
+          w,
+        );
+      }
+      function clip(x, y, w, h, draw) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        draw();
+        ctx.restore();
+      }
+      function panel(x, y, w, h) {
+        box(x, y, w, h, "#eaf2fc");
+      }
+      function chart(x, y, w, h, x0, x1, y0, y1, title, label, series, point) {
+        const X = (v) => x + (w * (v - x0)) / (x1 - x0),
+          Y = (v) => y + h - (h * (v - y0)) / (y1 - y0);
+        txt(title, x, y - 22, ink, 17, "left", w + 18);
+        for (let i = 0; i <= 4; i++) {
+          let b = y + (i * h) / 4;
+          line(x, b, x + w, b, light, 1);
+          if (i % 2 === 0)
+            txt(
+              fmt(y1 - ((y1 - y0) * i) / 4, 3),
+              x - 7,
+              b,
+              grey,
+              15,
+              "right",
+              53,
+            );
+        }
+        line(x, y, x, y + h, grey, 1.6);
+        line(
+          x,
+          Y(max(y0, min(y1, 0))),
+          x + w,
+          Y(max(y0, min(y1, 0))),
+          grey,
+          1.6,
+        );
+        txt(fmt(x0, 3), x, y + h + 19, grey, 15);
+        txt(fmt(x1, 3), x + w, y + h + 19, grey, 15);
+        txt(label, x + w / 2, y + h + 24, ink, 16, "center", w - 42);
+        clip(x, y - 2, w, h + 4, () => {
+          for (const [fn, c] of series)
+            curve((u) => [x + w * u, Y(fn(x0 + u * (x1 - x0)))], c, 2.6, 540);
+        });
+        if (point) {
+          let [px, py] = point;
+          line(X(px), y + h, X(px), Y(py), red, 1.5, [5, 4]);
+          circle(X(px), Y(py), 5, red);
+        }
+        return [X, Y];
+      }
+      function heading(s) {
+        txt(s, 380, 26, ink, 21);
+      }
+      const params = new URLSearchParams(location.search),
+        spec = config.inputs;
+      let values = [],
+        mode = params.get("mode") === "analyse" ? "analyse" : "explore",
+        t = 0,
+        playing = false,
+        last = 0,
+        readings = [],
+        rows = [],
+        advanced = false;
+      function model(values, t) {
+        const [k, e, s, b, dx, show] = values,
+          pts = [0.5, -0.8, 0.3, 0.9, -0.4].map((z, i) => {
+            let x = (i + 1) * 0.02;
+            return [x, k * x + b + z * e * s];
+          });
+        let lo = -Infinity,
+          hi = Infinity;
+        for (let [x, y] of pts)
+          for (let [u, v] of pts)
+            if (u > x) {
+              lo = max(lo, (v - y - 2 * e) / (u - x));
+              hi = min(hi, (v - y + 2 * e) / (u - x));
+            }
+        let slope = pts.reduce((a, [x, y]) => a + (x - 0.06) * y, 0) / 0.004,
+          intercept = pts.reduce((a, p) => a + p[1], 0) / 5 - slope * 0.06;
+        const bound = (m) => max(...pts.map(([x, y]) => y - e - m * x)),
+          lines = [[(x) => intercept + (slope * x) / 100, blue]];
+        if (show)
+          lines.push(
+            [(x) => bound(lo) + (lo * x) / 100, teal],
+            [(x) => bound(hi) + (hi * x) / 100, red],
+          );
+        let [X, Y] = chart(
+          76,
+          61,
+          436,
+          271,
+          0,
+          11,
+          -1.3,
+          1.3 + k * 0.12,
+          "Force / N",
+          "Extension / cm",
+          lines,
+        );
+        for (let [x, y] of pts) {
+          let a = X(x * 100);
+          line(a, Y(y - e), a, Y(y + e), ink, 2);
+          for (let h of [y - e, y + e]) line(a - 6, Y(h), a + 6, Y(h), ink);
+          circle(a, Y(y), 4, ink);
+        }
+        panel(545, 55, 200, 275);
+        txt("Gradient / N m⁻¹", 645, 85, ink, 17);
+        txt("Fit: " + fmt(slope), 645, 135, blue);
+        if (show) {
+          txt("Steep: " + fmt(hi), 645, 190, red);
+          txt("Shallow: " + fmt(lo), 645, 242, teal);
+        }
+        txt("Free intercept", 645, 298, grey, 16);
+        const F = pts[4][1];
+        return [
+          [
+            ["Fit gradient", slope, "N/m"],
+            ["Intercept", intercept, "N"],
+            ["Half range", (hi - lo) / 2, "N/m"],
+            ["Last F/x", F / 0.1, "N/m"],
+            ["Ratio uncertainty", (100 * e) / abs(F) + dx, "%"],
+          ],
+          "Only the vertical bars constrain the fit. The separate ratio estimate also includes ruler uncertainty at 100 mm.",
+          "Gradient = Δ<i>F</i>/Δ<i>x</i> · for <i>F</i>/<i>x</i>, add the two percentage uncertainty bounds to first order.",
+        ];
+      }
+      function updateControls() {
+        const fields = $("fields").children;
+        const visible = (index, ok) =>
+          (fields[index].style.display = ok ? "block" : "none");
+      }
+      function draw() {
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        ctx.clearRect(0, 0, 760, 400);
+        ctx.lineJoin = "round";
+        advanced = mode === "analyse";
+        let [items, insight, law] = model(values, t);
+        readings = items;
+        $("time").value = round(t * 1000);
+        if ($("insight").textContent !== insight)
+          $("insight").textContent = insight;
+        if (advanced) {
+          let out = items
+            .map(
+              ([name, value, unit]) =>
+                "<div><small>" +
+                name +
+                "</small><strong>" +
+                fmt(value) +
+                " " +
+                (unit || "") +
+                "</strong></div>",
+            )
+            .join("");
+          if (out !== lastHTML) {
+            $("results").innerHTML = out;
+            lastHTML = out;
+          }
+          if ($("law").innerHTML !== law) $("law").innerHTML = law;
+        }
+      }
+      let lastHTML = "";
+      function pause() {
+        playing = false;
+        $("run").textContent = "Play";
+      }
+      function advance(dt) {
+        t += dt;
+        if (t >= 1) {
+          if (config.duration < 0) t %= 1;
+          else {
+            t = 1;
+            pause();
+          }
+        }
+        draw();
+      }
+      function frame(now) {
+        if (!playing) return;
+        advance(
+          (min(80, now - last) * Number($("rate").value)) /
+            abs(config.duration) /
+            1000,
+        );
+        last = now;
+        if (playing) raf = requestAnimationFrame(frame);
+      }
+      let raf;
+      $("run").onclick = () => {
+        if (playing) {
+          pause();
+          return;
+        }
+        if (t >= 1) t = 0;
+        playing = true;
+        last = performance.now();
+        $("run").textContent = "Pause";
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(frame);
+      };
+      $("time").oninput = (e) => {
+        pause();
+        t = e.target.value / 1000;
+        draw();
+      };
+      $("step").onclick = () => {
+        pause();
+        if (t >= 1) t = 0;
+        advance(0.01);
+      };
+      $("rewind").onclick = () => {
+        pause();
+        t = 0;
+        draw();
+      };
+      if (!config.duration) $("player").style.display = "none";
+      function display(k) {
+        mode = k;
+        for (let id of ["explore", "analyse"])
+          $(id).setAttribute("aria-pressed", String(id === mode));
+        $("analysis").hidden = mode !== "analyse";
+        draw();
+      }
+      for (let id of ["explore", "analyse"]) $(id).onclick = () => display(id);
+      for (const [key, [name]] of Object.entries(config.profiles))
+        $("level").add(new Option(name, key));
+      if (config.profiles[params.get("level")])
+        $("level").value = params.get("level");
+      if (["a", "b", "s"].includes(params.get("depth")))
+        $("depth").value = params.get("depth");
+      function profile() {
+        const entry = config.profiles[$("level").value],
+          key =
+            $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
+        $("goal").textContent =
+          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+        $("law").hidden = key === "b";
+        $("limits").parentElement.open = key === "a";
+        $("depth").options[0].textContent =
+          "Auto: " +
+          { b: "Foundation", s: "Standard", a: "Advanced" }[entry?.[2] || "s"];
+      }
+      $("depth").onchange = profile;
+      $("level").onchange = profile;
+      $("limits").textContent = config.limits;
+      $("foot").textContent = config.duration
+        ? "Playback is illustrative. Read physical quantities from the diagram or Analyse view."
+        : "Change a setting to update the diagram. Select Analyse to compare readings.";
+      $("alt").textContent = config.alt;
+      const defaults = spec.map((s) => s[1]);
+      function install(list) {
+        pause();
+        t = 0;
+        $("fields").replaceChildren();
+        spec.forEach(([name, initial, lo, hi, step], i) => {
+          let label = document.createElement("label"),
+            row = document.createElement("div");
+          row.className = "row";
+          row.textContent = name;
+          label.append(row);
+          let choices = Array.isArray(lo),
+            input = document.createElement(choices ? "select" : "input"),
+            num;
+          if (choices) {
+            hi = lo.length - 1;
+            step = 1;
+            lo.forEach((s, j) => input.add(new Option(s, j)));
+            lo = 0;
+          } else {
+            num = document.createElement("input");
+            num.type = "number";
+            num.setAttribute("aria-label", name + " value");
+            input.type = "range";
+            for (let el of [num, input])
+              Object.assign(el, { min: lo, max: hi, step });
+            row.append(num);
+          }
+          label.append(input);
+          input.setAttribute("aria-label", name);
+          $("fields").append(label);
+          function update(v, edit) {
+            let n = Number.isFinite(+v) && v !== "" ? +v : initial;
+            values[i] = +max(
+              lo,
+              min(hi, lo + round((n - lo) / step) * step),
+            ).toFixed(8);
+            input.value = values[i];
+            if (num) num.value = values[i];
+            if (edit) {
+              $("preset").selectedIndex = 2;
+              if (config.restart) {
+                pause();
+                t = 0;
+              }
+              updateControls();
+              draw();
+            }
+          }
+          input.oninput = () => update(input.value, true);
+          if (num) num.onchange = () => update(num.value, true);
+          update(list[i], false);
+        });
+        updateControls();
+        draw();
+      }
+      $("preset").onchange = () =>
+        install($("preset").selectedIndex === 1 ? config.variant : defaults);
+      $("reset").onclick = () => {
+        $("preset").selectedIndex = 0;
+        $("rate").value = 1;
+        install(defaults);
+      };
+      $("save").onclick = () => {
+        if (rows.length === 6) {
+          $("msg").textContent =
+            "Six readings saved. Clear to start another set.";
+          return;
+        }
+        const settings = spec
+          .map(
+            ([label, , opts], i) =>
+              label +
+              ": " +
+              (Array.isArray(opts) ? opts[values[i]] : values[i]),
+          )
+          .join(" · ");
+        rows.push(
+          "<tr><td>" +
+            settings +
+            "</td><td>" +
+            readings
+              .map(([s, v, u]) => s + ": " + fmt(v) + " " + (u || ""))
+              .join(" · ") +
+            "</td></tr>",
+        );
+        $("history").innerHTML =
+          "<tr><th>Settings</th><th>Readings</th></tr>" + rows.join("");
+        $("msg").textContent = rows.length + " of 6 readings saved.";
+      };
+      $("clear").onclick = () => {
+        rows = [];
+        $("history").innerHTML = "";
+        $("msg").textContent = "";
+      };
+      $("share").onclick = () => {
+        let url = new URL(location.href);
+        url.search = new URLSearchParams({
+          mode,
+          depth: $("depth").value,
+          level: $("level").value,
+          settings: values.join(","),
+        });
+        $("shareURL").value = url.href;
+        $("copy").textContent = "Copy link";
+        $("dialog").showModal();
+      };
+      $("close").onclick = () => $("dialog").close();
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("shareURL").value);
+          $("copy").textContent = "Copied";
+        } catch {
+          $("shareURL").select();
+          $("copy").textContent = "Select and copy";
+        }
+      };
+      $("full").onclick = async () => {
+        if (document.fullscreenElement) return document.exitFullscreen();
+        try {
+          await document.body.requestFullscreen();
+        } catch {
+          document.body.classList.toggle("present");
+          $("full").textContent = document.body.classList.contains("present")
+            ? "Exit presentation"
+            : "Full screen";
+        }
+      };
+      document.onfullscreenchange = () =>
+        ($("full").textContent = document.fullscreenElement
+          ? "Exit full screen"
+          : "Full screen");
+
+      profile();
+      let saved = params.get("settings")?.split(",");
+      install(saved || defaults);
+      if (saved) $("preset").selectedIndex = 2;
+      display(mode);
+    </script>
+  </body>
+</html>
