@@ -1,4 +1,4 @@
-// Common lesson content is stored under v3. Original overrides only the fields that differ.
+// Shared lesson content is stored under v3. Entries with no original file are v3-only.
 const lessons = [
   {
     title: "Measuring length",
@@ -1078,5 +1078,160 @@ const lessons = [
       setup:
         "Select Expansion with Hubble constant 70 km/s/Mpc and distance 100 Mpc. Double the distance at fixed Hubble constant. Then open the H–R diagram for a separate stellar comparison. Use the expansion plot and stellar diagram as two distinct representations. Read both horizontal axes aloud.",
     },
+  },
+  {
+    title: "Single-slit diffraction",
+    topic: "Waves",
+    path: "waves/diffraction-v3.html",
+    image: "diffraction.webp",
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
+    file: null,
+    v3: {
+      goal: "Relate the spread of a wave to the ratio of wavelength to gap width.",
+      level:
+        "Start: Compare the spread from wide and narrow openings at fixed wavelength. Extend: Predict the first minima and measure the width of the central maximum.",
+      setup:
+        "Compare gap ratios 1 and 4. Reset, then double the optical slit width from 0.20 to 0.40 mm at 500 nm and 2 m.",
+      question:
+        "What happens to the central bright width when slit width doubles?",
+      options: ["Doubles", "Approximately halves", "Stays constant"],
+      key: "B",
+      why: "The first minimum satisfies a sin θ = λ. At small angles, width is approximately 2Dλ/a.",
+      test: "Read the central widths near 10 mm and 5 mm. Move the probe to the first minimum.",
+      exit: "Does the frequency change at the opening?",
+      answer: "No. The same source drives the wave on both sides.",
+    },
+    original: {},
+  },
+  {
+    title: "Concave and convex mirrors",
+    topic: "Light",
+    path: "light/mirrors-v3.html",
+    image: "mirrors.webp",
+    levels: ["spm", "stpm", "uec"],
+    file: null,
+    v3: {
+      goal: "Find a mirror image by tracing reflected rays and their virtual extensions.",
+      level:
+        "Start: Compare image orientation and size for concave and convex mirrors. Extend: Calculate signed image distance and test whether a screen can capture the image.",
+      setup:
+        "Use a concave mirror with focal length 10 cm. Move the object from 30 cm to 6 cm through the focus.",
+      question: "At 6 cm where is the image?",
+      options: ["On the screen", "At the focus", "Behind the mirror"],
+      key: "C",
+      why: "The reflected rays diverge. Their extensions intersect 15 cm behind the mirror, with magnification +2.5.",
+      test: "Use Object only for the vote. Reveal both rays. At 30 cm try the screen at 15 cm.",
+      exit: "Can a convex mirror form a real image of a real object here?",
+      answer: "No. Reflected rays diverge throughout this model.",
+    },
+    original: {},
+  },
+  {
+    title: "Damping and resonance",
+    topic: "Dynamics",
+    path: "dynamics/resonance-v3.html",
+    image: "resonance.webp",
+    levels: ["cie_a2", "ib_hl", "ib_sl", "spm", "stpm"],
+    file: null,
+    v3: {
+      goal: "Compare free decay with the steady response to a periodic driving force.",
+      level:
+        "Start: Identify how damping changes oscillations and resonance. Extend: Compare the frequency of maximum displacement with the undamped natural frequency.",
+      setup:
+        "Compare free motion at damping ratios 0.1, 1 and 1.4. Select Driven response with natural frequency 1 Hz.",
+      question: "How does increasing damping change the displacement peak?",
+      options: ["Lower and broader", "Higher and narrower", "Unchanged"],
+      key: "A",
+      why: "Damping removes energy. Enough damping removes the non-zero-frequency displacement peak altogether.",
+      test: "Compare 0.1 and 0.4 at several driving frequencies. Read the vertical scale each time.",
+      exit: "Must maximum displacement occur at exactly the natural frequency?",
+      answer:
+        "No. With viscous damping the displacement peak is shifted below it.",
+    },
+    original: {},
+  },
+  {
+    title: "Transformers and transmission",
+    topic: "Electricity",
+    path: "electricity/transformer-v3.html",
+    image: "transformer.webp",
+    levels: ["igcse_core", "igcse_extended", "spm", "uec"],
+    file: null,
+    v3: {
+      goal: "Connect turns ratio to voltage, current and transmission loss.",
+      level:
+        "Start: Predict whether a secondary coil steps voltage up or down. Extend: Compare cable heating at constant delivered power, including the line voltage drop.",
+      setup:
+        "Compare ratios 2 and 4 at 120 V nominal primary, 1200 W delivered and 2 Ω line resistance.",
+      question: "If receiving voltage doubles, what happens to cable loss?",
+      options: ["Doubles", "Halves", "Falls to a quarter"],
+      key: "C",
+      why: "The current halves, so the resistive loss falls from 50 W to 12.5 W at fixed delivered power.",
+      test: "Inspect the voltage drop and source voltage. Explain why the source is adjusted between trials.",
+      exit: "Does a step-up transformer create power?",
+      answer:
+        "No. Its higher output voltage is accompanied by lower current for the same transferred power.",
+    },
+    original: {},
+  },
+  {
+    title: "Hydrogen line spectra",
+    topic: "Nuclear & quantum",
+    path: "nuclear/hydrogen-v3.html",
+    image: "hydrogen.webp",
+    levels: ["cie_a2", "ib_hl", "ib_sl", "stpm", "uec"],
+    file: null,
+    v3: {
+      goal: "Link discrete atomic energies to emission and absorption lines.",
+      level:
+        "Start: Identify the energy levels involved in a photon transition. Extend: Calculate photon wavelength and distinguish excitation from ionisation.",
+      setup:
+        "Set emission from level 3 to 2. Switch to absorption and compare wavelength.",
+      question: "For the reverse transition, what changes?",
+      options: [
+        "Wavelength",
+        "Direction of energy transfer",
+        "Photon energy magnitude",
+      ],
+      key: "B",
+      why: "Both directions require the same energy difference. The atom releases or absorbs a photon near 656 nm.",
+      test: "Increase the upper level while keeping the lower level fixed. Compare the line positions.",
+      exit: "Which photon carries more energy, red or violet?",
+      answer: "Violet. Its wavelength is shorter.",
+    },
+    original: {},
+  },
+  {
+    title: "First law and gas processes",
+    topic: "Thermal physics",
+    path: "thermal/gas-processes-v3.html",
+    image: "gas-processes.webp",
+    levels: ["cie_a2", "ib_hl", "stpm", "uec"],
+    file: null,
+    v3: {
+      goal: "Compare work, heat and internal energy along four ideal-gas paths.",
+      level:
+        "Start: Identify which variable stays fixed on each path. Extend: Reconcile the signed area under a pressure–volume graph with the first law.",
+      setup:
+        "Choose isothermal expansion to twice the starting volume. Play to the end. Compare with an adiabatic expansion to the same volume.",
+      question:
+        "What happens to internal energy during isothermal expansion of an ideal gas?",
+      options: ["It stays fixed", "It falls", "It rises"],
+      key: "A",
+      why: "Internal energy depends only on temperature. Heat supplied replaces the energy transferred as work.",
+      test: "Compare the two final temperatures and explain the sign convention used on the page.",
+      exit: "During adiabatic compression, what increases the gas energy?",
+      answer: "Work done on the gas, with no heat input.",
+    },
+    original: {},
   },
 ];

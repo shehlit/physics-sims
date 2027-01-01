@@ -7,6 +7,9 @@ const levels = {
   cie_a2: "9702 A2",
   ib_sl: "IB SL",
   ib_hl: "IB HL",
+  spm: "SPM",
+  stpm: "STPM",
+  uec: "Senior UEC",
 };
 const params = new URLSearchParams(location.search);
 let version = params.get("version") === "original" ? "original" : "v3";
@@ -107,7 +110,8 @@ function show(item, scroll = false) {
 function filter() {
   const q = $("find").value.toLowerCase().trim();
   const course = $("course").value;
-  matches = lessons.filter(
+  const available = lessons.filter((item) => version === "v3" || item.file);
+  matches = available.filter(
     (item) =>
       (!course || item.levels.includes(course)) &&
       [
@@ -123,7 +127,7 @@ function filter() {
         .includes(q),
   );
   $("count").textContent = matches.length
-    ? matches.length + " of " + lessons.length + " lessons"
+    ? matches.length + " of " + available.length + " lessons"
     : "No matches. Clear filters.";
   $("list").replaceChildren();
   $("picker").replaceChildren();
@@ -152,6 +156,17 @@ function filter() {
   if (matches.length) show(matches.includes(current) ? current : matches[0]);
 }
 function switchVersion(key) {
+  if (
+    key === "original" &&
+    (!current.file || ["spm", "stpm", "uec"].includes($("course").value))
+  ) {
+    $("course").value = "";
+    $("find").value = "";
+  }
+  for (const option of $("course").options) {
+    option.disabled =
+      key === "original" && ["spm", "stpm", "uec"].includes(option.value);
+  }
   version = key;
   for (const k of ["original", "v3"])
     $(k).setAttribute("aria-pressed", String(k === key));
