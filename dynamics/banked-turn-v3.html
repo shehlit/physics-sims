@@ -482,6 +482,11 @@
             "1.1.8 · Resolve the forces on a vehicle following a horizontal circular path on a banked road.",
             "s",
           ],
+          stpm: [
+            "STPM",
+            "5.3 · Resolve the forces that provide the inward resultant on a horizontal circle.",
+            "s",
+          ],
         },
       };
       const $ = (id) => document.getElementById(id),
@@ -812,7 +817,7 @@
           key =
             $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
         $("goal").textContent =
-          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+          entry && $("depth").value === "auto" ? entry[1] : config.depths[key];
         $("law").hidden = key === "b";
         $("limits").parentElement.open = key === "a";
         $("depth").options[0].textContent =

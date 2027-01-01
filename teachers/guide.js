@@ -61,7 +61,10 @@ function show(item, scroll = false) {
     (v3 ? "V3" : "Original");
   $("levels").textContent =
     (item.file ? "" : "V3 only · ") +
-    item.levels.map((k) => levels[k]).join(" · ");
+    item.levels
+      .filter((k) => v3 || !["spm", "stpm", "uec"].includes(k))
+      .map((k) => levels[k])
+      .join(" · ");
   $("start").textContent = v3 ? "Explore" : "Set up";
   $("reveal").textContent = v3 ? "Analyse" : "Reveal and compare";
   $("why").textContent = lesson.key + ". " + lesson.why;
@@ -73,6 +76,8 @@ function show(item, scroll = false) {
   $("preview").hidden = !v3;
   $("preview").src = "../v3/images/" + item.image;
   const level = $("course").value;
+  if (v3 && item.outcomes?.[level])
+    $("goal").textContent = item.outcomes[level];
   const query = level ? "level=" + level : "";
   const route = (mode) =>
     item.path + "?mode=" + mode + (query ? "&" + query : "");
@@ -126,6 +131,7 @@ function filter() {
         item.topic,
         item.v3.goal,
         item.original.goal,
+        ...(version === "v3" ? Object.values(item.outcomes || {}) : []),
         item.file,
       ]
         .join(" ")

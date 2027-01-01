@@ -638,7 +638,7 @@
     <header>
       <div class="row">
         <h1>Projectile Motion</h1>
-        <span class="pilot">V3 PILOT</span>
+        <span class="pilot">V3</span>
       </div>
       <div class="switch" role="group" aria-label="Display mode">
         <button id="explore" aria-pressed="true">Explore</button
@@ -665,7 +665,9 @@
         <option value="full">Full exploration</option>
         <option value="cie_as">9702 AS</option>
         <option value="ib_sl">IB SL</option>
-        <option value="ib_hl">IB HL</option></select
+        <option value="ib_hl">IB HL</option>
+        <option value="stpm">STPM</option>
+        <option value="uec">Senior UEC</option></select
       ><span id="goal"></span>
     </div>
     <div class="workspace">
@@ -1022,7 +1024,8 @@
       ghost = null,
       dtMark = 0.2;
     function readInputs() {
-      const air = $("level").value !== "cie_as" && airEl.checked,
+      const air =
+          !["cie_as", "uec"].includes($("level").value) && airEl.checked,
         cmp = cmpEl.checked,
         g = num(gEl, 9.81, 1, 30),
         h0 = num(h0El, 0, 0, 200);
@@ -1648,12 +1651,13 @@
       airEl.checked = id === "air";
     }
     function profile() {
-      const as = level.value === "cie_as";
-      $("goal").textContent = as
-        ? "2.1 · Resolve launch velocity into horizontal and vertical components."
-        : level.value === "full"
-          ? "Compare trajectories, resolve velocities and investigate the effect of gravity."
-          : "A.1 · Compare horizontal and angled launches, including the effect of air resistance.";
+      const as = ["cie_as", "uec"].includes(level.value);
+      if (!document.getElementById("depth"))
+        $("goal").textContent = as
+          ? "2.1 · Resolve launch velocity into horizontal and vertical components."
+          : level.value === "full"
+            ? "Compare trajectories, resolve velocities and investigate the effect of gravity."
+            : "A.1 · Compare horizontal and angled launches, including the effect of air resistance.";
       $("airOption").hidden = $("dragNote").hidden = as;
       const opt = presetEl.querySelector("[value=air]");
       opt.disabled = opt.hidden = as;
@@ -2148,7 +2152,7 @@
         ghost = null;
         rebuild();
       }
-      if (level.value === "cie_as") {
+      if (["cie_as", "uec"].includes(level.value)) {
         ghost = null;
         rebuild();
       }
@@ -2207,6 +2211,7 @@
       const url = new URL(location.href),
         q = url.searchParams;
       q.set("level", level.value);
+      q.set("depth", document.getElementById("depth")?.value || "auto");
       q.set("mode", mode);
       q.set("preset", presetEl.value);
       q.set("speed", speedEl.value);
@@ -2250,5 +2255,106 @@
     resize();
     window.addEventListener("resize", resize);
     new ResizeObserver(resize).observe(sceneCanvas);
+  </script>
+  <style>
+    .scope .depthControl,
+    #courseBar .depthControl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .scope .depthControl select,
+    #courseBar .depthControl select {
+      min-width: 0;
+      max-width: 100%;
+      width: auto;
+    }
+    .scope {
+      flex-wrap: wrap;
+    }
+    .scope #goal {
+      min-width: 0;
+    }
+    html[data-depth="b"]
+      :is(#math, #equations, #calculations, #formula, #law, .formula) {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (() => {
+      const route = {
+        auto: { igcse_core: "b", stpm: "s", uec: "s" },
+        b: "Compare the horizontal and vertical motion of a projectile.",
+        s: "Compare horizontal and vertical motion, launch angles and trajectories.",
+        a: "Test when complementary launch angles give the same range at equal heights.",
+        outcomes: {
+          stpm: "2.2 · Test when complementary launch angles give the same range at equal heights.",
+          uec: "1.1.7 · Test when complementary launch angles give the same range at equal heights.",
+        },
+        goals: {
+          cie_as:
+            "Resolve initial velocity and combine constant horizontal velocity with vertical acceleration.",
+          ib_sl:
+            "Compare horizontal and angled launches, including the qualitative effect of air resistance.",
+          ib_hl:
+            "Compare horizontal and angled launches, including the qualitative effect of air resistance.",
+        },
+      };
+      const levelControl = document.getElementById("level");
+      for (const key of Object.keys(route.outcomes)) {
+        const option = levelControl.querySelector('[value="' + key + '"]');
+        if (option) levelControl.append(option);
+      }
+      const initial = new URLSearchParams(location.search).get("level");
+      if (Object.hasOwn(route.outcomes, initial)) levelControl.value = initial;
+      const bar = document.querySelector("#courseBar, .scope");
+      const panel = bar.querySelector("details");
+      const assumptions = panel || document.querySelector("details:not([id])");
+      const summary = panel?.querySelector("summary");
+      const objective = summary || document.getElementById("goal");
+      const standard = objective.textContent;
+      const label = document.createElement("label");
+      label.className = "depthControl";
+      label.innerHTML =
+        'Depth <select id="depth" autocomplete="off"><option value="auto">Auto</option><option value="b">Foundation</option><option value="s">Standard</option><option value="a">Advanced</option></select>';
+      (panel || objective).before(label);
+      const depthControl = label.querySelector("select");
+      const requested = new URLSearchParams(location.search).get("depth");
+      if (["b", "s", "a"].includes(requested)) depthControl.value = requested;
+      const names = { b: "Foundation", s: "Standard", a: "Advanced" };
+      const focus = document.querySelector(".vfocus");
+      const analysisText = focus?.textContent;
+      function refreshDepth() {
+        const selected = levelControl.value;
+        const recommended = route.auto[selected] || "s";
+        const depth =
+          depthControl.value === "auto" ? recommended : depthControl.value;
+        depthControl.options[0].textContent = "Auto: " + names[recommended];
+        document.documentElement.dataset.depth = depth;
+        const courseGoal = route.outcomes[selected];
+        const selectedGoal =
+          courseGoal || (summary ? standard : route.goals[selected]);
+        const goal =
+          depthControl.value === "auto" &&
+          (courseGoal || (selected !== "full" && selectedGoal))
+            ? selectedGoal
+            : depth === "s"
+              ? selectedGoal || route.s
+              : route.byLevel?.[selected]?.[depth] || route[depth];
+        objective.textContent = goal === "Model assumptions" ? route.s : goal;
+        if (focus)
+          focus.textContent =
+            depth === "b"
+              ? "Compare the readings before and after changing one setting."
+              : analysisText;
+        if (assumptions) assumptions.open = depth === "a";
+      }
+      depthControl.addEventListener("change", refreshDepth);
+      levelControl.addEventListener("change", refreshDepth);
+      refreshDepth();
+    })();
   </script>
 </html>

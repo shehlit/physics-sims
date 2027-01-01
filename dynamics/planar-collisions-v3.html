@@ -478,6 +478,11 @@
             "3.3 · Resolve an oblique collision into normal and tangential components and check momentum in both axes.",
             "s",
           ],
+          uec: [
+            "Senior UEC",
+            "1.3.9 · Check conservation of momentum along each axis. Oblique impact mechanics are an extension.",
+            "s",
+          ],
         },
       };
       const $ = (id) => document.getElementById(id),
@@ -816,7 +821,7 @@
           key =
             $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
         $("goal").textContent =
-          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+          entry && $("depth").value === "auto" ? entry[1] : config.depths[key];
         $("law").hidden = key === "b";
         $("limits").parentElement.open = key === "a";
         $("depth").options[0].textContent =

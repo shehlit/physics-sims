@@ -792,6 +792,7 @@
           "mode",
           document.body.classList.contains("analysing") ? "analyse" : "explore",
         );
+        url.searchParams.set("depth", document.getElementById("depth").value);
         url.searchParams.delete("setup");
         location.assign(url);
       };
@@ -802,6 +803,24 @@
       return view?.code || "F";
     })(
       {
+        spm: {
+          code: "P",
+          name: "SPM",
+          ref: "F4 4.2–4.3",
+          goal: "Identify a change of state on the heating curve.",
+        },
+        stpm: {
+          code: "M",
+          name: "STPM",
+          ref: "12.1",
+          goal: "Use the conducting wall to relate heat transfer rate to thickness and temperature difference.",
+        },
+        uec: {
+          code: "U",
+          name: "Senior UEC",
+          ref: "2.1.3–4, 2.2.1",
+          goal: "Compare energy transfer during a temperature rise and a change of state.",
+        },
         igcse_core: {
           code: "C",
           name: "0625 Core",
@@ -1243,7 +1262,8 @@
       draw();
       window.dispatchEvent(new Event("modelchange"));
     }
-    const courseModes = { A: [0] }[courseCode] || modes.map((_, i) => i);
+    const courseModes =
+      { A: [0], M: [1], P: [0] }[courseCode] || modes.map((_, i) => i);
     if (courseModes.length > 1)
       modes.forEach(([name], i) => {
         if (!courseModes.includes(i)) return;
@@ -1577,6 +1597,7 @@
           document.body.classList.contains("analysing") ? "analyse" : "explore",
         );
         url.searchParams.set("level", id("level").value);
+        url.searchParams.set("depth", id("depth").value);
         url.searchParams.set("setup", JSON.stringify(settings()));
         id("shareURL").value = url.href;
         id("vCopy").textContent = "Copy link";
@@ -1666,6 +1687,107 @@
       restore();
       updateTools();
       window.dispatchEvent(new Event("resize"));
+    })();
+  </script>
+  <style>
+    .scope .depthControl,
+    #courseBar .depthControl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .scope .depthControl select,
+    #courseBar .depthControl select {
+      min-width: 0;
+      max-width: 100%;
+      width: auto;
+    }
+    .scope {
+      flex-wrap: wrap;
+    }
+    .scope #goal {
+      min-width: 0;
+    }
+    html[data-depth="b"]
+      :is(#math, #equations, #calculations, #formula, #law, .formula) {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (() => {
+      const route = {
+        auto: { igcse_core: "b", spm: "b", stpm: "s", uec: "s" },
+        b: "Identify a change of state on the heating curve.",
+        s: "Follow phase changes or vary the thickness of a conducting wall.",
+        a: "Compare energy transfer during a temperature rise and a change of state.",
+        outcomes: {
+          spm: "F4 4.2–4.3 · Identify a change of state on the heating curve.",
+          stpm: "12.1 · Use the conducting wall to relate heat transfer rate to thickness and temperature difference.",
+          uec: "2.1.3–4, 2.2.1 · Compare energy transfer during a temperature rise and a change of state.",
+        },
+        goals: {},
+        byLevel: {
+          stpm: {
+            b: "Compare the heat flow through thin and thick walls.",
+            a: "Test how thermal conductivity and wall thickness affect the steady heat transfer rate.",
+          },
+        },
+      };
+      const levelControl = document.getElementById("level");
+      for (const key of Object.keys(route.outcomes)) {
+        const option = levelControl.querySelector('[value="' + key + '"]');
+        if (option) levelControl.append(option);
+      }
+      const initial = new URLSearchParams(location.search).get("level");
+      if (Object.hasOwn(route.outcomes, initial)) levelControl.value = initial;
+      const bar = document.querySelector("#courseBar, .scope");
+      const panel = bar.querySelector("details");
+      const assumptions = panel || document.querySelector("details:not([id])");
+      const summary = panel?.querySelector("summary");
+      const objective = summary || document.getElementById("goal");
+      const standard = objective.textContent;
+      const label = document.createElement("label");
+      label.className = "depthControl";
+      label.innerHTML =
+        'Depth <select id="depth" autocomplete="off"><option value="auto">Auto</option><option value="b">Foundation</option><option value="s">Standard</option><option value="a">Advanced</option></select>';
+      (panel || objective).before(label);
+      const depthControl = label.querySelector("select");
+      const requested = new URLSearchParams(location.search).get("depth");
+      if (["b", "s", "a"].includes(requested)) depthControl.value = requested;
+      const names = { b: "Foundation", s: "Standard", a: "Advanced" };
+      const focus = document.querySelector(".vfocus");
+      const analysisText = focus?.textContent;
+      function refreshDepth() {
+        const selected = levelControl.value;
+        const recommended = route.auto[selected] || "s";
+        const depth =
+          depthControl.value === "auto" ? recommended : depthControl.value;
+        depthControl.options[0].textContent = "Auto: " + names[recommended];
+        document.documentElement.dataset.depth = depth;
+        const courseGoal = route.outcomes[selected];
+        const selectedGoal =
+          courseGoal || (summary ? standard : route.goals[selected]);
+        const goal =
+          depthControl.value === "auto" &&
+          (courseGoal || (selected !== "full" && selectedGoal))
+            ? selectedGoal
+            : depth === "s"
+              ? selectedGoal || route.s
+              : route.byLevel?.[selected]?.[depth] || route[depth];
+        objective.textContent = goal === "Model assumptions" ? route.s : goal;
+        if (focus)
+          focus.textContent =
+            depth === "b"
+              ? "Compare the readings before and after changing one setting."
+              : analysisText;
+        if (assumptions) assumptions.open = depth === "a";
+      }
+      depthControl.addEventListener("change", refreshDepth);
+      levelControl.addEventListener("change", refreshDepth);
+      refreshDepth();
     })();
   </script>
 </html>

@@ -385,6 +385,14 @@
           padding: 8px 12px;
         }
       }
+      .fields label:first-child {
+        flex-basis: 240px;
+      }
+      @media (max-width: 690px) {
+        .fields label:has(#depth) {
+          grid-column: 1/-1;
+        }
+      }
     </style>
   </head>
   <body>
@@ -430,6 +438,14 @@
             <option value="">All topics</option>
           </select></label
         >
+        <label
+          >Learning depth<select id="depth">
+            <option value="auto">Auto by syllabus</option>
+            <option value="b">Foundation</option>
+            <option value="s">Standard</option>
+            <option value="a">Advanced</option>
+          </select></label
+        >
         <button id="clear">Reset filters</button>
       </div>
       <nav aria-label="Jump to a topic"></nav>
@@ -445,10 +461,10 @@
       <footer>
         <p>
           Each filter shows selected objectives, not complete syllabus coverage.
-          Malaysian tags currently cover selected new models only. SPM uses
-          KSSM, STPM uses the revised 960 syllabus from 2026 and Senior UEC uses
-          the 2027 outline. Original links appear only for models with an
-          earlier edition.
+          All 66 simulations have been reviewed for Malaysian syllabus matches.
+          SPM uses KSSM, STPM uses the revised 960 syllabus from 2026 and Senior
+          UEC uses the 2027 outline. Original links appear only for models with
+          an earlier edition.
         </p>
         <a href="#top">Back to top ↑</a>
       </footer>
@@ -471,10 +487,11 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "stpm",
             ],
             image: "scales.webp",
             search:
-              "measuring length measurement read a vernier or micrometer and compare repeated measurements subtract the signed zero error from the indicated reading averaging can reduce random variation but cannot remove a fixed offset read length from a graduated scale and identify the smallest division read length from a graduated scale and identify the smallest division correct a zero error and estimate absolute and percentage uncertainty from repeated readings distinguish systematic zero error from the spread of repeated measurements distinguish systematic zero error from the spread of repeated measurements micrometer uncertainty caliper calliper ruler length precision 0625 core 0625 extended 9702 as ib sl ib hl",
+              "measuring length measurement read a vernier or micrometer and compare repeated measurements subtract the signed zero error from the indicated reading averaging can reduce random variation but cannot remove a fixed offset read length from a graduated scale and identify the smallest division read length from a graduated scale and identify the smallest division correct a zero error and estimate absolute and percentage uncertainty from repeated readings distinguish systematic zero error from the spread of repeated measurements distinguish systematic zero error from the spread of repeated measurements micrometer uncertainty caliper calliper ruler length precision 0625 core 0625 extended 9702 as ib sl ib hl stpm 1 3 distinguish scatter in repeated measurements from a systematic zero error ",
             goals: {
               igcse_core:
                 "Read length from a graduated scale and identify the smallest division.",
@@ -486,6 +503,7 @@
                 "Distinguish systematic zero error from the spread of repeated measurements.",
               ib_hl:
                 "Distinguish systematic zero error from the spread of repeated measurements.",
+              stpm: "1.3 · Distinguish scatter in repeated measurements from a systematic zero error.",
             },
           },
           {
@@ -501,10 +519,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "1d-constant-acceleration.webp",
             search:
-              "constant acceleration motion follow a cart or compare distance with displacement on a return trip the slope of a position graph gives velocity a return to the starting point cancels displacement not distance compare distance travelled with start and finish positions on an outward and return journey distinguish speed from velocity and identify acceleration from a velocity time gradient use graph gradients and signed areas to analyse uniformly accelerated motion connect displacement velocity and acceleration including changes of direction connect displacement velocity and acceleration including changes of direction kinematics suvat displacement acceleration 0625 core 0625 extended 9702 as ib sl ib hl",
+              "constant acceleration motion follow a cart or compare distance with displacement on a return trip the slope of a position graph gives velocity a return to the starting point cancels displacement not distance compare distance travelled with start and finish positions on an outward and return journey distinguish speed from velocity and identify acceleration from a velocity time gradient use graph gradients and signed areas to analyse uniformly accelerated motion connect displacement velocity and acceleration including changes of direction connect displacement velocity and acceleration including changes of direction kinematics suvat displacement acceleration 0625 core 0625 extended 9702 as ib sl ib hl spm f4 2 1 2 2 describe when the cart changes direction  stpm 2 1 infer displacement from signed areas on a velocity time graph  senior uec 1 1 2 1 1 6 infer displacement from signed areas on a velocity time graph ",
             goals: {
               igcse_core:
                 "Compare distance travelled with start and finish positions on an outward and return journey.",
@@ -516,6 +537,9 @@
                 "Connect displacement, velocity and acceleration, including changes of direction.",
               ib_hl:
                 "Connect displacement, velocity and acceleration, including changes of direction.",
+              spm: "F4 2.1–2.2 · Describe when the cart changes direction.",
+              stpm: "2.1 · Infer displacement from signed areas on a velocity–time graph.",
+              uec: "1.1.2–1.1.6 · Infer displacement from signed areas on a velocity–time graph.",
             },
           },
           {
@@ -530,10 +554,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "multi-stage-1d.webp",
             search:
-              "multi stage motion motion build a journey with acceleration cruising and braking velocity is continuous at each boundary a sudden change of slope changes acceleration not position or velocity identify acceleration cruising and slowing down on a train journey with no reversal compare acceleration between stages using velocity time gradients use continuity and signed graph areas to analyse a sequence of motion stages relate piecewise motion graphs to changes of velocity and displacement relate piecewise motion graphs to changes of velocity and displacement kinematics train speed velocity 0625 core 0625 extended 9702 as ib sl ib hl",
+              "multi stage motion motion build a journey with acceleration cruising and braking velocity is continuous at each boundary a sudden change of slope changes acceleration not position or velocity identify acceleration cruising and slowing down on a train journey with no reversal compare acceleration between stages using velocity time gradients use continuity and signed graph areas to analyse a sequence of motion stages relate piecewise motion graphs to changes of velocity and displacement relate piecewise motion graphs to changes of velocity and displacement kinematics train speed velocity 0625 core 0625 extended 9702 as ib sl ib hl spm f4 2 2 identify speeding up cruising and braking  stpm 2 1 check the net displacement by adding signed areas across stages  senior uec 1 1 6 check the net displacement by adding signed areas across stages ",
             goals: {
               igcse_core:
                 "Identify acceleration, cruising and slowing down on a train journey with no reversal.",
@@ -545,6 +572,9 @@
                 "Relate piecewise motion graphs to changes of velocity and displacement.",
               ib_hl:
                 "Relate piecewise motion graphs to changes of velocity and displacement.",
+              spm: "F4 2.2 · Identify speeding up, cruising and braking.",
+              stpm: "2.1 · Check the net displacement by adding signed areas across stages.",
+              uec: "1.1.6 · Check the net displacement by adding signed areas across stages.",
             },
           },
           {
@@ -560,10 +590,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "free-fall.webp",
             search:
-              "free fall motion compare drops and vertical launches under different gravitational fields changing the origin shifts the position graph without changing acceleration at the highest point velocity is zero but gravity still acts observe the speed of an object dropped from rest in a uniform gravitational field use speed time graphs to compare falls and explain the effect of gravity determine acceleration from the velocity time graph for a falling or rising object use a consistent sign convention to explain speed and velocity at the turning point use a consistent sign convention to explain speed and velocity at the turning point gravity kinematics ball thrown vertical 0625 core 0625 extended 9702 as ib sl ib hl",
+              "free fall motion compare drops and vertical launches under different gravitational fields changing the origin shifts the position graph without changing acceleration at the highest point velocity is zero but gravity still acts observe the speed of an object dropped from rest in a uniform gravitational field use speed time graphs to compare falls and explain the effect of gravity determine acceleration from the velocity time graph for a falling or rising object use a consistent sign convention to explain speed and velocity at the turning point use a consistent sign convention to explain speed and velocity at the turning point gravity kinematics ball thrown vertical 0625 core 0625 extended 9702 as ib sl ib hl spm f4 2 3 describe the motion just before and after the highest point  stpm 2 1 explain why velocity can vanish while acceleration stays constant  senior uec 1 1 5 explain why velocity can vanish while acceleration stays constant ",
             goals: {
               igcse_core:
                 "Observe the speed of an object dropped from rest in a uniform gravitational field.",
@@ -575,6 +608,9 @@
                 "Use a consistent sign convention to explain speed and velocity at the turning point.",
               ib_hl:
                 "Use a consistent sign convention to explain speed and velocity at the turning point.",
+              spm: "F4 2.3 · Describe the motion just before and after the highest point.",
+              stpm: "2.1 · Explain why velocity can vanish while acceleration stays constant.",
+              uec: "1.1.5 · Explain why velocity can vanish while acceleration stays constant.",
             },
           },
           {
@@ -584,10 +620,10 @@
             topic: "Motion",
             brief:
               "Compare horizontal and vertical motion, launch angles and trajectories.",
-            levels: ["cie_as", "ib_sl", "ib_hl"],
+            levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "uec"],
             image: "projectile-motion.webp",
             search:
-              "projectile motion motion compare horizontal and vertical motion launch angles and trajectories for an ideal trajectory the horizontal speed stays constant while the vertical component changes under gravity resolve initial velocity and combine constant horizontal velocity with vertical acceleration compare horizontal and angled launches including the qualitative effect of air resistance compare horizontal and angled launches including the qualitative effect of air resistance kinematics parabolic trajectory range flight 9702 as ib sl ib hl",
+              "projectile motion motion compare horizontal and vertical motion launch angles and trajectories for an ideal trajectory the horizontal speed stays constant while the vertical component changes under gravity resolve initial velocity and combine constant horizontal velocity with vertical acceleration compare horizontal and angled launches including the qualitative effect of air resistance compare horizontal and angled launches including the qualitative effect of air resistance kinematics parabolic trajectory range flight 9702 as ib sl ib hl stpm 2 2 test when complementary launch angles give the same range at equal heights  senior uec 1 1 7 test when complementary launch angles give the same range at equal heights ",
             goals: {
               cie_as:
                 "Resolve initial velocity and combine constant horizontal velocity with vertical acceleration.",
@@ -595,6 +631,8 @@
                 "Compare horizontal and angled launches, including the qualitative effect of air resistance.",
               ib_hl:
                 "Compare horizontal and angled launches, including the qualitative effect of air resistance.",
+              stpm: "2.2 · Test when complementary launch angles give the same range at equal heights.",
+              uec: "1.1.7 · Test when complementary launch angles give the same range at equal heights.",
             },
           },
           {
@@ -610,10 +648,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "resultant-force-friction.webp",
             search:
-              "resultant force and friction dynamics change the applied force and watch a block stick slide or stop static friction can adjust up to a limit it need not equal its maximum a zero resultant allows a constant non zero velocity distinguish balanced forces from a resultant that changes speed or direction compare resultant force with mass and acceleration using f ma relate the resultant force to acceleration before and after the applied force changes distinguish static and dynamic friction and apply newtons second law distinguish static and dynamic friction and apply newtons second law newton laws static dynamic dynamics 0625 core 0625 extended 9702 as ib sl ib hl",
+              "resultant force and friction dynamics change the applied force and watch a block stick slide or stop static friction can adjust up to a limit it need not equal its maximum a zero resultant allows a constant non zero velocity distinguish balanced forces from a resultant that changes speed or direction compare resultant force with mass and acceleration using f ma relate the resultant force to acceleration before and after the applied force changes distinguish static and dynamic friction and apply newtons second law distinguish static and dynamic friction and apply newtons second law newton laws static dynamic dynamics 0625 core 0625 extended 9702 as ib sl ib hl spm f5 1 1 identify whether the forces balance  stpm 3 1 3 4 distinguish the friction needed to prevent sliding from its limiting value  senior uec 1 3 4 distinguish the friction needed to prevent sliding from its limiting value ",
             goals: {
               igcse_core:
                 "Distinguish balanced forces from a resultant that changes speed or direction.",
@@ -625,6 +666,9 @@
                 "Distinguish static and dynamic friction and apply Newton’s second law.",
               ib_hl:
                 "Distinguish static and dynamic friction and apply Newton’s second law.",
+              spm: "F5 1.1 · Identify whether the forces balance.",
+              stpm: "3.1, 3.4 · Distinguish the friction needed to prevent sliding from its limiting value.",
+              uec: "1.3.4 · Distinguish the friction needed to prevent sliding from its limiting value.",
             },
           },
           {
@@ -634,10 +678,18 @@
             topic: "Dynamics",
             brief:
               "Separate a force pair by selecting the body on which each force acts.",
-            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            levels: [
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "newtons-third-law.webp",
             search:
-              "newtons third law dynamics separate a force pair by selecting the body on which each force acts equal and opposite interaction forces act on different bodies their impulses have equal magnitude even when the accelerations differ compare changes in the momenta of two interacting objects identify a third law pair and relate opposite impulses to changes in momentum explain why equal forces can cause unequal accelerations in two interacting bodies explain why equal forces can cause unequal accelerations in two interacting bodies action reaction force impulse 0625 extended 9702 as ib sl ib hl",
+              "newtons third law dynamics separate a force pair by selecting the body on which each force acts equal and opposite interaction forces act on different bodies their impulses have equal magnitude even when the accelerations differ compare changes in the momenta of two interacting objects identify a third law pair and relate opposite impulses to changes in momentum explain why equal forces can cause unequal accelerations in two interacting bodies explain why equal forces can cause unequal accelerations in two interacting bodies action reaction force impulse 0625 extended 9702 as ib sl ib hl spm f4 2 7 identify the equal and opposite forces during an interaction  stpm 3 1 relate equal and opposite impulses to unequal changes in velocity  senior uec 1 3 5 relate equal and opposite impulses to unequal changes in velocity ",
             goals: {
               igcse_extended:
                 "Compare changes in the momenta of two interacting objects.",
@@ -647,6 +699,9 @@
                 "Explain why equal forces can cause unequal accelerations in two interacting bodies.",
               ib_hl:
                 "Explain why equal forces can cause unequal accelerations in two interacting bodies.",
+              spm: "F4 2.7 · Identify the equal and opposite forces during an interaction.",
+              stpm: "3.1 · Relate equal and opposite impulses to unequal changes in velocity.",
+              uec: "1.3.5 · Relate equal and opposite impulses to unequal changes in velocity.",
             },
           },
           {
@@ -655,10 +710,18 @@
             title: "Terminal velocity",
             topic: "Dynamics",
             brief: "Change mass and drag, compare falls and open a parachute.",
-            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            levels: [
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "terminal-velocity.webp",
             search:
-              "terminal velocity dynamics change mass and drag compare falls and open a parachute at terminal speed drag balances weight opening the parachute can give upward acceleration while the object still moves down explain why a falling object reaches constant velocity when drag balances weight relate the changing resultant force to the gradient of the velocity time graph compare fluid resistance models and identify when acceleration becomes zero compare fluid resistance models and identify when acceleration becomes zero parachute air resistance drag 0625 extended 9702 as ib sl ib hl",
+              "terminal velocity dynamics change mass and drag compare falls and open a parachute at terminal speed drag balances weight opening the parachute can give upward acceleration while the object still moves down explain why a falling object reaches constant velocity when drag balances weight relate the changing resultant force to the gradient of the velocity time graph compare fluid resistance models and identify when acceleration becomes zero compare fluid resistance models and identify when acceleration becomes zero parachute air resistance drag 0625 extended 9702 as ib sl ib hl spm f5 1 1 explain terminal speed using a zero resultant force  stpm 2 2 explain how an object can accelerate upwards while still falling  senior uec 1 3 1 analyse weight and resistance during a fall ",
             goals: {
               igcse_extended:
                 "Explain why a falling object reaches constant velocity when drag balances weight.",
@@ -668,6 +731,9 @@
                 "Compare fluid resistance models and identify when acceleration becomes zero.",
               ib_hl:
                 "Compare fluid resistance models and identify when acceleration becomes zero.",
+              spm: "F5 1.1 · Explain terminal speed using a zero resultant force.",
+              stpm: "2.2 · Explain how an object can accelerate upwards while still falling.",
+              uec: "1.3.1 · Analyse weight and resistance during a fall.",
             },
           },
           {
@@ -676,10 +742,18 @@
             title: "Momentum and collisions",
             topic: "Dynamics",
             brief: "Compare elastic collisions, sticking carts and explosions.",
-            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            levels: [
+              "igcse_extended",
+              "cie_as",
+              "ib_sl",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "momentum-collisions.webp",
             search:
-              "momentum and collisions dynamics compare elastic collisions sticking carts and explosions compare the total momentum before and after the event kinetic energy need not be conserved even when momentum is use signed momenta to check conservation in one dimensional collisions compare momentum and kinetic energy before and after elastic and inelastic collisions analyse changes in momentum and energy for collisions and separations analyse changes in momentum and energy for collisions and separations conservation explosion elastic 0625 extended 9702 as ib sl ib hl",
+              "momentum and collisions dynamics compare elastic collisions sticking carts and explosions compare the total momentum before and after the event kinetic energy need not be conserved even when momentum is use signed momenta to check conservation in one dimensional collisions compare momentum and kinetic energy before and after elastic and inelastic collisions analyse changes in momentum and energy for collisions and separations analyse changes in momentum and energy for collisions and separations conservation explosion elastic 0625 extended 9702 as ib sl ib hl spm f4 2 5 compare the directions of motion before and after impact  stpm 3 2 3 3 compare total momentum and kinetic energy for different collisions  senior uec 1 3 9 10 compare total momentum and kinetic energy for different collisions ",
             goals: {
               igcse_extended:
                 "Use signed momenta to check conservation in one-dimensional collisions.",
@@ -689,6 +763,9 @@
                 "Analyse changes in momentum and energy for collisions and separations.",
               ib_hl:
                 "Analyse changes in momentum and energy for collisions and separations.",
+              spm: "F4 2.5 · Compare the directions of motion before and after impact.",
+              stpm: "3.2–3.3 · Compare total momentum and kinetic energy for different collisions.",
+              uec: "1.3.9–10 · Compare total momentum and kinetic energy for different collisions.",
             },
           },
           {
@@ -697,10 +774,10 @@
             title: "Simple harmonic motion",
             topic: "Dynamics",
             brief: "Compare an oscillating spring with a small-angle pendulum.",
-            levels: ["cie_a2", "ib_sl", "ib_hl"],
+            levels: ["cie_a2", "ib_sl", "ib_hl", "spm", "stpm", "uec"],
             image: "shm.webp",
             search:
-              "simple harmonic motion dynamics compare an oscillating spring with a small angle pendulum acceleration points towards equilibrium at an extreme speed vanishes but the magnitude of acceleration is greatest relate acceleration to displacement and compare kinetic and potential energies over a period compare period frequency and restoring acceleration for a spring and a small angle pendulum analyse phase relationships and energy changes using the displacement velocity and acceleration graphs shm simple harmonic oscillator spring oscillations period 9702 a2 ib sl ib hl",
+              "simple harmonic motion dynamics compare an oscillating spring with a small angle pendulum acceleration points towards equilibrium at an extreme speed vanishes but the magnitude of acceleration is greatest relate acceleration to displacement and compare kinetic and potential energies over a period compare period frequency and restoring acceleration for a spring and a small angle pendulum analyse phase relationships and energy changes using the displacement velocity and acceleration graphs shm simple harmonic oscillator spring oscillations period 9702 a2 ib sl ib hl spm f4 5 1 identify amplitude period and frequency the shm equations are an extension  stpm 20 1 20 3 relate the sign of acceleration to displacement and locate maximum speed  senior uec 4 1 1 4 relate the sign of acceleration to displacement and locate maximum speed ",
             goals: {
               cie_a2:
                 "Relate acceleration to displacement and compare kinetic and potential energies over a period.",
@@ -708,6 +785,9 @@
                 "Compare period, frequency and restoring acceleration for a spring and a small-angle pendulum.",
               ib_hl:
                 "Analyse phase relationships and energy changes using the displacement, velocity and acceleration graphs.",
+              spm: "F4 5.1 · Identify amplitude, period and frequency. The SHM equations are an extension.",
+              stpm: "20.1–20.3 · Relate the sign of acceleration to displacement and locate maximum speed.",
+              uec: "4.1.1–4 · Relate the sign of acceleration to displacement and locate maximum speed.",
             },
           },
           {
@@ -717,10 +797,18 @@
             topic: "Dynamics",
             brief:
               "Relate speed and radius to the inward force needed for a turn.",
-            levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+            levels: [
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "circular-motion.webp",
             search:
-              "circular motion dynamics relate speed and radius to the inward force needed for a turn the centripetal force is the inward resultant not an additional interaction compare how mass speed and radius affect the inward force investigate angular speed centripetal acceleration and force compare horizontal motion with forces at the top and bottom of a vertical circle compare horizontal motion with forces at the top and bottom of a vertical circle centripetal acceleration string rotation 0625 extended 9702 a2 ib sl ib hl",
+              "circular motion dynamics relate speed and radius to the inward force needed for a turn the centripetal force is the inward resultant not an additional interaction compare how mass speed and radius affect the inward force investigate angular speed centripetal acceleration and force compare horizontal motion with forces at the top and bottom of a vertical circle compare horizontal motion with forces at the top and bottom of a vertical circle centripetal acceleration string rotation 0625 extended 9702 a2 ib sl ib hl spm f4 3 1 5 identify the direction of the resultant force in a turn  stpm 5 2 5 3 test how doubling the speed changes the inward force at fixed radius  senior uec 1 1 8 1 3 6 test how doubling the speed changes the inward force at fixed radius ",
             goals: {
               igcse_extended:
                 "Compare how mass, speed and radius affect the inward force.",
@@ -730,6 +818,9 @@
                 "Compare horizontal motion with forces at the top and bottom of a vertical circle.",
               ib_hl:
                 "Compare horizontal motion with forces at the top and bottom of a vertical circle.",
+              spm: "F4 3.1.5 · Identify the direction of the resultant force in a turn.",
+              stpm: "5.2–5.3 · Test how doubling the speed changes the inward force at fixed radius.",
+              uec: "1.1.8, 1.3.6 · Test how doubling the speed changes the inward force at fixed radius.",
             },
           },
           {
@@ -738,10 +829,17 @@
             title: "Moments and equilibrium",
             topic: "Forces & energy",
             brief: "Move loads and the pivot to balance a beam.",
-            levels: ["igcse_core", "igcse_extended", "cie_as", "ib_hl"],
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_as",
+              "ib_hl",
+              "stpm",
+              "uec",
+            ],
             image: "moments.webp",
             search:
-              "moments and equilibrium forces energy move loads and the pivot to balance a beam use the perpendicular distance from the pivot to the line of action rotational balance alone does not guarantee translational equilibrium balance one load on each side of a pivot by changing the distance or mass test equilibrium with several forces and include the weight of the beam calculate moments of inclined forces and distinguish a couple from a single force analyse torque and the conditions for rotational equilibrium torque rotational balance lever centre of gravity 0625 core 0625 extended 9702 as ib hl",
+              "moments and equilibrium forces energy move loads and the pivot to balance a beam use the perpendicular distance from the pivot to the line of action rotational balance alone does not guarantee translational equilibrium balance one load on each side of a pivot by changing the distance or mass test equilibrium with several forces and include the weight of the beam calculate moments of inclined forces and distinguish a couple from a single force analyse torque and the conditions for rotational equilibrium torque rotational balance lever centre of gravity 0625 core 0625 extended 9702 as ib hl stpm 8 1 distinguish zero net moment from complete static equilibrium  senior uec 1 2 3 distinguish zero net moment from complete static equilibrium ",
             goals: {
               igcse_core:
                 "Balance one load on each side of a pivot by changing the distance or mass.",
@@ -751,6 +849,8 @@
                 "Calculate moments of inclined forces and distinguish a couple from a single force.",
               ib_hl:
                 "Analyse torque and the conditions for rotational equilibrium.",
+              stpm: "8.1 · Distinguish zero net moment from complete static equilibrium.",
+              uec: "1.2.3 · Distinguish zero net moment from complete static equilibrium.",
             },
           },
           {
@@ -765,10 +865,12 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
             ],
             image: "hookes-law.webp",
             search:
-              "hookes law forces energy load a spring and compare single and combined springs extension is measured from the unloaded length a straight force extension line through the origin indicates proportionality observe how the extension of a spring changes as masses are added determine spring constant and identify the limit of proportionality interpret the gradient and area of force extension graphs and compare loading with unloading investigate restoring force and elastic potential energy for ideal springs investigate restoring force and elastic potential energy for ideal springs springs extension elasticity load deformation 0625 core 0625 extended 9702 as ib sl ib hl",
+              "hookes law forces energy load a spring and compare single and combined springs extension is measured from the unloaded length a straight force extension line through the origin indicates proportionality observe how the extension of a spring changes as masses are added determine spring constant and identify the limit of proportionality interpret the gradient and area of force extension graphs and compare loading with unloading investigate restoring force and elastic potential energy for ideal springs investigate restoring force and elastic potential energy for ideal springs springs extension elasticity load deformation 0625 core 0625 extended 9702 as ib sl ib hl spm f5 1 4 measure extension from the unloaded length  stpm 9 2 9 3 use the area under a force extension graph to determine elastic energy ",
             goals: {
               igcse_core:
                 "Observe how the extension of a spring changes as masses are added.",
@@ -780,6 +882,8 @@
                 "Investigate restoring force and elastic potential energy for ideal springs.",
               ib_hl:
                 "Investigate restoring force and elastic potential energy for ideal springs.",
+              spm: "F5 1.4 · Measure extension from the unloaded length.",
+              stpm: "9.2–9.3 · Use the area under a force–extension graph to determine elastic energy.",
             },
           },
           {
@@ -795,10 +899,12 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "uec",
             ],
             image: "pressure-upthrust.webp",
             search:
-              "pressure and upthrust forces energy move a pressure probe or compare floating and sinking objects gauge pressure depends on depth and liquid density not vessel width a freely floating object displaces its own weight of liquid compare how pressure changes with liquid density and depth use p g h to compare pressures in liquids relate hydrostatic pressure differences to the weight of displaced fluid compare buoyancy and weight to predict whether an object rises sinks or floats compare buoyancy and weight to predict whether an object rises sinks or floats density archimedes buoyancy depth 0625 core 0625 extended 9702 as ib sl ib hl",
+              "pressure and upthrust forces energy move a pressure probe or compare floating and sinking objects gauge pressure depends on depth and liquid density not vessel width a freely floating object displaces its own weight of liquid compare how pressure changes with liquid density and depth use p g h to compare pressures in liquids relate hydrostatic pressure differences to the weight of displaced fluid compare buoyancy and weight to predict whether an object rises sinks or floats compare buoyancy and weight to predict whether an object rises sinks or floats density archimedes buoyancy depth 0625 core 0625 extended 9702 as ib sl ib hl spm f5 2 1 2 5 compare the pressure at two depths in the same liquid  senior uec 1 5 1 2 relate buoyancy to the weight of displaced fluid not the depth alone ",
             goals: {
               igcse_core:
                 "Compare how pressure changes with liquid density and depth.",
@@ -809,6 +915,8 @@
                 "Compare buoyancy and weight to predict whether an object rises, sinks or floats.",
               ib_hl:
                 "Compare buoyancy and weight to predict whether an object rises, sinks or floats.",
+              spm: "F5 2.1, 2.5 · Compare the pressure at two depths in the same liquid.",
+              uec: "1.5.1–2 · Relate buoyancy to the weight of displaced fluid, not the depth alone.",
             },
           },
           {
@@ -824,10 +932,12 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "stpm",
+              "uec",
             ],
             image: "energy-ramp.webp",
             search:
-              "energy on a ramp forces energy follow energy transfers as carts descend and climb different tracks friction converts mechanical energy into thermal energy include that transfer when accounting for the initial energy trace transfers between gravitational kinetic and thermal energy stores use energy conservation to compare speeds at different heights account for work against friction when comparing kinetic and potential energy compare mechanical energy and dissipation along different paths compare mechanical energy and dissipation along different paths friction potential kinetic heat work 0625 core 0625 extended 9702 as ib sl ib hl",
+              "energy on a ramp forces energy follow energy transfers as carts descend and climb different tracks friction converts mechanical energy into thermal energy include that transfer when accounting for the initial energy trace transfers between gravitational kinetic and thermal energy stores use energy conservation to compare speeds at different heights account for work against friction when comparing kinetic and potential energy compare mechanical energy and dissipation along different paths compare mechanical energy and dissipation along different paths friction potential kinetic heat work 0625 core 0625 extended 9702 as ib sl ib hl stpm 4 2 account for the change in mechanical energy when friction acts  senior uec 1 4 2 4 account for the change in mechanical energy when friction acts ",
             goals: {
               igcse_core:
                 "Trace transfers between gravitational, kinetic and thermal energy stores.",
@@ -839,6 +949,8 @@
                 "Compare mechanical energy and dissipation along different paths.",
               ib_hl:
                 "Compare mechanical energy and dissipation along different paths.",
+              stpm: "4.2 · Account for the change in mechanical energy when friction acts.",
+              uec: "1.4.2–4 · Account for the change in mechanical energy when friction acts.",
             },
           },
           {
@@ -853,10 +965,13 @@
               "cie_a2",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "gas-particles.webp",
             search:
-              "gas particles thermal physics change temperature or volume and observe particle impacts pressure comes from momentum transfer to the walls compare averages rather than individual fluctuations in this two dimensional model explain gas pressure through particle collisions with the walls compare pressure and volume at constant temperature for a fixed number of particles compare measured pressure with pv nkt and interpret microscopic fluctuations investigate gas laws using absolute temperature and fixed control variables investigate gas laws using absolute temperature and fixed control variables kinetic theory ideal gas boyle pressure 0625 core 0625 extended 9702 a2 ib sl ib hl",
+              "gas particles thermal physics change temperature or volume and observe particle impacts pressure comes from momentum transfer to the walls compare averages rather than individual fluctuations in this two dimensional model explain gas pressure through particle collisions with the walls compare pressure and volume at constant temperature for a fixed number of particles compare measured pressure with pv nkt and interpret microscopic fluctuations investigate gas laws using absolute temperature and fixed control variables investigate gas laws using absolute temperature and fixed control variables kinetic theory ideal gas boyle pressure 0625 core 0625 extended 9702 a2 ib sl ib hl spm f4 4 4 describe how particles exert pressure on the walls  stpm 10 1 10 3 relate changes in mean pressure to collisions at fixed volume or temperature  senior uec 2 4 1 2 5 1 relate changes in mean pressure to collisions at fixed volume or temperature ",
             goals: {
               igcse_core:
                 "Explain gas pressure through particle collisions with the walls.",
@@ -868,6 +983,9 @@
                 "Investigate gas laws using absolute temperature and fixed control variables.",
               ib_hl:
                 "Investigate gas laws using absolute temperature and fixed control variables.",
+              spm: "F4 4.4 · Describe how particles exert pressure on the walls.",
+              stpm: "10.1–10.3 · Relate changes in mean pressure to collisions at fixed volume or temperature.",
+              uec: "2.4.1, 2.5.1 · Relate changes in mean pressure to collisions at fixed volume or temperature.",
             },
           },
           {
@@ -883,10 +1001,13 @@
               "cie_a2",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "heating.webp",
             search:
-              "heating and conduction thermal physics follow phase changes or vary the thickness of a conducting wall during a plateau energy changes the state not the temperature for a fixed area and temperature difference a thicker wall reduces heat flow identify constant temperature changes of state and compare heat transfer through walls relate supplied energy to temperature change and explain the flat parts of a heating curve distinguish specific heat capacity from specific latent heat using a heating curve compare thermal energy changes and investigate conduction through a uniform wall compare thermal energy changes and investigate conduction through a uniform wall specific heat capacity latent fusion boiling conduction 0625 core 0625 extended 9702 a2 ib sl ib hl",
+              "heating and conduction thermal physics follow phase changes or vary the thickness of a conducting wall during a plateau energy changes the state not the temperature for a fixed area and temperature difference a thicker wall reduces heat flow identify constant temperature changes of state and compare heat transfer through walls relate supplied energy to temperature change and explain the flat parts of a heating curve distinguish specific heat capacity from specific latent heat using a heating curve compare thermal energy changes and investigate conduction through a uniform wall compare thermal energy changes and investigate conduction through a uniform wall specific heat capacity latent fusion boiling conduction 0625 core 0625 extended 9702 a2 ib sl ib hl spm f4 4 2 4 3 identify a change of state on the heating curve  stpm 12 1 use the conducting wall to relate heat transfer rate to thickness and temperature difference  senior uec 2 1 3 4 2 2 1 compare energy transfer during a temperature rise and a change of state ",
             goals: {
               igcse_core:
                 "Identify constant-temperature changes of state and compare heat transfer through walls.",
@@ -898,6 +1019,9 @@
                 "Compare thermal energy changes and investigate conduction through a uniform wall.",
               ib_hl:
                 "Compare thermal energy changes and investigate conduction through a uniform wall.",
+              spm: "F4 4.2–4.3 · Identify a change of state on the heating curve.",
+              stpm: "12.1 · Use the conducting wall to relate heat transfer rate to thickness and temperature difference.",
+              uec: "2.1.3–4, 2.2.1 · Compare energy transfer during a temperature rise and a change of state.",
             },
           },
           {
@@ -913,10 +1037,13 @@
               "cie_a2",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "radiation.webp",
             search:
-              "thermal radiation thermal physics compare emission spectra and the energy balance of a planet a hotter black body peaks at a shorter wavelength a taller peak is not the same quantity as the total emitted power compare thermal emission from surfaces at different temperatures compare thermal emission from surfaces at different temperatures use the peak wavelength and total emitted flux to infer stellar surface temperature relate the black body spectrum to temperature and compare planetary radiation balances relate the black body spectrum to temperature and compare planetary radiation balances blackbody black body greenhouse effect wien stefan boltzmann climate 0625 core 0625 extended 9702 a2 ib sl ib hl",
+              "thermal radiation thermal physics compare emission spectra and the energy balance of a planet a hotter black body peaks at a shorter wavelength a taller peak is not the same quantity as the total emitted power compare thermal emission from surfaces at different temperatures compare thermal emission from surfaces at different temperatures use the peak wavelength and total emitted flux to infer stellar surface temperature relate the black body spectrum to temperature and compare planetary radiation balances relate the black body spectrum to temperature and compare planetary radiation balances blackbody black body greenhouse effect wien stefan boltzmann climate 0625 core 0625 extended 9702 a2 ib sl ib hl spm f5 7 1 1 compare the emission spectra of black bodies at different temperatures  stpm 12 3 12 4 distinguish the peak wavelength from the total power emitted per unit area  senior uec 2 2 2 explain how temperature affects thermal radiation ",
             goals: {
               igcse_core:
                 "Compare thermal emission from surfaces at different temperatures.",
@@ -928,6 +1055,9 @@
                 "Relate the black-body spectrum to temperature and compare planetary radiation balances.",
               ib_hl:
                 "Relate the black-body spectrum to temperature and compare planetary radiation balances.",
+              spm: "F5 7.1.1 · Compare the emission spectra of black bodies at different temperatures.",
+              stpm: "12.3–12.4 · Distinguish the peak wavelength from the total power emitted per unit area.",
+              uec: "2.2.2 · Explain how temperature affects thermal radiation.",
             },
           },
           {
@@ -943,10 +1073,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "wave-types.webp",
             search:
-              "travelling waves waves switch between transverse and longitudinal particle motion particle displacement is perpendicular or parallel to propagation the particles oscillate locally rather than travelling with the pattern compare particle motion with wave travel for transverse and longitudinal waves relate wavelength and frequency to speed and identify compressions and rarefactions distinguish displacement distance snapshots from displacement time histories compare phase particle oscillation and energy propagation in travelling waves compare phase particle oscillation and energy propagation in travelling waves transverse longitudinal sound frequency phase 0625 core 0625 extended 9702 as ib sl ib hl",
+              "travelling waves waves switch between transverse and longitudinal particle motion particle displacement is perpendicular or parallel to propagation the particles oscillate locally rather than travelling with the pattern compare particle motion with wave travel for transverse and longitudinal waves relate wavelength and frequency to speed and identify compressions and rarefactions distinguish displacement distance snapshots from displacement time histories compare phase particle oscillation and energy propagation in travelling waves compare phase particle oscillation and energy propagation in travelling waves transverse longitudinal sound frequency phase 0625 core 0625 extended 9702 as ib sl ib hl spm f4 5 1 compare particle motion with the direction of wave travel  stpm 21 1 distinguish the speed of a wave from the velocity of a particle in the medium  senior uec 4 2 1 2 relate particle displacement to position along a progressive wave ",
             goals: {
               igcse_core:
                 "Compare particle motion with wave travel for transverse and longitudinal waves.",
@@ -958,6 +1091,9 @@
                 "Compare phase, particle oscillation and energy propagation in travelling waves.",
               ib_hl:
                 "Compare phase, particle oscillation and energy propagation in travelling waves.",
+              spm: "F4 5.1 · Compare particle motion with the direction of wave travel.",
+              stpm: "21.1 · Distinguish the speed of a wave from the velocity of a particle in the medium.",
+              uec: "4.2.1–2 · Relate particle displacement to position along a progressive wave.",
             },
           },
           {
@@ -967,10 +1103,10 @@
             topic: "Waves",
             brief:
               "Locate nodes on a string and compare open and closed air columns.",
-            levels: ["cie_as", "ib_sl", "ib_hl"],
+            levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "uec"],
             image: "standing-waves.webp",
             search:
-              "standing waves waves locate nodes on a string and compare open and closed air columns successive displacement nodes are half a wavelength apart at a closed pipe end there is a displacement node and a pressure antinode identify nodes and antinodes and infer wavelength from their spacing compare the allowed harmonics of fixed strings and open and closed pipes compare the allowed harmonics of fixed strings and open and closed pipes air columns harmonics strings stationary waves nodes antinodes 9702 as ib sl ib hl",
+              "standing waves waves locate nodes on a string and compare open and closed air columns successive displacement nodes are half a wavelength apart at a closed pipe end there is a displacement node and a pressure antinode identify nodes and antinodes and infer wavelength from their spacing compare the allowed harmonics of fixed strings and open and closed pipes compare the allowed harmonics of fixed strings and open and closed pipes air columns harmonics strings stationary waves nodes antinodes 9702 as ib sl ib hl stpm 21 4 22 2 relate the permitted wavelengths to the boundary conditions at each end  senior uec 4 2 4 relate the permitted wavelengths to the boundary conditions at each end ",
             goals: {
               cie_as:
                 "Identify nodes and antinodes and infer wavelength from their spacing.",
@@ -978,6 +1114,8 @@
                 "Compare the allowed harmonics of fixed strings and open and closed pipes.",
               ib_hl:
                 "Compare the allowed harmonics of fixed strings and open and closed pipes.",
+              stpm: "21.4, 22.2 · Relate the permitted wavelengths to the boundary conditions at each end.",
+              uec: "4.2.4 · Relate the permitted wavelengths to the boundary conditions at each end.",
             },
           },
           {
@@ -986,18 +1124,21 @@
             title: "Wave superposition",
             topic: "Waves",
             brief:
-              "Compare stationary waves, two-source interference and slit patterns.",
-            levels: ["cie_as", "ib_sl", "ib_hl"],
+              "Add signed displacements and investigate standing waves with two travelling waves.",
+            levels: ["cie_as", "ib_sl", "ib_hl", "spm", "stpm", "uec"],
             image: "superposition.webp",
             search:
-              "wave superposition waves compare stationary waves two source interference and slit patterns for coherent in phase sources whole wavelength path differences give constructive interference compare stationary waves two source interference and diffraction grating maxima relate path difference to interference and compare with standing waves and double slits compare double slit and multiple slit maxima and the effect of slit separation interference double slit diffraction grating coherence 9702 as ib sl ib hl",
+              "wave superposition waves travelling standing stationary interference phase nodes antinodes displacement 9702 as ib sl ib hl spm f4 5 6 compare reinforcement and cancellation using the signed displacements of two waves  stpm 21 3 21 4 determine the wavelength from adjacent nodes of a standing wave  senior uec 4 2 3 4 determine the wavelength from adjacent nodes of a standing wave ",
             goals: {
               cie_as:
-                "Compare stationary waves, two-source interference and diffraction-grating maxima.",
+                "Use displacement addition and the spacing of stationary-wave nodes to find wavelength.",
               ib_sl:
-                "Relate path difference to interference and compare with standing waves and double slits.",
+                "Compare constructive and destructive interference and identify nodes and antinodes.",
               ib_hl:
-                "Compare double-slit and multiple-slit maxima and the effect of slit separation.",
+                "Relate phase to resultant amplitude and compare complete and partial standing waves.",
+              spm: "F4 5.6 · Compare reinforcement and cancellation using the signed displacements of two waves.",
+              stpm: "21.3–21.4 · Determine the wavelength from adjacent nodes of a standing wave.",
+              uec: "4.2.3–4 · Determine the wavelength from adjacent nodes of a standing wave.",
             },
           },
           {
@@ -1007,10 +1148,10 @@
             topic: "Waves",
             brief:
               "Compare wavefront spacing ahead of and behind a moving source.",
-            levels: ["cie_as", "ib_sl", "ib_hl"],
+            levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "uec"],
             image: "doppler.webp",
             search:
-              "doppler effect waves compare wavefront spacing ahead of and behind a moving source the medium sets the wave speed moving the source changes wavefront spacing not the speed of the sound in still air calculate the frequency received by stationary observers as a sound source moves explain a change in observed pitch from the spacing of sound wavefronts calculate observed sound frequencies ahead of and behind a moving source sound observed frequency pitch 9702 as ib sl ib hl",
+              "doppler effect waves compare wavefront spacing ahead of and behind a moving source the medium sets the wave speed moving the source changes wavefront spacing not the speed of the sound in still air calculate the frequency received by stationary observers as a sound source moves explain a change in observed pitch from the spacing of sound wavefronts calculate observed sound frequencies ahead of and behind a moving source sound observed frequency pitch 9702 as ib sl ib hl stpm 22 5 explain the frequency shift without changing the speed of sound in the medium  senior uec 4 2 6 explain the frequency shift without changing the speed of sound in the medium ",
             goals: {
               cie_as:
                 "Calculate the frequency received by stationary observers as a sound source moves.",
@@ -1018,6 +1159,8 @@
                 "Explain a change in observed pitch from the spacing of sound wavefronts.",
               ib_hl:
                 "Calculate observed sound frequencies ahead of and behind a moving source.",
+              stpm: "22.5 · Explain the frequency shift without changing the speed of sound in the medium.",
+              uec: "4.2.6 · Explain the frequency shift without changing the speed of sound in the medium.",
             },
           },
           {
@@ -1033,10 +1176,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "spectrum.webp",
             search:
-              "electromagnetic spectrum waves explore the spectrum and how a polariser changes transmitted intensity frequency increases as vacuum wavelength decreases a polariser selects a component of the electric field order electromagnetic regions by frequency and wavelength in vacuum order electromagnetic regions by frequency and wavelength in vacuum compare spectrum regions and use maluss law for transmitted intensity relate electromagnetic wave frequency to wavelength in vacuum relate electromagnetic wave frequency to wavelength in vacuum em spectrum em waves polarisation malus law 0625 core 0625 extended 9702 as ib sl ib hl",
+              "electromagnetic spectrum waves explore the spectrum and how a polariser changes transmitted intensity frequency increases as vacuum wavelength decreases a polariser selects a component of the electric field order electromagnetic regions by frequency and wavelength in vacuum order electromagnetic regions by frequency and wavelength in vacuum compare spectrum regions and use maluss law for transmitted intensity relate electromagnetic wave frequency to wavelength in vacuum relate electromagnetic wave frequency to wavelength in vacuum em spectrum em waves polarisation malus law 0625 core 0625 extended 9702 as ib sl ib hl spm f4 5 7 compare frequencies and wavelengths across the electromagnetic spectrum  stpm 21 5 24 7 relate the transmitted intensity to the angle between polarisation axes  senior uec 4 3 4 5 relate the transmitted intensity to the angle between polarisation axes ",
             goals: {
               igcse_core:
                 "Order electromagnetic regions by frequency and wavelength in vacuum.",
@@ -1048,6 +1194,9 @@
                 "Relate electromagnetic wave frequency to wavelength in vacuum.",
               ib_hl:
                 "Relate electromagnetic wave frequency to wavelength in vacuum.",
+              spm: "F4 5.7 · Compare frequencies and wavelengths across the electromagnetic spectrum.",
+              stpm: "21.5, 24.7 · Relate the transmitted intensity to the angle between polarisation axes.",
+              uec: "4.3.4–5 · Relate the transmitted intensity to the angle between polarisation axes.",
             },
           },
           {
@@ -1056,10 +1205,18 @@
             title: "Refraction and total internal reflection",
             topic: "Light",
             brief: "Trace a ray across boundaries, blocks and optical fibres.",
-            levels: ["igcse_core", "igcse_extended", "ib_sl", "ib_hl"],
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "ib_sl",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "refraction-tir.webp",
             search:
-              "refraction and total internal reflection light trace a ray across boundaries blocks and optical fibres angles are measured from the normal total internal reflection requires travel towards the lower refractive index above the critical angle trace rays through a boundary or glass block and identify total internal reflection relate incidence and refraction angles to refractive index and explain optical fibres use snells law and the critical angle to predict the path of light use snells law and the critical angle to predict the path of light snells law snell critical angle optical fibre tir 0625 core 0625 extended ib sl ib hl",
+              "refraction and total internal reflection light trace a ray across boundaries blocks and optical fibres angles are measured from the normal total internal reflection requires travel towards the lower refractive index above the critical angle trace rays through a boundary or glass block and identify total internal reflection relate incidence and refraction angles to refractive index and explain optical fibres use snells law and the critical angle to predict the path of light use snells law and the critical angle to predict the path of light snells law snell critical angle optical fibre tir 0625 core 0625 extended ib sl ib hl spm f4 6 1 6 2 compare the incident and refracted angles relative to the normal  stpm 24 8 explain how total internal reflection guides light in the optical fibre  senior uec 3 2 1 3 determine when a ray is confined by total internal reflection ",
             goals: {
               igcse_core:
                 "Trace rays through a boundary or glass block and identify total internal reflection.",
@@ -1069,6 +1226,9 @@
                 "Use Snell’s law and the critical angle to predict the path of light.",
               ib_hl:
                 "Use Snell’s law and the critical angle to predict the path of light.",
+              spm: "F4 6.1–6.2 · Compare the incident and refracted angles relative to the normal.",
+              stpm: "24.8 · Explain how total internal reflection guides light in the optical fibre.",
+              uec: "3.2.1–3 · Determine when a ray is confined by total internal reflection.",
             },
           },
           {
@@ -1078,15 +1238,18 @@
             topic: "Light",
             brief:
               "Move the object and follow the principal rays through a lens.",
-            levels: ["igcse_core", "igcse_extended"],
+            levels: ["igcse_core", "igcse_extended", "spm", "stpm", "uec"],
             image: "thin-lens.webp",
             search:
-              "thin lenses light move the object and follow the principal rays through a lens only a real image can be caught on a screen at a converging lenss focal point the emerging rays are parallel trace principal rays and describe real images formed by a converging lens compare real and virtual images orientation and linear magnification lens optics converging diverging image 0625 core 0625 extended",
+              "thin lenses light move the object and follow the principal rays through a lens only a real image can be caught on a screen at a converging lenss focal point the emerging rays are parallel trace principal rays and describe real images formed by a converging lens compare real and virtual images orientation and linear magnification lens optics converging diverging image 0625 core 0625 extended spm f4 6 3 6 4 distinguish a real image from a virtual one  stpm 23 3 check the lens equation and interpret the limit as the object approaches the focus  senior uec 3 2 6 7 check the lens equation and interpret the limit as the object approaches the focus ",
             goals: {
               igcse_core:
                 "Trace principal rays and describe real images formed by a converging lens.",
               igcse_extended:
                 "Compare real and virtual images, orientation and linear magnification.",
+              spm: "F4 6.3–6.4 · Distinguish a real image from a virtual one.",
+              stpm: "23.3 · Check the lens equation and interpret the limit as the object approaches the focus.",
+              uec: "3.2.6–7 · Check the lens equation and interpret the limit as the object approaches the focus.",
             },
           },
           {
@@ -1102,10 +1265,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "dc-circuits.webp",
             search:
-              "dc circuits electricity connect meters and compare series parallel and divider circuits potential differences add around a loop current is conserved at a junction not consumed by a resistor compare current and potential difference in simple series and parallel circuits calculate combined resistance and investigate potential dividers apply kirchhoffs laws and distinguish e m f from terminal potential difference investigate series and parallel circuits internal resistance and power transfer investigate series and parallel circuits internal resistance and power transfer circuit meter voltmeter ohm kirchhoff divider emf 0625 core 0625 extended 9702 as ib sl ib hl",
+              "dc circuits electricity connect meters and compare series parallel and divider circuits potential differences add around a loop current is conserved at a junction not consumed by a resistor compare current and potential difference in simple series and parallel circuits calculate combined resistance and investigate potential dividers apply kirchhoffs laws and distinguish e m f from terminal potential difference investigate series and parallel circuits internal resistance and power transfer investigate series and parallel circuits internal resistance and power transfer circuit meter voltmeter ohm kirchhoff divider emf 0625 core 0625 extended 9702 as ib sl ib hl spm f5 3 1 3 3 compare current and voltage in series and parallel branches  stpm 16 1 16 3 test conservation of current at a junction and energy around a closed loop  senior uec 5 2 5 7 test conservation of current at a junction and energy around a closed loop ",
             goals: {
               igcse_core:
                 "Compare current and potential difference in simple series and parallel circuits.",
@@ -1117,6 +1283,9 @@
                 "Investigate series and parallel circuits, internal resistance and power transfer.",
               ib_hl:
                 "Investigate series and parallel circuits, internal resistance and power transfer.",
+              spm: "F5 3.1–3.3 · Compare current and voltage in series and parallel branches.",
+              stpm: "16.1–16.3 · Test conservation of current at a junction and energy around a closed loop.",
+              uec: "5.2.5–7 · Test conservation of current at a junction and energy around a closed loop.",
             },
           },
           {
@@ -1132,10 +1301,13 @@
               "cie_as",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "iv-characteristics.webp",
             search:
-              "current voltage characteristics electricity sweep the voltage across components and record operating points at a chosen operating point resistance is voltage divided by current a curved characteristic need not have a constant ratio compare current and potential difference for a fixed resistance compare i v curves for a resistor a filament lamp and a diode distinguish ohmic and non ohmic behaviour and investigate temperature and light sensors compare the resistance v i at different operating points of a component compare the resistance v i at different operating points of a component i v iv resistance diode lamp ohm thermistor ldr 0625 core 0625 extended 9702 as ib sl ib hl",
+              "current voltage characteristics electricity sweep the voltage across components and record operating points at a chosen operating point resistance is voltage divided by current a curved characteristic need not have a constant ratio compare current and potential difference for a fixed resistance compare i v curves for a resistor a filament lamp and a diode distinguish ohmic and non ohmic behaviour and investigate temperature and light sensors compare the resistance v i at different operating points of a component compare the resistance v i at different operating points of a component i v iv resistance diode lamp ohm thermistor ldr 0625 core 0625 extended 9702 as ib sl ib hl spm f5 3 2 identify which component has a straight characteristic through the origin  stpm 15 4 relate the straight line characteristic of an ohmic conductor to ohm s law  senior uec 5 2 2 identify the range in which ohm s law applies ",
             goals: {
               igcse_core:
                 "Compare current and potential difference for a fixed resistance.",
@@ -1147,6 +1319,9 @@
                 "Compare the resistance V/I at different operating points of a component.",
               ib_hl:
                 "Compare the resistance V/I at different operating points of a component.",
+              spm: "F5 3.2 · Identify which component has a straight characteristic through the origin.",
+              stpm: "15.4 · Relate the straight-line characteristic of an ohmic conductor to Ohm’s law.",
+              uec: "5.2.2 · Identify the range in which Ohm’s law applies.",
             },
           },
           {
@@ -1156,10 +1331,18 @@
             topic: "Electricity",
             brief:
               "Move a magnet or rotate a generator coil and watch the meter reverse.",
-            levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_hl"],
+            levels: [
+              "igcse_core",
+              "igcse_extended",
+              "cie_a2",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "em-induction.webp",
             search:
-              "electromagnetic induction electricity move a magnet or rotate a generator coil and watch the meter reverse the induced e m f is determined by the change in flux linkage not its instantaneous magnitude identify changes in motion or field strength that increase the induced e m f reverse the magnet motion and relate generator position to induced e m f compare flux linkage with its rate of change and apply lenzs law predict the sign and magnitude of induced e m f from the flux linkage graph faraday lenz generator ac flux emf 0625 core 0625 extended 9702 a2 ib hl",
+              "electromagnetic induction electricity move a magnet or rotate a generator coil and watch the meter reverse the induced e m f is determined by the change in flux linkage not its instantaneous magnitude identify changes in motion or field strength that increase the induced e m f reverse the magnet motion and relate generator position to induced e m f compare flux linkage with its rate of change and apply lenzs law predict the sign and magnitude of induced e m f from the flux linkage graph faraday lenz generator ac flux emf 0625 core 0625 extended 9702 a2 ib hl spm f5 4 2 reverse the magnet motion and compare the meter deflections  stpm 18 1 18 2 relate the sign of the induced e m f to the rate of change of flux linkage  senior uec 5 3 5 7 relate the sign of the induced e m f to the rate of change of flux linkage ",
             goals: {
               igcse_core:
                 "Identify changes in motion or field strength that increase the induced e.m.f.",
@@ -1169,6 +1352,9 @@
                 "Compare flux linkage with its rate of change and apply Lenz’s law.",
               ib_hl:
                 "Predict the sign and magnitude of induced e.m.f. from the flux linkage graph.",
+              spm: "F5 4.2 · Reverse the magnet motion and compare the meter deflections.",
+              stpm: "18.1–18.2 · Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+              uec: "5.3.5–7 · Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
             },
           },
           {
@@ -1178,13 +1364,15 @@
             topic: "Electricity",
             brief:
               "Switch between charging and discharging and vary the circuit time constant.",
-            levels: ["cie_a2"],
+            levels: ["cie_a2", "stpm", "uec"],
             image: "capacitor-rc.webp",
             search:
-              "capacitor charge and discharge electricity switch between charging and discharging and vary the circuit time constant after one time constant a discharge retains about 37 of its initial voltage charging from zero reaches about 63 of the supply voltage measure the discharge time constant and relate potential difference to stored energy rc time constant charge discharge capacitance 9702 a2",
+              "capacitor charge and discharge electricity switch between charging and discharging and vary the circuit time constant after one time constant a discharge retains about 37 of its initial voltage charging from zero reaches about 63 of the supply voltage measure the discharge time constant and relate potential difference to stored energy rc time constant charge discharge capacitance 9702 a2 stpm 14 5 use the discharge curve to estimate the time constant and compare it with rc  senior uec 5 1 7 relate stored charge to voltage using capacitance exponential decay is an extension ",
             goals: {
               cie_a2:
                 "Measure the discharge time constant and relate potential difference to stored energy.",
+              stpm: "14.5 · Use the discharge curve to estimate the time constant and compare it with RC.",
+              uec: "5.1.7 · Relate stored charge to voltage using capacitance. Exponential decay is an extension.",
             },
           },
           {
@@ -1194,13 +1382,15 @@
             topic: "Electricity",
             brief:
               "Compare alternating, half-wave and bridge outputs with a capacitor.",
-            levels: ["cie_a2"],
+            levels: ["cie_a2", "spm", "uec"],
             image: "rectification.webp",
             search:
-              "rectification and smoothing electricity compare alternating half wave and bridge outputs with a capacitor full wave rectification produces two peaks per supply cycle a larger capacitance slows the falling voltage between peaks compare peak and r m s voltage and investigate how smoothing changes ripple ripple diode ac bridge smoothing 9702 a2",
+              "rectification and smoothing electricity compare alternating half wave and bridge outputs with a capacitor full wave rectification produces two peaks per supply cycle a larger capacitance slows the falling voltage between peaks compare peak and r m s voltage and investigate how smoothing changes ripple ripple diode ac bridge smoothing 9702 a2 spm f5 5 2 compare half wave and full wave outputs  senior uec 5 4 4 relate the interval between voltage peaks to the ripple after smoothing ",
             goals: {
               cie_a2:
                 "Compare peak and r.m.s. voltage and investigate how smoothing changes ripple.",
+              spm: "F5 5.2 · Compare half-wave and full-wave outputs.",
+              uec: "5.4.4 · Relate the interval between voltage peaks to the ripple after smoothing.",
             },
           },
           {
@@ -1210,10 +1400,18 @@
             topic: "Fields",
             brief:
               "Probe a radial field and trace particles between parallel plates.",
-            levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+            levels: [
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "electric.webp",
             search:
-              "electric fields fields probe a radial field and trace particles between parallel plates field direction is defined by a positive test charge a negative charge experiences force in the opposite direction use a positive test charge to identify the field direction around a point charge compare field strength and potential and predict deflection between parallel plates relate electric field direction to the force on either sign of charge relate field and potential to distance and analyse charged particle deflection point charge field potential plates 0625 extended 9702 a2 ib sl ib hl",
+              "electric fields fields probe a radial field and trace particles between parallel plates field direction is defined by a positive test charge a negative charge experiences force in the opposite direction use a positive test charge to identify the field direction around a point charge compare field strength and potential and predict deflection between parallel plates relate electric field direction to the force on either sign of charge relate field and potential to distance and analyse charged particle deflection point charge field potential plates 0625 extended 9702 a2 ib sl ib hl spm f5 3 1 identify the force direction for positive and negative charges  stpm 13 2 13 4 distinguish field direction from the direction of motion of a charged particle  senior uec 5 1 2 6 distinguish field direction from the direction of motion of a charged particle ",
             goals: {
               igcse_extended:
                 "Use a positive test charge to identify the field direction around a point charge.",
@@ -1223,6 +1421,9 @@
                 "Relate electric field direction to the force on either sign of charge.",
               ib_hl:
                 "Relate field and potential to distance and analyse charged-particle deflection.",
+              spm: "F5 3.1 · Identify the force direction for positive and negative charges.",
+              stpm: "13.2, 13.4 · Distinguish field direction from the direction of motion of a charged particle.",
+              uec: "5.1.2–6 · Distinguish field direction from the direction of motion of a charged particle.",
             },
           },
           {
@@ -1238,10 +1439,13 @@
               "cie_a2",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "magnetic.webp",
             search:
-              "magnetic forces fields reverse a field change the charge or vary the current in a wire reversing either current or field reverses the force in a purely magnetic field a moving charge changes direction without gaining kinetic energy reverse the current or field and observe the direction of the force on a wire and coil predict force directions for moving charges and currents and explain the split ring motor use magnetic force to determine the radius of a charged particles path compare forces on moving charges and wires and predict the curvature of a particle track compare forces on moving charges and wires and predict the curvature of a particle track motor current wire particle field 0625 core 0625 extended 9702 a2 ib sl ib hl",
+              "magnetic forces fields reverse a field change the charge or vary the current in a wire reversing either current or field reverses the force in a purely magnetic field a moving charge changes direction without gaining kinetic energy reverse the current or field and observe the direction of the force on a wire and coil predict force directions for moving charges and currents and explain the split ring motor use magnetic force to determine the radius of a charged particles path compare forces on moving charges and wires and predict the curvature of a particle track compare forces on moving charges and wires and predict the curvature of a particle track motor current wire particle field 0625 core 0625 extended 9702 a2 ib sl ib hl spm f5 4 1 use the wire model to predict the force when the current or field reverses  stpm 17 2 17 3 explain why a magnetic force can deflect a moving charge without doing work  senior uec 5 3 3 4 explain why a magnetic force can deflect a moving charge without doing work ",
             goals: {
               igcse_core:
                 "Reverse the current or field and observe the direction of the force on a wire and coil.",
@@ -1253,6 +1457,9 @@
                 "Compare forces on moving charges and wires and predict the curvature of a particle track.",
               ib_hl:
                 "Compare forces on moving charges and wires and predict the curvature of a particle track.",
+              spm: "F5 4.1 · Use the wire model to predict the force when the current or field reverses.",
+              stpm: "17.2–17.3 · Explain why a magnetic force can deflect a moving charge without doing work.",
+              uec: "5.3.3–4 · Explain why a magnetic force can deflect a moving charge without doing work.",
             },
           },
           {
@@ -1267,10 +1474,13 @@
               "cie_a2",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "orbits.webp",
             search:
-              "circular orbits fields change the central mass and radius of a circular orbit a larger circular orbit around the same body has a lower speed and a longer period radius is measured from the centre identify gravity as the inward force keeping a body in orbit relate orbital speed and period to orbital radius around a fixed mass use gravitational attraction as the centripetal force and compare speed and period investigate gravitational field strength orbital radius and period investigate gravitational field strength orbital radius and period gravity gravitation satellite planet 0625 core 0625 extended 9702 a2 ib sl ib hl",
+              "circular orbits fields change the central mass and radius of a circular orbit a larger circular orbit around the same body has a lower speed and a longer period radius is measured from the centre identify gravity as the inward force keeping a body in orbit relate orbital speed and period to orbital radius around a fixed mass use gravitational attraction as the centripetal force and compare speed and period investigate gravitational field strength orbital radius and period investigate gravitational field strength orbital radius and period gravity gravitation satellite planet 0625 core 0625 extended 9702 a2 ib sl ib hl spm f4 3 1 3 3 compare orbital periods at different radii  stpm 6 4 test the relation between the square of period and the cube of orbital radius  senior uec 1 1 9 1 3 7 test the relation between the square of period and the cube of orbital radius ",
             goals: {
               igcse_core:
                 "Identify gravity as the inward force keeping a body in orbit.",
@@ -1282,6 +1492,9 @@
                 "Investigate gravitational field strength, orbital radius and period.",
               ib_hl:
                 "Investigate gravitational field strength, orbital radius and period.",
+              spm: "F4 3.1–3.3 · Compare orbital periods at different radii.",
+              stpm: "6.4 · Test the relation between the square of period and the cube of orbital radius.",
+              uec: "1.1.9, 1.3.7 · Test the relation between the square of period and the cube of orbital radius.",
             },
           },
           {
@@ -1297,10 +1510,13 @@
               "cie_a2",
               "ib_sl",
               "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
             ],
             image: "radioactive-decay.webp",
             search:
-              "radioactive decay nuclear quantum follow random decays and compare nuclei with coin or dice models one half life halves the expected number of survivors an individual sample fluctuates especially when few nuclei remain estimate the time taken for the number of undecayed nuclei to halve estimate half life over several intervals and compare the randomness of different sample sizes compare activity with the remaining number of nuclei and relate decay constant to half life predict remaining fractions after whole half lives and compare with random decay relate decay constant activity and exponential decay to the slope of a logarithmic plot random probability half life radiation nuclei 0625 core 0625 extended 9702 a2 ib sl ib hl",
+              "radioactive decay nuclear quantum follow random decays and compare nuclei with coin or dice models one half life halves the expected number of survivors an individual sample fluctuates especially when few nuclei remain estimate the time taken for the number of undecayed nuclei to halve estimate half life over several intervals and compare the randomness of different sample sizes compare activity with the remaining number of nuclei and relate decay constant to half life predict remaining fractions after whole half lives and compare with random decay relate decay constant activity and exponential decay to the slope of a logarithmic plot random probability half life radiation nuclei 0625 core 0625 extended 9702 a2 ib sl ib hl spm f5 6 1 identify when half the original nuclei are expected to remain  stpm 26 2 distinguish a statistical half life from the lifetime of a single nucleus  senior uec 6 2 8 distinguish a statistical half life from the lifetime of a single nucleus ",
             goals: {
               igcse_core:
                 "Estimate the time taken for the number of undecayed nuclei to halve.",
@@ -1312,6 +1528,9 @@
                 "Predict remaining fractions after whole half-lives and compare with random decay.",
               ib_hl:
                 "Relate decay constant, activity and exponential decay to the slope of a logarithmic plot.",
+              spm: "F5 6.1 · Identify when half the original nuclei are expected to remain.",
+              stpm: "26.2 · Distinguish a statistical half-life from the lifetime of a single nucleus.",
+              uec: "6.2.8 · Distinguish a statistical half-life from the lifetime of a single nucleus.",
             },
           },
           {
@@ -1321,15 +1540,18 @@
             topic: "Nuclear & quantum",
             brief:
               "Vary frequency, intensity and work function to test the emission threshold.",
-            levels: ["cie_a2", "ib_hl"],
+            levels: ["cie_a2", "ib_hl", "spm", "stpm", "uec"],
             image: "photoelectric.webp",
             search:
-              "photoelectric effect nuclear quantum vary frequency intensity and work function to test the emission threshold a brighter beam below threshold cannot liberate electrons in this model above threshold frequency controls maximum kinetic energy use the threshold frequency and maximum kinetic energy to determine the work function compare the effects of intensity and frequency on stopping potential and emission rate photons work function planck emission threshold 9702 a2 ib hl",
+              "photoelectric effect nuclear quantum vary frequency intensity and work function to test the emission threshold a brighter beam below threshold cannot liberate electrons in this model above threshold frequency controls maximum kinetic energy use the threshold frequency and maximum kinetic energy to determine the work function compare the effects of intensity and frequency on stopping potential and emission rate photons work function planck emission threshold 9702 a2 ib hl spm f5 7 2 7 3 identify the lowest frequency that can release electrons  stpm 25 1 compare how frequency and intensity affect maximum kinetic energy above threshold  senior uec 6 1 2 compare how frequency and intensity affect maximum kinetic energy above threshold ",
             goals: {
               cie_a2:
                 "Use the threshold frequency and maximum kinetic energy to determine the work function.",
               ib_hl:
                 "Compare the effects of intensity and frequency on stopping potential and emission rate.",
+              spm: "F5 7.2–7.3 · Identify the lowest frequency that can release electrons.",
+              stpm: "25.1 · Compare how frequency and intensity affect maximum kinetic energy above threshold.",
+              uec: "6.1.2 · Compare how frequency and intensity affect maximum kinetic energy above threshold.",
             },
           },
           {
@@ -1339,10 +1561,10 @@
             topic: "Nuclear & quantum",
             brief:
               "Compare deflections from compact and diffuse positive charge.",
-            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+            levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl", "uec"],
             image: "scattering.webp",
             search:
-              "alpha scattering nuclear quantum compare deflections from compact and diffuse positive charge rare large deflections support a concentrated positive charge most alpha particles pass far from the nucleus explain why large deflections support a small concentrated positive nucleus contrast diffuse and concentrated positive charge using alpha particle trajectories explain how scattering evidence led to the nuclear model relate scattering angle to incident energy and approach distance for a compact charge alpha particles rutherford geiger nucleus gold foil 0625 extended 9702 as ib sl ib hl",
+              "alpha scattering nuclear quantum compare deflections from compact and diffuse positive charge rare large deflections support a concentrated positive charge most alpha particles pass far from the nucleus explain why large deflections support a small concentrated positive nucleus contrast diffuse and concentrated positive charge using alpha particle trajectories explain how scattering evidence led to the nuclear model relate scattering angle to incident energy and approach distance for a compact charge alpha particles rutherford geiger nucleus gold foil 0625 extended 9702 as ib sl ib hl senior uec 6 2 1 relate deflections to the concentration of positive charge in the nucleus ",
             goals: {
               igcse_extended:
                 "Explain why large deflections support a small concentrated positive nucleus.",
@@ -1352,6 +1574,7 @@
                 "Explain how scattering evidence led to the nuclear model.",
               ib_hl:
                 "Relate scattering angle to incident energy and approach distance for a compact charge.",
+              uec: "6.2.1 · Relate deflections to the concentration of positive charge in the nucleus.",
             },
           },
           {
@@ -1361,10 +1584,18 @@
             topic: "Nuclear & quantum",
             brief:
               "Compare binding per nucleon, idealised fission chains and fusion energy.",
-            levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+            levels: [
+              "igcse_extended",
+              "cie_a2",
+              "ib_sl",
+              "ib_hl",
+              "spm",
+              "stpm",
+              "uec",
+            ],
             image: "binding.webp",
             search:
-              "binding energy and reactions nuclear quantum compare binding per nucleon idealised fission chains and fusion energy compare total binding energy not just binding per nucleon when accounting for reaction energy distinguish the splitting of heavy nuclei from the joining of light nuclei compare binding energy per nucleon and account for energy released in nuclear reactions connect binding energy with fission chain reactions and fusion connect binding energy with fission chain reactions and fusion fusion fission nuclear binding mass defect 0625 extended 9702 a2 ib sl ib hl",
+              "binding energy and reactions nuclear quantum compare binding per nucleon idealised fission chains and fusion energy compare total binding energy not just binding per nucleon when accounting for reaction energy distinguish the splitting of heavy nuclei from the joining of light nuclei compare binding energy per nucleon and account for energy released in nuclear reactions connect binding energy with fission chain reactions and fusion connect binding energy with fission chain reactions and fusion fusion fission nuclear binding mass defect 0625 extended 9702 a2 ib sl ib hl spm f5 6 2 distinguish splitting a nucleus from joining light nuclei  stpm 26 1 26 3 use total binding energies rather than binding energy per nucleon to explain energy release  senior uec 6 2 9 10 use total binding energies rather than binding energy per nucleon to explain energy release ",
             goals: {
               igcse_extended:
                 "Distinguish the splitting of heavy nuclei from the joining of light nuclei.",
@@ -1374,6 +1605,9 @@
                 "Connect binding energy with fission, chain reactions and fusion.",
               ib_hl:
                 "Connect binding energy with fission, chain reactions and fusion.",
+              spm: "F5 6.2 · Distinguish splitting a nucleus from joining light nuclei.",
+              stpm: "26.1, 26.3 · Use total binding energies rather than binding energy per nucleon to explain energy release.",
+              uec: "6.2.9–10 · Use total binding energies rather than binding energy per nucleon to explain energy release.",
             },
           },
           {
@@ -1425,7 +1659,7 @@
             brief:
               "Relate the spread of a wave to the ratio of wavelength to gap width.",
             search:
-              "single slit diffraction waves waves diffraction relate the spread of a wave to the ratio of wavelength to gap width compare the spread from wide and narrow openings at fixed wavelength predict the first minima and measure the width of the central maximum 0625 core 0625 extended 9702 as ib sl ib hl spm stpm senior uec",
+              "single slit diffraction waves waves diffraction relate the spread of a wave to the ratio of wavelength to gap width compare the spread from wide and narrow openings at fixed wavelength predict the first minima and measure the width of the central maximum 0625 core 0625 extended 9702 as ib sl ib hl spm stpm senior uec spm f4 5 5 compare the spread from wide and narrow openings at fixed wavelength  stpm 24 5 predict the first minima and measure the width of the central maximum  senior uec 4 3 3 predict the first minima and measure the width of the central maximum ",
             goals: {
               igcse_core:
                 "3.1 · Compare the spread from wide and narrow openings at fixed wavelength.",
@@ -1452,9 +1686,9 @@
             brief:
               "Find a mirror image by tracing reflected rays and their virtual extensions.",
             search:
-              "concave and convex mirrors light light mirrors find a mirror image by tracing reflected rays and their virtual extensions compare image orientation and size for concave and convex mirrors calculate signed image distance and test whether a screen can capture the image spm stpm senior uec",
+              "concave and convex mirrors light light mirrors find a mirror image by tracing reflected rays and their virtual extensions compare image orientation and size for concave and convex mirrors calculate signed image distance and test whether a screen can capture the image spm stpm senior uec spm f4 6 6 1 compare image position size and orientation for spherical mirrors  stpm 23 1 calculate signed image distance and test whether a screen can capture the image  senior uec 3 1 3 find a mirror image by tracing reflected rays and their virtual extensions ",
             goals: {
-              spm: "F4 6.7 · Compare image orientation and size for concave and convex mirrors.",
+              spm: "F4 6.6.1 · Compare image position, size and orientation for spherical mirrors.",
               stpm: "23.1 · Calculate signed image distance and test whether a screen can capture the image.",
               uec: "3.1.3 · Find a mirror image by tracing reflected rays and their virtual extensions.",
             },
@@ -1469,7 +1703,7 @@
             brief:
               "Compare free decay with the steady response to a periodic driving force.",
             search:
-              "damping and resonance dynamics dynamics resonance compare free decay with the steady response to a periodic driving force identify how damping changes oscillations and resonance compare the frequency of maximum displacement with the undamped natural frequency 9702 a2 ib hl ib sl spm stpm",
+              "damping and resonance dynamics dynamics resonance compare free decay with the steady response to a periodic driving force identify how damping changes oscillations and resonance compare the frequency of maximum displacement with the undamped natural frequency 9702 a2 ib hl ib sl spm stpm spm f4 5 2 identify how damping changes oscillations and resonance  stpm 20 4 20 5 compare the frequency of maximum displacement with the undamped natural frequency ",
             goals: {
               cie_a2:
                 "17.3 · Compare free decay with the steady response to a periodic driving force.",
@@ -1491,7 +1725,7 @@
             brief:
               "Connect turns ratio to voltage, current and transmission loss.",
             search:
-              "transformers and transmission electricity electricity transformer connect turns ratio to voltage current and transmission loss predict whether a secondary coil steps voltage up or down compare cable heating at constant delivered power including the line voltage drop 0625 core 0625 extended spm senior uec",
+              "transformers and transmission electricity electricity transformer connect turns ratio to voltage current and transmission loss predict whether a secondary coil steps voltage up or down compare cable heating at constant delivered power including the line voltage drop 0625 core 0625 extended spm senior uec spm f5 4 3 connect turns ratio to voltage current and transmission loss  senior uec 5 4 3 compare cable heating at constant delivered power including the line voltage drop ",
             goals: {
               igcse_core:
                 "4.5.6 · Predict whether a secondary coil steps voltage up or down.",
@@ -1511,7 +1745,7 @@
             brief:
               "Link discrete atomic energies to emission and absorption lines.",
             search:
-              "hydrogen line spectra nuclear quantum nuclear hydrogen link discrete atomic energies to emission and absorption lines identify the energy levels involved in a photon transition calculate photon wavelength and distinguish excitation from ionisation 9702 a2 ib hl ib sl stpm senior uec",
+              "hydrogen line spectra nuclear quantum nuclear hydrogen link discrete atomic energies to emission and absorption lines identify the energy levels involved in a photon transition calculate photon wavelength and distinguish excitation from ionisation 9702 a2 ib hl ib sl stpm senior uec stpm 25 3 link discrete atomic energies to emission and absorption lines  senior uec 6 2 4 calculate photon wavelength and distinguish excitation from ionisation ",
             goals: {
               cie_a2:
                 "22.4 · Link discrete atomic energies to emission and absorption lines.",
@@ -1533,7 +1767,7 @@
             brief:
               "Compare work, heat and internal energy along four ideal-gas paths.",
             search:
-              "first law and gas processes thermal physics thermal gas processes compare work heat and internal energy along four ideal gas paths identify which variable stays fixed on each path reconcile the signed area under a pressure volume graph with the first law 9702 a2 ib hl stpm senior uec",
+              "first law and gas processes thermal physics thermal gas processes compare work heat and internal energy along four ideal gas paths identify which variable stays fixed on each path reconcile the signed area under a pressure volume graph with the first law 9702 a2 ib hl stpm senior uec stpm 11 3 11 4 reconcile the signed area under a pressure volume graph with the first law  senior uec 2 5 6 reconcile the signed area under a pressure volume graph with the first law ",
             goals: {
               cie_a2:
                 "16.2 · Compare work, heat and internal energy along four ideal-gas paths.",
@@ -1553,7 +1787,7 @@
             brief:
               "Relate current, impedance and phase to the drive frequency of a series circuit.",
             search:
-              "series rlc circuits electricity electricity rlc relate current impedance and phase to the drive frequency of a series circuit identify whether current leads or lags the supply voltage find the resonance frequency and explain cancellation of the reactive voltages stpm senior uec",
+              "series rlc circuits electricity electricity rlc relate current impedance and phase to the drive frequency of a series circuit identify whether current leads or lags the supply voltage find the resonance frequency and explain cancellation of the reactive voltages stpm senior uec stpm 19 4 find the resonance frequency and explain cancellation of the reactive voltages  senior uec 5 4 2 relate current impedance and phase to the drive frequency of a series circuit ",
             goals: {
               stpm: "19.4 · Find the resonance frequency and explain cancellation of the reactive voltages.",
               uec: "5.4.2 · Relate current, impedance and phase to the drive frequency of a series circuit.",
@@ -1569,7 +1803,7 @@
             brief:
               "Find the angles for constructive X-ray reflection from parallel planes.",
             search:
-              "x ray diffraction nuclear quantum nuclear bragg find the angles for constructive x ray reflection from parallel planes distinguish the glancing angle from the scattering angle determine plane spacing from a bragg maximum and test allowed orders stpm senior uec",
+              "x ray diffraction nuclear quantum nuclear bragg find the angles for constructive x ray reflection from parallel planes distinguish the glancing angle from the scattering angle determine plane spacing from a bragg maximum and test allowed orders stpm senior uec stpm 25 4 determine plane spacing from a bragg maximum and test allowed orders  senior uec 6 2 6 find the angles for constructive x ray reflection from parallel planes ",
             goals: {
               stpm: "25.4 · Determine plane spacing from a Bragg maximum and test allowed orders.",
               uec: "6.2.6 · Find the angles for constructive X-ray reflection from parallel planes.",
@@ -1580,14 +1814,15 @@
             topic: "Forces & energy",
             path: "forces/hydraulics-v3.html",
             image: "hydraulics.webp",
-            levels: ["spm"],
+            levels: ["spm", "uec"],
             file: null,
             brief:
               "Explain why a hydraulic lift multiplies force but not work.",
             search:
-              "hydraulic lift forces energy forces hydraulics explain why a hydraulic lift multiplies force but not work compare piston travel for two different cross sectional areas check the work done at each piston and the volume displaced spm",
+              "hydraulic lift forces energy forces hydraulics explain why a hydraulic lift multiplies force but not work compare piston travel for two different cross sectional areas check the work done at each piston and the volume displaced spm spm f5 2 4 explain why a hydraulic lift multiplies force but not work  senior uec 1 5 1 apply pascal s principle to compare forces on pistons of different areas ",
             goals: {
               spm: "F5 2.4 · Explain why a hydraulic lift multiplies force but not work.",
+              uec: "1.5.1 · Apply Pascal’s principle to compare forces on pistons of different areas.",
             },
           },
           {
@@ -1595,14 +1830,15 @@
             topic: "Forces & energy",
             path: "forces/venturi-v3.html",
             image: "venturi.webp",
-            levels: ["spm"],
+            levels: ["spm", "uec"],
             file: null,
             brief:
               "Explain how a narrower horizontal pipe changes flow speed and static pressure.",
             search:
-              "venturi tube forces energy forces venturi explain how a narrower horizontal pipe changes flow speed and static pressure compare the speeds and pressure columns at two sections combine continuity and bernoullis equation to predict the pressure difference spm",
+              "venturi tube forces energy forces venturi explain how a narrower horizontal pipe changes flow speed and static pressure compare the speeds and pressure columns at two sections combine continuity and bernoullis equation to predict the pressure difference spm spm f5 2 6 explain how a narrower horizontal pipe changes flow speed and static pressure  senior uec 1 5 5 use continuity and bernoulli s equation to compare speeds and pressures ",
             goals: {
               spm: "F5 2.6 · Explain how a narrower horizontal pipe changes flow speed and static pressure.",
+              uec: "1.5.5 · Use continuity and Bernoulli’s equation to compare speeds and pressures.",
             },
           },
           {
@@ -1615,7 +1851,7 @@
             brief:
               "Explain how a small base current controls a larger collector current.",
             search:
-              "transistor switch and amplifier electricity electricity transistor explain how a small base current controls a larger collector current identify when an npn transistor acts as an open or closed switch read the transfer curve and distinguish current gain from saturation spm",
+              "transistor switch and amplifier electricity electricity transistor explain how a small base current controls a larger collector current identify when an npn transistor acts as an open or closed switch read the transfer curve and distinguish current gain from saturation spm spm f5 5 3 explain how a small base current controls a larger collector current ",
             goals: {
               spm: "F5 5.3 · Explain how a small base current controls a larger collector current.",
             },
@@ -1630,7 +1866,7 @@
             brief:
               "Compare angular momentum and rotational energy when mass moves radially.",
             search:
-              "rotating platform and flywheel dynamics dynamics flywheel compare angular momentum and rotational energy when mass moves radially observe how pulling masses towards the axis changes angular speed relate torque to angular acceleration and separate internal work from external torque ib hl stpm",
+              "rotating platform and flywheel dynamics dynamics flywheel compare angular momentum and rotational energy when mass moves radially observe how pulling masses towards the axis changes angular speed relate torque to angular acceleration and separate internal work from external torque ib hl stpm stpm 7 2 7 4 compare angular momentum and rotational energy when mass moves radially ",
             goals: {
               ib_hl:
                 "A.4 · Relate torque to angular acceleration and separate internal work from external torque.",
@@ -1642,12 +1878,12 @@
             topic: "Measurement",
             path: "measurement/uncertainty-v3.html",
             image: "uncertainty.webp",
-            levels: ["cie_as", "ib_sl", "ib_hl", "stpm"],
+            levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "spm"],
             file: null,
             brief:
               "Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
             search:
-              "uncertainty and graphical analysis measurement measurement uncertainty use error bars to bound the gradient of a straight line and estimate a derived uncertainty distinguish random scatter from a common zero offset compare a least squares gradient with the steepest and shallowest acceptable lines 9702 as ib sl ib hl stpm",
+              "uncertainty and graphical analysis measurement measurement uncertainty use error bars to bound the gradient of a straight line and estimate a derived uncertainty distinguish random scatter from a common zero offset compare a least squares gradient with the steepest and shallowest acceptable lines 9702 as ib sl ib hl stpm spm f4 1 2 1 interpret the relationship between two variables using the graph error bounds are an extension  stpm 1 3 compare a least squares gradient with the steepest and shallowest acceptable lines ",
             goals: {
               cie_as:
                 "1.3 · Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
@@ -1656,6 +1892,7 @@
               ib_hl:
                 "Tools · Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
               stpm: "1.3 · Compare a least-squares gradient with the steepest and shallowest acceptable lines.",
+              spm: "F4 1.2.1 · Interpret the relationship between two variables using the graph. Error bounds are an extension.",
             },
           },
           {
@@ -1663,18 +1900,19 @@
             topic: "Dynamics",
             path: "dynamics/planar-collisions-v3.html",
             image: "planar-collisions.webp",
-            levels: ["cie_as", "ib_hl", "stpm"],
+            levels: ["cie_as", "ib_hl", "stpm", "uec"],
             file: null,
             brief:
               "Resolve an oblique collision into normal and tangential components and check momentum in both axes.",
             search:
-              "two dimensional collisions dynamics dynamics planar collisions resolve an oblique collision into normal and tangential components and check momentum in both axes predict which way the stationary puck will move test conservation of both momentum components and the effect of restitution on kinetic energy 9702 as ib hl stpm",
+              "two dimensional collisions dynamics dynamics planar collisions resolve an oblique collision into normal and tangential components and check momentum in both axes predict which way the stationary puck will move test conservation of both momentum components and the effect of restitution on kinetic energy 9702 as ib hl stpm stpm 3 3 resolve an oblique collision into normal and tangential components and check momentum in both axes  senior uec 1 3 9 check conservation of momentum along each axis oblique impact mechanics are an extension ",
             goals: {
               cie_as:
                 "3.3 · Resolve an oblique collision into normal and tangential components and check momentum in both axes.",
               ib_hl:
                 "A.2 · Test conservation of both momentum components and the effect of restitution on kinetic energy.",
               stpm: "3.3 · Resolve an oblique collision into normal and tangential components and check momentum in both axes.",
+              uec: "1.3.9 · Check conservation of momentum along each axis. Oblique impact mechanics are an extension.",
             },
           },
           {
@@ -1682,12 +1920,12 @@
             topic: "Dynamics",
             path: "dynamics/banked-turn-v3.html",
             image: "banked-turn.webp",
-            levels: ["cie_a2", "ib_sl", "ib_hl", "uec"],
+            levels: ["cie_a2", "ib_sl", "ib_hl", "uec", "stpm"],
             file: null,
             brief:
               "Resolve the forces on a vehicle following a horizontal circular path on a banked road.",
             search:
-              "banked roads and friction dynamics dynamics banked turn resolve the forces on a vehicle following a horizontal circular path on a banked road identify which force components provide the inward resultant find the static friction needed at a chosen speed and compare with the available limit 9702 a2 ib sl ib hl senior uec",
+              "banked roads and friction dynamics dynamics banked turn resolve the forces on a vehicle following a horizontal circular path on a banked road identify which force components provide the inward resultant find the static friction needed at a chosen speed and compare with the available limit 9702 a2 ib sl ib hl senior uec stpm 5 3 resolve the forces that provide the inward resultant on a horizontal circle  senior uec 1 1 8 resolve the forces on a vehicle following a horizontal circular path on a banked road ",
             goals: {
               cie_a2:
                 "12 · Resolve the forces on a vehicle following a horizontal circular path on a banked road.",
@@ -1696,6 +1934,7 @@
               ib_hl:
                 "A.2 · Find the static friction needed at a chosen speed and compare with the available limit.",
               uec: "1.1.8 · Resolve the forces on a vehicle following a horizontal circular path on a banked road.",
+              stpm: "5.3 · Resolve the forces that provide the inward resultant on a horizontal circle.",
             },
           },
           {
@@ -1703,16 +1942,17 @@
             topic: "Forces & energy",
             path: "forces/stress-strain-v3.html",
             image: "stress-strain.webp",
-            levels: ["cie_as", "stpm"],
+            levels: ["cie_as", "stpm", "spm"],
             file: null,
             brief:
               "Distinguish a material’s Young modulus from the stiffness of a particular wire.",
             search:
-              "stress strain and young modulus forces energy forces stress strain distinguish a materials young modulus from the stiffness of a particular wire compare extensions of wires with different lengths and areas find the initial gradient and estimate permanent strain after unloading beyond yield 9702 as stpm",
+              "stress strain and young modulus forces energy forces stress strain distinguish a materials young modulus from the stiffness of a particular wire compare extensions of wires with different lengths and areas find the initial gradient and estimate permanent strain after unloading beyond yield 9702 as stpm spm f5 1 4 relate load to extension in the proportional region young modulus is an extension  stpm 9 1 9 3 find the initial gradient and estimate permanent strain after unloading beyond yield ",
             goals: {
               cie_as:
                 "6.1–6.2 · Distinguish a material’s Young modulus from the stiffness of a particular wire.",
               stpm: "9.1–9.3 · Find the initial gradient and estimate permanent strain after unloading beyond yield.",
+              spm: "F5 1.4 · Relate load to extension in the proportional region. Young modulus is an extension.",
             },
           },
           {
@@ -1732,7 +1972,7 @@
             brief:
               "Measure the bias in a specific heat capacity estimate when heat escapes.",
             search:
-              "calorimetry and heat loss thermal physics thermal calorimetry measure the bias in a specific heat capacity estimate when heat escapes compare temperature rises with and without heat loss use an energy balance to interpret heating and cooling gradients 0625 extended 9702 a2 ib sl ib hl spm senior uec",
+              "calorimetry and heat loss thermal physics thermal calorimetry measure the bias in a specific heat capacity estimate when heat escapes compare temperature rises with and without heat loss use an energy balance to interpret heating and cooling gradients 0625 extended 9702 a2 ib sl ib hl spm senior uec spm f4 4 2 measure the bias in a specific heat capacity estimate when heat escapes  senior uec 2 1 3 measure the bias in a specific heat capacity estimate when heat escapes ",
             goals: {
               igcse_extended:
                 "2.2.2 · Measure the bias in a specific heat capacity estimate when heat escapes.",
@@ -1772,7 +2012,7 @@
             brief:
               "Relate periodic changes in loudness to the difference between two frequencies.",
             search:
-              "beats and tuning forks waves waves beats relate periodic changes in loudness to the difference between two frequencies count amplitude maxima and predict what happens as pitches approach one another compare the beat rate with the much higher frequency of the sound oscillations stpm",
+              "beats and tuning forks waves waves beats relate periodic changes in loudness to the difference between two frequencies count amplitude maxima and predict what happens as pitches approach one another compare the beat rate with the much higher frequency of the sound oscillations stpm stpm 22 4 relate periodic changes in loudness to the difference between two frequencies ",
             goals: {
               stpm: "22.4 · Relate periodic changes in loudness to the difference between two frequencies.",
             },
@@ -1790,18 +2030,19 @@
               "ib_sl",
               "ib_hl",
               "cie_as",
+              "stpm",
             ],
             file: null,
             brief:
               "Compare reflection, refraction and two-source interference in a ripple tank.",
             search:
-              "ripple tank waves waves ripple tank compare reflection refraction and two source interference in a ripple tank track wavefront direction and spacing on either side of a boundary use phase continuity to relate wave speed wavelength and direction 0625 core 0625 extended spm senior uec ib sl ib hl 9702 as",
+              "ripple tank waves waves ripple tank compare reflection refraction and two source interference in a ripple tank track wavefront direction and spacing on either side of a boundary use phase continuity to relate wave speed wavelength and direction 0625 core 0625 extended spm senior uec ib sl ib hl 9702 as spm f4 5 3 5 4 5 6 compare reflection refraction and interference of water waves  stpm 21 3 identify reinforcement and cancellation in the two source pattern  senior uec 4 2 3 compare reflection refraction and two source interference in a ripple tank ",
             goals: {
               igcse_core:
                 "3.1 · Track wavefront direction and spacing on either side of a boundary.",
               igcse_extended:
                 "3.1 · Compare reflection, refraction and two-source interference in a ripple tank.",
-              spm: "F4 5.3–5.6 · Compare reflection, refraction and two-source interference in a ripple tank.",
+              spm: "F4 5.3, 5.4, 5.6 · Compare reflection, refraction and interference of water waves.",
               uec: "4.2.3 · Compare reflection, refraction and two-source interference in a ripple tank.",
               ib_sl:
                 "C.3 · Compare reflection, refraction and two-source interference in a ripple tank.",
@@ -1809,6 +2050,7 @@
                 "C.3 · Compare reflection, refraction and two-source interference in a ripple tank.",
               cie_as:
                 "8.3 · Compare reflection, refraction and two-source interference in a ripple tank.",
+              stpm: "21.3 · Identify reinforcement and cancellation in the two-source pattern.",
             },
           },
           {
@@ -1816,15 +2058,16 @@
             topic: "Light",
             path: "light/instruments-v3.html",
             image: "instruments.webp",
-            levels: ["spm", "uec"],
+            levels: ["spm", "uec", "stpm"],
             file: null,
             brief:
               "Trace the intermediate image through two converging lenses in normal adjustment.",
             search:
-              "microscope and telescope light light instruments trace the intermediate image through two converging lenses in normal adjustment identify which lens forms the real intermediate image calculate angular magnification and the lens separation for relaxed viewing spm senior uec",
+              "microscope and telescope light light instruments trace the intermediate image through two converging lenses in normal adjustment identify which lens forms the real intermediate image calculate angular magnification and the lens separation for relaxed viewing spm senior uec spm f4 6 5 2 trace the intermediate image through two converging lenses in normal adjustment  stpm 23 3 trace the intermediate image in a combination of two thin lenses  senior uec 3 2 7 trace the intermediate image through two converging lenses in normal adjustment ",
             goals: {
               spm: "F4 6.5.2 · Trace the intermediate image through two converging lenses in normal adjustment.",
               uec: "3.2.7 · Trace the intermediate image through two converging lenses in normal adjustment.",
+              stpm: "23.3 · Trace the intermediate image in a combination of two thin lenses.",
             },
           },
           {
@@ -1832,14 +2075,15 @@
             topic: "Light",
             path: "light/thin-film-v3.html",
             image: "thin-film.webp",
-            levels: ["stpm"],
+            levels: ["stpm", "uec"],
             file: null,
             brief:
               "Relate optical path and reflection phase changes to the reflected intensity.",
             search:
-              "thin film interference light light thin film relate optical path and reflection phase changes to the reflected intensity identify when reflection introduces a half cycle change predict maxima and minima for one or two phase reversals stpm",
+              "thin film interference light light thin film relate optical path and reflection phase changes to the reflected intensity identify when reflection introduces a half cycle change predict maxima and minima for one or two phase reversals stpm stpm 24 4 relate optical path and reflection phase changes to the reflected intensity  senior uec 4 3 2 identify constructive and destructive interference of light film phase changes are an extension ",
             goals: {
               stpm: "24.4 · Relate optical path and reflection phase changes to the reflected intensity.",
+              uec: "4.3.2 · Identify constructive and destructive interference of light. Film phase changes are an extension.",
             },
           },
           {
@@ -1847,16 +2091,17 @@
             topic: "Electricity",
             path: "electricity/null-methods-v3.html",
             image: "null-methods.webp",
-            levels: ["cie_as", "stpm"],
+            levels: ["cie_as", "stpm", "uec"],
             file: null,
             brief:
               "Balance a bridge or a potentiometer using a zero detector reading.",
             search:
-              "wheatstone bridge and potentiometer electricity electricity null methods balance a bridge or a potentiometer using a zero detector reading locate a null without drawing current from the test source infer an unknown resistance or e m f from a balance condition 9702 as stpm",
+              "wheatstone bridge and potentiometer electricity electricity null methods balance a bridge or a potentiometer using a zero detector reading locate a null without drawing current from the test source infer an unknown resistance or e m f from a balance condition 9702 as stpm stpm 16 4 balance a bridge or a potentiometer using a zero detector reading  senior uec 5 2 7 apply the circuit laws at bridge balance the potentiometer is an extension ",
             goals: {
               cie_as:
                 "10.3 · Locate a null without drawing current from the test source.",
               stpm: "16.4 · Balance a bridge or a potentiometer using a zero detector reading.",
+              uec: "5.2.7 · Apply the circuit laws at bridge balance. The potentiometer is an extension.",
             },
           },
           {
@@ -1878,7 +2123,7 @@
             brief:
               "Connect the resistance of a uniform wire to its length, cross-section and material.",
             search:
-              "resistivity and wire dimensions electricity electricity resistivity connect the resistance of a uniform wire to its length cross section and material predict the effect of changing length or diameter determine resistivity from the gradient of resistance against length 0625 core 0625 extended 9702 as ib hl ib sl spm stpm senior uec",
+              "resistivity and wire dimensions electricity electricity resistivity connect the resistance of a uniform wire to its length cross section and material predict the effect of changing length or diameter determine resistivity from the gradient of resistance against length 0625 core 0625 extended 9702 as ib hl ib sl spm stpm senior uec spm f5 3 2 3 connect the resistance of a uniform wire to its length cross section and material  stpm 15 4 connect the resistance of a uniform wire to its length cross section and material  senior uec 5 2 3 connect the resistance of a uniform wire to its length cross section and material ",
             goals: {
               igcse_core:
                 "4.2.4 · Predict the effect of changing length or diameter.",
@@ -1900,18 +2145,19 @@
             topic: "Electricity",
             path: "electricity/galvanometer-v3.html",
             image: "galvanometer.webp",
-            levels: ["cie_a2", "cie_as", "spm"],
+            levels: ["cie_a2", "cie_as", "spm", "uec"],
             file: null,
             brief:
               "Link the turning effect on a current-carrying coil to a pointer reading.",
             search:
-              "moving coil galvanometer electricity electricity galvanometer link the turning effect on a current carrying coil to a pointer reading observe the direction of deflection and identify a null current balance magnetic torque against spring torque and calculate current sensitivity 9702 a2 9702 as spm",
+              "moving coil galvanometer electricity electricity galvanometer link the turning effect on a current carrying coil to a pointer reading observe the direction of deflection and identify a null current balance magnetic torque against spring torque and calculate current sensitivity 9702 a2 9702 as spm spm f5 4 1 observe the direction of deflection and identify a null current  senior uec 5 3 3 relate the magnetic forces on opposite sides of a coil to the turning effect ",
             goals: {
               cie_a2:
                 "20.2 · Observe the direction of deflection and identify a null current.",
               cie_as:
                 "10.3 · Observe the direction of deflection and identify a null current.",
               spm: "F5 4.1 · Observe the direction of deflection and identify a null current.",
+              uec: "5.3.3 · Relate the magnetic forces on opposite sides of a coil to the turning effect.",
             },
           },
           {
@@ -1919,12 +2165,12 @@
             topic: "Fields",
             path: "fields/velocity-selector-v3.html",
             image: "velocity-selector.webp",
-            levels: ["cie_a2", "ib_hl", "ib_sl"],
+            levels: ["cie_a2", "ib_hl", "ib_sl", "stpm", "uec"],
             file: null,
             brief:
               "Balance electric and magnetic forces, then separate transmitted ions by mass-to-charge ratio.",
             search:
-              "velocity selector and mass spectrometer fields fields velocity selector balance electric and magnetic forces then separate transmitted ions by mass to charge ratio predict which way a positive ion deflects in crossed fields find the selected speed and compare radii in a separate analysing field 9702 a2 ib hl ib sl",
+              "velocity selector and mass spectrometer fields fields velocity selector balance electric and magnetic forces then separate transmitted ions by mass to charge ratio predict which way a positive ion deflects in crossed fields find the selected speed and compare radii in a separate analysing field 9702 a2 ib hl ib sl stpm 17 2 17 6 compare crossed field balance with magnetic deflection ion separation is an application  senior uec 5 3 4 predict the magnetic force and radius of a moving ion in the analysing field ",
             goals: {
               cie_a2:
                 "20.3 · Balance electric and magnetic forces, then separate transmitted ions by mass-to-charge ratio.",
@@ -1932,6 +2178,8 @@
                 "D.3 · Balance electric and magnetic forces, then separate transmitted ions by mass-to-charge ratio.",
               ib_sl:
                 "D.3 · Balance electric and magnetic forces, then separate transmitted ions by mass-to-charge ratio.",
+              stpm: "17.2, 17.6 · Compare crossed-field balance with magnetic deflection. Ion separation is an application.",
+              uec: "5.3.4 · Predict the magnetic force and radius of a moving ion in the analysing field.",
             },
           },
           {
@@ -1939,12 +2187,12 @@
             topic: "Nuclear & quantum",
             path: "nuclear/electron-diffraction-v3.html",
             image: "electron-diffraction.webp",
-            levels: ["cie_a2", "ib_hl", "stpm", "uec"],
+            levels: ["cie_a2", "ib_hl", "stpm", "uec", "spm"],
             file: null,
             brief:
               "Predict how accelerating voltage changes an electron diffraction ring.",
             search:
-              "electron diffraction nuclear quantum nuclear electron diffraction predict how accelerating voltage changes an electron diffraction ring compare the ring radius at two electron speeds combine the de broglie relation with bragg diffraction and screen geometry 9702 a2 ib hl stpm senior uec",
+              "electron diffraction nuclear quantum nuclear electron diffraction predict how accelerating voltage changes an electron diffraction ring compare the ring radius at two electron speeds combine the de broglie relation with bragg diffraction and screen geometry 9702 a2 ib hl stpm senior uec spm f5 7 1 3 relate electron momentum to wavelength the ring geometry is an extension  stpm 25 2 predict how accelerating voltage changes an electron diffraction ring  senior uec 6 1 5 predict how accelerating voltage changes an electron diffraction ring ",
             goals: {
               cie_a2:
                 "22.3 · Predict how accelerating voltage changes an electron diffraction ring.",
@@ -1952,6 +2200,7 @@
                 "E.2 · Predict how accelerating voltage changes an electron diffraction ring.",
               stpm: "25.2 · Predict how accelerating voltage changes an electron diffraction ring.",
               uec: "6.1.5 · Predict how accelerating voltage changes an electron diffraction ring.",
+              spm: "F5 7.1.3 · Relate electron momentum to wavelength. The ring geometry is an extension.",
             },
           },
           {
@@ -1964,7 +2213,7 @@
             brief:
               "Separate background fluctuations from attenuation in repeated photon counts.",
             search:
-              "absorption and detector statistics nuclear quantum nuclear detector separate background fluctuations from attenuation in repeated photon counts estimate a corrected count rate by subtracting the background rate compare poisson uncertainty in background subtracted counts for different counting times 0625 core 0625 extended 9702 a2 stpm ib hl",
+              "absorption and detector statistics nuclear quantum nuclear detector separate background fluctuations from attenuation in repeated photon counts estimate a corrected count rate by subtracting the background rate compare poisson uncertainty in background subtracted counts for different counting times 0625 core 0625 extended 9702 a2 stpm ib hl stpm 26 2 compare repeated counts as evidence of randomness absorption is an extension ",
             goals: {
               igcse_core:
                 "5.2.1 · Estimate a corrected count rate by subtracting the background rate.",
@@ -1972,7 +2221,7 @@
                 "5.2.1 · Separate background fluctuations from attenuation in repeated photon counts.",
               cie_a2:
                 "23.2 · Separate background fluctuations from attenuation in repeated photon counts.",
-              stpm: "26.2 · Separate background fluctuations from attenuation in repeated photon counts.",
+              stpm: "26.2 · Compare repeated counts as evidence of randomness. Absorption is an extension.",
               ib_hl:
                 "E.3 · Separate background fluctuations from attenuation in repeated photon counts.",
             },
@@ -1995,6 +2244,9 @@
         topic = $("topic");
       const params = new URLSearchParams(location.search),
         topics = [...new Set(catalogue.map((x) => x.topic))];
+      const depth = $("depth");
+      if (["b", "s", "a"].includes(params.get("depth")))
+        depth.value = params.get("depth");
       for (const [key, label] of Object.entries(profiles))
         level.add(new Option(label, key));
       for (const t of topics) topic.add(new Option(t, t));
@@ -2041,7 +2293,14 @@
           nav.append(jump);
           for (const c of matches) {
             const card = document.createElement("article");
-            const url = "../" + c.path + "?level=" + current + "&mode=";
+            const url =
+              "../" +
+              c.path +
+              "?level=" +
+              current +
+              "&depth=" +
+              depth.value +
+              "&mode=";
             card.innerHTML = `<a class="picture" tabindex="-1" aria-hidden="true" href="${url}explore"><img loading="lazy" src="images/${c.image}" alt=""></a>
    <div class="inside"><h3><a href="${url}explore">${c.title}</a></h3>
    <p>${current === "full" ? c.brief : c.goals[current]}</p>
@@ -2056,6 +2315,7 @@
         u.search = "";
         u.hash = "";
         if (current !== "full") u.searchParams.set("level", current);
+        if (depth.value !== "auto") u.searchParams.set("depth", depth.value);
         if (topic.value) u.searchParams.set("topic", topic.value);
         if (search.value) u.searchParams.set("q", search.value);
         $("copy").href = u.href;
@@ -2073,10 +2333,15 @@
           prompt("Copy this filtered link", $("copy").href);
         }
       };
-      search.oninput = level.onchange = topic.onchange = render;
+      search.oninput =
+        level.onchange =
+        topic.onchange =
+        depth.onchange =
+          render;
       $("clear").onclick = () => {
         search.value = topic.value = "";
         level.value = "full";
+        depth.value = "auto";
         render();
         search.focus();
       };

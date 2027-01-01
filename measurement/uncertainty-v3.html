@@ -483,6 +483,11 @@
             "1.3 · Compare a least-squares gradient with the steepest and shallowest acceptable lines.",
             "a",
           ],
+          spm: [
+            "SPM",
+            "F4 1.2.1 · Interpret the relationship between two variables using the graph. Error bounds are an extension.",
+            "b",
+          ],
         },
       };
       const $ = (id) => document.getElementById(id),
@@ -817,7 +822,7 @@
           key =
             $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
         $("goal").textContent =
-          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+          entry && $("depth").value === "auto" ? entry[1] : config.depths[key];
         $("law").hidden = key === "b";
         $("limits").parentElement.open = key === "a";
         $("depth").options[0].textContent =

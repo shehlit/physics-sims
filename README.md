@@ -1,6 +1,6 @@
 # Physics Sims
 
-Standalone interactive physics models for classroom demonstrations and independent exploration. The original catalogue has 38 topics. The separate v3 collection has 66: those 38 plus [28 additional experiments](CURRICULUM.md) with matching teacher lessons. The three older 1D pages remain accessible but unlisted.
+Standalone interactive physics models for classroom demonstrations and independent exploration. The original catalogue has 38 topics. The separate [v3 catalogue](https://shehlit.github.io/physics-sims/v3/index.html) has 66, all with matching teacher lessons and a [curriculum index](CURRICULUM.md). The three older 1D pages remain accessible but unlisted.
 
 ## Catalogue
 
@@ -46,9 +46,9 @@ Use **one model per physical phenomenon**, not one copy per examination board. K
 
 ### Extending the curriculum
 
-Keep a concept-first catalogue. Record the board, edition, course or semester, objective reference, learning outcome, relevant controls and whether coverage is direct, partial or enrichment. Malaysian filters in the v3 catalogue and teacher guide cover selected outcomes of the 28 additional experiments, not the earlier 38. Use `spm`, `stpm` or `uec` as the level parameter. See [curriculum index and scope](CURRICULUM.md).
+Keep a concept-first catalogue. All 66 v3 simulations have been reviewed for [SPM](https://shehlit.github.io/physics-sims/v3/index.html?level=spm), [STPM](https://shehlit.github.io/physics-sims/v3/index.html?level=stpm) and [Senior UEC](https://shehlit.github.io/physics-sims/v3/index.html?level=uec). Tags identify specific outcomes, not entire chapters. Record the reference, scope and any extension in the model, the catalogue, the teacher lesson’s `outcomes` object and the [curriculum index](CURRICULUM.md). Keep the same level keys in all four places. Do not add v3-only options to the original edition.
 
-These 28 experiments support `depth=auto` (default), `b` (Foundation), `s` (Standard) and `a` (Advanced). Foundation removes the formula panel. Advanced highlights the analysis objective and opens the model assumptions. The physical model and permitted input ranges stay the same. A profile recommends a depth; the teacher can override it without resetting the experiment. Explore and Analyse remain independent. The UI is in English.
+All 66 simulations support `depth=auto` (default), `b` (Foundation), `s` (Standard) and `a` (Advanced). Auto shows the syllabus objective at the recommended depth. Foundation prioritises observations and hides separate formula panels where present, not all numerical readings. Advanced foregrounds the extended objective and opens model notes. A manual depth change does not reset the experiment or switch the display mode. It may introduce extension material beyond the selected syllabus. The catalogue passes depth to both display links and simulation share links retain it. The UI is in English.
 
 ### Before publishing
 

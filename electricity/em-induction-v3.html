@@ -755,7 +755,7 @@
     <header>
       <div class="row">
         <h1>Electromagnetic Induction</h1>
-        <span class="pilot">V3 PILOT</span>
+        <span class="pilot">V3</span>
       </div>
       <div class="switch" role="group" aria-label="Display mode">
         <button id="explore" aria-pressed="true">Explore</button
@@ -927,6 +927,24 @@
   </dialog>
   <script>
     const profiles = {
+      spm: {
+        code: "E",
+        name: "SPM",
+        ref: "F5 4.2",
+        goal: "Reverse the magnet motion and compare the meter deflections.",
+      },
+      stpm: {
+        code: "M",
+        name: "STPM",
+        ref: "18.1–18.2",
+        goal: "Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+      },
+      uec: {
+        code: "U",
+        name: "Senior UEC",
+        ref: "5.3.5–7",
+        goal: "Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+      },
       igcse_core: {
         code: "C",
         name: "0625 Core",
@@ -1167,9 +1185,10 @@
       const profile = profiles[$("level").value];
       core = profile?.code === "C";
       school = core || profile?.code === "E";
-      $("goal").textContent =
-        profile?.goal ||
-        "Move a magnet or rotate a coil to compare flux linkage, induced e.m.f. and current.";
+      if (!document.getElementById("depth"))
+        $("goal").textContent =
+          profile?.goal ||
+          "Move a magnet or rotate a coil to compare flux linkage, induced e.m.f. and current.";
       $("preset").replaceChildren();
       for (const [key, [name]] of Object.entries(presets))
         if (allowed(key)) $("preset").add(new Option(name, key));
@@ -2097,6 +2116,7 @@
       const q = url.searchParams;
       q.set("mode", analysis ? "analyse" : "explore");
       q.set("level", $("level").value);
+      q.set("depth", document.getElementById("depth")?.value || "auto");
       q.set("preset", baseline);
       for (const k of [
         ...Object.keys(fields),
@@ -2232,6 +2252,110 @@
         if (e.data && e.data.type === "pim-height?") send(true);
       });
       send(true);
+    })();
+  </script>
+  <style>
+    .scope .depthControl,
+    #courseBar .depthControl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .scope .depthControl select,
+    #courseBar .depthControl select {
+      min-width: 0;
+      max-width: 100%;
+      width: auto;
+    }
+    .scope {
+      flex-wrap: wrap;
+    }
+    .scope #goal {
+      min-width: 0;
+    }
+    html[data-depth="b"]
+      :is(#math, #equations, #calculations, #formula, #law, .formula) {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (() => {
+      const route = {
+        auto: { igcse_core: "b", spm: "b", stpm: "s", uec: "s" },
+        b: "Reverse the magnet motion and compare the meter deflections.",
+        s: "Move a magnet or rotate a generator coil and watch the meter reverse.",
+        a: "Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+        outcomes: {
+          spm: "F5 4.2 · Reverse the magnet motion and compare the meter deflections.",
+          stpm: "18.1–18.2 · Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+          uec: "5.3.5–7 · Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+        },
+        goals: {
+          igcse_core:
+            "Identify changes in motion or field strength that increase the induced e.m.f.",
+          igcse_extended:
+            "Reverse the magnet motion and relate generator position to induced e.m.f.",
+          cie_a2:
+            "Compare flux linkage with its rate of change and apply Lenz’s law.",
+          ib_hl:
+            "Predict the sign and magnitude of induced e.m.f. from the flux linkage graph.",
+        },
+      };
+      const levelControl = document.getElementById("level");
+      for (const key of Object.keys(route.outcomes)) {
+        const option = levelControl.querySelector('[value="' + key + '"]');
+        if (option) levelControl.append(option);
+      }
+      const initial = new URLSearchParams(location.search).get("level");
+      if (Object.hasOwn(route.outcomes, initial)) levelControl.value = initial;
+      const bar = document.querySelector("#courseBar, .scope");
+      const panel = bar.querySelector("details");
+      const assumptions = panel || document.querySelector("details:not([id])");
+      const summary = panel?.querySelector("summary");
+      const objective = summary || document.getElementById("goal");
+      const standard = objective.textContent;
+      const label = document.createElement("label");
+      label.className = "depthControl";
+      label.innerHTML =
+        'Depth <select id="depth" autocomplete="off"><option value="auto">Auto</option><option value="b">Foundation</option><option value="s">Standard</option><option value="a">Advanced</option></select>';
+      (panel || objective).before(label);
+      const depthControl = label.querySelector("select");
+      const requested = new URLSearchParams(location.search).get("depth");
+      if (["b", "s", "a"].includes(requested)) depthControl.value = requested;
+      const names = { b: "Foundation", s: "Standard", a: "Advanced" };
+      const focus = document.querySelector(".vfocus");
+      const analysisText = focus?.textContent;
+      function refreshDepth() {
+        const selected = levelControl.value;
+        const recommended = route.auto[selected] || "s";
+        const depth =
+          depthControl.value === "auto" ? recommended : depthControl.value;
+        depthControl.options[0].textContent = "Auto: " + names[recommended];
+        document.documentElement.dataset.depth = depth;
+        const courseGoal = route.outcomes[selected];
+        const selectedGoal =
+          courseGoal || (summary ? standard : route.goals[selected]);
+        const goal =
+          depthControl.value === "auto" &&
+          (courseGoal || (selected !== "full" && selectedGoal))
+            ? selectedGoal
+            : depth === "s"
+              ? selectedGoal || route.s
+              : route.byLevel?.[selected]?.[depth] || route[depth];
+        objective.textContent = goal === "Model assumptions" ? route.s : goal;
+        if (focus)
+          focus.textContent =
+            depth === "b"
+              ? "Compare the readings before and after changing one setting."
+              : analysisText;
+        if (assumptions) assumptions.open = depth === "a";
+      }
+      depthControl.addEventListener("change", refreshDepth);
+      levelControl.addEventListener("change", refreshDepth);
+      refreshDepth();
     })();
   </script>
 </html>

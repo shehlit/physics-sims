@@ -466,6 +466,11 @@
             "F5 2.4 · Explain why a hydraulic lift multiplies force but not work.",
             "s",
           ],
+          uec: [
+            "Senior UEC",
+            "1.5.1 · Apply Pascal’s principle to compare forces on pistons of different areas.",
+            "s",
+          ],
         },
       };
       const $ = (id) => document.getElementById(id),
@@ -782,7 +787,7 @@
           key =
             $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
         $("goal").textContent =
-          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+          entry && $("depth").value === "auto" ? entry[1] : config.depths[key];
         $("law").hidden = key === "b";
         $("limits").parentElement.open = key === "a";
         $("depth").options[0].textContent =

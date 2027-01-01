@@ -5,7 +5,14 @@ const lessons = [
     topic: "Measurement",
     file: "measurement/scales.html",
     path: "measurement/scales-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "stpm",
+    ],
     image: "scales.webp",
     v3: {
       goal: "Correct a signed zero error and distinguish it from scatter.",
@@ -26,13 +33,25 @@ const lessons = [
       setup:
         "Select Vernier. Leave Reading step at 4 and set Zero error to +2 divisions. Ask pupils to point to the matching line before you discuss the correction. Point to the main scale just left of the vernier zero, then find the aligned division. Cover the corrected value while pupils read.",
     },
+    outcomes: {
+      stpm: "1.3 · Distinguish scatter in repeated measurements from a systematic zero error.",
+    },
   },
   {
     title: "Constant acceleration",
     topic: "Motion",
     file: "kinematics/1d-constant-acceleration-v2.html",
     path: "kinematics/1d-constant-acceleration-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "1d-constant-acceleration.webp",
     v3: {
       goal: "Identify a reversal from position and velocity graphs.",
@@ -53,13 +72,27 @@ const lessons = [
       setup:
         "Choose Right, slowing down, then turning round. Mark the starting position and stop just before the cart reverses. Draw a vertical line through the turning instant on all three graphs. Ask which two features indicate the same event.",
     },
+    outcomes: {
+      spm: "F4 2.1–2.2 · Describe when the cart changes direction.",
+      stpm: "2.1 · Infer displacement from signed areas on a velocity–time graph.",
+      uec: "1.1.2–1.1.6 · Infer displacement from signed areas on a velocity–time graph.",
+    },
   },
   {
     title: "Multi-stage motion",
     topic: "Motion",
     file: "kinematics/multi-stage-1d-v2.html",
     path: "kinematics/multi-stage-1d-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "multi-stage-1d.webp",
     v3: {
       goal: "Calculate a journey’s displacement from areas on a velocity–time graph.",
@@ -83,13 +116,27 @@ const lessons = [
       setup:
         "Choose the car that accelerates at 2 m/s² for 6 s, cruises for 30 s and stops in 5 s. Sketch the three stages before starting. Sketch the journey as a train timetable before exposing the area readout. Use the simulated clock rather than wall time.",
     },
+    outcomes: {
+      spm: "F4 2.2 · Identify speeding up, cruising and braking.",
+      stpm: "2.1 · Check the net displacement by adding signed areas across stages.",
+      uec: "1.1.6 · Check the net displacement by adding signed areas across stages.",
+    },
   },
   {
     title: "Free fall",
     topic: "Motion",
     file: "kinematics/free-fall-v2.html",
     path: "kinematics/free-fall-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "free-fall.webp",
     v3: {
       goal: "Distinguish zero velocity from zero acceleration at the apex.",
@@ -109,13 +156,18 @@ const lessons = [
       setup:
         "Choose the upward throw from the ground at 24 m/s. Set gravity to 10 m/s² and take upwards as positive. Pause near maximum height. Use the replay cursor to inspect times equally spaced before and after the apex.",
     },
+    outcomes: {
+      spm: "F4 2.3 · Describe the motion just before and after the highest point.",
+      stpm: "2.1 · Explain why velocity can vanish while acceleration stays constant.",
+      uec: "1.1.5 · Explain why velocity can vanish while acceleration stays constant.",
+    },
   },
   {
     title: "Projectile motion",
     topic: "Motion",
     file: "kinematics/projectile-motion.html",
     path: "kinematics/projectile-motion-v3.html",
-    levels: ["cie_as", "ib_sl", "ib_hl"],
+    levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "uec"],
     image: "projectile-motion.webp",
     v3: {
       goal: "Explain why horizontal speed does not affect the time of fall in the ideal model.",
@@ -136,13 +188,26 @@ const lessons = [
       setup:
         "Select the horizontal launch and dropped ball from the same height. Turn air resistance off. Point out that both start with zero vertical velocity. Choose the two-ball comparison rather than a single trajectory. Replay both at the same time, not at the same horizontal position.",
     },
+    outcomes: {
+      stpm: "2.2 · Test when complementary launch angles give the same range at equal heights.",
+      uec: "1.1.7 · Test when complementary launch angles give the same range at equal heights.",
+    },
   },
   {
     title: "Resultant force and friction",
     topic: "Dynamics",
     file: "dynamics/resultant-force-friction.html",
     path: "dynamics/resultant-force-friction-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "resultant-force-friction.webp",
     v3: {
       goal: "Predict static friction before an object starts sliding.",
@@ -163,13 +228,26 @@ const lessons = [
       setup:
         "Set a 2.0 kg block at rest with friction on and coefficient 0.20. Try applied forces of 1 N and 10 N in separate starts. Place a finger over the numerical friction readout while pupils draw the arrows for the smaller push.",
     },
+    outcomes: {
+      spm: "F5 1.1 · Identify whether the forces balance.",
+      stpm: "3.1, 3.4 · Distinguish the friction needed to prevent sliding from its limiting value.",
+      uec: "1.3.4 · Distinguish the friction needed to prevent sliding from its limiting value.",
+    },
   },
   {
     title: "Newton’s third law",
     topic: "Dynamics",
     file: "dynamics/newtons-third-law.html",
     path: "dynamics/newtons-third-law-v3.html",
-    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "newtons-third-law.webp",
     v3: {
       goal: "Identify the bodies on which a third-law pair acts.",
@@ -189,13 +267,26 @@ const lessons = [
       setup:
         "Use Push apart with the 60 kg adult and 30 kg child. Show both bodies, then A only and B only during the push. Use the separate body selectors to remove the misleading impression that all arrows act on one object.",
     },
+    outcomes: {
+      spm: "F4 2.7 · Identify the equal and opposite forces during an interaction.",
+      stpm: "3.1 · Relate equal and opposite impulses to unequal changes in velocity.",
+      uec: "1.3.5 · Relate equal and opposite impulses to unequal changes in velocity.",
+    },
   },
   {
     title: "Terminal velocity",
     topic: "Dynamics",
     file: "dynamics/terminal-velocity.html",
     path: "dynamics/terminal-velocity-v3.html",
-    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "terminal-velocity.webp",
     v3: {
       goal: "Distinguish the direction of motion from the direction of acceleration.",
@@ -220,13 +311,26 @@ const lessons = [
       setup:
         "Choose Skydiver with parachute. Run until just before opening, then pause immediately after it opens. Keep the direction of motion visible. Use the replay cursor at the opening instant. Draw a velocity arrow and an acceleration arrow separately.",
     },
+    outcomes: {
+      spm: "F5 1.1 · Explain terminal speed using a zero resultant force.",
+      stpm: "2.2 · Explain how an object can accelerate upwards while still falling.",
+      uec: "1.3.1 · Analyse weight and resistance during a fall.",
+    },
   },
   {
     title: "Momentum and collisions",
     topic: "Dynamics",
     file: "dynamics/momentum-collisions.html",
     path: "dynamics/momentum-collisions-v3.html",
-    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "momentum-collisions.webp",
     v3: {
       goal: "Decide which quantities are conserved during an impact.",
@@ -247,13 +351,18 @@ const lessons = [
       setup:
         "Choose the equal-mass inelastic collision with restitution 0.5 and cart 2 initially at rest. Use two 2 kg carts with initial velocities +4 and 0 m/s. Cover the before-and-after totals until each pair has added both signed momenta. Then inspect the energy row.",
     },
+    outcomes: {
+      spm: "F4 2.5 · Compare the directions of motion before and after impact.",
+      stpm: "3.2–3.3 · Compare total momentum and kinetic energy for different collisions.",
+      uec: "1.3.9–10 · Compare total momentum and kinetic energy for different collisions.",
+    },
   },
   {
     title: "Simple harmonic motion",
     topic: "Dynamics",
     file: "dynamics/shm.html",
     path: "dynamics/shm-v3.html",
-    levels: ["cie_a2", "ib_sl", "ib_hl"],
+    levels: ["cie_a2", "ib_sl", "ib_hl", "spm", "stpm", "uec"],
     image: "shm.webp",
     v3: {
       goal: "Link displacement to restoring acceleration and test amplitude independence.",
@@ -278,13 +387,26 @@ const lessons = [
       setup:
         "Choose Mass on a spring. Set mass to 0.50 kg, spring constant to 20 N/m and amplitude to 0.15 m. Slow the playback. On the three time graphs, align one displacement peak with its corresponding velocity and acceleration values.",
     },
+    outcomes: {
+      spm: "F4 5.1 · Identify amplitude, period and frequency. The SHM equations are an extension.",
+      stpm: "20.1–20.3 · Relate the sign of acceleration to displacement and locate maximum speed.",
+      uec: "4.1.1–4 · Relate the sign of acceleration to displacement and locate maximum speed.",
+    },
   },
   {
     title: "Circular motion",
     topic: "Dynamics",
     file: "dynamics/circular-motion.html",
     path: "dynamics/circular-motion-v3.html",
-    levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "circular-motion.webp",
     v3: {
       goal: "Predict the release direction and compare inward force at different speeds.",
@@ -307,13 +429,18 @@ const lessons = [
         "Choose a horizontal circle. Show velocity and inward force. Pause and have the class draw the next short section of the path if the string is cut. At a chosen point, sketch three possible paths on the board. Cut the string only after pupils commit.",
       test: "Release the object, then restore the horizontal circle. Double speed at the same mass and radius and compare the inward forces.",
     },
+    outcomes: {
+      spm: "F4 3.1.5 · Identify the direction of the resultant force in a turn.",
+      stpm: "5.2–5.3 · Test how doubling the speed changes the inward force at fixed radius.",
+      uec: "1.1.8, 1.3.6 · Test how doubling the speed changes the inward force at fixed radius.",
+    },
   },
   {
     title: "Moments and equilibrium",
     topic: "Forces & energy",
     file: "forces/moments.html",
     path: "forces/moments-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_hl"],
+    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_hl", "stpm", "uec"],
     image: "moments.webp",
     v3: {
       goal: "Balance unequal loads using perpendicular distances.",
@@ -334,13 +461,25 @@ const lessons = [
       setup:
         "Start with a massless beam and two 2 kg masses 0.6 m either side of the pivot. Move one mass halfway towards the pivot before releasing. Do not release the beam until pupils identify which side has the larger moment. Restore the original pivot position before recalculating.",
     },
+    outcomes: {
+      stpm: "8.1 · Distinguish zero net moment from complete static equilibrium.",
+      uec: "1.2.3 · Distinguish zero net moment from complete static equilibrium.",
+    },
   },
   {
     title: "Hooke’s law",
     topic: "Forces & energy",
     file: "forces/hookes-law.html",
     path: "forces/hookes-law-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+    ],
     image: "hookes-law.webp",
     v3: {
       goal: "Infer a spring constant from changes in force and extension.",
@@ -360,13 +499,25 @@ const lessons = [
       setup:
         "Select the single 25 N/m spring. Add 100 g at a time up to 300 g. Ask pupils to distinguish the unloaded length from the change in length. Use the +100 g button. Tabulate mass, weight, loaded length and extension as separate columns.",
     },
+    outcomes: {
+      spm: "F5 1.4 · Measure extension from the unloaded length.",
+      stpm: "9.2–9.3 · Use the area under a force–extension graph to determine elastic energy.",
+    },
   },
   {
     title: "Pressure and upthrust",
     topic: "Forces & energy",
     file: "forces/pressure-upthrust.html",
     path: "forces/pressure-upthrust-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "uec",
+    ],
     image: "pressure-upthrust.webp",
     v3: {
       goal: "Use density and depth to predict liquid pressure.",
@@ -387,13 +538,25 @@ const lessons = [
       setup:
         "Use Pressure in a liquid and Two tanks. Select water and oil at the same non-zero depth. Exclude atmospheric pressure for the comparison. Align the two liquid surfaces and compare depths measured from each surface. Switch to upthrust only after the pressure vote.",
     },
+    outcomes: {
+      spm: "F5 2.1, 2.5 · Compare the pressure at two depths in the same liquid.",
+      uec: "1.5.1–2 · Relate buoyancy to the weight of displaced fluid, not the depth alone.",
+    },
   },
   {
     title: "Energy on a ramp",
     topic: "Forces & energy",
     file: "energy/energy-ramp.html",
     path: "energy/energy-ramp-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "stpm",
+      "uec",
+    ],
     image: "energy-ramp.webp",
     v3: {
       goal: "Distinguish bottom speed from travel time on different paths.",
@@ -414,13 +577,26 @@ const lessons = [
       setup:
         "Choose a frictionless ramp. Release a cart from rest at 2.0 m above the bottom. Compare two paths with the same vertical drop. Pause at the bottom and compare energy stores. Repeat at equal height rather than equal elapsed time.",
     },
+    outcomes: {
+      stpm: "4.2 · Account for the change in mechanical energy when friction acts.",
+      uec: "1.4.2–4 · Account for the change in mechanical energy when friction acts.",
+    },
   },
   {
     title: "Gas particles",
     topic: "Thermal physics",
     file: "thermal/gas-particles.html",
     path: "thermal/gas-particles-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "gas-particles.webp",
     v3: {
       goal: "Connect microscopic wall collisions to mean gas pressure.",
@@ -441,13 +617,27 @@ const lessons = [
       setup:
         "Set 100 particles at 300 K. Hold volume fixed and increase temperature to 600 K. Leave particle number unchanged. Use Hold V. Ask learners to list the control variables before changing the temperature slider.",
     },
+    outcomes: {
+      spm: "F4 4.4 · Describe how particles exert pressure on the walls.",
+      stpm: "10.1–10.3 · Relate changes in mean pressure to collisions at fixed volume or temperature.",
+      uec: "2.4.1, 2.5.1 · Relate changes in mean pressure to collisions at fixed volume or temperature.",
+    },
   },
   {
     title: "Heating and conduction",
     topic: "Thermal physics",
     file: "thermal/heating.html",
     path: "thermal/heating-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "heating.webp",
     v3: {
       goal: "Use the duration of a plateau to account for latent heat.",
@@ -473,13 +663,27 @@ const lessons = [
       setup:
         "Choose Heating curve with 0.50 kg of ice and a 1 kW heater. Move Progress to the start and advance through melting. Mark the beginning and end of the flat segment. Have pupils calculate the difference between the two time coordinates.",
     },
+    outcomes: {
+      spm: "F4 4.2–4.3 · Identify a change of state on the heating curve.",
+      stpm: "12.1 · Use the conducting wall to relate heat transfer rate to thickness and temperature difference.",
+      uec: "2.1.3–4, 2.2.1 · Compare energy transfer during a temperature rise and a change of state.",
+    },
   },
   {
     title: "Thermal radiation",
     topic: "Thermal physics",
     file: "thermal/radiation.html",
     path: "thermal/radiation-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "radiation.webp",
     v3: {
       goal: "Relate a black body’s temperature to its peak wavelength.",
@@ -500,13 +704,27 @@ const lessons = [
       setup:
         "Select Black body at 5800 K. Identify the wavelength coordinate of the peak, then lower the temperature to 3200 K. Write the two peak coordinates on the board using the same unit. Do not treat the coloured peak as a single emitted wavelength.",
     },
+    outcomes: {
+      spm: "F5 7.1.1 · Compare the emission spectra of black bodies at different temperatures.",
+      stpm: "12.3–12.4 · Distinguish the peak wavelength from the total power emitted per unit area.",
+      uec: "2.2.2 · Explain how temperature affects thermal radiation.",
+    },
   },
   {
     title: "Travelling waves",
     topic: "Waves",
     file: "waves/wave-types.html",
     path: "waves/wave-types-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "wave-types.webp",
     v3: {
       goal: "Distinguish particle displacement from propagation of a wave.",
@@ -531,13 +749,18 @@ const lessons = [
       setup:
         "Select the transverse rope at 1 Hz. Mark a particle and follow it through a full cycle. Repeat in the longitudinal view. Click the scene to select a particle. Ask one learner to track that particle and another to track a crest.",
     },
+    outcomes: {
+      spm: "F4 5.1 · Compare particle motion with the direction of wave travel.",
+      stpm: "21.1 · Distinguish the speed of a wave from the velocity of a particle in the medium.",
+      uec: "4.2.1–2 · Relate particle displacement to position along a progressive wave.",
+    },
   },
   {
     title: "Standing waves",
     topic: "Waves",
     file: "waves/standing-waves.html",
     path: "waves/standing-waves-v3.html",
-    levels: ["cie_as", "ib_sl", "ib_hl"],
+    levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "uec"],
     image: "standing-waves.webp",
     v3: {
       goal: "Use boundary conditions to connect harmonics, nodes and wavelength.",
@@ -558,13 +781,17 @@ const lessons = [
       setup:
         "Choose a 1.00 m string fixed at both ends with wave speed 100 m/s. Compare the fundamental and third harmonic. Freeze a moment when the string looks nearly straight. Ask whether every point has become a node, then resume.",
     },
+    outcomes: {
+      stpm: "21.4, 22.2 · Relate the permitted wavelengths to the boundary conditions at each end.",
+      uec: "4.2.4 · Relate the permitted wavelengths to the boundary conditions at each end.",
+    },
   },
   {
     title: "Wave superposition",
     topic: "Waves",
     file: "waves/superposition.html",
     path: "waves/superposition-v3.html",
-    levels: ["cie_as", "ib_sl", "ib_hl"],
+    levels: ["cie_as", "ib_sl", "ib_hl", "spm", "stpm", "uec"],
     image: "superposition.webp",
     v3: {
       goal: "Add signed displacements at one point and distinguish cancellation from a stationary wave.",
@@ -599,13 +826,18 @@ const lessons = [
       answer:
         "It doubles at fixed wavelength and screen distance. Distinguish slit separation from the width of one slit.",
     },
+    outcomes: {
+      spm: "F4 5.6 · Compare reinforcement and cancellation using the signed displacements of two waves.",
+      stpm: "21.3–21.4 · Determine the wavelength from adjacent nodes of a standing wave.",
+      uec: "4.2.3–4 · Determine the wavelength from adjacent nodes of a standing wave.",
+    },
   },
   {
     title: "Doppler effect",
     topic: "Waves",
     file: "waves/doppler.html",
     path: "waves/doppler-v3.html",
-    levels: ["cie_as", "ib_sl", "ib_hl"],
+    levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "uec"],
     image: "doppler.webp",
     v3: {
       goal: "Explain the frequency shift using wavefront spacing.",
@@ -626,13 +858,26 @@ const lessons = [
       setup:
         "Set the source frequency to 400 Hz and velocity to +100 m/s. The sound speed is 340 m/s. Identify the approaching side before starting. Mark the right side of the screen as positive. Ask pupils to identify the approaching observer before reading frequencies.",
     },
+    outcomes: {
+      stpm: "22.5 · Explain the frequency shift without changing the speed of sound in the medium.",
+      uec: "4.2.6 · Explain the frequency shift without changing the speed of sound in the medium.",
+    },
   },
   {
     title: "Electromagnetic spectrum",
     topic: "Waves",
     file: "waves/spectrum.html",
     path: "waves/spectrum-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "spectrum.webp",
     v3: {
       goal: "Use the wave equation to compare regions of the electromagnetic spectrum.",
@@ -653,13 +898,26 @@ const lessons = [
       setup:
         "Select Spectrum. Start at log₁₀(f / Hz) = 14.75 and move towards higher frequency. Identify the visible region before crossing into ultraviolet. Locate the visible band first. Convert one displayed wavelength from metres to nanometres on the board.",
     },
+    outcomes: {
+      spm: "F4 5.7 · Compare frequencies and wavelengths across the electromagnetic spectrum.",
+      stpm: "21.5, 24.7 · Relate the transmitted intensity to the angle between polarisation axes.",
+      uec: "4.3.4–5 · Relate the transmitted intensity to the angle between polarisation axes.",
+    },
   },
   {
     title: "Refraction and total internal reflection",
     topic: "Light",
     file: "light/refraction-tir.html",
     path: "light/refraction-tir-v3.html",
-    levels: ["igcse_core", "igcse_extended", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "refraction-tir.webp",
     v3: {
       goal: "Predict total internal reflection using direction and incidence angle.",
@@ -684,13 +942,18 @@ const lessons = [
       setup:
         "Select Boundary and use glass of index 1.50 into air of index 1.00. Compare incidence at 30°, at the critical angle and at 50°. Use the glass-to-air presets just below, at and above the critical angle. Ask for an angle measured from the normal each time.",
     },
+    outcomes: {
+      spm: "F4 6.1–6.2 · Compare the incident and refracted angles relative to the normal.",
+      stpm: "24.8 · Explain how total internal reflection guides light in the optical fibre.",
+      uec: "3.2.1–3 · Determine when a ray is confined by total internal reflection.",
+    },
   },
   {
     title: "Thin lenses",
     topic: "Light",
     file: "light/thin-lens.html",
     path: "light/thin-lens-v3.html",
-    levels: ["igcse_core", "igcse_extended"],
+    levels: ["igcse_core", "igcse_extended", "spm", "stpm", "uec"],
     image: "thin-lens.webp",
     v3: {
       goal: "Distinguish real and virtual images by tracing actual rays.",
@@ -711,13 +974,27 @@ const lessons = [
       setup:
         "Choose Converging with focal length 10 cm. Start at object distance 30 cm and move to 15 cm, then to 5 cm. Pause on each side of the focus. Place a paper screen symbol where pupils think the image forms. Compare the actual rays with the backward extensions.",
     },
+    outcomes: {
+      spm: "F4 6.3–6.4 · Distinguish a real image from a virtual one.",
+      stpm: "23.3 · Check the lens equation and interpret the limit as the object approaches the focus.",
+      uec: "3.2.6–7 · Check the lens equation and interpret the limit as the object approaches the focus.",
+    },
   },
   {
     title: "DC circuits",
     topic: "Electricity",
     file: "electricity/dc-circuits.html",
     path: "electricity/dc-circuits-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "dc-circuits.webp",
     v3: {
       goal: "Reconcile equal series currents with unequal potential differences.",
@@ -738,13 +1015,27 @@ const lessons = [
       setup:
         "Choose a closed series circuit with e.m.f. 6 V, internal resistance 1 Ω, R₁ = 2 Ω and R₂ = 3 Ω. Predict the two currents before inspecting the readings. Temporarily mask the component table. Ask for two ammeter readings and two voltmeter readings before revealing the table.",
     },
+    outcomes: {
+      spm: "F5 3.1–3.3 · Compare current and voltage in series and parallel branches.",
+      stpm: "16.1–16.3 · Test conservation of current at a junction and energy around a closed loop.",
+      uec: "5.2.5–7 · Test conservation of current at a junction and energy around a closed loop.",
+    },
   },
   {
     title: "Current–voltage characteristics",
     topic: "Electricity",
     file: "electricity/iv-characteristics.html",
     path: "electricity/iv-characteristics-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_as",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "iv-characteristics.webp",
     v3: {
       goal: "Distinguish constant resistance from a changing voltage-to-current ratio.",
@@ -764,13 +1055,26 @@ const lessons = [
       setup:
         "Choose Fixed resistor at 10 Ω. Record points at 2 V and 6 V. Switch to Filament lamp and repeat the positive-voltage sweep. Use Record point at two voltages before running Sweep. Check which axis is current before discussing the gradient.",
     },
+    outcomes: {
+      spm: "F5 3.2 · Identify which component has a straight characteristic through the origin.",
+      stpm: "15.4 · Relate the straight-line characteristic of an ohmic conductor to Ohm’s law.",
+      uec: "5.2.2 · Identify the range in which Ohm’s law applies.",
+    },
   },
   {
     title: "Electromagnetic induction",
     topic: "Electricity",
     file: "electricity/em-induction.html",
     path: "electricity/em-induction-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_a2",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "em-induction.webp",
     v3: {
       goal: "Connect the sign and size of an induced e.m.f. to changing flux linkage.",
@@ -792,13 +1096,18 @@ const lessons = [
       setup:
         "Move a magnet towards a coil, stop it near the coil, then withdraw it along the same path. Repeat with the opposite pole facing the coil. Use Hold still and Flip magnet poles between runs. Compare meter signs at the same position and direction of travel.",
     },
+    outcomes: {
+      spm: "F5 4.2 · Reverse the magnet motion and compare the meter deflections.",
+      stpm: "18.1–18.2 · Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+      uec: "5.3.5–7 · Relate the sign of the induced e.m.f. to the rate of change of flux linkage.",
+    },
   },
   {
     title: "Capacitor charge and discharge",
     topic: "Electricity",
     file: "electricity/capacitor-rc.html",
     path: "electricity/capacitor-rc-v3.html",
-    levels: ["cie_a2"],
+    levels: ["cie_a2", "stpm", "uec"],
     image: "capacitor-rc.webp",
     v3: {
       goal: "Interpret the charge and discharge fractions at one time constant.",
@@ -820,13 +1129,17 @@ const lessons = [
       setup:
         "Start with an uncharged capacitor, a 6 V supply and a displayed time constant of 1.00 s. Enable Mark τ and select Charge. Pause at one time constant. Disable automatic switching if needed. Read time since switching, not total classroom time, and mark one time constant.",
     },
+    outcomes: {
+      stpm: "14.5 · Use the discharge curve to estimate the time constant and compare it with RC.",
+      uec: "5.1.7 · Relate stored charge to voltage using capacitance. Exponential decay is an extension.",
+    },
   },
   {
     title: "Rectification and smoothing",
     topic: "Electricity",
     file: "electricity/rectification.html",
     path: "electricity/rectification-v3.html",
-    levels: ["cie_a2"],
+    levels: ["cie_a2", "spm", "uec"],
     image: "rectification.webp",
     v3: {
       goal: "Relate rectifier type and smoothing to output frequency and ripple.",
@@ -847,13 +1160,25 @@ const lessons = [
       setup:
         "Select Half-wave with a 50 Hz supply and zero smoothing capacitance. Switch to Full-wave bridge, then add 100 µF at a 1000 Ω load. Read the output period from successive maxima before adding the smoothing capacitor. Do not confuse peak with r.m.s. voltage.",
     },
+    outcomes: {
+      spm: "F5 5.2 · Compare half-wave and full-wave outputs.",
+      uec: "5.4.4 · Relate the interval between voltage peaks to the ripple after smoothing.",
+    },
   },
   {
     title: "Electric fields",
     topic: "Fields",
     file: "fields/electric.html",
     path: "fields/electric-v3.html",
-    levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "electric.webp",
     v3: {
       goal: "Distinguish the electric field from the force on a test charge.",
@@ -874,13 +1199,27 @@ const lessons = [
       setup:
         "Choose Point charge with a +2 nC source, 1 m distance and +1 nC test charge. Reverse only the test charge, then restore it and double the distance. Identify the blue field direction before looking at the red force arrow. Reverse the probe, not the source.",
     },
+    outcomes: {
+      spm: "F5 3.1 · Identify the force direction for positive and negative charges.",
+      stpm: "13.2, 13.4 · Distinguish field direction from the direction of motion of a charged particle.",
+      uec: "5.1.2–6 · Distinguish field direction from the direction of motion of a charged particle.",
+    },
   },
   {
     title: "Magnetic forces",
     topic: "Fields",
     file: "fields/magnetic.html",
     path: "fields/magnetic-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "magnetic.webp",
     v3: {
       goal: "Explain why magnetic forces bend particle paths without changing speed.",
@@ -902,13 +1241,27 @@ const lessons = [
       setup:
         "Choose Particle with a proton moving across a 5 mT field at 3 Mm/s. Trace the initial velocity and force. Change to an electron, leaving speed and field fixed. Draw the initial velocity before revealing curvature. Use Wire instead if the class has not studied particle paths.",
     },
+    outcomes: {
+      spm: "F5 4.1 · Use the wire model to predict the force when the current or field reverses.",
+      stpm: "17.2–17.3 · Explain why a magnetic force can deflect a moving charge without doing work.",
+      uec: "5.3.3–4 · Explain why a magnetic force can deflect a moving charge without doing work.",
+    },
   },
   {
     title: "Circular orbits",
     topic: "Fields",
     file: "fields/orbits.html",
     path: "fields/orbits-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "orbits.webp",
     v3: {
       goal: "Relate orbital radius to gravitational field strength and orbital period.",
@@ -929,13 +1282,27 @@ const lessons = [
       setup:
         "Select one Earth mass. Compare circular radii of two and four Earth radii. Measure radius from the centre, not from the surface. Draw a line from the centre to the satellite. Label radius and altitude separately before comparing orbits.",
     },
+    outcomes: {
+      spm: "F4 3.1–3.3 · Compare orbital periods at different radii.",
+      stpm: "6.4 · Test the relation between the square of period and the cube of orbital radius.",
+      uec: "1.1.9, 1.3.7 · Test the relation between the square of period and the cube of orbital radius.",
+    },
   },
   {
     title: "Radioactive decay",
     topic: "Nuclear & quantum",
     file: "nuclear/radioactive-decay.html",
     path: "nuclear/radioactive-decay-v3.html",
-    levels: ["igcse_core", "igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_core",
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "radioactive-decay.webp",
     v3: {
       goal: "Distinguish an expected decay curve from a single random trial.",
@@ -956,13 +1323,18 @@ const lessons = [
       setup:
         "Choose 1000 nuclei and a half-life of 10 s. Pause at 10 s and 20 s, then repeat with a new random seed. Contrast with 10 nuclei. Mark one nucleus and follow its fate. Write the sample count and the expected count in different columns.",
     },
+    outcomes: {
+      spm: "F5 6.1 · Identify when half the original nuclei are expected to remain.",
+      stpm: "26.2 · Distinguish a statistical half-life from the lifetime of a single nucleus.",
+      uec: "6.2.8 · Distinguish a statistical half-life from the lifetime of a single nucleus.",
+    },
   },
   {
     title: "Photoelectric effect",
     topic: "Nuclear & quantum",
     file: "nuclear/photoelectric.html",
     path: "nuclear/photoelectric-v3.html",
-    levels: ["cie_a2", "ib_hl"],
+    levels: ["cie_a2", "ib_hl", "spm", "stpm", "uec"],
     image: "photoelectric.webp",
     v3: {
       goal: "Separate the effects of frequency and intensity on photoemission.",
@@ -987,13 +1359,18 @@ const lessons = [
       setup:
         "Set work function to 2.3 eV. Begin at 4 × 10¹⁴ Hz and raise intensity to 100%. Then set frequency to 8 × 10¹⁴ Hz with non-zero intensity. Change intensity below threshold while keeping frequency fixed. Do not adjust both controls until the class has explained the first result.",
     },
+    outcomes: {
+      spm: "F5 7.2–7.3 · Identify the lowest frequency that can release electrons.",
+      stpm: "25.1 · Compare how frequency and intensity affect maximum kinetic energy above threshold.",
+      uec: "6.1.2 · Compare how frequency and intensity affect maximum kinetic energy above threshold.",
+    },
   },
   {
     title: "Alpha scattering",
     topic: "Nuclear & quantum",
     file: "nuclear/scattering.html",
     path: "nuclear/scattering-v3.html",
-    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl"],
+    levels: ["igcse_extended", "cie_as", "ib_sl", "ib_hl", "uec"],
     image: "scattering.webp",
     v3: {
       goal: "Use scattering evidence to distinguish two models of positive charge.",
@@ -1019,13 +1396,24 @@ const lessons = [
       setup:
         "Choose Compact nucleus with atomic number 79 and energy 5 MeV. Reduce the impact parameter to zero. Repeat with Diffuse sphere using the same incident conditions. Trace the initial direction and the final asymptote. Use the same impact parameter for the two charge distributions.",
     },
+    outcomes: {
+      uec: "6.2.1 · Relate deflections to the concentration of positive charge in the nucleus.",
+    },
   },
   {
     title: "Binding energy and reactions",
     topic: "Nuclear & quantum",
     file: "nuclear/binding.html",
     path: "nuclear/binding-v3.html",
-    levels: ["igcse_extended", "cie_a2", "ib_sl", "ib_hl"],
+    levels: [
+      "igcse_extended",
+      "cie_a2",
+      "ib_sl",
+      "ib_hl",
+      "spm",
+      "stpm",
+      "uec",
+    ],
     image: "binding.webp",
     v3: {
       goal: "Explain fusion and fission using changes in binding energy.",
@@ -1049,6 +1437,11 @@ const lessons = [
     original: {
       setup:
         "Open Binding energy and compare hydrogen-2, helium-4, iron-56 and uranium-235. Switch to Fusion and inspect one reaction. Ask whether the chart gives a total or a value per nucleon. Read the unit before comparing isotopes.",
+    },
+    outcomes: {
+      spm: "F5 6.2 · Distinguish splitting a nucleus from joining light nuclei.",
+      stpm: "26.1, 26.3 · Use total binding energies rather than binding energy per nucleon to explain energy release.",
+      uec: "6.2.9–10 · Use total binding energies rather than binding energy per nucleon to explain energy release.",
     },
   },
   {
@@ -1078,6 +1471,7 @@ const lessons = [
       setup:
         "Select Expansion with Hubble constant 70 km/s/Mpc and distance 100 Mpc. Double the distance at fixed Hubble constant. Then open the H–R diagram for a separate stellar comparison. Use the expansion plot and stellar diagram as two distinct representations. Read both horizontal axes aloud.",
     },
+    outcomes: {},
   },
   {
     title: "Single-slit diffraction",
@@ -1111,6 +1505,11 @@ const lessons = [
       answer: "No. The same source drives the wave on both sides.",
     },
     original: {},
+    outcomes: {
+      spm: "F4 5.5 · Compare the spread from wide and narrow openings at fixed wavelength.",
+      stpm: "24.5 · Predict the first minima and measure the width of the central maximum.",
+      uec: "4.3.3 · Predict the first minima and measure the width of the central maximum.",
+    },
   },
   {
     title: "Concave and convex mirrors",
@@ -1134,6 +1533,11 @@ const lessons = [
       answer: "No. Reflected rays diverge throughout this model.",
     },
     original: {},
+    outcomes: {
+      spm: "F4 6.6.1 · Compare image position, size and orientation for spherical mirrors.",
+      stpm: "23.1 · Calculate signed image distance and test whether a screen can capture the image.",
+      uec: "3.1.3 · Find a mirror image by tracing reflected rays and their virtual extensions.",
+    },
   },
   {
     title: "Damping and resonance",
@@ -1158,6 +1562,10 @@ const lessons = [
         "No. With viscous damping the displacement peak is shifted below it.",
     },
     original: {},
+    outcomes: {
+      spm: "F4 5.2 · Identify how damping changes oscillations and resonance.",
+      stpm: "20.4–20.5 · Compare the frequency of maximum displacement with the undamped natural frequency.",
+    },
   },
   {
     title: "Transformers and transmission",
@@ -1182,6 +1590,10 @@ const lessons = [
         "No. Its higher output voltage is accompanied by lower current for the same transferred power.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 4.3 · Connect turns ratio to voltage, current and transmission loss.",
+      uec: "5.4.3 · Compare cable heating at constant delivered power, including the line voltage drop.",
+    },
   },
   {
     title: "Hydrogen line spectra",
@@ -1209,6 +1621,10 @@ const lessons = [
       answer: "Violet. Its wavelength is shorter.",
     },
     original: {},
+    outcomes: {
+      stpm: "25.3 · Link discrete atomic energies to emission and absorption lines.",
+      uec: "6.2.4 · Calculate photon wavelength and distinguish excitation from ionisation.",
+    },
   },
   {
     title: "First law and gas processes",
@@ -1233,6 +1649,10 @@ const lessons = [
       answer: "Work done on the gas, with no heat input.",
     },
     original: {},
+    outcomes: {
+      stpm: "11.3–11.4 · Reconcile the signed area under a pressure–volume graph with the first law.",
+      uec: "2.5.6 · Reconcile the signed area under a pressure–volume graph with the first law.",
+    },
   },
   {
     title: "Series RLC circuits",
@@ -1256,6 +1676,10 @@ const lessons = [
       answer: "No. Its height halves but its frequency is fixed by L and C.",
     },
     original: {},
+    outcomes: {
+      stpm: "19.4 · Find the resonance frequency and explain cancellation of the reactive voltages.",
+      uec: "5.4.2 · Relate current, impedance and phase to the drive frequency of a series circuit.",
+    },
   },
   {
     title: "X-ray diffraction",
@@ -1279,13 +1703,17 @@ const lessons = [
       answer: "No. It would require a sine greater than one.",
     },
     original: {},
+    outcomes: {
+      stpm: "25.4 · Determine plane spacing from a Bragg maximum and test allowed orders.",
+      uec: "6.2.6 · Find the angles for constructive X-ray reflection from parallel planes.",
+    },
   },
   {
     title: "Hydraulic lift",
     topic: "Forces & energy",
     path: "forces/hydraulics-v3.html",
     image: "hydraulics.webp",
-    levels: ["spm"],
+    levels: ["spm", "uec"],
     file: null,
     v3: {
       goal: "Explain why a hydraulic lift multiplies force but not work.",
@@ -1302,13 +1730,17 @@ const lessons = [
       answer: "Force increases by the same factor by which travel decreases.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 2.4 · Explain why a hydraulic lift multiplies force but not work.",
+      uec: "1.5.1 · Apply Pascal’s principle to compare forces on pistons of different areas.",
+    },
   },
   {
     title: "Venturi tube",
     topic: "Forces & energy",
     path: "forces/venturi-v3.html",
     image: "venturi.webp",
-    levels: ["spm"],
+    levels: ["spm", "uec"],
     file: null,
     v3: {
       goal: "Explain how a narrower horizontal pipe changes flow speed and static pressure.",
@@ -1329,6 +1761,10 @@ const lessons = [
       answer: "No. Static pressure at equal elevation is then the same.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 2.6 · Explain how a narrower horizontal pipe changes flow speed and static pressure.",
+      uec: "1.5.5 · Use continuity and Bernoulli’s equation to compare speeds and pressures.",
+    },
   },
   {
     title: "Transistor switch and amplifier",
@@ -1357,6 +1793,9 @@ const lessons = [
         "No. That approximation applies in the active region but not in saturation.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 5.3 · Explain how a small base current controls a larger collector current.",
+    },
   },
   {
     title: "Rotating platform and flywheel",
@@ -1380,13 +1819,16 @@ const lessons = [
       answer: "Work done by the mechanism pulling the masses inward.",
     },
     original: {},
+    outcomes: {
+      stpm: "7.2–7.4 · Compare angular momentum and rotational energy when mass moves radially.",
+    },
   },
   {
     title: "Uncertainty and graphical analysis",
     topic: "Measurement",
     path: "measurement/uncertainty-v3.html",
     image: "uncertainty.webp",
-    levels: ["cie_as", "ib_sl", "ib_hl", "stpm"],
+    levels: ["cie_as", "ib_sl", "ib_hl", "stpm", "spm"],
     file: null,
     v3: {
       goal: "Use error bars to bound the gradient of a straight line and estimate a derived uncertainty.",
@@ -1404,13 +1846,17 @@ const lessons = [
         "It assumes a zero intercept. A common offset changes the ratio even when the fitted gradient stays constant.",
     },
     original: {},
+    outcomes: {
+      spm: "F4 1.2.1 · Interpret the relationship between two variables using the graph. Error bounds are an extension.",
+      stpm: "1.3 · Compare a least-squares gradient with the steepest and shallowest acceptable lines.",
+    },
   },
   {
     title: "Two-dimensional collisions",
     topic: "Dynamics",
     path: "dynamics/planar-collisions-v3.html",
     image: "planar-collisions.webp",
-    levels: ["cie_as", "ib_hl", "stpm"],
+    levels: ["cie_as", "ib_hl", "stpm", "uec"],
     file: null,
     v3: {
       goal: "Resolve an oblique collision into normal and tangential components and check momentum in both axes.",
@@ -1428,13 +1874,17 @@ const lessons = [
         "No. Both momentum components remain conserved for this isolated pair.",
     },
     original: {},
+    outcomes: {
+      stpm: "3.3 · Resolve an oblique collision into normal and tangential components and check momentum in both axes.",
+      uec: "1.3.9 · Check conservation of momentum along each axis. Oblique impact mechanics are an extension.",
+    },
   },
   {
     title: "Banked roads and friction",
     topic: "Dynamics",
     path: "dynamics/banked-turn-v3.html",
     image: "banked-turn.webp",
-    levels: ["cie_a2", "ib_sl", "ib_hl", "uec"],
+    levels: ["cie_a2", "ib_sl", "ib_hl", "uec", "stpm"],
     file: null,
     v3: {
       goal: "Resolve the forces on a vehicle following a horizontal circular path on a banked road.",
@@ -1453,13 +1903,17 @@ const lessons = [
         "No. It cancels when the horizontal and vertical component equations are divided.",
     },
     original: {},
+    outcomes: {
+      stpm: "5.3 · Resolve the forces that provide the inward resultant on a horizontal circle.",
+      uec: "1.1.8 · Resolve the forces on a vehicle following a horizontal circular path on a banked road.",
+    },
   },
   {
     title: "Stress, strain and Young modulus",
     topic: "Forces & energy",
     path: "forces/stress-strain-v3.html",
     image: "stress-strain.webp",
-    levels: ["cie_as", "stpm"],
+    levels: ["cie_as", "stpm", "spm"],
     file: null,
     v3: {
       goal: "Distinguish a material’s Young modulus from the stiffness of a particular wire.",
@@ -1477,6 +1931,10 @@ const lessons = [
         "Only for fully recoverable deformation. Plastic strain remains after unloading.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 1.4 · Relate load to extension in the proportional region. Young modulus is an extension.",
+      stpm: "9.1–9.3 · Find the initial gradient and estimate permanent strain after unloading beyond yield.",
+    },
   },
   {
     title: "Calorimetry and heat loss",
@@ -1502,6 +1960,10 @@ const lessons = [
         "As the temperature excess falls, less energy escapes per second.",
     },
     original: {},
+    outcomes: {
+      spm: "F4 4.2 · Measure the bias in a specific heat capacity estimate when heat escapes.",
+      uec: "2.1.3 · Measure the bias in a specific heat capacity estimate when heat escapes.",
+    },
   },
   {
     title: "Heat engines and efficiency",
@@ -1525,6 +1987,7 @@ const lessons = [
       answer: "No. It must reject 500 J per cycle.",
     },
     original: {},
+    outcomes: {},
   },
   {
     title: "Beats and tuning forks",
@@ -1548,6 +2011,9 @@ const lessons = [
       answer: "No. The smaller wave cannot fully cancel the larger one.",
     },
     original: {},
+    outcomes: {
+      stpm: "22.4 · Relate periodic changes in loudness to the difference between two frequencies.",
+    },
   },
   {
     title: "Ripple tank",
@@ -1562,6 +2028,7 @@ const lessons = [
       "ib_sl",
       "ib_hl",
       "cie_as",
+      "stpm",
     ],
     file: null,
     v3: {
@@ -1579,13 +2046,18 @@ const lessons = [
       answer: "The paths are equal, so the waves reinforce.",
     },
     original: {},
+    outcomes: {
+      spm: "F4 5.3, 5.4, 5.6 · Compare reflection, refraction and interference of water waves.",
+      stpm: "21.3 · Identify reinforcement and cancellation in the two-source pattern.",
+      uec: "4.2.3 · Compare reflection, refraction and two-source interference in a ripple tank.",
+    },
   },
   {
     title: "Microscope and telescope",
     topic: "Light",
     path: "light/instruments-v3.html",
     image: "instruments.webp",
-    levels: ["spm", "uec"],
+    levels: ["spm", "uec", "stpm"],
     file: null,
     v3: {
       goal: "Trace the intermediate image through two converging lenses in normal adjustment.",
@@ -1602,13 +2074,18 @@ const lessons = [
       answer: "At the front focal plane of the eyepiece.",
     },
     original: {},
+    outcomes: {
+      spm: "F4 6.5.2 · Trace the intermediate image through two converging lenses in normal adjustment.",
+      stpm: "23.3 · Trace the intermediate image in a combination of two thin lenses.",
+      uec: "3.2.7 · Trace the intermediate image through two converging lenses in normal adjustment.",
+    },
   },
   {
     title: "Thin-film interference",
     topic: "Light",
     path: "light/thin-film-v3.html",
     image: "thin-film.webp",
-    levels: ["stpm"],
+    levels: ["stpm", "uec"],
     file: null,
     v3: {
       goal: "Relate optical path and reflection phase changes to the reflected intensity.",
@@ -1625,13 +2102,17 @@ const lessons = [
       answer: "λ/(2n), or 200 nm at these settings.",
     },
     original: {},
+    outcomes: {
+      stpm: "24.4 · Relate optical path and reflection phase changes to the reflected intensity.",
+      uec: "4.3.2 · Identify constructive and destructive interference of light. Film phase changes are an extension.",
+    },
   },
   {
     title: "Wheatstone bridge and potentiometer",
     topic: "Electricity",
     path: "electricity/null-methods-v3.html",
     image: "null-methods.webp",
-    levels: ["cie_as", "stpm"],
+    levels: ["cie_as", "stpm", "uec"],
     file: null,
     v3: {
       goal: "Balance a bridge or a potentiometer using a zero detector reading.",
@@ -1652,6 +2133,10 @@ const lessons = [
       answer: "No contact position can produce a null.",
     },
     original: {},
+    outcomes: {
+      stpm: "16.4 · Balance a bridge or a potentiometer using a zero detector reading.",
+      uec: "5.2.7 · Apply the circuit laws at bridge balance. The potentiometer is an extension.",
+    },
   },
   {
     title: "Resistivity and wire dimensions",
@@ -1685,13 +2170,18 @@ const lessons = [
         "Multiply its gradient by the cross-sectional area in square metres.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 3.2.3 · Connect the resistance of a uniform wire to its length, cross-section and material.",
+      stpm: "15.4 · Connect the resistance of a uniform wire to its length, cross-section and material.",
+      uec: "5.2.3 · Connect the resistance of a uniform wire to its length, cross-section and material.",
+    },
   },
   {
     title: "Moving-coil galvanometer",
     topic: "Electricity",
     path: "electricity/galvanometer-v3.html",
     image: "galvanometer.webp",
-    levels: ["cie_a2", "cie_as", "spm"],
+    levels: ["cie_a2", "cie_as", "spm", "uec"],
     file: null,
     v3: {
       goal: "Link the turning effect on a current-carrying coil to a pointer reading.",
@@ -1708,13 +2198,17 @@ const lessons = [
       answer: "No. It requires more torque per radian of rotation.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 4.1 · Observe the direction of deflection and identify a null current.",
+      uec: "5.3.3 · Relate the magnetic forces on opposite sides of a coil to the turning effect.",
+    },
   },
   {
     title: "Velocity selector and mass spectrometer",
     topic: "Fields",
     path: "fields/velocity-selector-v3.html",
     image: "velocity-selector.webp",
-    levels: ["cie_a2", "ib_hl", "ib_sl"],
+    levels: ["cie_a2", "ib_hl", "ib_sl", "stpm", "uec"],
     file: null,
     v3: {
       goal: "Balance electric and magnetic forces, then separate transmitted ions by mass-to-charge ratio.",
@@ -1732,13 +2226,17 @@ const lessons = [
         "The selected speed stays the same but the analysing radius halves.",
     },
     original: {},
+    outcomes: {
+      stpm: "17.2, 17.6 · Compare crossed-field balance with magnetic deflection. Ion separation is an application.",
+      uec: "5.3.4 · Predict the magnetic force and radius of a moving ion in the analysing field.",
+    },
   },
   {
     title: "Electron diffraction",
     topic: "Nuclear & quantum",
     path: "nuclear/electron-diffraction-v3.html",
     image: "electron-diffraction.webp",
-    levels: ["cie_a2", "ib_hl", "stpm", "uec"],
+    levels: ["cie_a2", "ib_hl", "stpm", "uec", "spm"],
     file: null,
     v3: {
       goal: "Predict how accelerating voltage changes an electron diffraction ring.",
@@ -1757,6 +2255,11 @@ const lessons = [
         "The physical radius doubles while the scattering angle is unchanged.",
     },
     original: {},
+    outcomes: {
+      spm: "F5 7.1.3 · Relate electron momentum to wavelength. The ring geometry is an extension.",
+      stpm: "25.2 · Predict how accelerating voltage changes an electron diffraction ring.",
+      uec: "6.1.5 · Predict how accelerating voltage changes an electron diffraction ring.",
+    },
   },
   {
     title: "Absorption and detector statistics",
@@ -1785,5 +2288,8 @@ const lessons = [
         "Yes. Two noisy readings can subtract to a negative estimate even though the physical source rate cannot be negative.",
     },
     original: {},
+    outcomes: {
+      stpm: "26.2 · Compare repeated counts as evidence of randomness. Absorption is an extension.",
+    },
   },
 ];

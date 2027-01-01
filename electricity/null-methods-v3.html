@@ -475,6 +475,11 @@
             "16.4 · Balance a bridge or a potentiometer using a zero detector reading.",
             "s",
           ],
+          uec: [
+            "Senior UEC",
+            "5.2.7 · Apply the circuit laws at bridge balance. The potentiometer is an extension.",
+            "s",
+          ],
         },
       };
       const $ = (id) => document.getElementById(id),
@@ -824,7 +829,7 @@
           key =
             $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
         $("goal").textContent =
-          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+          entry && $("depth").value === "auto" ? entry[1] : config.depths[key];
         $("law").hidden = key === "b";
         $("limits").parentElement.open = key === "a";
         $("depth").options[0].textContent =

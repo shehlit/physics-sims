@@ -842,7 +842,7 @@
     <header>
       <div class="row">
         <h1>Wave Superposition</h1>
-        <span class="pilot">V3 PILOT</span>
+        <span class="pilot">V3</span>
       </div>
       <div class="switch" role="group" aria-label="Display mode">
         <button id="explore" aria-pressed="true">Explore</button
@@ -869,7 +869,10 @@
         <option value="full">Full exploration</option>
         <option value="cie_as">9702 AS</option>
         <option value="ib_sl">IB SL</option>
-        <option value="ib_hl">IB HL</option></select
+        <option value="ib_hl">IB HL</option>
+        <option value="spm">SPM</option>
+        <option value="stpm">STPM</option>
+        <option value="uec">Senior UEC</option></select
       ><span id="goal"></span>
     </div>
     <div class="workspace">
@@ -1179,6 +1182,9 @@
     };
     for (const id of options) $(id).onchange = update;
     const goals = {
+      spm: "F4 5.6 · Compare reinforcement and cancellation using the signed displacements of two waves.",
+      stpm: "21.3–21.4 · Determine the wavelength from adjacent nodes of a standing wave.",
+      uec: "4.2.3–4 · Determine the wavelength from adjacent nodes of a standing wave.",
       full: "Add two travelling waves and investigate when a standing wave forms.",
       cie_as:
         "Use displacement addition and the spacing of stationary-wave nodes to find wavelength.",
@@ -1207,7 +1213,8 @@
     $("level").onchange = update;
     function update() {
       const level = $("level").value;
-      $("goal").textContent = goals[level];
+      if (!document.getElementById("depth"))
+        $("goal").textContent = goals[level];
       $("markLabel").hidden = !standing();
       $("fq").hidden = !$("measure").checked;
       $("hint").textContent =
@@ -1657,6 +1664,7 @@
       const q = u.searchParams;
       q.set("mode", analysis ? "analyse" : "explore");
       q.set("level", $("level").value);
+      q.set("depth", document.getElementById("depth")?.value || "auto");
       q.set("preset", baseline);
       for (const key of ["direction", "speed"]) q.set(key, $(key).value);
       for (const key of Object.keys(fields)) q.set(key, state[key]);
@@ -1675,7 +1683,9 @@
     load(
       Object.hasOwn(presets, query.get("preset"))
         ? query.get("preset")
-        : "offset",
+        : ["stpm", "uec"].includes($("level").value)
+          ? "standing"
+          : "offset",
     );
     const original = { ...state };
     choose("direction", query.get("direction"));
@@ -1774,6 +1784,108 @@
         if (e.data && e.data.type === "pim-height?") send(true);
       });
       send(true);
+    })();
+  </script>
+  <style>
+    .scope .depthControl,
+    #courseBar .depthControl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .scope .depthControl select,
+    #courseBar .depthControl select {
+      min-width: 0;
+      max-width: 100%;
+      width: auto;
+    }
+    .scope {
+      flex-wrap: wrap;
+    }
+    .scope #goal {
+      min-width: 0;
+    }
+    html[data-depth="b"]
+      :is(#math, #equations, #calculations, #formula, #law, .formula) {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (() => {
+      const route = {
+        auto: { igcse_core: "b", spm: "b", stpm: "s", uec: "s" },
+        b: "Identify where the two displacements reinforce or cancel.",
+        s: "Add signed displacements and investigate standing waves with two travelling waves.",
+        a: "Determine the wavelength from adjacent nodes of a standing wave.",
+        outcomes: {
+          spm: "F4 5.6 · Compare reinforcement and cancellation using the signed displacements of two waves.",
+          stpm: "21.3–21.4 · Determine the wavelength from adjacent nodes of a standing wave.",
+          uec: "4.2.3–4 · Determine the wavelength from adjacent nodes of a standing wave.",
+        },
+        goals: {
+          cie_as:
+            "Use displacement addition and the spacing of stationary-wave nodes to find wavelength.",
+          ib_sl:
+            "Compare constructive and destructive interference and identify nodes and antinodes.",
+          ib_hl:
+            "Relate phase to resultant amplitude and compare complete and partial standing waves.",
+        },
+      };
+      const levelControl = document.getElementById("level");
+      for (const key of Object.keys(route.outcomes)) {
+        const option = levelControl.querySelector('[value="' + key + '"]');
+        if (option) levelControl.append(option);
+      }
+      const initial = new URLSearchParams(location.search).get("level");
+      if (Object.hasOwn(route.outcomes, initial)) levelControl.value = initial;
+      const bar = document.querySelector("#courseBar, .scope");
+      const panel = bar.querySelector("details");
+      const assumptions = panel || document.querySelector("details:not([id])");
+      const summary = panel?.querySelector("summary");
+      const objective = summary || document.getElementById("goal");
+      const standard = objective.textContent;
+      const label = document.createElement("label");
+      label.className = "depthControl";
+      label.innerHTML =
+        'Depth <select id="depth" autocomplete="off"><option value="auto">Auto</option><option value="b">Foundation</option><option value="s">Standard</option><option value="a">Advanced</option></select>';
+      (panel || objective).before(label);
+      const depthControl = label.querySelector("select");
+      const requested = new URLSearchParams(location.search).get("depth");
+      if (["b", "s", "a"].includes(requested)) depthControl.value = requested;
+      const names = { b: "Foundation", s: "Standard", a: "Advanced" };
+      const focus = document.querySelector(".vfocus");
+      const analysisText = focus?.textContent;
+      function refreshDepth() {
+        const selected = levelControl.value;
+        const recommended = route.auto[selected] || "s";
+        const depth =
+          depthControl.value === "auto" ? recommended : depthControl.value;
+        depthControl.options[0].textContent = "Auto: " + names[recommended];
+        document.documentElement.dataset.depth = depth;
+        const courseGoal = route.outcomes[selected];
+        const selectedGoal =
+          courseGoal || (summary ? standard : route.goals[selected]);
+        const goal =
+          depthControl.value === "auto" &&
+          (courseGoal || (selected !== "full" && selectedGoal))
+            ? selectedGoal
+            : depth === "s"
+              ? selectedGoal || route.s
+              : route.byLevel?.[selected]?.[depth] || route[depth];
+        objective.textContent = goal === "Model assumptions" ? route.s : goal;
+        if (focus)
+          focus.textContent =
+            depth === "b"
+              ? "Compare the readings before and after changing one setting."
+              : analysisText;
+        if (assumptions) assumptions.open = depth === "a";
+      }
+      depthControl.addEventListener("change", refreshDepth);
+      levelControl.addEventListener("change", refreshDepth);
+      refreshDepth();
     })();
   </script>
 </html>

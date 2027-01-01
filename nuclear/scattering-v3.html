@@ -791,6 +791,7 @@
           "mode",
           document.body.classList.contains("analysing") ? "analyse" : "explore",
         );
+        url.searchParams.set("depth", document.getElementById("depth").value);
         url.searchParams.delete("setup");
         location.assign(url);
       };
@@ -801,6 +802,12 @@
       return view?.code || "F";
     })(
       {
+        uec: {
+          code: "U",
+          name: "Senior UEC",
+          ref: "6.2.1",
+          goal: "Relate deflections to the concentration of positive charge in the nucleus.",
+        },
         igcse_extended: {
           code: "E",
           name: "0625 Extended",
@@ -1418,6 +1425,7 @@
           document.body.classList.contains("analysing") ? "analyse" : "explore",
         );
         url.searchParams.set("level", id("level").value);
+        url.searchParams.set("depth", id("depth").value);
         url.searchParams.set("setup", JSON.stringify(settings()));
         id("shareURL").value = url.href;
         id("vCopy").textContent = "Copy link";
@@ -1507,6 +1515,99 @@
       restore();
       updateTools();
       window.dispatchEvent(new Event("resize"));
+    })();
+  </script>
+  <style>
+    .scope .depthControl,
+    #courseBar .depthControl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .scope .depthControl select,
+    #courseBar .depthControl select {
+      min-width: 0;
+      max-width: 100%;
+      width: auto;
+    }
+    .scope {
+      flex-wrap: wrap;
+    }
+    .scope #goal {
+      min-width: 0;
+    }
+    html[data-depth="b"]
+      :is(#math, #equations, #calculations, #formula, #law, .formula) {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (() => {
+      const route = {
+        auto: { igcse_core: "b", uec: "s" },
+        b: "Identify which particles undergo large deflections.",
+        s: "Compare deflections from compact and diffuse positive charge.",
+        a: "Use rare large deflections to distinguish compact and diffuse positive charge.",
+        outcomes: {
+          uec: "6.2.1 · Relate deflections to the concentration of positive charge in the nucleus.",
+        },
+        goals: {},
+      };
+      const levelControl = document.getElementById("level");
+      for (const key of Object.keys(route.outcomes)) {
+        const option = levelControl.querySelector('[value="' + key + '"]');
+        if (option) levelControl.append(option);
+      }
+      const initial = new URLSearchParams(location.search).get("level");
+      if (Object.hasOwn(route.outcomes, initial)) levelControl.value = initial;
+      const bar = document.querySelector("#courseBar, .scope");
+      const panel = bar.querySelector("details");
+      const assumptions = panel || document.querySelector("details:not([id])");
+      const summary = panel?.querySelector("summary");
+      const objective = summary || document.getElementById("goal");
+      const standard = objective.textContent;
+      const label = document.createElement("label");
+      label.className = "depthControl";
+      label.innerHTML =
+        'Depth <select id="depth" autocomplete="off"><option value="auto">Auto</option><option value="b">Foundation</option><option value="s">Standard</option><option value="a">Advanced</option></select>';
+      (panel || objective).before(label);
+      const depthControl = label.querySelector("select");
+      const requested = new URLSearchParams(location.search).get("depth");
+      if (["b", "s", "a"].includes(requested)) depthControl.value = requested;
+      const names = { b: "Foundation", s: "Standard", a: "Advanced" };
+      const focus = document.querySelector(".vfocus");
+      const analysisText = focus?.textContent;
+      function refreshDepth() {
+        const selected = levelControl.value;
+        const recommended = route.auto[selected] || "s";
+        const depth =
+          depthControl.value === "auto" ? recommended : depthControl.value;
+        depthControl.options[0].textContent = "Auto: " + names[recommended];
+        document.documentElement.dataset.depth = depth;
+        const courseGoal = route.outcomes[selected];
+        const selectedGoal =
+          courseGoal || (summary ? standard : route.goals[selected]);
+        const goal =
+          depthControl.value === "auto" &&
+          (courseGoal || (selected !== "full" && selectedGoal))
+            ? selectedGoal
+            : depth === "s"
+              ? selectedGoal || route.s
+              : route.byLevel?.[selected]?.[depth] || route[depth];
+        objective.textContent = goal === "Model assumptions" ? route.s : goal;
+        if (focus)
+          focus.textContent =
+            depth === "b"
+              ? "Compare the readings before and after changing one setting."
+              : analysisText;
+        if (assumptions) assumptions.open = depth === "a";
+      }
+      depthControl.addEventListener("change", refreshDepth);
+      levelControl.addEventListener("change", refreshDepth);
+      refreshDepth();
     })();
   </script>
 </html>

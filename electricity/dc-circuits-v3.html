@@ -770,7 +770,7 @@
     <header>
       <div class="row">
         <h1>DC Circuits</h1>
-        <span class="pilot">V3 PILOT</span>
+        <span class="pilot">V3</span>
       </div>
       <div class="switch" role="group" aria-label="Display mode">
         <button id="explore" aria-pressed="true">Explore</button
@@ -799,7 +799,10 @@
         <option value="igcse_extended">0625 Extended</option>
         <option value="cie_as">9702 AS</option>
         <option value="ib_sl">IB SL</option>
-        <option value="ib_hl">IB HL</option></select
+        <option value="ib_hl">IB HL</option>
+        <option value="spm">SPM</option>
+        <option value="stpm">STPM</option>
+        <option value="uec">Senior UEC</option></select
       ><span id="goal"></span>
     </div>
     <div class="selection card">
@@ -923,6 +926,24 @@
   </dialog>
   <script>
     const profiles = {
+      spm: {
+        code: "P",
+        name: "SPM",
+        ref: "F5 3.1–3.3",
+        goal: "Compare current and voltage in series and parallel branches.",
+      },
+      stpm: {
+        code: "M",
+        name: "STPM",
+        ref: "16.1–16.3",
+        goal: "Test conservation of current at a junction and energy around a closed loop.",
+      },
+      uec: {
+        code: "U",
+        name: "Senior UEC",
+        ref: "5.2.5–7",
+        goal: "Test conservation of current at a junction and energy around a closed loop.",
+      },
       igcse_core: {
         code: "C",
         name: "0625 Core",
@@ -3878,6 +3899,7 @@
       const q = url.searchParams;
       q.set("mode", analysing ? "analyse" : "explore");
       q.set("level", course);
+      q.set("depth", document.getElementById("depth")?.value || "auto");
       q.set("layout", P.layout);
       q.set("preset", lastPreset);
       for (const key of Object.keys(LAYOUTS[P.layout].defaults))
@@ -3935,9 +3957,10 @@
       resizeAll();
     }
     $("level").value = course;
-    $("goal").textContent =
-      profiles[course]?.goal ||
-      "Compare current, potential difference and power as you change the circuit.";
+    if (!document.getElementById("depth"))
+      $("goal").textContent =
+        profiles[course]?.goal ||
+        "Compare current, potential difference and power as you change the circuit.";
     for (const option of [...layoutEl.options])
       if (
         (school && option.value === "emfr") ||
@@ -4056,6 +4079,112 @@
         if (e.data && e.data.type === "pim-height?") send(true);
       });
       send(true);
+    })();
+  </script>
+  <style>
+    .scope .depthControl,
+    #courseBar .depthControl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .scope .depthControl select,
+    #courseBar .depthControl select {
+      min-width: 0;
+      max-width: 100%;
+      width: auto;
+    }
+    .scope {
+      flex-wrap: wrap;
+    }
+    .scope #goal {
+      min-width: 0;
+    }
+    html[data-depth="b"]
+      :is(#math, #equations, #calculations, #formula, #law, .formula) {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (() => {
+      const route = {
+        auto: { igcse_core: "b", spm: "b", stpm: "s", uec: "s" },
+        b: "Compare current and voltage in series and parallel branches.",
+        s: "Connect meters and compare series, parallel and divider circuits.",
+        a: "Test conservation of current at a junction and energy around a closed loop.",
+        outcomes: {
+          spm: "F5 3.1–3.3 · Compare current and voltage in series and parallel branches.",
+          stpm: "16.1–16.3 · Test conservation of current at a junction and energy around a closed loop.",
+          uec: "5.2.5–7 · Test conservation of current at a junction and energy around a closed loop.",
+        },
+        goals: {
+          igcse_core:
+            "Compare current and potential difference in simple series and parallel circuits.",
+          igcse_extended:
+            "Calculate combined resistance and investigate potential dividers.",
+          cie_as:
+            "Apply Kirchhoff’s laws and distinguish e.m.f. from terminal potential difference.",
+          ib_sl:
+            "Investigate series and parallel circuits, internal resistance and power transfer.",
+          ib_hl:
+            "Investigate series and parallel circuits, internal resistance and power transfer.",
+        },
+      };
+      const levelControl = document.getElementById("level");
+      for (const key of Object.keys(route.outcomes)) {
+        const option = levelControl.querySelector('[value="' + key + '"]');
+        if (option) levelControl.append(option);
+      }
+      const initial = new URLSearchParams(location.search).get("level");
+      if (Object.hasOwn(route.outcomes, initial)) levelControl.value = initial;
+      const bar = document.querySelector("#courseBar, .scope");
+      const panel = bar.querySelector("details");
+      const assumptions = panel || document.querySelector("details:not([id])");
+      const summary = panel?.querySelector("summary");
+      const objective = summary || document.getElementById("goal");
+      const standard = objective.textContent;
+      const label = document.createElement("label");
+      label.className = "depthControl";
+      label.innerHTML =
+        'Depth <select id="depth" autocomplete="off"><option value="auto">Auto</option><option value="b">Foundation</option><option value="s">Standard</option><option value="a">Advanced</option></select>';
+      (panel || objective).before(label);
+      const depthControl = label.querySelector("select");
+      const requested = new URLSearchParams(location.search).get("depth");
+      if (["b", "s", "a"].includes(requested)) depthControl.value = requested;
+      const names = { b: "Foundation", s: "Standard", a: "Advanced" };
+      const focus = document.querySelector(".vfocus");
+      const analysisText = focus?.textContent;
+      function refreshDepth() {
+        const selected = levelControl.value;
+        const recommended = route.auto[selected] || "s";
+        const depth =
+          depthControl.value === "auto" ? recommended : depthControl.value;
+        depthControl.options[0].textContent = "Auto: " + names[recommended];
+        document.documentElement.dataset.depth = depth;
+        const courseGoal = route.outcomes[selected];
+        const selectedGoal =
+          courseGoal || (summary ? standard : route.goals[selected]);
+        const goal =
+          depthControl.value === "auto" &&
+          (courseGoal || (selected !== "full" && selectedGoal))
+            ? selectedGoal
+            : depth === "s"
+              ? selectedGoal || route.s
+              : route.byLevel?.[selected]?.[depth] || route[depth];
+        objective.textContent = goal === "Model assumptions" ? route.s : goal;
+        if (focus)
+          focus.textContent =
+            depth === "b"
+              ? "Compare the readings before and after changing one setting."
+              : analysisText;
+        if (assumptions) assumptions.open = depth === "a";
+      }
+      depthControl.addEventListener("change", refreshDepth);
+      levelControl.addEventListener("change", refreshDepth);
+      refreshDepth();
     })();
   </script>
 </html>

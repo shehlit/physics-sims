@@ -474,7 +474,7 @@
           ],
           spm: [
             "SPM",
-            "F4 5.3–5.6 · Compare reflection, refraction and two-source interference in a ripple tank.",
+            "F4 5.3, 5.4, 5.6 · Compare reflection, refraction and interference of water waves.",
             "s",
           ],
           uec: [
@@ -495,6 +495,11 @@
           cie_as: [
             "9702 AS",
             "8.3 · Compare reflection, refraction and two-source interference in a ripple tank.",
+            "s",
+          ],
+          stpm: [
+            "STPM",
+            "21.3 · Identify reinforcement and cancellation in the two-source pattern.",
             "s",
           ],
         },
@@ -863,7 +868,7 @@
           key =
             $("depth").value === "auto" ? entry?.[2] || "s" : $("depth").value;
         $("goal").textContent =
-          (entry ? entry[1].split(" · ")[0] + " · " : "") + config.depths[key];
+          entry && $("depth").value === "auto" ? entry[1] : config.depths[key];
         $("law").hidden = key === "b";
         $("limits").parentElement.open = key === "a";
         $("depth").options[0].textContent =
