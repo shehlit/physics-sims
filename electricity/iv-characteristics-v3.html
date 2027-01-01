@@ -1,0 +1,2932 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Current–voltage characteristics v3 | Physics Sims</title>
+    <meta
+      name="description"
+      content="Interactive I–V characteristics of a fixed resistor, filament lamp, semiconductor diode, NTC thermistor and LDR, comparing R = V/I with the tangent gradient."
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #0f172a;
+      }
+      .panel {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        padding: 8px;
+        margin-bottom: 8px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+      }
+      .howto {
+        margin: 0 0 8px;
+        font-size: 0.86rem;
+        color: #334155;
+        white-space: normal;
+      }
+      .howto kbd {
+        background: #e2e8f0;
+        border-radius: 4px;
+        padding: 0 5px;
+        font: inherit;
+        font-weight: 700;
+      }
+      .controls {
+        display: grid;
+        gap: 6px 12px;
+        align-items: start;
+      }
+      .controls.top {
+        grid-template-columns: 1.5fr 2.8fr 2fr 3fr;
+      }
+      .controls.params {
+        grid-template-columns: 2.2fr 1.6fr 1.6fr 2.8fr;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid #e5e7eb;
+      }
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      .control-group select {
+        width: 100%;
+        max-width: 100%;
+      }
+      .controls label {
+        line-height: 1.2;
+      }
+      .controls input[type="number"],
+      .controls select,
+      .controls button {
+        height: 32px;
+      }
+      label {
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      input,
+      select,
+      button {
+        font-size: 0.95rem;
+        padding: 5px 8px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+      }
+      input[type="number"] {
+        width: 100%;
+        max-width: 110px;
+      }
+      .pair {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .pair input[type="range"] {
+        flex: 1 1 60px;
+        min-width: 50px;
+        padding: 0;
+        height: 32px;
+        border: none;
+      }
+      .pair input[type="number"] {
+        flex: 0 0 82px;
+        max-width: 82px;
+      }
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+        margin-top: 2px;
+      }
+      .checks label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+      }
+      .checks .sw {
+        display: inline-block;
+        width: 16px;
+        height: 3px;
+        border-radius: 2px;
+        vertical-align: middle;
+      }
+      .buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      button {
+        cursor: pointer;
+        background: #1e7b45;
+        color: white;
+        border: none;
+        min-width: 0;
+        flex: 1;
+        font-size: 0.8rem;
+        padding: 5px 2px;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #186539;
+      }
+      button.secondary {
+        background: #475569;
+      }
+      button.secondary:hover {
+        background: #334155;
+      }
+      button.danger {
+        background: #dc2626;
+      }
+      button.danger:hover {
+        background: #b91c1c;
+      }
+      .sim-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 8px;
+        margin-top: 8px;
+        align-items: start;
+      }
+      .note {
+        margin-top: 4px;
+        font-size: 0.76rem;
+        color: #334155;
+        line-height: 1.35;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border-radius: 10px;
+        background: white;
+      }
+      #circ {
+        border: 1px solid #c8e3d3;
+        touch-action: pan-y;
+        background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);
+      }
+      .readout {
+        background: #eaf5ee;
+        border-radius: 8px;
+        padding: 6px 10px;
+        margin-top: 6px;
+      }
+      table.t {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      table.t th,
+      table.t td {
+        padding: 2px 6px;
+        border-bottom: 1px solid #d5e9dc;
+        text-align: right;
+        white-space: nowrap;
+      }
+      table.t th:first-child,
+      table.t td:first-child {
+        text-align: left;
+      }
+      table.t th {
+        color: #334155;
+        font-size: 0.78rem;
+      }
+      .graph-box {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 6px;
+      }
+      .graph-title {
+        font-weight: 700;
+        margin: 0 0 4px;
+        font-size: 0.88rem;
+      }
+      .graph-canvas {
+        height: 420px;
+        touch-action: pan-y;
+      }
+      .legend {
+        font-size: 0.78rem;
+        color: #334155;
+        margin-top: 4px;
+        line-height: 1.5;
+      }
+      .legend span {
+        display: inline-block;
+        margin-right: 12px;
+        white-space: nowrap;
+      }
+      .legend i {
+        display: inline-block;
+        width: 20px;
+        height: 3px;
+        vertical-align: middle;
+        margin-right: 4px;
+        border-radius: 2px;
+      }
+      .legend b.pt {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        vertical-align: middle;
+        margin-right: 4px;
+      }
+      :focus-visible {
+        outline: 3px solid #1e7b45;
+        outline-offset: 2px;
+      }
+      input,
+      select {
+        color: #111827;
+        background: #fff;
+      }
+      input:disabled {
+        opacity: 0.55;
+      }
+      @media (max-width: 1100px) {
+        .controls.top,
+        .controls.params {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 900px) {
+        .sim-grid {
+          grid-template-columns: 1fr;
+        }
+        .graph-canvas {
+          height: 360px;
+        }
+      }
+      @media (max-width: 700px) {
+        h1 {
+          font-size: 1rem;
+        }
+        .controls.top,
+        .controls.params {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (pointer: coarse) {
+        input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+          font-size: 16px;
+        }
+        button {
+          min-height: 36px;
+        }
+        input[type="checkbox"] {
+          width: 20px;
+          height: 20px;
+        }
+        .controls input[type="number"],
+        .controls select,
+        .controls button {
+          height: 36px;
+        }
+      }
+
+      /* topic accent */
+      .topbar {
+        border-bottom: 3px solid #1e7b45;
+        padding-bottom: 4px;
+      }
+      .topbar h1,
+      h1 {
+        color: #1e7b45 !important;
+      }
+      input[type="range"],
+      input[type="checkbox"] {
+        accent-color: #1e7b45;
+      }
+      /* home link and small-screen fit */
+      .home-link {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #334155;
+        text-decoration: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        padding: 4px 8px;
+        white-space: nowrap;
+        background: #fff;
+      }
+      .home-link:hover {
+        background: #f1f5f9;
+      }
+      @media (max-width: 700px) {
+        .sim-grid {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .sim-grid > *,
+        .sim-grid > * > *,
+        .controls > * {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .overlay,
+        .seg,
+        .checks,
+        .inline,
+        .buttons,
+        .topbar {
+          flex-wrap: wrap !important;
+        }
+        .howto {
+          white-space: normal;
+        }
+        .overlay {
+          position: static !important;
+          transform: none !important;
+          max-width: 100%;
+          margin: 4px 0;
+        }
+        .overlay button {
+          flex: 0 0 auto;
+        }
+        .row2.overlay {
+          position: static;
+          max-width: 100%;
+        }
+        .bottom,
+        .side {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .bottom > *,
+        .side > * {
+          min-width: 0;
+          grid-column: auto;
+        }
+        .seg {
+          max-width: 100%;
+        }
+        :has(> table) {
+          overflow-x: auto;
+          max-width: 100%;
+        }
+        .readout-card,
+        .masses,
+        .mass-card {
+          min-width: 0;
+        }
+      }
+      @media (max-width: 420px) {
+        .controls {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .controls > * {
+          grid-column: auto !important;
+        }
+        .readout {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        input[type="number"],
+        select {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <a class="home-link" href="../index.html">&larr; All sims</a>
+        <h1>I&ndash;V Characteristics</h1>
+      </div>
+      <p class="howto">
+        Choose a component and preset, then move the supply voltage slider (or
+        press <kbd>Space</kbd> to sweep) to plot points on the I&ndash;V graph;
+        drag across the graph to inspect a point. <kbd>R</kbd> resets.
+      </p>
+
+      <section
+        class="panel sim-panel"
+        aria-label="I–V characteristics simulation"
+      >
+        <div class="controls top">
+          <div class="control-group">
+            <label for="comp">Component</label>
+            <select id="comp">
+              <option value="res">Fixed resistor</option>
+              <option value="lamp">Filament lamp</option>
+              <option value="diode">Semiconductor diode</option>
+              <option value="therm">Thermistor (NTC)</option>
+              <option value="ldr">Light-dependent resistor (LDR)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="preset">Preset</label>
+            <select id="preset"></select>
+          </div>
+          <div class="control-group">
+            <label>Graph lines</label>
+            <div class="checks">
+              <label
+                ><input type="checkbox" id="optChord" checked />
+                <i class="sw" style="background: #7c3aed"></i> Line from origin
+                (<i>R</i> = <i>V</i>/<i>I</i>)</label
+              >
+              <label
+                ><input type="checkbox" id="optTan" checked />
+                <i class="sw" style="background: #c2410c"></i> Tangent</label
+              >
+              <label><input type="checkbox" id="optModel" /> Model curve</label>
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Controls</label>
+            <div class="buttons">
+              <button id="sweepBtn" type="button">Sweep</button>
+              <button id="recBtn" class="secondary" type="button">
+                Record point
+              </button>
+              <button id="clearBtn" class="secondary" type="button">
+                Clear points
+              </button>
+              <button id="resetBtn" class="danger" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="controls params">
+          <div class="control-group">
+            <label for="vs"
+              >Supply voltage <i>V</i><sub>s</sub> (V), reversible</label
+            >
+            <div class="pair">
+              <input
+                id="vs_r"
+                type="range"
+                aria-label="Supply voltage slider"
+              /><input
+                id="vs"
+                type="number"
+                aria-label="Supply voltage in volts"
+              />
+            </div>
+          </div>
+          <div class="control-group" id="pRes">
+            <label for="rr">Resistance <i>R</i> (&Omega;)</label>
+            <div class="pair">
+              <input
+                id="rr_r"
+                type="range"
+                min="1"
+                max="100"
+                step="1"
+                aria-label="Resistance slider"
+              /><input
+                id="rr"
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                aria-label="Resistance in ohms"
+              />
+            </div>
+          </div>
+          <div class="control-group" id="pTherm" hidden>
+            <label for="tt">Temperature (&deg;C)</label>
+            <div class="pair">
+              <input
+                id="tt_r"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                aria-label="Temperature slider"
+              /><input
+                id="tt"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                aria-label="Temperature in degrees Celsius"
+              />
+            </div>
+          </div>
+          <div class="control-group" id="pLdr" hidden>
+            <label for="ll">Light level (lux)</label>
+            <div class="pair">
+              <input
+                id="ll_r"
+                type="range"
+                min="0"
+                max="3"
+                step="0.01"
+                aria-label="Light level slider, logarithmic"
+              /><input
+                id="ll"
+                type="number"
+                min="1"
+                max="1000"
+                step="any"
+                aria-label="Light level in lux"
+              />
+            </div>
+          </div>
+          <div class="control-group" id="pNone" hidden>
+            <label>Rated values</label>
+            <div class="checks">
+              <span id="rated" style="font-size: 0.82rem"></span>
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Plotting</label>
+            <div class="checks">
+              <label
+                ><input type="checkbox" id="optAuto" checked /> Plot a point as
+                the supply changes</label
+              >
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Overlay other components</label>
+            <div class="checks" id="overlays">
+              <label
+                ><input type="checkbox" data-c="res" />
+                <i class="sw" style="background: #1d4ed8"></i> Resistor</label
+              >
+              <label
+                ><input type="checkbox" data-c="lamp" />
+                <i class="sw" style="background: #b45309"></i> Lamp</label
+              >
+              <label
+                ><input type="checkbox" data-c="diode" />
+                <i class="sw" style="background: #be185d"></i> Diode</label
+              >
+              <label
+                ><input type="checkbox" data-c="therm" />
+                <i class="sw" style="background: #0f766e"></i> Thermistor</label
+              >
+              <label
+                ><input type="checkbox" data-c="ldr" />
+                <i class="sw" style="background: #4d7c0f"></i> LDR</label
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <div>
+            <canvas
+              id="circ"
+              role="img"
+              aria-label="Measurement circuit"
+            ></canvas>
+            <div class="readout" id="readout"></div>
+            <div class="note" id="note"></div>
+          </div>
+          <div>
+            <div class="graph-box">
+              <div class="graph-title" id="gTitle">
+                Current against potential difference, <i>I</i>&ndash;<i>V</i>
+              </div>
+              <canvas
+                id="gIV"
+                class="graph-canvas"
+                tabindex="0"
+                role="img"
+                aria-label="I–V graph"
+              ></canvas>
+              <div class="legend" id="legend"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <style>
+      #courseBar {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 5px 16px;
+        margin: 6px auto 10px;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        color: #334155;
+        max-width: 1120px;
+      }
+      #courseBar label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        margin: 0;
+      }
+      #courseBar select {
+        width: auto;
+        min-width: 0;
+        padding: 5px 8px;
+        border: 1px solid #aebed2;
+        background: white;
+        color: #153966;
+        border-radius: 6px;
+        font: inherit;
+      }
+      #courseBar details {
+        flex: 1 1 320px;
+        min-width: 0;
+      }
+      #courseBar summary {
+        cursor: pointer;
+        color: #184d78;
+      }
+      #courseBar details div {
+        padding: 4px 0;
+      }
+      @media (max-width: 600px) {
+        #courseBar {
+          font-size: 13px;
+        }
+      }
+      html[data-course="C"] :is(label:has(#optTan), label:has(#optModel)),
+      html[data-course="E"] :is(label:has(#optTan), label:has(#optModel)) {
+        display: none !important;
+      }
+    </style>
+    <style>
+      html body {
+        background: #f3f7fb;
+        color: #162f50;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        max-width: 1300px;
+        padding: 0 16px 24px;
+      }
+      body .container {
+        max-width: 1240px;
+        margin: auto;
+        padding: 0;
+      }
+      body .topbar,
+      body header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: none;
+        border: 0 !important;
+        margin: 0;
+        padding: 0;
+      }
+      body :is(header, .topbar) h1 {
+        display: none;
+      }
+      .vhead,
+      .vlinks,
+      .vactions,
+      .vgroup,
+      .vbench,
+      .vbar,
+      .vtools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .vlinks {
+        padding-top: 12px;
+        font-size: 13px;
+      }
+      .vlinks a {
+        color: #345e8e;
+        text-decoration: none;
+      }
+      .vlinks a:hover {
+        text-decoration: underline;
+      }
+      .vlinks span {
+        color: #8799ae;
+      }
+      .vlab :is(.vhead, .vbar, .vbench, .vmodal) button {
+        flex: none;
+        white-space: nowrap;
+      }
+      .vlab .vlinks a {
+        background: none;
+        border: 0;
+        padding: 0;
+        font-weight: 500;
+      }
+      .vlab #courseBar {
+        max-width: none;
+      }
+      .vlab:not(.analysing) #formula {
+        display: none !important;
+      }
+      .vlab:not(.analysing) .vvisual + #view {
+        display: none;
+      }
+      .vlab.analysing .vvisual {
+        display: none;
+      }
+      .vvisual svg {
+        display: block;
+        max-width: 100%;
+        width: 100%;
+        height: auto;
+        max-height: 440px;
+      }
+      .vlab:not(.analysing) #pageSim .animation-wrap {
+        max-width: none;
+      }
+      .vhead {
+        padding: 9px 0 13px;
+        border-bottom: 1px solid #d3dfed;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      body .vhead h1 {
+        display: block !important;
+        color: #142e50 !important;
+        font: 700 clamp(20px, 2vw, 27px) / 1.23 system-ui;
+        letter-spacing: -0.65px;
+        margin: 0;
+        padding: 0;
+      }
+      .vhead small {
+        display: inline-block;
+        font: 700 10px system-ui;
+        color: #1b559e;
+        letter-spacing: 1px;
+        vertical-align: middle;
+        border: 1px solid #bfcee4;
+        border-radius: 5px;
+        padding: 3px 6px;
+        margin-left: 6px;
+      }
+      .vgroup {
+        border-radius: 10px;
+        background: #e2eaf4;
+        padding: 4px;
+        gap: 2px;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) :is(button, select) {
+        appearance: auto;
+        cursor: pointer;
+        border: 1px solid #bed0e4;
+        border-radius: 7px;
+        font: 600 14px system-ui;
+        background: white;
+        color: #152e4f;
+        min-height: 35px;
+        margin: 0;
+        padding: 6px 13px;
+        width: auto;
+        box-shadow: none;
+      }
+      body .vgroup button {
+        border: 0;
+        padding: 7px 22px;
+        background: transparent;
+        color: #45617e;
+      }
+      body .vgroup button[aria-pressed="true"],
+      body .vbar button:first-of-type {
+        background: #1d59ad;
+        color: #fff;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) button:hover {
+        box-shadow: inset 0 0 0 2px #699bdb;
+      }
+      .vbar,
+      .vbench {
+        justify-content: space-between;
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      .vbench {
+        background: #e8f0fa;
+        border-radius: 9px;
+        padding: 9px 14px;
+        color: #234974;
+      }
+      .vbench p,
+      .vbar p {
+        flex: 1 1 390px;
+        margin: 0;
+        font-size: 14px;
+        color: inherit;
+      }
+      .vbench label,
+      .vtools label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 13px;
+        color: #264b72;
+      }
+      .vbench input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+      .vlab button,
+      .vlab select {
+        min-height: 32px;
+      }
+      .vlab button:focus-visible,
+      .vlab a:focus-visible {
+        outline: 3px solid #4484d4;
+        outline-offset: 2px;
+      }
+      .vlab :is(.panel, aside, main > section, .vrecords) {
+        border: 1px solid #d4e0ed;
+        border-radius: 13px;
+        background: #fff;
+        padding: 14px;
+        box-shadow: 0 1px 3px #183c6406;
+      }
+      .vlab .controls {
+        background: #f5f8fc;
+        padding: 10px;
+        border-radius: 9px;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .vlab .readout-card,
+      .vlab #results > div {
+        border-radius: 8px;
+        background: #edf4ff;
+        border-color: #d4e0ed;
+      }
+      .vlab .readout-card .title {
+        color: #3e5a79;
+      }
+      .vlab :is(.graph-box, .scene-wrap, .stage, canvas) {
+        border-color: #d9e4f2;
+      }
+      .vlab :is(.howto, #howto) {
+        font-size: 13px;
+        color: #455f7c;
+      }
+      .vlab .graph-title {
+        color: #254b78;
+      }
+      .vlab .vrecords {
+        margin: 12px 0;
+        padding: 12px 16px;
+      }
+      .vrecords h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .vrecords .vrow {
+        border-top: 1px solid #d9e4f2;
+        padding: 10px 0;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .vrow strong {
+        color: #2059a9;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .vrecords .vrow span {
+        display: inline-block;
+        margin: 2px 14px 2px 0;
+      }
+      .vmodal {
+        padding: 24px;
+        border: 1px solid #cad9eb;
+        border-radius: 14px;
+        max-width: min(460px, 88vw);
+        color: #152e4f;
+      }
+      .vmodal::backdrop {
+        background: #152e4f65;
+      }
+      .vmodal input {
+        width: 100%;
+        padding: 10px;
+        margin: 0 0 16px;
+        border: 1px solid #b0c4db;
+        border-radius: 6px;
+        font: 14px system-ui;
+      }
+      .vmodal h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .vlab #courseBar {
+        align-items: center;
+      }
+      .vlab #courseBar summary {
+        font-size: 13px;
+      }
+      .vlab .vhidden,
+      .vlab [hidden].vtools,
+      .vlab [hidden].vrecords {
+        display: none !important;
+      }
+      .vlab:not(.analysing)
+        :is(
+          #results,
+          #law,
+          #note,
+          #work,
+          #sideInfo,
+          #tableBox,
+          #walkSum,
+          .graphtoggle,
+          #tG,
+          #optHist,
+          #optLog,
+          #optBand,
+          .vrecords,
+          .vdetail,
+          #energy,
+          .grid2,
+          .vextra
+        ) {
+        display: none !important;
+      }
+      .vlab:not(.analysing):not(.meterOn) .readout {
+        display: none !important;
+      }
+      .vlab:not(.analysing) :is(.sim-grid, .ms-grid, #simGrid) {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .vlab:not(.analysing) .vplot {
+        position: fixed !important;
+        left: -2400px !important;
+        top: 0 !important;
+        width: 540px !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .vlab:not(.analysing) :is(.scene-wrap, .stage, .animation-wrap) {
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .sim-grid > div:first-child {
+        width: 100%;
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .vfocus {
+        display: none;
+      }
+      .vlab.analysing .vbrief,
+      .vlab.analysing .vcheck {
+        display: none;
+      }
+      .vlab.vsvg > p:first-of-type {
+        display: none;
+      }
+      .vlab.vsvg main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 305px;
+        gap: 14px;
+        align-items: start;
+        margin: 12px 0;
+      }
+      .vlab.vsvg aside {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .vlab.vsvg main > section {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+      }
+      .vlab.vsvg #view svg {
+        max-height: 480px;
+      }
+      .vlab.vsvg nav {
+        margin: 10px 0;
+      }
+      .vlab.vsvg #fields label {
+        display: block;
+        padding: 10px 0;
+      }
+      .vlab.vsvg .actions {
+        flex-wrap: wrap;
+      }
+      .vlab.vsvg output {
+        color: #184f9b;
+        font-variant-numeric: tabular-nums;
+      }
+      .vlab.vsvg #law {
+        font-weight: 600;
+        color: #1e5087;
+      }
+      .vlab.vsvg .vchoices {
+        border-bottom: 1px solid #d9e4f2;
+        padding-bottom: 10px;
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .vchoices select {
+        width: 100%;
+        font: 14px system-ui;
+        padding: 7px;
+        border: 1px solid #bfcee2;
+        border-radius: 6px;
+        background: white;
+        color: #17385b;
+      }
+      .vlab.present {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: auto;
+        max-width: none;
+      }
+      @media (max-width: 900px) {
+        .vlab.vsvg main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .vlab.vsvg aside {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .vlab.vsvg #fields {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 18px;
+        }
+        .vhead {
+          gap: 8px;
+        }
+        .vactions {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 620px) {
+        html body {
+          padding: 0 9px 20px;
+        }
+        .vlab :is(.panel, aside, main > section) {
+          padding: 8px;
+        }
+        .vlab .controls {
+          padding: 6px;
+          gap: 7px;
+        }
+        .vhead {
+          gap: 7px;
+          padding-bottom: 8px;
+        }
+        .vhead h1 {
+          width: 100%;
+        }
+        body .vhead button,
+        body .vbench :is(button, select) {
+          font-size: 12px;
+          padding: 5px 8px;
+        }
+        .vbench {
+          padding: 8px 10px;
+          gap: 6px;
+        }
+        .vbench p {
+          font-size: 13px;
+        }
+        .vlinks {
+          padding-top: 8px;
+        }
+        .vlab.vsvg #fields {
+          display: block;
+        }
+        .vlab.vsvg #fields label {
+          padding: 6px 0;
+        }
+        .vlab .readout-card {
+          overflow-wrap: anywhere;
+        }
+        .vlab .howto,
+        .vlab #howto {
+          font-size: 12px;
+        }
+      }
+    </style>
+    <script>
+      // Use one pending callback per animation, including on rapid pause/resume.
+      const labClock = (() => {
+        const pending = new Map();
+        let elapsed = 0,
+          previous = null,
+          rate = 1;
+        function queue(fn) {
+          if (pending.has(fn)) return pending.get(fn);
+          const id = requestAnimationFrame((now) => {
+            pending.delete(fn);
+            if (previous !== null)
+              elapsed += Math.max(0, Math.min(100, now - previous)) * rate;
+            previous = now;
+            fn(elapsed);
+          });
+          pending.set(fn, id);
+          return id;
+        }
+        function step(fn) {
+          for (let i = 0; i < 2; i++) {
+            cancelAnimationFrame(pending.get(fn));
+            pending.delete(fn);
+            if (i) elapsed += 1000 / 60;
+            fn(elapsed);
+          }
+          previous = null;
+        }
+        return {
+          queue,
+          step,
+          time: () => elapsed,
+          setRate: (value) => (rate = value),
+        };
+      })();
+    </script>
+    <script>
+      const courseCode = (function setup(views, note) {
+        const bar = document.createElement("div");
+        bar.id = "courseBar";
+        bar.innerHTML =
+          '<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+        const select = bar.querySelector("select"),
+          details = bar.querySelector("details");
+        for (const [id, v] of Object.entries(views))
+          select.add(new Option(v.name, id));
+        const url = new URL(location.href),
+          id = url.searchParams.get("level");
+        const view = Object.hasOwn(views, id) ? views[id] : null;
+        if (view) {
+          select.value = id;
+          if (view.title) document.querySelector("h1").textContent = view.title;
+          details.querySelector("summary").textContent =
+            view.ref + " · " + view.goal;
+        } else
+          details.querySelector("summary").textContent = "Model assumptions";
+        details.querySelector("div").textContent = note;
+        document.querySelector("header,.topbar").after(bar);
+        bar.onkeydown = (e) => e.stopPropagation();
+        select.onchange = () => {
+          if (select.value === "full") url.searchParams.delete("level");
+          else url.searchParams.set("level", select.value);
+          url.searchParams.set(
+            "mode",
+            document.body.classList.contains("analysing")
+              ? "analyse"
+              : "explore",
+          );
+          url.searchParams.delete("setup");
+          location.assign(url);
+        };
+        window.addEventListener(
+          "pageshow",
+          () => (select.value = view ? id : "full"),
+        );
+        return view?.code || "F";
+      })(
+        {
+          igcse_core: {
+            code: "C",
+            name: "0625 Core",
+            ref: "4.2.4",
+            goal: "Compare current and potential difference for a fixed resistance.",
+          },
+          igcse_extended: {
+            code: "E",
+            name: "0625 Extended",
+            ref: "4.2.4",
+            goal: "Compare I–V curves for a resistor, a filament lamp and a diode.",
+          },
+          cie_as: {
+            code: "S",
+            name: "9702 AS",
+            ref: "9.3,10.3",
+            goal: "Distinguish ohmic and non-ohmic behaviour and investigate temperature and light sensors.",
+          },
+          ib_sl: {
+            code: "L",
+            name: "IB SL",
+            ref: "B.5",
+            goal: "Compare the resistance V/I at different operating points of a component.",
+          },
+          ib_hl: {
+            code: "H",
+            name: "IB HL",
+            ref: "B.5",
+            goal: "Compare the resistance V/I at different operating points of a component.",
+          },
+        },
+        "Meters are ideal. The curves are simplified component models, not manufacturer data.",
+      );
+      const coreCourse = courseCode === "C",
+        school = coreCourse || courseCode === "E";
+      document.documentElement.dataset.course = courseCode;
+    </script>
+    <script>
+      var W = 560,
+        H = 330,
+        LSP = 24;
+      var $ = function (id) {
+        return document.getElementById(id);
+      };
+      var MINUS = "\u2212";
+      var SUB = {
+        0: "\u2080",
+        1: "\u2081",
+        2: "\u2082",
+        3: "\u2083",
+        4: "\u2084",
+        5: "\u2085",
+        6: "\u2086",
+        7: "\u2087",
+        8: "\u2088",
+        9: "\u2089",
+      };
+      function sup(n) {
+        return String(n)
+          .split("")
+          .map(function (c) {
+            return c === "-"
+              ? "\u207b"
+              : "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079".charAt(
+                  +c,
+                );
+          })
+          .join("");
+      }
+
+      /* ---------------- number formatting: 3 s.f., true minus ---------------- */
+      function sig(x) {
+        if (!isFinite(x)) return "\u221e";
+        if (Math.abs(x) < 1e-12) return "0.00";
+        var a = Math.abs(x),
+          s = Number(a.toPrecision(3));
+        if (s >= 1e5 || s < 1e-3) {
+          var e = s.toExponential(2).split("e");
+          return (
+            (x < 0 ? MINUS : "") + e[0] + " \u00d7 10" + sup(parseInt(e[1], 10))
+          );
+        }
+        var d = Math.max(0, 2 - Math.floor(Math.log10(s) + 1e-9));
+        return (x < 0 ? MINUS : "") + s.toFixed(Math.min(d, 8));
+      }
+      function eng(x, u) {
+        if (!isFinite(x)) return "\u221e " + u;
+        var a = Math.abs(x);
+        if (a < 1e-15) return "0 " + u;
+        var T = [
+          [1e6, "M"],
+          [1e3, "k"],
+          [1, ""],
+          [1e-3, "m"],
+          [1e-6, "\u03bc"],
+          [1e-9, "n"],
+          [1e-12, "p"],
+        ];
+        for (var i = 0; i < T.length; i++)
+          if (a >= T[i][0] * 0.99995)
+            return sig(x / T[i][0]) + " " + T[i][1] + u;
+        return sig(x / 1e-12) + " p" + u;
+      }
+
+      /* ---------------- component models ---------------- */
+      // Lamp: filament resistance R = R0 (T/T0)^1.2; in the steady state the power V²/R equals the heat lost, k(T⁴ − T0⁴).
+      var LAMP = { T0: 293.15, n: 1.2, R0: 0.5, ratio: 12, Pr: 24, Vr: 12 };
+      LAMP.Tr = LAMP.T0 * Math.pow(LAMP.ratio, 1 / LAMP.n);
+      LAMP.k = LAMP.Pr / (Math.pow(LAMP.Tr, 4) - Math.pow(LAMP.T0, 4));
+      LAMP.cache = {};
+      function lampT(V) {
+        V = Math.abs(V);
+        var key = V.toFixed(5);
+        if (LAMP.cache[key] != null) return LAMP.cache[key];
+        var lo = LAMP.T0,
+          hi = 6000;
+        for (var i = 0; i < 80; i++) {
+          var T = (lo + hi) / 2,
+            R = LAMP.R0 * Math.pow(T / LAMP.T0, LAMP.n);
+          if ((V * V) / R > LAMP.k * (Math.pow(T, 4) - Math.pow(LAMP.T0, 4)))
+            lo = T;
+          else hi = T;
+        }
+        LAMP.cache[key] = (lo + hi) / 2;
+        return LAMP.cache[key];
+      }
+      var DIODE = { Is: 1e-9, n: 1.6, Rs: 4, Vt: 0.02585 };
+      function diodeI(V) {
+        var nVt = DIODE.n * DIODE.Vt,
+          lo = -DIODE.Is * 1.0001,
+          hi = Math.max(1, V / DIODE.Rs + 1);
+        for (var i = 0; i < 100; i++) {
+          var I = (lo + hi) / 2,
+            Vt2 = nVt * Math.log(1 + I / DIODE.Is) + I * DIODE.Rs;
+          if (Vt2 < V) lo = I;
+          else hi = I;
+        }
+        return (lo + hi) / 2;
+      }
+      var thermR = function (T) {
+        return 1000 * Math.exp(3500 * (1 / (T + 273.15) - 1 / 298.15));
+      }; // NTC model: R25 = 1.00 kΩ, B = 3500 K
+      var ldrR = function (L) {
+        return 5000 * Math.pow(L / 10, -0.8);
+      }; // LDR model: 5.00 kΩ at 10 lux
+
+      var COMP = {
+        res: { name: "Fixed resistor", col: "#1d4ed8", vmin: -12, vmax: 12 },
+        lamp: { name: "Filament lamp", col: "#b45309", vmin: -12, vmax: 12 },
+        diode: {
+          name: "Semiconductor diode",
+          col: "#be185d",
+          vmin: -6,
+          vmax: 1.0,
+        },
+        therm: { name: "Thermistor (NTC)", col: "#0f766e", vmin: -6, vmax: 6 },
+        ldr: { name: "LDR", col: "#4d7c0f", vmin: -6, vmax: 6 },
+      };
+      function compR(c, S) {
+        return c === "res"
+          ? S.R
+          : c === "therm"
+            ? thermR(S.T)
+            : c === "ldr"
+              ? ldrR(S.L)
+              : c === "lamp"
+                ? LAMP.R0 * Math.pow(lampT(0) / LAMP.T0, LAMP.n)
+                : null;
+      }
+      function cur(c, V, S) {
+        if (c === "diode") return diodeI(V);
+        if (c === "lamp") {
+          var R = LAMP.R0 * Math.pow(lampT(V) / LAMP.T0, LAMP.n);
+          return V / R;
+        }
+        return V / compR(c, S);
+      }
+      function dIdV(c, V, S) {
+        var h = c === "diode" ? 1e-5 : 1e-4;
+        if (c !== "diode" && Math.abs(V) < h) V = 0; // symmetric components: use the slope through 0
+        if (c !== "diode" && V - h < 0 && V > 0) {
+        }
+        return (cur(c, V + h, S) - cur(c, V - h, S)) / (2 * h);
+      }
+
+      /* ---------------- state ---------------- */
+      var S = {
+        comp: "res",
+        R: 10,
+        T: 25,
+        L: 100,
+        Vs: 0,
+        step: 0.5,
+        overlay: {},
+        insp: null,
+      };
+      var pts = [],
+        sweeping = false,
+        sweepDir = 1,
+        lastPreset = "res",
+        ph = 0;
+      var presetEl = $("preset"),
+        compEl = $("comp");
+      var PRESETS = [
+        {
+          id: "res",
+          comp: "res",
+          name: "Ohmic resistor, 10 \u03a9",
+          v: { R: 10, Vs: 6, step: 0.5 },
+        },
+        {
+          id: "lamp",
+          comp: "lamp",
+          name: "Filament lamp (12 V, 24 W at full brightness)",
+          v: { Vs: 6, step: 0.5 },
+        },
+        {
+          id: "df",
+          comp: "diode",
+          name: "Diode, forward bias (0.75 V)",
+          v: { Vs: 0.75, step: 0.05 },
+        },
+        {
+          id: "dr",
+          comp: "diode",
+          name: "Diode, reverse bias (\u22124.0 V)",
+          v: { Vs: -4, step: 0.05 },
+        },
+        {
+          id: "tc",
+          comp: "therm",
+          name: "Thermistor, cold (0 \u00b0C)",
+          v: { T: 0, Vs: 3, step: 0.5 },
+        },
+        {
+          id: "th",
+          comp: "therm",
+          name: "Thermistor, hot (80 \u00b0C)",
+          v: { T: 80, Vs: 3, step: 0.5 },
+        },
+        {
+          id: "lb",
+          comp: "ldr",
+          name: "LDR, bright (1000 lux)",
+          v: { L: 1000, Vs: 3, step: 0.5 },
+        },
+        {
+          id: "ld",
+          comp: "ldr",
+          name: "LDR, dark (10 lux)",
+          v: { L: 10, Vs: 3, step: 0.5 },
+        },
+      ];
+      PRESETS.forEach(function (p) {
+        var o = document.createElement("option");
+        o.value = p.id;
+        o.textContent = p.name;
+        presetEl.appendChild(o);
+      });
+      var oc = document.createElement("option");
+      oc.value = "custom";
+      oc.textContent = "Custom (your own values)";
+      presetEl.appendChild(oc);
+      function custom() {
+        presetEl.value = "custom";
+      }
+
+      /* ---------------- points ---------------- */
+      function addPoint(V) {
+        if (
+          pts.some(function (p) {
+            return Math.abs(p - V) < 1e-6;
+          })
+        )
+          return;
+        pts.push(V);
+        pts.sort(function (a, b) {
+          return a - b;
+        });
+      }
+      function snap(V) {
+        return Math.abs(V) < 1e-9 ? 0 : +V.toFixed(4);
+      }
+
+      /* ---------------- controls ---------------- */
+      function setSupply(V, fromUser) {
+        var C = COMP[S.comp];
+        V = Math.max(C.vmin, Math.min(C.vmax, V));
+        S.Vs = snap(V);
+        S.insp = null;
+        if (fromUser && $("optAuto").checked) addPoint(S.Vs);
+        update();
+      }
+      function syncSupply() {
+        var C = COMP[S.comp],
+          rg = $("vs_r"),
+          nm = $("vs");
+        rg.min = C.vmin;
+        rg.max = C.vmax;
+        rg.step = S.comp === "diode" ? 0.01 : 0.05;
+        nm.min = C.vmin;
+        nm.max = C.vmax;
+        nm.step = rg.step;
+        rg.value = S.Vs;
+        nm.value = S.Vs.toFixed(2);
+      }
+      function syncParams() {
+        $("pRes").hidden = S.comp !== "res";
+        $("pTherm").hidden = S.comp !== "therm";
+        $("pLdr").hidden = S.comp !== "ldr";
+        $("pNone").hidden = !(S.comp === "lamp" || S.comp === "diode");
+        $("rated").textContent =
+          S.comp === "lamp"
+            ? "Lamp: 12 V, 24 W (2.00 A) at full brightness"
+            : "Silicon diode model";
+        $("rr_r").value = $("rr").value = S.R;
+        $("tt_r").value = $("tt").value = S.T;
+        $("ll_r").value = Math.log10(S.L);
+        $("ll").value = Number(S.L.toPrecision(3));
+        compEl.value = S.comp;
+        document.querySelectorAll("#overlays input").forEach(function (k) {
+          k.disabled = k.dataset.c === S.comp;
+          if (k.disabled) k.checked = false;
+        });
+        syncSupply();
+      }
+      function loadPreset(id) {
+        var p =
+          PRESETS.filter(function (q) {
+            return q.id === id;
+          })[0] || PRESETS[0];
+        stopSweep();
+        S.comp = p.comp;
+        S.R = 10;
+        S.T = 25;
+        S.L = 100;
+        Object.keys(p.v).forEach(function (k) {
+          S[k] = p.v[k];
+        });
+        S.insp = null;
+        lastPreset = p.id;
+        presetEl.value = p.id;
+        pts = [];
+        for (
+          var V = COMP[S.comp].vmin;
+          V <= COMP[S.comp].vmax + 1e-9;
+          V += S.step
+        )
+          addPoint(snap(+V.toFixed(4)));
+        syncParams();
+        update();
+      }
+      presetEl.addEventListener("change", function () {
+        if (presetEl.value !== "custom") loadPreset(presetEl.value);
+      });
+      compEl.addEventListener("change", function () {
+        var first = PRESETS.filter(function (p) {
+          return p.comp === compEl.value;
+        })[0];
+        loadPreset(first.id);
+        custom();
+      });
+      $("vs_r").addEventListener("input", function () {
+        custom();
+        setSupply(parseFloat(this.value), true);
+        syncSupply();
+      });
+      $("vs").addEventListener("input", function () {
+        var v = parseFloat(this.value);
+        if (!isFinite(v)) return;
+        custom();
+        setSupply(v, true);
+        $("vs_r").value = S.Vs;
+      });
+      $("vs").addEventListener("change", syncSupply);
+      function bindParam(rid, nid, key, log, lo, hi) {
+        $(rid).addEventListener("input", function () {
+          var v = parseFloat(this.value);
+          S[key] = log ? Math.pow(10, v) : v;
+          $(nid).value = log ? Number(S[key].toPrecision(3)) : S[key];
+          custom();
+          S.insp = null;
+          update();
+        });
+        $(nid).addEventListener("input", function () {
+          var v = parseFloat(this.value);
+          if (!isFinite(v)) return;
+          S[key] = Math.max(lo, Math.min(hi, v));
+          $(rid).value = log ? Math.log10(S[key]) : S[key];
+          custom();
+          S.insp = null;
+          update();
+        });
+        $(nid).addEventListener("change", function () {
+          $(nid).value = log ? Number(S[key].toPrecision(3)) : S[key];
+        });
+      }
+      bindParam("rr_r", "rr", "R", false, 1, 100);
+      bindParam("tt_r", "tt", "T", false, 0, 100);
+      bindParam("ll_r", "ll", "L", true, 1, 1000);
+      ["optChord", "optTan", "optModel"].forEach(function (id) {
+        $(id).addEventListener("change", update);
+      });
+      document.querySelectorAll("#overlays input").forEach(function (k) {
+        k.addEventListener("change", function () {
+          S.overlay[k.dataset.c] = k.checked;
+          update();
+        });
+      });
+
+      $("recBtn").addEventListener("click", function () {
+        addPoint(S.Vs);
+        update();
+      });
+      $("clearBtn").addEventListener("click", function () {
+        pts = [];
+        update();
+      });
+      function doReset() {
+        loadPreset(lastPreset);
+      }
+      $("resetBtn").addEventListener("click", doReset);
+
+      /* ---------------- sweep ---------------- */
+      function startSweep() {
+        var C = COMP[S.comp];
+        if (S.Vs >= C.vmax - 1e-9) {
+          pts = [];
+          S.Vs = C.vmin;
+        }
+        sweeping = true;
+        $("sweepBtn").textContent = "Pause sweep";
+      }
+      function stopSweep() {
+        sweeping = false;
+        $("sweepBtn").textContent = "Sweep";
+      }
+      function toggleSweep() {
+        if (sweeping) stopSweep();
+        else startSweep();
+        update();
+      }
+      $("sweepBtn").addEventListener("click", toggleSweep);
+
+      /* ---------------- keyboard: Space = sweep / pause, R = reset ---------------- */
+      document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        if (
+          t &&
+          (t.tagName === "SELECT" ||
+            t.tagName === "TEXTAREA" ||
+            (t.tagName === "INPUT" &&
+              t.type !== "checkbox" &&
+              t.type !== "button" &&
+              t.type !== "range") ||
+            t.isContentEditable)
+        )
+          return;
+        if (t && t.tagName === "BUTTON") return; // Space or Enter still press a focused button
+        if (
+          t &&
+          t.tagName === "INPUT" &&
+          t.type === "checkbox" &&
+          (e.key === " " || e.code === "Space")
+        )
+          return;
+        if (e.key === " " || e.code === "Space") {
+          e.preventDefault();
+          toggleSweep();
+        } else if (e.key === "r" || e.key === "R") doReset();
+      });
+
+      /* ---------------- graph inspection ---------------- */
+      var gc = $("gIV");
+      function inspectAt(e) {
+        var r = gc.getBoundingClientRect(),
+          x = ((e.clientX - r.left) / r.width) * GW;
+        if (!GM) return;
+        var V = GM.v0 + ((x - GM.l) / GM.pw) * (GM.v1 - GM.v0);
+        var C = COMP[S.comp];
+        V = Math.max(C.vmin, Math.min(C.vmax, V));
+        S.insp = snap(V);
+        update();
+      }
+      gc.addEventListener("pointerdown", function (e) {
+        gc.setPointerCapture(e.pointerId);
+        inspectAt(e);
+      });
+      gc.addEventListener("pointermove", function (e) {
+        if (e.buttons) inspectAt(e);
+      });
+      gc.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        var C = COMP[S.comp],
+          st = (C.vmax - C.vmin) / 100,
+          V =
+            (S.insp == null ? S.Vs : S.insp) +
+            (e.key === "ArrowRight" ? st : -st);
+        S.insp = snap(Math.max(C.vmin, Math.min(C.vmax, V)));
+        update();
+      });
+
+      /* ---------------- readouts ---------------- */
+      function values(V) {
+        var I = cur(S.comp, V, S),
+          g = dIdV(S.comp, V, S);
+        var R =
+          Math.abs(I) > 1e-13 && Math.abs(V) > 1e-9
+            ? V / I
+            : 1 / dIdV(S.comp, 0, S);
+        return { V: V, I: I, R: R, P: V * I, g: g, rdyn: 1 / g };
+      }
+      function rText(R) {
+        return !isFinite(R) || Math.abs(R) > 1e9
+          ? "> 1 G\u03a9"
+          : eng(R, "\u03a9");
+      }
+      function update() {
+        var V = S.insp == null ? S.Vs : S.insp,
+          q = values(V),
+          C = COMP[S.comp];
+        var extra = "";
+        if (S.comp === "lamp")
+          extra =
+            "<tr><td>Filament temperature (model)</td><td>" +
+            sig(lampT(V) - 273.15) +
+            " &deg;C</td></tr>";
+        if (S.comp === "therm")
+          extra =
+            "<tr><td>Thermistor temperature</td><td>" +
+            sig(S.T) +
+            " &deg;C</td></tr>";
+        if (S.comp === "ldr")
+          extra = "<tr><td>Light level</td><td>" + sig(S.L) + " lux</td></tr>";
+        $("readout").innerHTML =
+          '<table class="t"><tbody>' +
+          "<tr><th>Component: " +
+          C.name +
+          (S.insp != null
+            ? ' <span style="font-weight:400">(inspected point)</span>'
+            : "") +
+          "</th><th></th></tr>" +
+          "<tr><td>Potential difference <i>V</i> (voltmeter)</td><td>" +
+          sig(q.V) +
+          " V</td></tr>" +
+          "<tr><td>Current <i>I</i> (ammeter)</td><td>" +
+          eng(q.I, "A") +
+          "</td></tr>" +
+          "<tr><td><b>Resistance <i>R</i> = <i>V</i>/<i>I</i></b> (line from origin)</td><td><b>" +
+          rText(q.R) +
+          "</b></td></tr>" +
+          "<tr><td>Tangent gradient d<i>I</i>/d<i>V</i></td><td>" +
+          eng(q.g, "A/V") +
+          "</td></tr>" +
+          "<tr><td>1 &divide; tangent gradient = d<i>V</i>/d<i>I</i></td><td>" +
+          rText(q.rdyn) +
+          "</td></tr>" +
+          "<tr><td>Power <i>P</i> = <i>VI</i></td><td>" +
+          eng(q.P, "W") +
+          "</td></tr>" +
+          extra +
+          "</tbody></table>";
+        var note =
+          "Ideal meters: the p.d. <i>V</i> across the component equals the supply voltage <i>V</i><sub>s</sub>. ";
+        if (S.comp === "res")
+          note +=
+            "A fixed resistor at constant temperature is ohmic: <i>I</i> is proportional to <i>V</i>.";
+        if (S.comp === "lamp")
+          note +=
+            "Lamp model: filament <i>R</i> = <i>R</i><sub>0</sub>(<i>T</i>/<i>T</i><sub>0</sub>)<sup>1.2</sup>, with the steady <i>T</i> set by power in = heat lost \u221d (<i>T</i>\u2074 \u2212 <i>T</i><sub>0</sub>\u2074); <i>R</i> at 12 V is 12 times its room-temperature value.";
+        if (S.comp === "diode")
+          note +=
+            "Diode model: Shockley equation <i>I</i> = <i>I</i><sub>s</sub>(e<sup><i>V</i><sub>d</sub>/<i>nV</i><sub>T</sub></sup> \u2212 1) with 4.0 \u03a9 in series (<i>I</i><sub>s</sub> = 1.00 nA, <i>n</i> = 1.6); reverse breakdown not modelled.";
+        if (S.comp === "therm")
+          note +=
+            "Thermistor model (as in the DC circuits sim): NTC, <i>R</i> = <i>R</i><sub>25</sub> exp[<i>B</i>(1/<i>T</i> \u2212 1/<i>T</i><sub>25</sub>)] with <i>R</i><sub>25</sub> = 1.00 k\u03a9 and <i>B</i> = 3500 K. Self-heating by the current is neglected.";
+        if (S.comp === "ldr")
+          note +=
+            "LDR model (as in the DC circuits sim): <i>R</i> = 5.00 k\u03a9 \u00d7 (<i>L</i> / 10 lux)<sup>\u22120.8</sup>, so <i>R</i> falls as the light gets brighter.";
+        $("note").innerHTML = note;
+        $("circ").setAttribute(
+          "aria-label",
+          "Measurement circuit with " +
+            C.name +
+            ". Supply " +
+            sig(S.Vs) +
+            " V, current " +
+            eng(cur(S.comp, S.Vs, S), "A") +
+            ".",
+        );
+        gc.setAttribute(
+          "aria-label",
+          "I\u2013V graph for " +
+            C.name +
+            ". At " +
+            sig(q.V) +
+            " V the current is " +
+            eng(q.I, "A") +
+            ", R = V/I is " +
+            rText(q.R) +
+            ", and 1 divided by the tangent gradient is " +
+            rText(q.rdyn) +
+            ".",
+        );
+        draw();
+        drawGraph();
+      }
+
+      /* ---------------- canvases ---------------- */
+      var cv = $("circ"),
+        cx = cv.getContext("2d");
+      function setupCanvas(k) {
+        var dpr = window.devicePixelRatio || 1,
+          r = k.getBoundingClientRect();
+        k.width = Math.max(1, Math.round(r.width * dpr));
+        k.height = Math.max(1, Math.round(r.height * dpr));
+        k._w = r.width;
+        k._h = r.height;
+        k._ctx = k.getContext("2d");
+        k._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function resizeAll() {
+        cv.style.height =
+          Math.round((cv.getBoundingClientRect().width * H) / W) + "px";
+        setupCanvas(cv);
+        setupCanvas(gc);
+        draw();
+        drawGraph();
+      }
+      window.addEventListener("resize", resizeAll);
+
+      /* ---------------- circuit drawing ---------------- */
+      function wire(pts2) {
+        cx.beginPath();
+        pts2.forEach(function (p, i) {
+          if (i) cx.lineTo(p[0], p[1]);
+          else cx.moveTo(p[0], p[1]);
+        });
+        cx.stroke();
+      }
+      function label(lines, x, y, al, colr, bold) {
+        cx.font = (bold ? "bold " : "") + "13px Arial";
+        cx.fillStyle = colr || "#111827";
+        cx.textAlign = al || "center";
+        lines.forEach(function (s, i) {
+          cx.fillText(s, x, y + 4 + (i - (lines.length - 1) / 2) * 15);
+        });
+      }
+      function compLabel() {
+        if (S.comp === "res") return ["R = " + sig(S.R) + " \u03a9"];
+        if (S.comp === "lamp") return ["filament lamp"];
+        if (S.comp === "diode") return ["diode"];
+        if (S.comp === "therm")
+          return [
+            "thermistor",
+            sig(S.T) + " \u00b0C",
+            "R = " + eng(thermR(S.T), "\u03a9"),
+          ];
+        return ["LDR", sig(S.L) + " lux", "R = " + eng(ldrR(S.L), "\u03a9")];
+      }
+      function drawComponent(x, y) {
+        // drawn vertical, centred at (x, y)
+        cx.save();
+        cx.translate(x, y);
+        cx.rotate(S.comp === "diode" ? Math.PI / 2 : -Math.PI / 2); // local +x points up (down for the diode, so its anode is at the top)
+        cx.lineWidth = 2;
+        cx.strokeStyle = "#111827";
+        cx.fillStyle = "#fff";
+        var box = function () {
+          cx.fillStyle = "#fff";
+          cx.fillRect(-22, -8, 44, 16);
+          cx.strokeRect(-22, -8, 44, 16);
+        };
+        if (S.comp === "res") box();
+        else if (S.comp === "therm") {
+          box();
+          cx.beginPath();
+          cx.moveTo(-26, 12);
+          cx.lineTo(-14, 12);
+          cx.lineTo(14, -12);
+          cx.stroke();
+        } else if (S.comp === "ldr") {
+          box();
+          cx.lineWidth = 1.6;
+          [
+            [-14, -24],
+            [-2, -26],
+          ].forEach(function (q) {
+            cx.beginPath();
+            cx.moveTo(q[0], q[1]);
+            cx.lineTo(q[0] + 9, q[1] + 12);
+            cx.moveTo(q[0] + 9, q[1] + 12);
+            cx.lineTo(q[0] + 3, q[1] + 11);
+            cx.moveTo(q[0] + 9, q[1] + 12);
+            cx.lineTo(q[0] + 8, q[1] + 6);
+            cx.stroke();
+          });
+        } else if (S.comp === "lamp") {
+          var I = Math.abs(cur("lamp", S.Vs, S)),
+            glow = Math.min(1, (I * Math.abs(S.Vs)) / 24);
+          cx.beginPath();
+          cx.arc(0, 0, 17, 0, 7);
+          cx.fillStyle =
+            "rgb(" +
+            Math.round(255) +
+            "," +
+            Math.round(255 - 60 * glow) +
+            "," +
+            Math.round(255 - 215 * glow) +
+            ")";
+          cx.fill();
+          cx.stroke();
+          cx.beginPath();
+          cx.moveTo(-12, -12);
+          cx.lineTo(12, 12);
+          cx.moveTo(-12, 12);
+          cx.lineTo(12, -12);
+          cx.stroke();
+        } else if (S.comp === "diode") {
+          // triangle points from anode (local −x) to cathode (local +x)
+          cx.fillStyle = "#fff";
+          cx.fillRect(-16, -14, 32, 28);
+          cx.fillStyle = "#e5e7eb";
+          cx.beginPath();
+          cx.moveTo(-11, -12);
+          cx.lineTo(-11, 12);
+          cx.lineTo(11, 0);
+          cx.closePath();
+          cx.fill();
+          cx.stroke();
+          cx.lineWidth = 3;
+          cx.beginPath();
+          cx.moveTo(11, -12);
+          cx.lineTo(11, 12);
+          cx.stroke();
+        }
+        cx.restore();
+      }
+      var LOOP = [
+        [80, 320],
+        [80, 60],
+        [450, 60],
+        [450, 320],
+      ];
+      function loopPoint(s) {
+        var segs = [
+            [
+              [80, 320],
+              [80, 60],
+            ],
+            [
+              [80, 60],
+              [450, 60],
+            ],
+            [
+              [450, 60],
+              [450, 320],
+            ],
+            [
+              [450, 320],
+              [80, 320],
+            ],
+          ],
+          i;
+        for (i = 0; i < 4; i++) {
+          var a = segs[i][0],
+            b = segs[i][1],
+            l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (s <= l) {
+            var t = s / l;
+            return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+          }
+          s -= l;
+        }
+        return [80, 320];
+      }
+      var LOOPLEN = 2 * 260 + 2 * 370;
+      function draw() {
+        if (!cv._w) return;
+        var s = cv._w / W,
+          dpr = window.devicePixelRatio || 1;
+        cx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
+        cx.clearRect(0, 0, W, H);
+        cx.lineJoin = "round";
+        cx.lineCap = "round";
+        var I = cur(S.comp, S.Vs, S),
+          rev = S.Vs < 0;
+        // wires
+        cx.strokeStyle = "#334155";
+        cx.lineWidth = 2.5;
+        wire(LOOP.concat([[80, 320]]));
+        // variable supply on the left side
+        cx.fillStyle = "#fff";
+        cx.beginPath();
+        cx.arc(80, 190, 22, 0, 7);
+        cx.fill();
+        cx.strokeStyle = "#111827";
+        cx.lineWidth = 2;
+        cx.stroke();
+        cx.lineWidth = 2;
+        cx.beginPath();
+        cx.moveTo(62, 212);
+        cx.lineTo(98, 168);
+        cx.stroke();
+        cx.beginPath();
+        cx.moveTo(98, 168);
+        cx.lineTo(90, 171);
+        cx.moveTo(98, 168);
+        cx.lineTo(96, 176);
+        cx.stroke();
+        cx.font = "bold 15px Arial";
+        cx.textAlign = "center";
+        cx.fillStyle = rev ? "#1d4ed8" : "#b91c1c";
+        cx.fillText(rev ? MINUS : "+", 96, 138);
+        cx.fillStyle = rev ? "#b91c1c" : "#1d4ed8";
+        cx.fillText(rev ? "+" : MINUS, 96, 252);
+        label(["variable supply"], 114, 150, "left");
+        label(["Vs = " + sig(S.Vs) + " V"], 114, 232, "left", "#111827", true);
+        // ammeter on top
+        cx.fillStyle = "#fff";
+        cx.beginPath();
+        cx.arc(215, 60, 14, 0, 7);
+        cx.fill();
+        cx.strokeStyle = "#111827";
+        cx.lineWidth = 2;
+        cx.stroke();
+        cx.fillStyle = "#111827";
+        cx.font = "bold 14px Arial";
+        cx.fillText("A", 215, 65);
+        label([eng(I, "A")], 215, 32, "center", "#0f766e", true);
+        // component on right side
+        cx.fillStyle = "#eef6ff";
+        cx.fillRect(444, 160, 12, 60);
+        drawComponent(450, 190);
+        label(compLabel(), 420, 190, "right");
+        // voltmeter across the component
+        cx.strokeStyle = "#7c3aed";
+        cx.lineWidth = 1.6;
+        wire([
+          [450, 130],
+          [510, 130],
+          [510, 250],
+          [450, 250],
+        ]);
+        [130, 250].forEach(function (y) {
+          cx.fillStyle = "#7c3aed";
+          cx.beginPath();
+          cx.arc(450, y, 3, 0, 7);
+          cx.fill();
+        });
+        cx.fillStyle = "#fff";
+        cx.beginPath();
+        cx.arc(510, 190, 14, 0, 7);
+        cx.fill();
+        cx.stroke();
+        cx.fillStyle = "#6d28d9";
+        cx.font = "bold 14px Arial";
+        cx.textAlign = "center";
+        cx.fillText("V", 510, 195);
+        label([sig(S.Vs) + " V"], 510, 214, "center", "#6d28d9", true);
+        // charge dots: speed proportional to current
+        cx.lineWidth = 1.2;
+        cx.strokeStyle = "#1f2937";
+        cx.fillStyle = "#facc15";
+        var s0 = ((ph % LSP) + LSP) % LSP;
+        for (var q = s0; q < LOOPLEN; q += LSP) {
+          var p = loopPoint(q);
+          var skip =
+            (Math.abs(p[0] - 80) < 1 && Math.abs(p[1] - 190) < 26) ||
+            (Math.abs(p[1] - 60) < 1 && Math.abs(p[0] - 215) < 17) ||
+            (Math.abs(p[0] - 450) < 1 && Math.abs(p[1] - 190) < 26);
+          if (skip) continue;
+          cx.beginPath();
+          cx.arc(p[0], p[1], 3.8, 0, 7);
+          cx.fill();
+          cx.stroke();
+        }
+        // conventional current arrow on the bottom wire
+        if (Math.abs(I) > 1e-9) {
+          var dir = I > 0 ? -1 : 1,
+            ax = 265,
+            ay = 296;
+          cx.strokeStyle = "#0f766e";
+          cx.fillStyle = "#0f766e";
+          cx.lineWidth = 2.5;
+          cx.beginPath();
+          cx.moveTo(ax - dir * 22, ay);
+          cx.lineTo(ax + dir * 18, ay);
+          cx.stroke();
+          cx.beginPath();
+          cx.moveTo(ax + dir * 26, ay);
+          cx.lineTo(ax + dir * 16, ay - 5);
+          cx.lineTo(ax + dir * 16, ay + 5);
+          cx.closePath();
+          cx.fill();
+          label(["conventional current"], ax, ay - 16, "center", "#0f766e");
+        }
+      }
+
+      /* ---------------- I–V graph ---------------- */
+      var GW = 600,
+        GH = 440,
+        GM = null;
+      function niceStep(max, n) {
+        var raw = max / (n || 5),
+          p = Math.pow(10, Math.floor(Math.log10(raw))),
+          m = raw / p;
+        return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+      }
+      function unitFor(m) {
+        return m >= 0.9995
+          ? [1, "A"]
+          : m >= 0.9995e-3
+            ? [1e-3, "mA"]
+            : m >= 0.9995e-6
+              ? [1e-6, "\u03bcA"]
+              : [1e-9, "nA"];
+      }
+      function shown() {
+        var a = [S.comp];
+        Object.keys(COMP).forEach(function (c) {
+          if (c !== S.comp && S.overlay[c]) a.push(c);
+        });
+        return a;
+      }
+      function drawGraph() {
+        if (!gc._w) return;
+        var ctx = gc._ctx,
+          dpr = window.devicePixelRatio || 1,
+          w = gc._w,
+          h = gc._h;
+        GW = 600;
+        GH = 440;
+        var sc = w / GW;
+        GH = h / sc;
+        ctx.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
+        ctx.clearRect(0, 0, GW, GH);
+        var list = shown(),
+          C = COMP[S.comp];
+        var v0 = C.vmin,
+          v1 = C.vmax,
+          imax = 0,
+          imin = 0;
+        list.forEach(function (c) {
+          v0 = Math.min(v0, COMP[c].vmin);
+          v1 = Math.max(v1, COMP[c].vmax);
+          for (var i = 0; i <= 60; i++) {
+            var V = COMP[c].vmin + ((COMP[c].vmax - COMP[c].vmin) * i) / 60,
+              I = cur(c, V, S);
+            imax = Math.max(imax, I);
+            imin = Math.min(imin, I);
+          }
+        });
+        var pad = 0.08 * Math.max(v1 - v0, 1e-9);
+        v0 -= pad;
+        v1 += pad;
+        var span = Math.max(imax - imin, 1e-12),
+          i1 = imax + 0.08 * span,
+          i0 = imin - 0.08 * span;
+        if (imin >= -1e-12) i0 = -0.04 * span;
+        var M = { l: 62, r: 18, t: 14, b: 40 },
+          pw = GW - M.l - M.r,
+          phh = GH - M.t - M.b;
+        GM = { l: M.l, pw: pw, v0: v0, v1: v1 };
+        var X = function (v) {
+          return M.l + ((v - v0) / (v1 - v0)) * pw;
+        };
+        var Y = function (i) {
+          return M.t + phh - ((i - i0) / (i1 - i0)) * phh;
+        };
+        var U = unitFor(Math.max(Math.abs(imax), Math.abs(imin)));
+        // grid and ticks
+        ctx.font = "11.5px Arial";
+        ctx.lineWidth = 1;
+        var xs = niceStep(v1 - v0, 8),
+          ys = niceStep((i1 - i0) / U[0], 7) * U[0];
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.fillStyle = "#334155";
+        ctx.textAlign = "center";
+        var v;
+        for (v = Math.ceil(v0 / xs - 1e-9) * xs; v <= v1 + 1e-9; v += xs) {
+          var x = X(v);
+          ctx.beginPath();
+          ctx.moveTo(x, M.t);
+          ctx.lineTo(x, M.t + phh);
+          ctx.stroke();
+        }
+        for (
+          var ii = Math.ceil(i0 / ys - 1e-9) * ys;
+          ii <= i1 + 1e-9;
+          ii += ys
+        ) {
+          var y = Y(ii);
+          ctx.beginPath();
+          ctx.moveTo(M.l, y);
+          ctx.lineTo(M.l + pw, y);
+          ctx.stroke();
+        }
+        // axes through the origin
+        var x0 = X(0),
+          y0 = Y(0);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(M.l, y0);
+        ctx.lineTo(M.l + pw, y0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x0, M.t);
+        ctx.lineTo(x0, M.t + phh);
+        ctx.stroke();
+        ctx.fillStyle = "#334155";
+        ctx.textAlign = "center";
+        for (v = Math.ceil(v0 / xs - 1e-9) * xs; v <= v1 + 1e-9; v += xs) {
+          if (Math.abs(v) < 1e-9) continue;
+          ctx.fillText(
+            String(+v.toFixed(3)).replace("-", MINUS),
+            X(v),
+            y0 + (i0 < 0 ? 14 : 14),
+          );
+        }
+        ctx.textAlign = "right";
+        for (ii = Math.ceil(i0 / ys - 1e-9) * ys; ii <= i1 + 1e-9; ii += ys) {
+          if (Math.abs(ii) < 1e-12) continue;
+          ctx.fillText(
+            String(+(ii / U[0]).toFixed(3)).replace("-", MINUS),
+            x0 - 6,
+            Y(ii) + 4,
+          );
+        }
+        ctx.fillText("0", x0 - 6, y0 + 14);
+        ctx.fillStyle = "#111827";
+        ctx.font = "13px Arial";
+        ctx.textAlign = "right";
+        ctx.fillText("V (V)", M.l + pw, Math.min(GH - 6, y0 + 30));
+        ctx.textAlign = "left";
+        ctx.fillText("I (" + U[1] + ")", Math.max(4, x0 + 8), M.t + 10);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(M.l, M.t, pw, phh);
+        ctx.clip();
+        var curve = function (c, col, lw, dash) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.setLineDash(dash || []);
+          ctx.beginPath();
+          for (var i = 0; i <= 240; i++) {
+            var V = COMP[c].vmin + ((COMP[c].vmax - COMP[c].vmin) * i) / 240,
+              yy = Y(cur(c, V, S));
+            if (i) ctx.lineTo(X(V), yy);
+            else ctx.moveTo(X(V), yy);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+        // overlays (drawn over their own supply range only)
+        list.slice(1).forEach(function (c) {
+          curve(c, COMP[c].col, 2.2);
+        });
+        if ($("optModel").checked) curve(S.comp, C.col, 1.6, [5, 4]);
+        // recorded points, joined in order of V
+        var col = C.col;
+        if (pts.length > 1) {
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          pts.forEach(function (V, i) {
+            if (i) ctx.lineTo(X(V), Y(cur(S.comp, V, S)));
+            else ctx.moveTo(X(V), Y(cur(S.comp, V, S)));
+          });
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        pts.forEach(function (V) {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(X(V), Y(cur(S.comp, V, S)), 3.6, 0, 7);
+          ctx.fill();
+        });
+        // chord from origin and tangent at the inspected or current point
+        var Vp = S.insp == null ? S.Vs : S.insp,
+          Ip = cur(S.comp, Vp, S),
+          q = values(Vp);
+        var line = function (slope, colr) {
+          // extend the straight line through (Vp, Ip) with slope dI/dV across the plot
+          var xa = v0,
+            xb = v1;
+          ctx.strokeStyle = colr;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(X(xa), Y(Ip + slope * (xa - Vp)));
+          ctx.lineTo(X(xb), Y(Ip + slope * (xb - Vp)));
+          ctx.stroke();
+        };
+        if ($("optChord").checked && Math.abs(Vp) > 1e-9) {
+          var m = Ip / Vp;
+          ctx.strokeStyle = "#7c3aed";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([7, 4]);
+          ctx.beginPath();
+          ctx.moveTo(X(v0), Y(m * v0));
+          ctx.lineTo(X(v1), Y(m * v1));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if ($("optTan").checked) line(q.g, "#c2410c");
+        // supply point and inspected point
+        var Ic = cur(S.comp, S.Vs, S);
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.arc(X(S.Vs), Y(Ic), 6, 0, 7);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (S.insp != null) {
+          ctx.strokeStyle = "#111827";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(X(Vp), Y(Ip), 8, 0, 7);
+          ctx.stroke();
+        }
+        ctx.restore();
+        // legend
+        var lg = [
+          '<span><b class="pt" style="background:' +
+            col +
+            '"></b>Recorded points: ' +
+            C.name +
+            " (" +
+            pts.length +
+            ")</span>",
+          '<span><b class="pt" style="background:#dc2626"></b>Supply setting</span>',
+        ];
+        if ($("optChord").checked)
+          lg.push(
+            '<span><i style="background:#7c3aed"></i>Line from origin: <i>R</i> = <i>V</i>/<i>I</i></span>',
+          );
+        if ($("optTan").checked)
+          lg.push(
+            '<span><i style="background:#c2410c"></i>Tangent at the point</span>',
+          );
+        if ($("optModel").checked)
+          lg.push(
+            '<span><i style="background:' +
+              col +
+              '"></i>Model curve (dashed)</span>',
+          );
+        list.slice(1).forEach(function (c) {
+          lg.push(
+            '<span><i style="background:' +
+              COMP[c].col +
+              '"></i>' +
+              COMP[c].name +
+              " (overlay)</span>",
+          );
+        });
+        $("legend").innerHTML = lg.join("");
+      }
+
+      /* ---------------- animation ---------------- */
+      var lastT = null;
+      function frame(ts) {
+        if (lastT == null) lastT = ts;
+        var dt = Math.min(0.05, (ts - lastT) / 1000);
+        lastT = ts;
+        var I = cur(S.comp, S.Vs, S);
+        var k = S.comp === "res" || S.comp === "lamp" ? 50 : 6000;
+        if (S.comp === "diode") k = 1500;
+        ph += Math.max(-300, Math.min(300, k * I)) * dt;
+        if (sweeping) {
+          var C = COMP[S.comp],
+            dur = 10,
+            V = S.Vs + ((C.vmax - C.vmin) / dur) * dt;
+          if (V >= C.vmax) {
+            V = C.vmax;
+            stopSweep();
+          }
+          S.Vs = snap(V);
+          var stp = S.comp === "diode" ? 0.05 : 0.25;
+          addPoint(V >= C.vmax ? C.vmax : snap(Math.round(S.Vs / stp) * stp));
+          S.insp = null;
+          syncSupply();
+          update();
+        }
+        draw();
+        labClock.queue(frame);
+      }
+
+      loadPreset("res");
+      resizeAll();
+      labClock.queue(frame);
+      window.IVSIM = {
+        get S() {
+          return S;
+        },
+        get pts() {
+          return pts;
+        },
+        values: values,
+        cur: cur,
+        loadPreset: loadPreset,
+      };
+    </script>
+
+    <script>
+      // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+      // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+      (function () {
+        if (window.parent === window) return;
+        var last = 0;
+        function height() {
+          var c = document.querySelector(".container"),
+            cs = getComputedStyle(document.body);
+          return Math.ceil(
+            c.getBoundingClientRect().bottom +
+              window.scrollY +
+              parseFloat(cs.paddingBottom) +
+              parseFloat(cs.marginBottom) +
+              4,
+          );
+        }
+        function send(force) {
+          var h = height();
+          if (!force && Math.abs(h - last) < 2) return;
+          last = h;
+          window.parent.postMessage(
+            {
+              type: "pim-height",
+              page: location.pathname.split("/").pop(),
+              height: h,
+            },
+            "*",
+          );
+        }
+        new ResizeObserver(function () {
+          send(false);
+        }).observe(document.querySelector(".container"));
+        window.addEventListener("load", function () {
+          send(true);
+        });
+        window.addEventListener("message", function (e) {
+          if (e.data && e.data.type === "pim-height?") send(true);
+        });
+        send(true);
+      })();
+    </script>
+
+    <script>
+      // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+      // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+      document
+        .querySelectorAll("canvas:not(.graph-canvas)")
+        .forEach(function (c) {
+          var grabbed = false,
+            capture = c.setPointerCapture;
+          c.setPointerCapture = function (id) {
+            grabbed = true;
+            return capture.call(this, id);
+          };
+          ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(
+            function (t) {
+              c.addEventListener(t, function () {
+                grabbed = false;
+              });
+            },
+          );
+          c.addEventListener(
+            "touchmove",
+            function (e) {
+              if (grabbed && e.cancelable) e.preventDefault();
+            },
+            { passive: false },
+          );
+        });
+    </script>
+    <script>
+      (function adapt() {
+        const el = (id) => document.getElementById(id);
+        const choose = (id, value) => {
+          const input = el(id);
+          input.value = value;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        const omit = (id, values) => {
+          for (const option of [...el(id).options])
+            if (values.split(" ").includes(option.value)) option.remove();
+        };
+        const off = (id) => {
+          if (el(id).checked) el(id).click();
+        };
+        if ("C".includes(courseCode)) {
+          omit("comp", "lamp diode");
+        }
+        if ("C".includes(courseCode)) {
+          omit("preset", "lamp df dr");
+        }
+        if ("CE".includes(courseCode)) {
+          omit("comp", "therm ldr");
+        }
+        if ("CE".includes(courseCode)) {
+          omit("preset", "tc th lb ld");
+        }
+        if ("CE".includes(courseCode)) {
+          off("optTan");
+        }
+      })();
+    </script>
+  </body>
+  <script>
+    (() => {
+      const config = {
+        i: 26,
+        file: "electricity/iv-characteristics.html",
+        svg: false,
+        path: "electricity/iv-characteristics-v3.html",
+        topic: "Electricity",
+        title: "Current–voltage characteristics",
+        brief:
+          "Sweep the voltage across components and record operating points.",
+        analysis:
+          "At a chosen operating point resistance is voltage divided by current. A curved characteristic need not have a constant ratio.",
+        gap: "Compare sweep rates and thermal lag in a real filament.",
+        batch: 1,
+      };
+      const { i, svg, brief, analysis, title, examples } = config;
+      const one = (s) => document.querySelector(s),
+        all = (s) => Array.from(document.querySelectorAll(s)),
+        id = (s) => document.getElementById(s);
+      const visible = (e) =>
+        !!e?.getClientRects().length &&
+        getComputedStyle(e).visibility !== "hidden";
+      const params = new URLSearchParams(location.search);
+      const old = one("header,.topbar"),
+        name = one("h1");
+      const root = old.parentElement;
+      document.body.classList.add("vlab", svg ? "vsvg" : "vcanvas");
+      old.querySelector("a")?.remove();
+      const heading = document.createElement("div");
+      heading.innerHTML = `<div class="vlinks"><a href="../v3/index.html">← V3 catalogue</a><span>/</span><a href="${config.file.split("/")[1]}">Original version</a></div>
+ <div class="vhead"><h1>${title}<small>V3</small></h1>
+ <div class="vgroup" role="group" aria-label="Display mode"><button id="explore">Explore</button><button id="analyse">Analyse</button></div>
+ <div class="vactions"><button id="share">Share</button><button id="full">Full screen</button></div></div>`;
+      name.remove();
+      old.before(heading);
+      const bench = document.createElement("div");
+      bench.className = "vbench";
+      const schoolView = ["igcse_core", "igcse_extended"].includes(
+        id("level").value,
+      );
+      const goal = one("#courseBar summary").textContent.replace(/^.*? · /, "");
+      const message = schoolView ? goal : analysis;
+      bench.innerHTML = `<p class="vbrief"></p><p class="vfocus"></p><div class="vtools">
+ <label class="vcheck"><input type="checkbox" id="vMeter">Readings</label>
+ <label id="vRateBox">Playback<select id="vRate"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
+ <button id="vStep" title="Pause and advance one playback frame">Step</button></div>`;
+      id("courseBar").after(bench);
+      one(".vbrief").textContent = schoolView ? goal : brief;
+      one(".vfocus").textContent = schoolView
+        ? "Compare the readings as you change one setting. " + message
+        : message;
+      if (svg || i === 8) one(".vcheck").classList.add("vhidden");
+      id("vMeter").onchange = () =>
+        document.body.classList.toggle("meterOn", id("vMeter").checked);
+      id("vRate").onchange = () => labClock.setRate(+id("vRate").value);
+      const records = document.createElement("section");
+      records.className = "vrecords";
+      records.innerHTML =
+        '<div class="vbar"><h2>Compare readings</h2><p>Keep up to six snapshots while changing settings.</p><button id="vKeep">Save reading</button><button id="vClear">Clear</button></div><div id="vData" aria-live="polite"></div>';
+      root.append(records);
+      // Keep the original canvas dimensions available to the plotting code while hidden.
+      for (const el of all(
+        ".sim-grid > :not(:first-child),.ms-grid > :last-child,#pageSim #graphs,#bottom",
+      )) {
+        el.classList.add("vplot");
+      }
+      for (const el of all(
+        ".howto,#howto,.ehead,#bars,#status,#sceneNote,#modeNote,#optControls,#readout + .note",
+      ))
+        el.classList.add("vdetail");
+      if (i === 26)
+        for (const el of all("#recBtn,#clearBtn,#optChord,#optTan,#optModel"))
+          (el.closest("label") || el).classList.add("vdetail");
+      if (i === 23 && !id("graphsOn").checked && visible(id("graphsOn")))
+        id("graphsOn").click();
+      function display(on) {
+        document.body.classList.toggle("analysing", on);
+        id("analyse").setAttribute("aria-pressed", String(on));
+        id("explore").setAttribute("aria-pressed", String(!on));
+        for (const el of all(".vplot")) el.inert = !on;
+        window.dispatchEvent(new Event("resize"));
+      }
+      id("explore").onclick = () => display(false);
+      id("analyse").onclick = () => display(true);
+      function updateTools() {
+        const animated = svg
+          ? !id("run").hidden
+          : ![11, 12, 24, 33].includes(i) &&
+            (i !== 13 || visible(id("startBtn")));
+        id("vStep").classList.toggle("vhidden", !animated);
+        id("vRateBox").classList.toggle(
+          "vhidden",
+          !animated || !!one("#speed,#spd,#spdBtns"),
+        );
+      }
+      function stepOnce() {
+        if (svg) {
+          pause();
+          t += 1 / 60;
+          draw();
+          return;
+        }
+        if (i === 15) {
+          running = false;
+          sync();
+          simulate((RATE * speedMul) / 60);
+          draw();
+          readouts();
+          return;
+        }
+        if (i === 28) {
+          if (!S.started) setSwitch("chg");
+          S.paused = true;
+          runFor(S.speed / 60);
+          syncUI();
+          return;
+        }
+        if (i === 23 || i === 26) {
+          const ctl = id(i === 23 ? "iS" : "vs_r");
+          if (i === 26) stopSweep();
+          else if (window.__sim.S.sweeping) id("pauseBtn").click();
+          if (+ctl.value >= +ctl.max) ctl.value = ctl.min;
+          else ctl.stepUp(i === 23 ? 100 : 1);
+          ctl.dispatchEvent(new Event("input", { bubbles: true }));
+          return;
+        }
+        const walking = i === 1 && visible(id("wStart"));
+        if (i === 18 || i === 19) {
+          const lab = window.__sim,
+            s = lab.S;
+          if (s.running) id("pauseBtn").click();
+          const dt = 1 / (16 * (i === 18 ? s.f : lab.calc().f));
+          s.th += Math.PI / 8;
+          s.t += dt;
+          if (i === 18) s.dist += s.v * dt;
+          lab.drawAll();
+          return;
+        }
+        const model = walking ? walk : sim;
+        const fn = walking
+          ? walkLoop
+          : [1, 2, 3, 7, 13].includes(i)
+            ? animationLoop
+            : i === 6
+              ? frame
+              : loop;
+        const pauseControl = id(walking ? "wPause" : "pauseBtn");
+        if (!model.running) {
+          if (model.t > 0 && !model.ended) pauseControl.click();
+          if (!model.running) id(walking ? "wStart" : "startBtn").click();
+        }
+        model.last = model.lastFrameTime = null;
+        labClock.step(fn);
+        if (model.running) pauseControl.click();
+      }
+      id("vStep").onclick = stepOnce;
+      const send = (e, type) =>
+        e.dispatchEvent(new Event(type, { bubbles: true }));
+      function apply(e, val) {
+        if (!e || e.disabled || val === undefined || val === null) return;
+        if (e.type === "checkbox") {
+          if (e.checked !== !!val) e.click();
+          return;
+        }
+        if (e.tagName === "SELECT") {
+          if (
+            ![...e.options].some(
+              (o) =>
+                !o.disabled &&
+                !o.hidden &&
+                o.value === String(val) &&
+                o.value !== "custom",
+            )
+          )
+            return;
+        } else if (
+          !Number.isFinite(+val) ||
+          Math.abs(+val) > 1e8 ||
+          (e.min !== "" && +val < +e.min) ||
+          (e.max !== "" && +val > +e.max)
+        )
+          return;
+        if (e.value === String(val)) return;
+        e.value = String(val);
+        send(e, "input");
+        send(e, "change");
+      }
+      if (svg) {
+        const pick = document.createElement("label");
+        pick.className = "vchoices";
+        pick.innerHTML = 'Preset<select id="vPreset"></select>';
+        id("fields").before(pick);
+        function refresh() {
+          const input = id("vPreset");
+          input.replaceChildren(
+            new Option("Default settings", "base"),
+            new Option(examples[mode][0], "variant"),
+            new Option("Custom settings", "custom"),
+          );
+          input.lastChild.disabled = true;
+          updateTools();
+        }
+        id("vPreset").onchange = () => {
+          const variant = id("vPreset").value === "variant";
+          init(mode);
+          if (variant)
+            inputs.forEach((e, j) => apply(e, examples[mode][j + 1]));
+          id("vPreset").value = variant ? "variant" : "base";
+        };
+        id("fields").addEventListener(
+          "input",
+          () => (id("vPreset").value = "custom"),
+        );
+        window.addEventListener("modelchange", refresh);
+        refresh();
+      }
+      // Save only model controls, never markup, timestamps or playback history.
+      const choices = all(
+        ".topbar button,.seg button,#nStages button,.stage-box button,#typeBox button,#spdBtns button,#gqBtns button,#showBtns button,#holdT,#holdV,#mNuc,#mDice,#mCoin",
+      ).filter((e) => !e.closest(".vhead"));
+      function controls() {
+        return all("input,select").filter(
+          (e) =>
+            !e.closest(".vmodal,.vbench,.vchoices,#courseBar") &&
+            e.type !== "hidden" &&
+            (e.id || e.closest("#fields,#stageBoxes")),
+        );
+      }
+      const key = (e, j) => e.id || "field" + j;
+      function settings() {
+        return {
+          model: svg ? mode : 0,
+          buttons: choices
+            .map((e, j) =>
+              e.getAttribute("aria-pressed") === "true" ||
+              e.classList.contains("on")
+                ? j
+                : -1,
+            )
+            .filter((j) => j >= 0),
+          fields: Object.fromEntries(
+            controls().map((e, j) => [
+              key(e, j),
+              e.type === "checkbox" ? e.checked : e.value,
+            ]),
+          ),
+          rate: id("vRate").value,
+          readings: id("vMeter").checked,
+        };
+      }
+      function restore() {
+        let setup;
+        try {
+          setup = JSON.parse(params.get("setup") || "null");
+        } catch {
+          return;
+        }
+        if (!setup || !setup.fields || !Array.isArray(setup.buttons)) return;
+        if (svg && courseModes.includes(setup.model)) init(setup.model);
+        for (const [j, button] of choices.entries())
+          if (
+            setup.buttons.includes(j) &&
+            visible(button) &&
+            button.getAttribute("aria-pressed") !== "true" &&
+            !button.classList.contains("on")
+          )
+            button.click();
+        for (const [j, e] of controls().entries()) {
+          if (
+            !visible(e) &&
+            !svg &&
+            !e.closest(".vplot,.vdetail") &&
+            e.type !== "checkbox"
+          )
+            continue;
+          if (
+            e.type === "range" &&
+            e.id &&
+            id(e.id.replace(/Range$|_r$/, ""))?.type === "number"
+          )
+            continue;
+          apply(e, setup.fields[key(e, j)]);
+        }
+        apply(id("vRate"), setup.rate);
+        apply(id("vMeter"), setup.readings);
+      }
+      const dialog = document.createElement("dialog");
+      dialog.className = "vmodal";
+      dialog.innerHTML =
+        '<h2>Share this setup</h2><p>Opens this display, syllabus and experiment settings. Elapsed time, saved readings and traces are not included.</p><input readonly id="shareURL" aria-label="Setup link"><div class="vtools"><button id="vCopy">Copy link</button><button id="vClose">Close</button></div>';
+      document.body.append(dialog);
+      dialog.onkeydown = (e) => e.stopPropagation();
+      id("share").onclick = () => {
+        const url = new URL(location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set(
+          "mode",
+          document.body.classList.contains("analysing") ? "analyse" : "explore",
+        );
+        url.searchParams.set("level", id("level").value);
+        url.searchParams.set("setup", JSON.stringify(settings()));
+        id("shareURL").value = url.href;
+        id("vCopy").textContent = "Copy link";
+        dialog.showModal();
+        id("shareURL").select();
+      };
+      id("vClose").onclick = () => dialog.close();
+      id("vCopy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(id("shareURL").value);
+          id("vCopy").textContent = "Copied";
+        } catch {
+          id("shareURL").select();
+          id("vCopy").textContent = "Use Ctrl/Cmd + C";
+        }
+      };
+      const screenLabel = () => {
+        id("full").textContent =
+          document.fullscreenElement ||
+          document.body.classList.contains("present")
+            ? "Exit full screen"
+            : "Full screen";
+        window.dispatchEvent(new Event("resize"));
+      };
+      id("full").onclick = async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.body.classList.contains("present"))
+          document.body.classList.remove("present");
+        else {
+          try {
+            await document.documentElement.requestFullscreen();
+          } catch {
+            document.body.classList.add("present");
+          }
+        }
+        screenLabel();
+      };
+      document.addEventListener("fullscreenchange", screenLabel);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.body.classList.remove("present");
+          screenLabel();
+        }
+      });
+      let count = 0;
+      id("vClear").onclick = () => {
+        id("vData").replaceChildren();
+        count = 0;
+      };
+      id("vKeep").onclick = () => {
+        const out = id("vData"),
+          row = document.createElement("div");
+        row.className = "vrow";
+        const label = document.createElement("strong");
+        label.textContent =
+          "Reading " +
+          ++count +
+          " · " +
+          (svg
+            ? modes[mode][0]
+            : id("preset")?.selectedOptions[0]?.textContent || title);
+        row.append(label);
+        let parts = all(
+          "#results>div,.readout-card,#readout tr,#tableBox tr",
+        ).filter(visible);
+        if (!parts.length) parts = all("#readout,#status,#law").filter(visible);
+        const add = (value) => {
+          const span = document.createElement("span");
+          span.textContent = value.replace(/\s+/g, " ").trim();
+          row.append(span);
+        };
+        if (svg)
+          inputs.forEach((e, j) =>
+            add(
+              modes[mode][1][j][0] +
+                ": " +
+                (e.selectedOptions?.[0]?.textContent ||
+                  e.value + " " + (modes[mode][1][j][5] || "")),
+            ),
+          );
+        parts.forEach((e) => add(e.innerText));
+        out.prepend(row);
+        if (out.childElementCount > 6) out.lastChild.remove();
+      };
+      document.addEventListener("click", () => queueMicrotask(updateTools));
+      display(params.get("mode") === "analyse");
+      restore();
+      updateTools();
+      window.dispatchEvent(new Event("resize"));
+    })();
+  </script>
+</html>

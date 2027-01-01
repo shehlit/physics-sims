@@ -1,0 +1,2751 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Capacitor charge and discharge v3 | Physics Sims</title>
+    <meta
+      name="description"
+      content="Interactive RC circuit: charge and discharge a capacitor through a resistor, with live graphs of capacitor voltage, current and charge, the time constant marked at 63.2% and 36.8%, moving charge dots and the stored energy."
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #0f172a;
+      }
+      .panel {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        padding: 8px;
+        margin-bottom: 8px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+      }
+      .howto {
+        margin: 0 0 8px;
+        font-size: 0.86rem;
+        color: #334155;
+      }
+      .howto kbd {
+        background: #e2e8f0;
+        border-radius: 4px;
+        padding: 0 5px;
+        font: inherit;
+        font-weight: 700;
+      }
+      .controls {
+        display: grid;
+        gap: 6px 12px;
+        align-items: start;
+      }
+      .controls.params {
+        grid-template-columns: 1.4fr 1.4fr 1.4fr 0.6fr;
+      }
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      .controls label {
+        line-height: 1.2;
+      }
+      .controls label sub {
+        line-height: 0;
+      }
+      .controls input[type="number"],
+      .controls select,
+      .controls button {
+        height: 32px;
+      }
+      label {
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      input,
+      select,
+      button {
+        font-size: 0.95rem;
+        padding: 5px 8px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+      }
+      input[type="number"] {
+        width: 100%;
+        max-width: 110px;
+      }
+      .pair {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .pair input[type="range"] {
+        flex: 1 1 60px;
+        min-width: 50px;
+        padding: 0;
+        height: 32px;
+        border: none;
+      }
+      .pair input[type="number"] {
+        flex: 0 0 82px;
+        max-width: 82px;
+      }
+      .buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      button {
+        cursor: pointer;
+        background: #1e7b45;
+        color: white;
+        border: none;
+        min-width: 0;
+        flex: 1;
+        font-size: 0.8rem;
+        padding: 5px 2px;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #186539;
+      }
+      button.secondary {
+        background: #475569;
+      }
+      button.secondary:hover {
+        background: #334155;
+      }
+      button.danger {
+        background: #dc2626;
+      }
+      button.danger:hover {
+        background: #b91c1c;
+      }
+      button[aria-pressed="true"],
+      button[aria-checked="true"] {
+        background: #1e7b45;
+      }
+      button[aria-pressed="true"]:hover,
+      button[aria-checked="true"]:hover {
+        background: #186539;
+      }
+      .sim-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 8px;
+        align-items: start;
+      }
+      .note {
+        margin-top: 4px;
+        font-size: 0.76rem;
+        color: #334155;
+        line-height: 1.35;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border-radius: 10px;
+        background: white;
+      }
+      #scene {
+        border: 1px solid #c8e3d3;
+        touch-action: pan-y;
+        background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);
+      }
+      .scene-wrap {
+        position: relative;
+      }
+      .overlay {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        bottom: 6px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid #d5e9dc;
+        border-radius: 8px;
+        padding: 4px;
+      }
+      .overlay button,
+      .overlay select {
+        height: 28px;
+        font-size: 0.78rem;
+        padding: 2px 4px;
+      }
+      .overlay select {
+        color: #111827;
+        background: #fff;
+        flex: 0 0 auto;
+        width: auto;
+        border: 1px solid #cbd5e1;
+      }
+      .overlay label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .readout {
+        background: #eaf5ee;
+        border-radius: 8px;
+        padding: 6px 10px;
+        margin-top: 6px;
+      }
+      table.t {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      table.t th,
+      table.t td {
+        padding: 2px 6px;
+        border-bottom: 1px solid #d5e9dc;
+        text-align: right;
+        white-space: nowrap;
+      }
+      table.t th:first-child,
+      table.t td:first-child {
+        text-align: left;
+      }
+      table.t th {
+        color: #334155;
+        font-size: 0.78rem;
+      }
+      .graph-box {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 6px;
+        margin-bottom: 8px;
+      }
+      .graph-title {
+        font-weight: 700;
+        margin: 0 0 4px;
+        font-size: 0.88rem;
+      }
+      .graph-title i.sw {
+        display: inline-block;
+        width: 18px;
+        height: 3px;
+        border-radius: 2px;
+        vertical-align: middle;
+        margin-right: 4px;
+      }
+      .graph-canvas {
+        touch-action: pan-y;
+      }
+      :focus-visible {
+        outline: 3px solid #1e7b45;
+        outline-offset: 2px;
+      }
+      input,
+      select {
+        color: #111827;
+        background: #fff;
+      }
+      @media (max-width: 1100px) {
+        .controls.params {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 900px) {
+        .sim-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 700px) {
+        h1 {
+          font-size: 1rem;
+        }
+        .controls.params {
+          grid-template-columns: 1fr;
+        }
+        .overlay {
+          flex-wrap: wrap;
+        }
+      }
+      @media (pointer: coarse) {
+        input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+          font-size: 16px;
+        }
+        button {
+          min-height: 36px;
+        }
+        input[type="checkbox"] {
+          width: 20px;
+          height: 20px;
+        }
+        .controls input[type="number"],
+        .controls select,
+        .controls button {
+          height: 36px;
+        }
+        .overlay button,
+        .overlay select {
+          height: 34px;
+        }
+      }
+
+      /* topic accent */
+      .topbar {
+        border-bottom: 3px solid #1e7b45;
+        padding-bottom: 4px;
+      }
+      .topbar h1,
+      h1 {
+        color: #1e7b45 !important;
+      }
+      input[type="range"],
+      input[type="checkbox"] {
+        accent-color: #1e7b45;
+      }
+      /* home link and small-screen fit */
+      .home-link {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #334155;
+        text-decoration: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        padding: 4px 8px;
+        white-space: nowrap;
+        background: #fff;
+      }
+      .home-link:hover {
+        background: #f1f5f9;
+      }
+      @media (max-width: 700px) {
+        .sim-grid {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .sim-grid > *,
+        .sim-grid > * > *,
+        .controls > * {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .overlay,
+        .seg,
+        .checks,
+        .inline,
+        .buttons,
+        .topbar {
+          flex-wrap: wrap !important;
+        }
+        .howto {
+          white-space: normal;
+        }
+        .overlay {
+          position: static !important;
+          transform: none !important;
+          max-width: 100%;
+          margin: 4px 0;
+        }
+        .overlay button {
+          flex: 0 0 auto;
+        }
+        .row2.overlay {
+          position: static;
+          max-width: 100%;
+        }
+        .bottom,
+        .side {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .bottom > *,
+        .side > * {
+          min-width: 0;
+          grid-column: auto;
+        }
+        .seg {
+          max-width: 100%;
+        }
+        :has(> table) {
+          overflow-x: auto;
+          max-width: 100%;
+        }
+        .readout-card,
+        .masses,
+        .mass-card {
+          min-width: 0;
+        }
+      }
+      @media (max-width: 420px) {
+        .controls {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .controls > * {
+          grid-column: auto !important;
+        }
+        .readout {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        input[type="number"],
+        select {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <a class="home-link" href="../index.html">&larr; All sims</a>
+        <h1>RC Circuit: Charging and Discharging a Capacitor</h1>
+      </div>
+      <p class="howto">
+        Throw the switch to <b>Charge</b> or <b>Discharge</b> (or press
+        <kbd>S</kbd>) and set <i>R</i>, <i>C</i> and <i>V</i><sub>0</sub>; the
+        graphs mark one time constant &tau; = <i>RC</i>. <kbd>Space</kbd> starts
+        or pauses, <kbd>R</kbd> resets.
+      </p>
+
+      <section class="panel sim-panel" aria-label="RC circuit simulation">
+        <div class="controls params">
+          <div class="control-group">
+            <label for="rr">Resistance <i>R</i> (k&Omega;)</label>
+            <div class="pair">
+              <input
+                id="rr_r"
+                type="range"
+                aria-label="Resistance slider, logarithmic"
+              /><input
+                id="rr"
+                type="number"
+                aria-label="Resistance in kilo-ohms"
+              />
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="cc">Capacitance <i>C</i> (&mu;F)</label>
+            <div class="pair">
+              <input
+                id="cc_r"
+                type="range"
+                aria-label="Capacitance slider, logarithmic"
+              /><input
+                id="cc"
+                type="number"
+                aria-label="Capacitance in microfarads"
+              />
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="vv">Supply voltage <i>V</i><sub>0</sub> (V)</label>
+            <div class="pair">
+              <input
+                id="vv_r"
+                type="range"
+                aria-label="Supply voltage slider"
+              /><input
+                id="vv"
+                type="number"
+                aria-label="Supply voltage in volts"
+              />
+            </div>
+          </div>
+          <div class="control-group">
+            <label>Controls</label>
+            <div class="buttons">
+              <button id="resetBtn" class="danger" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <div>
+            <div class="scene-wrap">
+              <canvas
+                id="scene"
+                tabindex="0"
+                role="img"
+                aria-label="RC circuit with battery, switch, resistor, ammeter, capacitor and voltmeter"
+              ></canvas>
+              <div
+                class="overlay"
+                role="toolbar"
+                aria-label="Simulation switches"
+              >
+                <button
+                  id="chgBtn"
+                  class="secondary"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Charge
+                </button>
+                <button
+                  id="disBtn"
+                  class="secondary"
+                  type="button"
+                  aria-pressed="true"
+                >
+                  Discharge
+                </button>
+                <button
+                  id="pauseBtn"
+                  class="secondary"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Pause
+                </button>
+                <select id="spd" aria-label="Simulation speed">
+                  <option value="0.01">Speed &times;0.01</option>
+                  <option value="0.1">Speed &times;0.1</option>
+                  <option value="1" selected>Speed &times;1</option>
+                  <option value="10">Speed &times;10</option>
+                  <option value="100">Speed &times;100</option>
+                </select>
+                <label title="Switch automatically after 5 time constants"
+                  ><input type="checkbox" id="optAuto" /> Auto-switch</label
+                >
+                <label title="Mark one time constant on the graphs"
+                  ><input type="checkbox" id="optMark" checked /> Mark
+                  &tau;</label
+                >
+              </div>
+            </div>
+            <div class="readout" id="readout"></div>
+            <div class="note" id="note"></div>
+          </div>
+          <div>
+            <div class="graph-box">
+              <div class="graph-title">
+                <i class="sw" style="background: #1d4ed8"></i>Capacitor p.d.
+                <i>V</i><sub>C</sub> against time
+              </div>
+              <canvas
+                id="gV"
+                class="graph-canvas"
+                role="img"
+                aria-label="Capacitor voltage against time"
+              ></canvas>
+            </div>
+            <div class="graph-box">
+              <div class="graph-title">
+                <i class="sw" style="background: #c2410c"></i>Current
+                <i>I</i> against time (+ is towards the top plate)
+              </div>
+              <canvas
+                id="gI"
+                class="graph-canvas"
+                role="img"
+                aria-label="Current against time"
+              ></canvas>
+            </div>
+            <div class="graph-box">
+              <div class="graph-title">
+                <i class="sw" style="background: #7c3aed"></i>Charge <i>Q</i> on
+                the top plate against time
+              </div>
+              <canvas
+                id="gQ"
+                class="graph-canvas"
+                role="img"
+                aria-label="Charge against time"
+              ></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <style>
+      #courseBar {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 5px 16px;
+        margin: 6px auto 10px;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        color: #334155;
+        max-width: 1120px;
+      }
+      #courseBar label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        margin: 0;
+      }
+      #courseBar select {
+        width: auto;
+        min-width: 0;
+        padding: 5px 8px;
+        border: 1px solid #aebed2;
+        background: white;
+        color: #153966;
+        border-radius: 6px;
+        font: inherit;
+      }
+      #courseBar details {
+        flex: 1 1 320px;
+        min-width: 0;
+      }
+      #courseBar summary {
+        cursor: pointer;
+        color: #184d78;
+      }
+      #courseBar details div {
+        padding: 4px 0;
+      }
+      @media (max-width: 600px) {
+        #courseBar {
+          font-size: 13px;
+        }
+      }
+    </style>
+    <style>
+      html body {
+        background: #f3f7fb;
+        color: #162f50;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        max-width: 1300px;
+        padding: 0 16px 24px;
+      }
+      body .container {
+        max-width: 1240px;
+        margin: auto;
+        padding: 0;
+      }
+      body .topbar,
+      body header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: none;
+        border: 0 !important;
+        margin: 0;
+        padding: 0;
+      }
+      body :is(header, .topbar) h1 {
+        display: none;
+      }
+      .vhead,
+      .vlinks,
+      .vactions,
+      .vgroup,
+      .vbench,
+      .vbar,
+      .vtools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .vlinks {
+        padding-top: 12px;
+        font-size: 13px;
+      }
+      .vlinks a {
+        color: #345e8e;
+        text-decoration: none;
+      }
+      .vlinks a:hover {
+        text-decoration: underline;
+      }
+      .vlinks span {
+        color: #8799ae;
+      }
+      .vlab :is(.vhead, .vbar, .vbench, .vmodal) button {
+        flex: none;
+        white-space: nowrap;
+      }
+      .vlab .vlinks a {
+        background: none;
+        border: 0;
+        padding: 0;
+        font-weight: 500;
+      }
+      .vlab #courseBar {
+        max-width: none;
+      }
+      .vlab:not(.analysing) #formula {
+        display: none !important;
+      }
+      .vlab:not(.analysing) .vvisual + #view {
+        display: none;
+      }
+      .vlab.analysing .vvisual {
+        display: none;
+      }
+      .vvisual svg {
+        display: block;
+        max-width: 100%;
+        width: 100%;
+        height: auto;
+        max-height: 440px;
+      }
+      .vlab:not(.analysing) #pageSim .animation-wrap {
+        max-width: none;
+      }
+      .vhead {
+        padding: 9px 0 13px;
+        border-bottom: 1px solid #d3dfed;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      body .vhead h1 {
+        display: block !important;
+        color: #142e50 !important;
+        font: 700 clamp(20px, 2vw, 27px) / 1.23 system-ui;
+        letter-spacing: -0.65px;
+        margin: 0;
+        padding: 0;
+      }
+      .vhead small {
+        display: inline-block;
+        font: 700 10px system-ui;
+        color: #1b559e;
+        letter-spacing: 1px;
+        vertical-align: middle;
+        border: 1px solid #bfcee4;
+        border-radius: 5px;
+        padding: 3px 6px;
+        margin-left: 6px;
+      }
+      .vgroup {
+        border-radius: 10px;
+        background: #e2eaf4;
+        padding: 4px;
+        gap: 2px;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) :is(button, select) {
+        appearance: auto;
+        cursor: pointer;
+        border: 1px solid #bed0e4;
+        border-radius: 7px;
+        font: 600 14px system-ui;
+        background: white;
+        color: #152e4f;
+        min-height: 35px;
+        margin: 0;
+        padding: 6px 13px;
+        width: auto;
+        box-shadow: none;
+      }
+      body .vgroup button {
+        border: 0;
+        padding: 7px 22px;
+        background: transparent;
+        color: #45617e;
+      }
+      body .vgroup button[aria-pressed="true"],
+      body .vbar button:first-of-type {
+        background: #1d59ad;
+        color: #fff;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) button:hover {
+        box-shadow: inset 0 0 0 2px #699bdb;
+      }
+      .vbar,
+      .vbench {
+        justify-content: space-between;
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      .vbench {
+        background: #e8f0fa;
+        border-radius: 9px;
+        padding: 9px 14px;
+        color: #234974;
+      }
+      .vbench p,
+      .vbar p {
+        flex: 1 1 390px;
+        margin: 0;
+        font-size: 14px;
+        color: inherit;
+      }
+      .vbench label,
+      .vtools label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 13px;
+        color: #264b72;
+      }
+      .vbench input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+      .vlab button,
+      .vlab select {
+        min-height: 32px;
+      }
+      .vlab button:focus-visible,
+      .vlab a:focus-visible {
+        outline: 3px solid #4484d4;
+        outline-offset: 2px;
+      }
+      .vlab :is(.panel, aside, main > section, .vrecords) {
+        border: 1px solid #d4e0ed;
+        border-radius: 13px;
+        background: #fff;
+        padding: 14px;
+        box-shadow: 0 1px 3px #183c6406;
+      }
+      .vlab .controls {
+        background: #f5f8fc;
+        padding: 10px;
+        border-radius: 9px;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .vlab .readout-card,
+      .vlab #results > div {
+        border-radius: 8px;
+        background: #edf4ff;
+        border-color: #d4e0ed;
+      }
+      .vlab .readout-card .title {
+        color: #3e5a79;
+      }
+      .vlab :is(.graph-box, .scene-wrap, .stage, canvas) {
+        border-color: #d9e4f2;
+      }
+      .vlab :is(.howto, #howto) {
+        font-size: 13px;
+        color: #455f7c;
+      }
+      .vlab .graph-title {
+        color: #254b78;
+      }
+      .vlab .vrecords {
+        margin: 12px 0;
+        padding: 12px 16px;
+      }
+      .vrecords h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .vrecords .vrow {
+        border-top: 1px solid #d9e4f2;
+        padding: 10px 0;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .vrow strong {
+        color: #2059a9;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .vrecords .vrow span {
+        display: inline-block;
+        margin: 2px 14px 2px 0;
+      }
+      .vmodal {
+        padding: 24px;
+        border: 1px solid #cad9eb;
+        border-radius: 14px;
+        max-width: min(460px, 88vw);
+        color: #152e4f;
+      }
+      .vmodal::backdrop {
+        background: #152e4f65;
+      }
+      .vmodal input {
+        width: 100%;
+        padding: 10px;
+        margin: 0 0 16px;
+        border: 1px solid #b0c4db;
+        border-radius: 6px;
+        font: 14px system-ui;
+      }
+      .vmodal h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .vlab #courseBar {
+        align-items: center;
+      }
+      .vlab #courseBar summary {
+        font-size: 13px;
+      }
+      .vlab .vhidden,
+      .vlab [hidden].vtools,
+      .vlab [hidden].vrecords {
+        display: none !important;
+      }
+      .vlab:not(.analysing)
+        :is(
+          #results,
+          #law,
+          #note,
+          #work,
+          #sideInfo,
+          #tableBox,
+          #walkSum,
+          .graphtoggle,
+          #tG,
+          #optHist,
+          #optLog,
+          #optBand,
+          .vrecords,
+          .vdetail,
+          #energy,
+          .grid2,
+          .vextra
+        ) {
+        display: none !important;
+      }
+      .vlab:not(.analysing):not(.meterOn) .readout {
+        display: none !important;
+      }
+      .vlab:not(.analysing) :is(.sim-grid, .ms-grid, #simGrid) {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .vlab:not(.analysing) .vplot {
+        position: fixed !important;
+        left: -2400px !important;
+        top: 0 !important;
+        width: 540px !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .vlab:not(.analysing) :is(.scene-wrap, .stage, .animation-wrap) {
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .sim-grid > div:first-child {
+        width: 100%;
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .vfocus {
+        display: none;
+      }
+      .vlab.analysing .vbrief,
+      .vlab.analysing .vcheck {
+        display: none;
+      }
+      .vlab.vsvg > p:first-of-type {
+        display: none;
+      }
+      .vlab.vsvg main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 305px;
+        gap: 14px;
+        align-items: start;
+        margin: 12px 0;
+      }
+      .vlab.vsvg aside {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .vlab.vsvg main > section {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+      }
+      .vlab.vsvg #view svg {
+        max-height: 480px;
+      }
+      .vlab.vsvg nav {
+        margin: 10px 0;
+      }
+      .vlab.vsvg #fields label {
+        display: block;
+        padding: 10px 0;
+      }
+      .vlab.vsvg .actions {
+        flex-wrap: wrap;
+      }
+      .vlab.vsvg output {
+        color: #184f9b;
+        font-variant-numeric: tabular-nums;
+      }
+      .vlab.vsvg #law {
+        font-weight: 600;
+        color: #1e5087;
+      }
+      .vlab.vsvg .vchoices {
+        border-bottom: 1px solid #d9e4f2;
+        padding-bottom: 10px;
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .vchoices select {
+        width: 100%;
+        font: 14px system-ui;
+        padding: 7px;
+        border: 1px solid #bfcee2;
+        border-radius: 6px;
+        background: white;
+        color: #17385b;
+      }
+      .vlab.present {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: auto;
+        max-width: none;
+      }
+      @media (max-width: 900px) {
+        .vlab.vsvg main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .vlab.vsvg aside {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .vlab.vsvg #fields {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 18px;
+        }
+        .vhead {
+          gap: 8px;
+        }
+        .vactions {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 620px) {
+        html body {
+          padding: 0 9px 20px;
+        }
+        .vlab :is(.panel, aside, main > section) {
+          padding: 8px;
+        }
+        .vlab .controls {
+          padding: 6px;
+          gap: 7px;
+        }
+        .vhead {
+          gap: 7px;
+          padding-bottom: 8px;
+        }
+        .vhead h1 {
+          width: 100%;
+        }
+        body .vhead button,
+        body .vbench :is(button, select) {
+          font-size: 12px;
+          padding: 5px 8px;
+        }
+        .vbench {
+          padding: 8px 10px;
+          gap: 6px;
+        }
+        .vbench p {
+          font-size: 13px;
+        }
+        .vlinks {
+          padding-top: 8px;
+        }
+        .vlab.vsvg #fields {
+          display: block;
+        }
+        .vlab.vsvg #fields label {
+          padding: 6px 0;
+        }
+        .vlab .readout-card {
+          overflow-wrap: anywhere;
+        }
+        .vlab .howto,
+        .vlab #howto {
+          font-size: 12px;
+        }
+      }
+    </style>
+    <script>
+      // Use one pending callback per animation, including on rapid pause/resume.
+      const labClock = (() => {
+        const pending = new Map();
+        let elapsed = 0,
+          previous = null,
+          rate = 1;
+        function queue(fn) {
+          if (pending.has(fn)) return pending.get(fn);
+          const id = requestAnimationFrame((now) => {
+            pending.delete(fn);
+            if (previous !== null)
+              elapsed += Math.max(0, Math.min(100, now - previous)) * rate;
+            previous = now;
+            fn(elapsed);
+          });
+          pending.set(fn, id);
+          return id;
+        }
+        function step(fn) {
+          for (let i = 0; i < 2; i++) {
+            cancelAnimationFrame(pending.get(fn));
+            pending.delete(fn);
+            if (i) elapsed += 1000 / 60;
+            fn(elapsed);
+          }
+          previous = null;
+        }
+        return {
+          queue,
+          step,
+          time: () => elapsed,
+          setRate: (value) => (rate = value),
+        };
+      })();
+    </script>
+    <script>
+      const courseCode = (function setup(views, note) {
+        const bar = document.createElement("div");
+        bar.id = "courseBar";
+        bar.innerHTML =
+          '<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+        const select = bar.querySelector("select"),
+          details = bar.querySelector("details");
+        for (const [id, v] of Object.entries(views))
+          select.add(new Option(v.name, id));
+        const url = new URL(location.href),
+          id = url.searchParams.get("level");
+        const view = Object.hasOwn(views, id) ? views[id] : null;
+        if (view) {
+          select.value = id;
+          if (view.title) document.querySelector("h1").textContent = view.title;
+          details.querySelector("summary").textContent =
+            view.ref + " · " + view.goal;
+        } else
+          details.querySelector("summary").textContent = "Model assumptions";
+        details.querySelector("div").textContent = note;
+        document.querySelector("header,.topbar").after(bar);
+        bar.onkeydown = (e) => e.stopPropagation();
+        select.onchange = () => {
+          if (select.value === "full") url.searchParams.delete("level");
+          else url.searchParams.set("level", select.value);
+          url.searchParams.set(
+            "mode",
+            document.body.classList.contains("analysing")
+              ? "analyse"
+              : "explore",
+          );
+          url.searchParams.delete("setup");
+          location.assign(url);
+        };
+        window.addEventListener(
+          "pageshow",
+          () => (select.value = view ? id : "full"),
+        );
+        return view?.code || "F";
+      })(
+        {
+          cie_a2: {
+            code: "A",
+            name: "9702 A2",
+            ref: "19.2,19.3",
+            goal: "Measure the discharge time constant and relate potential difference to stored energy.",
+          },
+        },
+        "The supply and meters are ideal; leakage is ignored. Current direction follows the indicated convention.",
+      );
+      const coreCourse = courseCode === "C",
+        school = coreCourse || courseCode === "E";
+      document.documentElement.dataset.course = courseCode;
+    </script>
+    <script>
+      var W = 600,
+        H = 400;
+      var S = {
+        R: 1e4,
+        C: 1e-4,
+        V0: 6,
+        vc: 0,
+        t: 0,
+        started: false,
+        sw: "dis",
+        tS: 0,
+        vc0: 0,
+        paused: false,
+        auto: false,
+        speed: 1,
+        mark: true,
+        Eb: 0,
+        ER: 0,
+        bl: 0,
+        ph: 0,
+        hasNeg: false,
+      };
+      var HIST = { t: [], v: [], i: [], q: [] };
+
+      var $ = function (id) {
+        return document.getElementById(id);
+      };
+      var MINUS = "\u2212";
+      function sup(n) {
+        return String(n)
+          .split("")
+          .map(function (c) {
+            return c === "-"
+              ? "\u207b"
+              : "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079".charAt(
+                  +c,
+                );
+          })
+          .join("");
+      }
+      function sig(x) {
+        if (!isFinite(x)) return "\u221e";
+        if (Math.abs(x) < 1e-12) return "0.00";
+        var a = Math.abs(x),
+          s = Number(a.toPrecision(3));
+        if (s >= 1e5 || s < 1e-3) {
+          var e = s.toExponential(2).split("e");
+          return (
+            (x < 0 ? MINUS : "") + e[0] + " \u00d7 10" + sup(parseInt(e[1], 10))
+          );
+        }
+        var d = Math.max(0, 2 - Math.floor(Math.log10(s) + 1e-9));
+        return (x < 0 ? MINUS : "") + s.toFixed(Math.min(d, 8));
+      }
+      function eng(x, u) {
+        if (!isFinite(x)) return "\u221e " + u;
+        var a = Math.abs(x);
+        if (a < 1e-15) return "0 " + u;
+        var T = [
+          [1e6, "M"],
+          [1e3, "k"],
+          [1, ""],
+          [1e-3, "m"],
+          [1e-6, "\u03bc"],
+          [1e-9, "n"],
+          [1e-12, "p"],
+        ];
+        for (var i = 0; i < T.length; i++)
+          if (a >= T[i][0] * 0.99995)
+            return sig(x / T[i][0]) + " " + T[i][1] + u;
+        return sig(x / 1e-12) + " p" + u;
+      }
+      function clamp(x, a, b) {
+        return Math.max(a, Math.min(b, x));
+      }
+      function niceCeil(x) {
+        if (!(x > 0)) return 1;
+        var p = Math.pow(10, Math.floor(Math.log10(x))),
+          m = x / p;
+        return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+      }
+      function tickStep(span, n) {
+        var r = span / n,
+          p = Math.pow(10, Math.floor(Math.log10(r))),
+          m = r / p;
+        return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+      }
+      function tickLabel(v) {
+        var s = String(Number(v.toPrecision(3)));
+        return s.replace("-", MINUS);
+      }
+      function setupCanvas(k) {
+        var dpr = window.devicePixelRatio || 1,
+          r = k.getBoundingClientRect();
+        k.width = Math.max(1, Math.round(r.width * dpr));
+        k.height = Math.max(1, Math.round(r.height * dpr));
+        k._w = r.width;
+        k._h = r.height;
+        k._ctx = k.getContext("2d");
+        k._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function bindPair(id, min, max, step, get, set, log) {
+        var rg = $(id + "_r"),
+          nm = $(id);
+        function fromR() {
+          return log
+            ? Math.exp(
+                Math.log(min) +
+                  ((Math.log(max) - Math.log(min)) * rg.value) / 1000,
+              )
+            : parseFloat(rg.value);
+        }
+        function toR(v) {
+          return log
+            ? (1000 * (Math.log(v) - Math.log(min))) /
+                (Math.log(max) - Math.log(min))
+            : v;
+        }
+        rg.min = log ? 0 : min;
+        rg.max = log ? 1000 : max;
+        rg.step = log ? 1 : step;
+        nm.min = min;
+        nm.max = max;
+        nm.step = "any";
+        function show() {
+          var v = get();
+          rg.value = toR(v);
+          if (document.activeElement !== nm)
+            nm.value = Number(v.toPrecision(3));
+        }
+        rg.addEventListener("input", function () {
+          var v = fromR();
+          if (!log) v = Math.round(v / step) * step;
+          set(clamp(v, min, max));
+          nm.value = Number(get().toPrecision(3));
+        });
+        nm.addEventListener("input", function () {
+          var v = parseFloat(nm.value);
+          if (isFinite(v)) {
+            set(clamp(v, min, max));
+            rg.value = toR(get());
+          }
+        });
+        nm.addEventListener("change", function () {
+          show();
+        });
+        return show;
+      }
+
+      /* ---------------- physics ---------------- */
+      // Ideal battery and wires. Series loop: V_s = I R + V_C, I = dQ/dt, Q = C V_C. Each step uses the exact solution
+      // V_C(t+dt) = V_s + (V_C - V_s) e^(-dt/RC), so the result does not depend on the time step.
+      function tau() {
+        return S.R * S.C;
+      }
+      function Vs() {
+        return S.sw === "chg" ? S.V0 : 0;
+      }
+      function cur() {
+        return (Vs() - S.vc) / S.R;
+      }
+      function advance(dt) {
+        var vs = Vs(),
+          e = Math.exp(-dt / tau()),
+          v1 = vs + (S.vc - vs) * e;
+        S.ER += 0.5 * S.C * (vs - S.vc) * (vs - S.vc) * (1 - e * e); // heat in R: integral of I^2 R dt
+        if (S.sw === "chg") S.Eb += S.V0 * S.C * (v1 - S.vc); // work done by the battery: V0 dQ
+        S.vc = v1;
+        S.t += dt;
+      }
+      function sample() {
+        var i = cur();
+        if (i < -1e-12) S.hasNeg = true;
+        HIST.t.push(S.t);
+        HIST.v.push(S.vc);
+        HIST.i.push(i);
+        HIST.q.push(S.C * S.vc);
+        if (HIST.t.length > 20000) {
+          ["t", "v", "i", "q"].forEach(function (k) {
+            var a = HIST[k],
+              h = a.length >> 1,
+              out = [];
+            for (var j = 0; j < h; j += 2) out.push(a[j]);
+            HIST[k] = out.concat(a.slice(h));
+          });
+        }
+      }
+      function setSwitch(m) {
+        if (m === S.sw) return;
+        if (!S.started) {
+          S.started = true;
+          S.t = 0;
+          clearHist();
+          S.tS = 0;
+          sample();
+        } else sample();
+        S.sw = m;
+        S.tS = S.t;
+        S.vc0 = S.vc;
+        sample();
+        syncUI();
+      }
+      function clearHist() {
+        HIST.t = [];
+        HIST.v = [];
+        HIST.i = [];
+        HIST.q = [];
+        S.hasNeg = false;
+      }
+      function runFor(simSec) {
+        // advance the circuit by simSec of circuit time, sampling often enough to draw the curve
+        var n = clamp(Math.ceil(simSec / (tau() / 25)), 1, 400),
+          dt = simSec / n;
+        for (var k = 0; k < n; k++) {
+          advance(dt);
+          sample();
+        }
+      }
+      function tWindow() {
+        var x = 6 * tau(),
+          p = Math.pow(10, Math.floor(Math.log10(x))),
+          L = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+        for (var i = 0; i < L.length; i++)
+          if (L[i] * p >= x * 0.9999) return L[i] * p;
+        return 10 * p;
+      }
+
+      /* ---------------- canvases ---------------- */
+      var cv = $("scene"),
+        cx = cv.getContext("2d"),
+        gV = $("gV"),
+        gI = $("gI"),
+        gQ = $("gQ");
+      function resizeAll() {
+        cv.style.height =
+          Math.round((cv.getBoundingClientRect().width * H) / W) + "px";
+        [gV, gI, gQ].forEach(function (g) {
+          g.style.height = "150px";
+          setupCanvas(g);
+        });
+        setupCanvas(cv);
+      }
+      window.addEventListener("resize", resizeAll);
+
+      /* ---------------- circuit drawing ---------------- */
+      var PATHS = {
+        chg: [
+          [
+            [60, 138],
+            [60, 40],
+            [110, 40],
+            [170, 70],
+            [500, 70],
+            [500, 155],
+          ],
+          [
+            [500, 205],
+            [500, 290],
+            [60, 290],
+            [60, 148],
+          ],
+        ],
+        dis: [
+          [
+            [500, 155],
+            [500, 70],
+            [170, 70],
+            [110, 100],
+            [110, 290],
+            [500, 290],
+            [500, 205],
+          ],
+        ],
+      };
+      function plen(p) {
+        var L = 0,
+          c = [0];
+        for (var i = 1; i < p.length; i++) {
+          L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+          c.push(L);
+        }
+        p.L = L;
+        p.c = c;
+      }
+      PATHS.chg.forEach(plen);
+      PATHS.dis.forEach(plen);
+      function ptAt(p, s) {
+        s = ((s % p.L) + p.L) % p.L;
+        for (var i = 1; i < p.length; i++)
+          if (s <= p.c[i]) {
+            var f = (s - p.c[i - 1]) / (p.c[i] - p.c[i - 1]);
+            return [
+              p[i - 1][0] + f * (p[i][0] - p[i - 1][0]),
+              p[i - 1][1] + f * (p[i][1] - p[i - 1][1]),
+            ];
+          }
+        return p[p.length - 1];
+      }
+      function wire(pts2, col, w) {
+        cx.strokeStyle = col || "#475569";
+        cx.lineWidth = w || 2;
+        cx.beginPath();
+        pts2.forEach(function (p, i) {
+          if (i) cx.lineTo(p[0], p[1]);
+          else cx.moveTo(p[0], p[1]);
+        });
+        cx.stroke();
+      }
+      function text(s, x, y, size, al, col, bold, halo) {
+        cx.font = (bold ? "bold " : "") + size + "px Arial";
+        cx.textAlign = al || "center";
+        if (halo) {
+          cx.lineJoin = "round";
+          cx.lineWidth = 4;
+          cx.strokeStyle = "#f4f9ff";
+          cx.strokeText(s, x, y);
+        }
+        cx.fillStyle = col || "#111827";
+        cx.fillText(s, x, y);
+      }
+      function arrowHead(x, y, ang, col, sz) {
+        cx.save();
+        cx.translate(x, y);
+        cx.rotate(ang);
+        cx.fillStyle = col;
+        cx.beginPath();
+        cx.moveTo(sz, 0);
+        cx.lineTo(-sz * 0.7, -sz * 0.6);
+        cx.lineTo(-sz * 0.7, sz * 0.6);
+        cx.closePath();
+        cx.fill();
+        cx.restore();
+      }
+      function meter(x, y, letter, col) {
+        cx.beginPath();
+        cx.arc(x, y, 16, 0, 7);
+        cx.fillStyle = "#fff";
+        cx.fill();
+        cx.lineWidth = 2;
+        cx.strokeStyle = col;
+        cx.stroke();
+        text(letter, x, y + 5, 14, "center", col, true);
+      }
+      function draw() {
+        var I = cur(),
+          Iref = Math.max(S.V0 / S.R, 1e-15),
+          Q = S.C * S.vc,
+          Q0 = S.C * S.V0,
+          Em = 0.5 * S.C * S.V0 * S.V0,
+          E = 0.5 * S.C * S.vc * S.vc;
+        cx.clearRect(0, 0, W, H);
+        cx.save();
+        cx.scale(cv._w / W, cv._h / H);
+        // fixed wires
+        wire([
+          [60, 138],
+          [60, 40],
+          [110, 40],
+        ]);
+        wire([
+          [60, 148],
+          [60, 290],
+          [500, 290],
+        ]);
+        wire([
+          [110, 100],
+          [110, 290],
+        ]);
+        wire([
+          [170, 70],
+          [500, 70],
+          [500, 155],
+        ]);
+        wire([
+          [500, 205],
+          [500, 290],
+        ]);
+        wire([
+          [500, 110],
+          [568, 110],
+          [568, 164],
+        ]);
+        wire([
+          [568, 196],
+          [568, 250],
+          [500, 250],
+        ]);
+        [
+          [500, 110],
+          [500, 250],
+          [110, 290],
+        ].forEach(function (p) {
+          cx.beginPath();
+          cx.arc(p[0], p[1], 3.5, 0, 7);
+          cx.fillStyle = "#475569";
+          cx.fill();
+        });
+        // moving charge dots (conventional current), only in wires: none cross the gap
+        var fwd = (S.sw === "chg" ? I : -I) / Iref,
+          sp = 26;
+        var ps = PATHS[S.sw];
+        ps.forEach(function (p) {
+          var n = Math.max(1, Math.floor(p.L / sp)),
+            gap = p.L / n;
+          for (var k = 0; k < n; k++) {
+            var pt = ptAt(p, S.ph + k * gap);
+            cx.beginPath();
+            cx.arc(pt[0], pt[1], 3.6, 0, 7);
+            cx.fillStyle = "#fbbf24";
+            cx.fill();
+            cx.lineWidth = 1;
+            cx.strokeStyle = "#92400e";
+            cx.stroke();
+          }
+        });
+        // switch
+        var tgt = S.sw === "chg" ? 0 : 1;
+        S.bl += (tgt - S.bl) * 0.25;
+        var ex = 110,
+          ey = 40 + 60 * S.bl;
+        cx.beginPath();
+        cx.arc(170, 70, 4, 0, 7);
+        cx.fillStyle = "#0f172a";
+        cx.fill();
+        [
+          [110, 40],
+          [110, 100],
+        ].forEach(function (p) {
+          cx.beginPath();
+          cx.arc(p[0], p[1], 4, 0, 7);
+          cx.fillStyle = "#fff";
+          cx.fill();
+          cx.lineWidth = 2;
+          cx.strokeStyle = "#0f172a";
+          cx.stroke();
+        });
+        wire(
+          [
+            [170, 70],
+            [ex, ey],
+          ],
+          "#0f172a",
+          3.5,
+        );
+        text("Charge", 112, 28, 11, "center", "#334155", true);
+        text("Discharge", 120, 118, 11, "left", "#334155", true);
+        // battery
+        wire(
+          [
+            [46, 138],
+            [74, 138],
+          ],
+          "#0f172a",
+          3,
+        );
+        wire(
+          [
+            [52, 148],
+            [68, 148],
+          ],
+          "#0f172a",
+          6,
+        );
+        text("+", 84, 136, 13, "left", "#dc2626", true);
+        text(MINUS, 84, 156, 13, "left", "#1d4ed8", true);
+        text("Battery", 60, 314, 11, "center", "#334155", true);
+        text("V\u2080 = " + sig(S.V0) + " V", 60, 328, 11, "center", "#334155");
+        // resistor
+        cx.fillStyle = "#fff";
+        cx.fillRect(230, 58, 80, 24);
+        cx.lineWidth = 2;
+        cx.strokeStyle = "#475569";
+        cx.strokeRect(230, 58, 80, 24);
+        text(
+          "R = " + eng(S.R, "\u03a9"),
+          270,
+          100,
+          12,
+          "center",
+          "#334155",
+          true,
+        );
+        // ammeter
+        meter(380, 70, "A", "#c2410c");
+        text("I = " + eng(I, "A"), 380, 44, 12, "center", "#c2410c", true);
+        // capacitor
+        wire(
+          [
+            [464, 155],
+            [536, 155],
+          ],
+          "#0f172a",
+          5,
+        );
+        wire(
+          [
+            [464, 205],
+            [536, 205],
+          ],
+          "#0f172a",
+          5,
+        );
+        text("C = " + eng(S.C, "F"), 452, 184, 12, "right", "#334155", true);
+        var nsym = Math.round(8 * clamp(Q0 > 0 ? Q / Q0 : 0, -1, 1.2)),
+          xs = [466, 473, 480, 487, 513, 520, 527, 534],
+          order = [3, 4, 2, 5, 1, 6, 0, 7];
+        for (var k2 = 0; k2 < Math.abs(nsym) && k2 < 8; k2++) {
+          var xx = xs[order[k2]];
+          text(nsym > 0 ? "+" : MINUS, xx, 147, 14, "center", "#dc2626", true);
+          text(nsym > 0 ? MINUS : "+", xx, 227, 14, "center", "#1d4ed8", true);
+        }
+        var fa = clamp(S.vc / S.V0, 0, 1);
+        if (fa > 0.03) {
+          cx.save();
+          cx.globalAlpha = 0.25 + 0.75 * fa;
+          [478, 500, 522].forEach(function (x) {
+            if (x === 500) return;
+            wire(
+              [
+                [x, 164],
+                [x, 192],
+              ],
+              "#7c3aed",
+              1.8,
+            );
+            arrowHead(x, 196, Math.PI / 2, "#7c3aed", 6);
+          });
+          cx.restore();
+        }
+        text(
+          "gap: no charge crosses",
+          500,
+          241,
+          10,
+          "center",
+          "#475569",
+          false,
+          true,
+        );
+        // voltmeter
+        meter(568, 180, "V", "#1d4ed8");
+        text("V_C =", 568, 216, 11, "center", "#1d4ed8", true);
+        text(sig(S.vc) + " V", 568, 229, 11, "center", "#1d4ed8", true);
+        // energy panel
+        cx.fillStyle = "#ffffff";
+        cx.strokeStyle = "#cbd5e1";
+        cx.lineWidth = 1;
+        cx.beginPath();
+        cx.roundRect(190, 118, 195, 148, 8);
+        cx.fill();
+        cx.stroke();
+        text(
+          "Energy stored in the capacitor",
+          287,
+          138,
+          12,
+          "center",
+          "#0f172a",
+          true,
+        );
+        cx.fillStyle = "#e5e7eb";
+        cx.fillRect(204, 150, 167, 18);
+        cx.fillStyle = "#0f766e";
+        cx.fillRect(204, 150, 167 * clamp(Em > 0 ? E / Em : 0, 0, 1), 18);
+        cx.strokeStyle = "#475569";
+        cx.strokeRect(204, 150, 167, 18);
+        text(
+          "E = \u00bdCV\u00b2 = " + eng(E, "J"),
+          287,
+          189,
+          13,
+          "center",
+          "#0f172a",
+          true,
+        );
+        text(
+          "maximum \u00bdCV\u2080\u00b2 = " + eng(Em, "J"),
+          287,
+          207,
+          11,
+          "center",
+          "#334155",
+        );
+        text(
+          "Q = " + eng(Q, "C") + "  (Q\u2080 = " + eng(Q0, "C") + ")",
+          287,
+          225,
+          11,
+          "center",
+          "#334155",
+        );
+        text(
+          "\u03c4 = RC = " + eng(tau(), "s"),
+          287,
+          245,
+          13,
+          "center",
+          "#1e7b45",
+          true,
+        );
+        // status
+        var msg;
+        if (!S.started)
+          msg =
+            "Throw the switch to Charge to start. The capacitor begins uncharged.";
+        else if (S.sw === "chg")
+          msg =
+            "Charging: I = (V\u2080 \u2212 V_C)/R falls as V_C rises, so the current is not constant.";
+        else
+          msg =
+            "Discharging: the current reverses and I = V_C/R falls as the charge falls.";
+        text(msg, 300, 347, 12, "center", "#0f172a");
+        cx.restore();
+        drawGraphs();
+      }
+
+      /* ---------------- graphs ---------------- */
+      function plot(k, o) {
+        var c = k._ctx;
+        if (!c) return;
+        var w = k._w,
+          h = k._h,
+          ml = 62,
+          mr = 70,
+          mt = 18,
+          mb = 24,
+          pw = w - ml - mr,
+          ph = h - mt - mb;
+        var tw = tWindow(),
+          x0 = Math.max(0, S.t - tw),
+          tf = tw < 1 ? 1e3 : 1,
+          tu = tw < 1 ? "ms" : "s";
+        function px(t) {
+          return ml + ((t - x0) / tw) * pw;
+        }
+        function py(v) {
+          return mt + ph - ((v - o.lo) / (o.hi - o.lo)) * ph;
+        }
+        c.clearRect(0, 0, w, h);
+        c.fillStyle = "#fff";
+        c.fillRect(0, 0, w, h);
+        c.font = "11px Arial";
+        c.fillStyle = "#334155";
+        c.textAlign = "left";
+        c.fillText(o.name + " (" + o.pre + o.unit + ")", 4, 12);
+        var st = tickStep(o.hi - o.lo, 4);
+        c.textAlign = "right";
+        for (
+          var vi = Math.ceil(o.lo / st - 1e-9);
+          vi * st <= o.hi + st * 0.01;
+          vi++
+        ) {
+          var v = vi * st,
+            yy = py(v),
+            z = Math.abs(v) < st * 0.01;
+          c.strokeStyle = z ? "#475569" : "#e5e7eb";
+          c.lineWidth = z ? 1.5 : 1;
+          c.beginPath();
+          c.moveTo(ml, yy);
+          c.lineTo(ml + pw, yy);
+          c.stroke();
+          c.fillStyle = "#334155";
+          c.fillText(tickLabel(v * o.f), ml - 5, yy + 4);
+        }
+        c.textAlign = "center";
+        var xs = tickStep(tw, 6);
+        for (
+          var ti = Math.ceil(x0 / xs - 1e-9);
+          ti * xs <= x0 + tw + xs * 0.01;
+          ti++
+        ) {
+          var tt = ti * xs,
+            xx = px(tt);
+          c.strokeStyle = "#eef2f7";
+          c.lineWidth = 1;
+          c.beginPath();
+          c.moveTo(xx, mt);
+          c.lineTo(xx, mt + ph);
+          c.stroke();
+          c.fillStyle = "#334155";
+          c.fillText(tickLabel(tt * tf), xx, h - 10);
+        }
+        c.textAlign = "right";
+        c.fillText("t (" + tu + ")", w - 4, h - 1);
+        c.strokeStyle = "#94a3b8";
+        c.lineWidth = 1;
+        c.strokeRect(ml, mt, pw, ph);
+        // reference levels
+        c.save();
+        c.beginPath();
+        c.rect(ml, mt, pw, ph);
+        c.clip();
+        c.setLineDash([5, 4]);
+        c.lineWidth = 1.2;
+        (o.lines || []).forEach(function (L) {
+          var y = py(L.v);
+          c.strokeStyle = L.col || "#64748b";
+          c.beginPath();
+          c.moveTo(ml, y);
+          c.lineTo(ml + pw, y);
+          c.stroke();
+        });
+        var xt = S.tS + tau();
+        if (S.started && S.mark && xt >= x0 && xt <= x0 + tw) {
+          c.strokeStyle = "#1e7b45";
+          c.beginPath();
+          c.moveTo(px(xt), mt);
+          c.lineTo(px(xt), mt + ph);
+          c.stroke();
+        }
+        c.setLineDash([]);
+        c.strokeStyle = o.col;
+        c.lineWidth = 2.4;
+        c.beginPath();
+        var st2 = false;
+        for (var j = 0; j < HIST.t.length; j++) {
+          if (HIST.t[j] < x0 - tw * 0.02) continue;
+          var X = px(HIST.t[j]),
+            Y = py(o.arr[j]);
+          if (!st2) {
+            c.moveTo(X, Y);
+            st2 = true;
+          } else c.lineTo(X, Y);
+        }
+        c.stroke();
+        c.restore();
+        c.textAlign = "left";
+        c.font = "10.5px Arial";
+        (o.lines || []).forEach(function (L) {
+          c.fillStyle = L.col || "#475569";
+          c.fillText(L.text, ml + pw + 4, py(L.v) + 4);
+        });
+        if (S.started && S.mark && xt >= x0 && xt <= x0 + tw) {
+          var mv = o.mark();
+          c.beginPath();
+          c.arc(px(xt), py(mv), 5, 0, 7);
+          c.fillStyle = S.t >= xt ? "#1e7b45" : "#fff";
+          c.fill();
+          c.lineWidth = 2;
+          c.strokeStyle = "#1e7b45";
+          c.stroke();
+          c.fillStyle = "#1e7b45";
+          c.font = "bold 11px Arial";
+          c.textAlign = "center";
+          c.fillText("\u03c4", px(xt), mt + 11);
+        }
+        if (HIST.t.length && S.t >= x0) {
+          var n = HIST.t.length - 1;
+          c.beginPath();
+          c.arc(px(HIST.t[n]), py(o.arr[n]), 3.5, 0, 7);
+          c.fillStyle = o.col;
+          c.fill();
+        }
+        if (!S.started) {
+          c.fillStyle = "#64748b";
+          c.font = "12px Arial";
+          c.textAlign = "center";
+          c.fillText(
+            "Waiting for the switch to be thrown",
+            ml + pw / 2,
+            mt + ph / 2,
+          );
+        }
+      }
+      function drawGraphs() {
+        var Q0 = S.C * S.V0,
+          I0 = S.V0 / S.R,
+          vs = Vs(),
+          e1 = Math.exp(-1);
+        var vhi =
+            Math.max(S.V0, Math.max.apply(null, HIST.v.concat([0]))) * 1.1,
+          qhi = vhi * S.C,
+          ihi = Math.max(I0, 1e-15) * 1.1;
+        var ilo = S.hasNeg ? -ihi : 0;
+        var mx = 0;
+        for (var i = 0; i < HIST.i.length; i += 4)
+          mx = Math.max(mx, Math.abs(HIST.i[i]));
+        ihi = Math.max(ihi, mx * 1.05);
+        if (S.hasNeg) ilo = -ihi;
+        var iu =
+            ihi >= 1 ? ["", 1] : ihi >= 1e-3 ? ["m", 1e3] : ["\u03bc", 1e6],
+          qu =
+            qhi >= 1
+              ? ["", 1]
+              : qhi >= 1e-3
+                ? ["m", 1e3]
+                : qhi >= 1e-6
+                  ? ["\u03bc", 1e6]
+                  : ["n", 1e9];
+        var Is = (vs - S.vc0) / S.R;
+        plot(gV, {
+          arr: HIST.v,
+          lo: 0,
+          hi: vhi,
+          col: "#1d4ed8",
+          name: "V_C",
+          unit: "V",
+          pre: "",
+          f: 1,
+          lines: [
+            { v: S.V0, text: "V\u2080", col: "#475569" },
+            { v: 0.632 * S.V0, text: "63.2% V\u2080", col: "#15803d" },
+            { v: 0.368 * S.V0, text: "36.8% V\u2080", col: "#b45309" },
+          ],
+          mark: function () {
+            return vs + (S.vc0 - vs) * e1;
+          },
+        });
+        plot(gI, {
+          arr: HIST.i,
+          lo: ilo,
+          hi: ihi,
+          col: "#c2410c",
+          name: "I",
+          unit: "A",
+          pre: iu[0],
+          f: iu[1],
+          lines: S.started
+            ? [{ v: 0.368 * Is, text: "36.8% of I\u2080", col: "#b45309" }]
+            : [],
+          mark: function () {
+            return Is * e1;
+          },
+        });
+        plot(gQ, {
+          arr: HIST.q,
+          lo: 0,
+          hi: qhi,
+          col: "#7c3aed",
+          name: "Q",
+          unit: "C",
+          pre: qu[0],
+          f: qu[1],
+          lines: [
+            { v: Q0, text: "Q\u2080 = CV\u2080", col: "#475569" },
+            { v: 0.632 * Q0, text: "63.2% Q\u2080", col: "#15803d" },
+            { v: 0.368 * Q0, text: "36.8% Q\u2080", col: "#b45309" },
+          ],
+          mark: function () {
+            return S.C * (vs + (S.vc0 - vs) * e1);
+          },
+        });
+      }
+
+      /* ---------------- readouts ---------------- */
+      function update() {
+        var I = cur(),
+          Q = S.C * S.vc,
+          E = 0.5 * S.C * S.vc * S.vc,
+          Em = 0.5 * S.C * S.V0 * S.V0,
+          ts = S.started ? S.t - S.tS : 0,
+          tau0 = tau();
+        function cell(a, b) {
+          return "<td>" + a + "</td><td><b>" + b + "</b></td>";
+        }
+        $("readout").innerHTML =
+          '<table class="t"><tbody>' +
+          "<tr>" +
+          cell("Time constant &tau; = <i>RC</i>", eng(tau0, "s")) +
+          cell(
+            "Time since switching <i>t</i>",
+            eng(ts, "s") + " = " + sig(ts / tau0) + " &tau;",
+          ) +
+          "</tr>" +
+          "<tr>" +
+          cell(
+            "Capacitor p.d. <i>V</i><sub>C</sub> = <i>Q</i>/<i>C</i>",
+            sig(S.vc) + " V",
+          ) +
+          cell(
+            "Resistor p.d. <i>V</i><sub>R</sub> = <i>IR</i>",
+            sig(I * S.R) + " V",
+          ) +
+          "</tr>" +
+          "<tr>" +
+          cell("Current <i>I</i> (same all round the loop)", eng(I, "A")) +
+          cell("Charge <i>Q</i> on top plate", eng(Q, "C")) +
+          "</tr>" +
+          "<tr>" +
+          cell(
+            "Energy stored <i>E</i> = &frac12;<i>CV</i><sub>C</sub><sup>2</sup>",
+            eng(E, "J"),
+          ) +
+          cell(
+            "Maximum &frac12;<i>CV</i><sub>0</sub><sup>2</sup>",
+            eng(Em, "J"),
+          ) +
+          "</tr>" +
+          "<tr>" +
+          cell("Work done by battery", eng(S.Eb, "J")) +
+          cell("Heat in resistor", eng(S.ER, "J")) +
+          "</tr></tbody></table>";
+        $("note").innerHTML =
+          "Model: ideal battery, wires and meters. <i>V</i><sub>C</sub> = <i>V</i><sub>0</sub>(1 " +
+          MINUS +
+          " e<sup>" +
+          MINUS +
+          "<i>t</i>/&tau;</sup>) when charging from empty and <i>V</i><sub>C</sub> = <i>V</i><sub>0</sub>e<sup>" +
+          MINUS +
+          "<i>t</i>/&tau;</sup> when discharging from full. Dots show conventional current in the wires; the same current passes every point of the loop at any instant, and none crosses the gap. Charging from empty, the battery does <i>Q</i><sub>0</sub><i>V</i><sub>0</sub> of work: half is stored and half is heat in <i>R</i>. Speed only changes how fast the clock runs; the graph axes stay in real seconds.";
+        cv.setAttribute(
+          "aria-label",
+          "RC circuit. Switch at " +
+            (S.sw === "chg" ? "charge" : "discharge") +
+            ". Capacitor voltage " +
+            sig(S.vc) +
+            " volts, current " +
+            eng(I, "A") +
+            ", charge " +
+            eng(Q, "C") +
+            ", energy stored " +
+            eng(E, "J") +
+            ". Time constant " +
+            eng(tau0, "s") +
+            ".",
+        );
+        gV.setAttribute(
+          "aria-label",
+          "Capacitor voltage against time, now " + sig(S.vc) + " volts",
+        );
+        gI.setAttribute(
+          "aria-label",
+          "Current against time, now " + eng(I, "A"),
+        );
+        gQ.setAttribute(
+          "aria-label",
+          "Charge against time, now " + eng(Q, "C"),
+        );
+      }
+
+      /* ---------------- controls ---------------- */
+      var showR = bindPair(
+        "rr",
+        1,
+        1000,
+        1,
+        function () {
+          return S.R / 1e3;
+        },
+        function (v) {
+          S.R = v * 1e3;
+        },
+        true,
+      );
+      var showC = bindPair(
+        "cc",
+        1,
+        1000,
+        1,
+        function () {
+          return S.C * 1e6;
+        },
+        function (v) {
+          S.C = v * 1e-6;
+        },
+        true,
+      );
+      var showV = bindPair(
+        "vv",
+        1,
+        12,
+        0.5,
+        function () {
+          return S.V0;
+        },
+        function (v) {
+          S.V0 = v;
+        },
+      );
+      function syncUI() {
+        $("chgBtn").setAttribute(
+          "aria-pressed",
+          S.sw === "chg" ? "true" : "false",
+        );
+        $("disBtn").setAttribute(
+          "aria-pressed",
+          S.sw === "dis" ? "true" : "false",
+        );
+        $("pauseBtn").setAttribute("aria-pressed", S.paused ? "true" : "false");
+        $("pauseBtn").textContent = S.paused ? "Resume" : "Pause";
+        showR();
+        showC();
+        showV();
+      }
+      function doReset() {
+        S.vc = 0;
+        S.t = 0;
+        S.started = false;
+        S.sw = "dis";
+        S.tS = 0;
+        S.vc0 = 0;
+        S.paused = false;
+        S.Eb = 0;
+        S.ER = 0;
+        S.bl = 1;
+        clearHist();
+        syncUI();
+      }
+      $("chgBtn").addEventListener("click", function () {
+        setSwitch("chg");
+      });
+      $("disBtn").addEventListener("click", function () {
+        setSwitch("dis");
+      });
+      $("pauseBtn").addEventListener("click", function () {
+        S.paused = !S.paused;
+        syncUI();
+      });
+      $("resetBtn").addEventListener("click", doReset);
+      $("spd").addEventListener("change", function () {
+        S.speed = parseFloat($("spd").value);
+      });
+      $("optAuto").addEventListener("change", function () {
+        S.auto = $("optAuto").checked;
+      });
+      $("optMark").addEventListener("change", function () {
+        S.mark = $("optMark").checked;
+      });
+      function typing(t) {
+        return (
+          t &&
+          (t.tagName === "SELECT" ||
+            t.tagName === "TEXTAREA" ||
+            (t.tagName === "INPUT" &&
+              t.type !== "checkbox" &&
+              t.type !== "button" &&
+              t.type !== "range") ||
+            t.isContentEditable)
+        );
+      }
+      document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+        if (typing(t)) return;
+        if (t && t.tagName === "BUTTON") return; // Space or Enter still press a focused button
+        if (
+          t &&
+          t.tagName === "INPUT" &&
+          t.type === "checkbox" &&
+          (e.key === " " || e.code === "Space")
+        )
+          return;
+        if (e.key === " " || e.code === "Space") {
+          e.preventDefault();
+          S.paused = !S.paused;
+          syncUI();
+        } else if (e.key === "r" || e.key === "R") doReset();
+        else if (e.key === "s" || e.key === "S")
+          setSwitch(S.sw === "chg" ? "dis" : "chg");
+      });
+      cv.addEventListener("pointerdown", function (e) {
+        var r = cv.getBoundingClientRect(),
+          x = ((e.clientX - r.left) / r.width) * W,
+          y = ((e.clientY - r.top) / r.height) * H;
+        cv.focus();
+        if (x > 90 && x < 190 && y > 20 && y < 130)
+          setSwitch(S.sw === "chg" ? "dis" : "chg");
+      });
+      cv.addEventListener("pointermove", function (e) {
+        var r = cv.getBoundingClientRect(),
+          x = ((e.clientX - r.left) / r.width) * W,
+          y = ((e.clientY - r.top) / r.height) * H;
+        cv.style.cursor =
+          x > 90 && x < 190 && y > 20 && y < 130 ? "pointer" : "default";
+      });
+
+      /* ---------------- main loop ---------------- */
+      var lastTs = null,
+        lastUp = 0;
+      function frame(ts) {
+        if (lastTs == null) lastTs = ts;
+        var dtr = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (S.started && !S.paused) {
+          runFor(dtr * S.speed);
+          if (S.auto && S.t - S.tS >= 5 * tau())
+            setSwitch(S.sw === "chg" ? "dis" : "chg");
+          var Iref = Math.max(S.V0 / S.R, 1e-15),
+            I = cur(),
+            fwd = (S.sw === "chg" ? I : -I) / Iref;
+          S.ph += 150 * fwd * dtr;
+        }
+        draw();
+        if (ts - lastUp > 100) {
+          update();
+          lastUp = ts;
+        }
+        labClock.queue(frame);
+      }
+      S.bl = 1;
+      resizeAll();
+      syncUI();
+      update();
+      draw();
+      labClock.queue(frame);
+    </script>
+
+    <script>
+      // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+      // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+      (function () {
+        if (window.parent === window) return;
+        var last = 0;
+        function height() {
+          var c = document.querySelector(".container"),
+            cs = getComputedStyle(document.body);
+          return Math.ceil(
+            c.getBoundingClientRect().bottom +
+              window.scrollY +
+              parseFloat(cs.paddingBottom) +
+              parseFloat(cs.marginBottom) +
+              4,
+          );
+        }
+        function send(force) {
+          var h = height();
+          if (!force && Math.abs(h - last) < 2) return;
+          last = h;
+          window.parent.postMessage(
+            {
+              type: "pim-height",
+              page: location.pathname.split("/").pop(),
+              height: h,
+            },
+            "*",
+          );
+        }
+        new ResizeObserver(function () {
+          send(false);
+        }).observe(document.querySelector(".container"));
+        window.addEventListener("load", function () {
+          send(true);
+        });
+        window.addEventListener("message", function (e) {
+          if (e.data && e.data.type === "pim-height?") send(true);
+        });
+        send(true);
+      })();
+    </script>
+
+    <script>
+      // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+      // for a drag (its own setPointerCapture call) keeps the page still. The graphs are left out.
+      document
+        .querySelectorAll("canvas:not(.graph-canvas)")
+        .forEach(function (c) {
+          var grabbed = false,
+            capture = c.setPointerCapture;
+          c.setPointerCapture = function (id) {
+            grabbed = true;
+            return capture.call(this, id);
+          };
+          ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(
+            function (t) {
+              c.addEventListener(t, function () {
+                grabbed = false;
+              });
+            },
+          );
+          c.addEventListener(
+            "touchmove",
+            function (e) {
+              if (grabbed && e.cancelable) e.preventDefault();
+            },
+            { passive: false },
+          );
+        });
+    </script>
+  </body>
+  <script>
+    (() => {
+      const config = {
+        i: 28,
+        file: "electricity/capacitor-rc.html",
+        svg: false,
+        path: "electricity/capacitor-rc-v3.html",
+        topic: "Electricity",
+        title: "Capacitor charge and discharge",
+        brief:
+          "Switch between charging and discharging and vary the circuit time constant.",
+        analysis:
+          "After one time constant a discharge retains about 37% of its initial voltage. Charging from zero reaches about 63% of the supply voltage.",
+        gap: "Add non-ideal leakage and data fitting.",
+        batch: 1,
+      };
+      const { i, svg, brief, analysis, title, examples } = config;
+      const one = (s) => document.querySelector(s),
+        all = (s) => Array.from(document.querySelectorAll(s)),
+        id = (s) => document.getElementById(s);
+      const visible = (e) =>
+        !!e?.getClientRects().length &&
+        getComputedStyle(e).visibility !== "hidden";
+      const params = new URLSearchParams(location.search);
+      const old = one("header,.topbar"),
+        name = one("h1");
+      const root = old.parentElement;
+      document.body.classList.add("vlab", svg ? "vsvg" : "vcanvas");
+      old.querySelector("a")?.remove();
+      const heading = document.createElement("div");
+      heading.innerHTML = `<div class="vlinks"><a href="../v3/index.html">← V3 catalogue</a><span>/</span><a href="${config.file.split("/")[1]}">Original version</a></div>
+ <div class="vhead"><h1>${title}<small>V3</small></h1>
+ <div class="vgroup" role="group" aria-label="Display mode"><button id="explore">Explore</button><button id="analyse">Analyse</button></div>
+ <div class="vactions"><button id="share">Share</button><button id="full">Full screen</button></div></div>`;
+      name.remove();
+      old.before(heading);
+      const bench = document.createElement("div");
+      bench.className = "vbench";
+      const schoolView = ["igcse_core", "igcse_extended"].includes(
+        id("level").value,
+      );
+      const goal = one("#courseBar summary").textContent.replace(/^.*? · /, "");
+      const message = schoolView ? goal : analysis;
+      bench.innerHTML = `<p class="vbrief"></p><p class="vfocus"></p><div class="vtools">
+ <label class="vcheck"><input type="checkbox" id="vMeter">Readings</label>
+ <label id="vRateBox">Playback<select id="vRate"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
+ <button id="vStep" title="Pause and advance one playback frame">Step</button></div>`;
+      id("courseBar").after(bench);
+      one(".vbrief").textContent = schoolView ? goal : brief;
+      one(".vfocus").textContent = schoolView
+        ? "Compare the readings as you change one setting. " + message
+        : message;
+      if (svg || i === 8) one(".vcheck").classList.add("vhidden");
+      id("vMeter").onchange = () =>
+        document.body.classList.toggle("meterOn", id("vMeter").checked);
+      id("vRate").onchange = () => labClock.setRate(+id("vRate").value);
+      const records = document.createElement("section");
+      records.className = "vrecords";
+      records.innerHTML =
+        '<div class="vbar"><h2>Compare readings</h2><p>Keep up to six snapshots while changing settings.</p><button id="vKeep">Save reading</button><button id="vClear">Clear</button></div><div id="vData" aria-live="polite"></div>';
+      root.append(records);
+      // Keep the original canvas dimensions available to the plotting code while hidden.
+      for (const el of all(
+        ".sim-grid > :not(:first-child),.ms-grid > :last-child,#pageSim #graphs,#bottom",
+      )) {
+        el.classList.add("vplot");
+      }
+      for (const el of all(
+        ".howto,#howto,.ehead,#bars,#status,#sceneNote,#modeNote,#optControls,#readout + .note",
+      ))
+        el.classList.add("vdetail");
+      if (i === 26)
+        for (const el of all("#recBtn,#clearBtn,#optChord,#optTan,#optModel"))
+          (el.closest("label") || el).classList.add("vdetail");
+      if (i === 23 && !id("graphsOn").checked && visible(id("graphsOn")))
+        id("graphsOn").click();
+      function display(on) {
+        document.body.classList.toggle("analysing", on);
+        id("analyse").setAttribute("aria-pressed", String(on));
+        id("explore").setAttribute("aria-pressed", String(!on));
+        for (const el of all(".vplot")) el.inert = !on;
+        window.dispatchEvent(new Event("resize"));
+      }
+      id("explore").onclick = () => display(false);
+      id("analyse").onclick = () => display(true);
+      function updateTools() {
+        const animated = svg
+          ? !id("run").hidden
+          : ![11, 12, 24, 33].includes(i) &&
+            (i !== 13 || visible(id("startBtn")));
+        id("vStep").classList.toggle("vhidden", !animated);
+        id("vRateBox").classList.toggle(
+          "vhidden",
+          !animated || !!one("#speed,#spd,#spdBtns"),
+        );
+      }
+      function stepOnce() {
+        if (svg) {
+          pause();
+          t += 1 / 60;
+          draw();
+          return;
+        }
+        if (i === 15) {
+          running = false;
+          sync();
+          simulate((RATE * speedMul) / 60);
+          draw();
+          readouts();
+          return;
+        }
+        if (i === 28) {
+          if (!S.started) setSwitch("chg");
+          S.paused = true;
+          runFor(S.speed / 60);
+          syncUI();
+          return;
+        }
+        if (i === 23 || i === 26) {
+          const ctl = id(i === 23 ? "iS" : "vs_r");
+          if (i === 26) stopSweep();
+          else if (window.__sim.S.sweeping) id("pauseBtn").click();
+          if (+ctl.value >= +ctl.max) ctl.value = ctl.min;
+          else ctl.stepUp(i === 23 ? 100 : 1);
+          ctl.dispatchEvent(new Event("input", { bubbles: true }));
+          return;
+        }
+        const walking = i === 1 && visible(id("wStart"));
+        if (i === 18 || i === 19) {
+          const lab = window.__sim,
+            s = lab.S;
+          if (s.running) id("pauseBtn").click();
+          const dt = 1 / (16 * (i === 18 ? s.f : lab.calc().f));
+          s.th += Math.PI / 8;
+          s.t += dt;
+          if (i === 18) s.dist += s.v * dt;
+          lab.drawAll();
+          return;
+        }
+        const model = walking ? walk : sim;
+        const fn = walking
+          ? walkLoop
+          : [1, 2, 3, 7, 13].includes(i)
+            ? animationLoop
+            : i === 6
+              ? frame
+              : loop;
+        const pauseControl = id(walking ? "wPause" : "pauseBtn");
+        if (!model.running) {
+          if (model.t > 0 && !model.ended) pauseControl.click();
+          if (!model.running) id(walking ? "wStart" : "startBtn").click();
+        }
+        model.last = model.lastFrameTime = null;
+        labClock.step(fn);
+        if (model.running) pauseControl.click();
+      }
+      id("vStep").onclick = stepOnce;
+      const send = (e, type) =>
+        e.dispatchEvent(new Event(type, { bubbles: true }));
+      function apply(e, val) {
+        if (!e || e.disabled || val === undefined || val === null) return;
+        if (e.type === "checkbox") {
+          if (e.checked !== !!val) e.click();
+          return;
+        }
+        if (e.tagName === "SELECT") {
+          if (
+            ![...e.options].some(
+              (o) =>
+                !o.disabled &&
+                !o.hidden &&
+                o.value === String(val) &&
+                o.value !== "custom",
+            )
+          )
+            return;
+        } else if (
+          !Number.isFinite(+val) ||
+          Math.abs(+val) > 1e8 ||
+          (e.min !== "" && +val < +e.min) ||
+          (e.max !== "" && +val > +e.max)
+        )
+          return;
+        if (e.value === String(val)) return;
+        e.value = String(val);
+        send(e, "input");
+        send(e, "change");
+      }
+      if (svg) {
+        const pick = document.createElement("label");
+        pick.className = "vchoices";
+        pick.innerHTML = 'Preset<select id="vPreset"></select>';
+        id("fields").before(pick);
+        function refresh() {
+          const input = id("vPreset");
+          input.replaceChildren(
+            new Option("Default settings", "base"),
+            new Option(examples[mode][0], "variant"),
+            new Option("Custom settings", "custom"),
+          );
+          input.lastChild.disabled = true;
+          updateTools();
+        }
+        id("vPreset").onchange = () => {
+          const variant = id("vPreset").value === "variant";
+          init(mode);
+          if (variant)
+            inputs.forEach((e, j) => apply(e, examples[mode][j + 1]));
+          id("vPreset").value = variant ? "variant" : "base";
+        };
+        id("fields").addEventListener(
+          "input",
+          () => (id("vPreset").value = "custom"),
+        );
+        window.addEventListener("modelchange", refresh);
+        refresh();
+      }
+      // Save only model controls, never markup, timestamps or playback history.
+      const choices = all(
+        ".topbar button,.seg button,#nStages button,.stage-box button,#typeBox button,#spdBtns button,#gqBtns button,#showBtns button,#holdT,#holdV,#mNuc,#mDice,#mCoin",
+      ).filter((e) => !e.closest(".vhead"));
+      function controls() {
+        return all("input,select").filter(
+          (e) =>
+            !e.closest(".vmodal,.vbench,.vchoices,#courseBar") &&
+            e.type !== "hidden" &&
+            (e.id || e.closest("#fields,#stageBoxes")),
+        );
+      }
+      const key = (e, j) => e.id || "field" + j;
+      function settings() {
+        return {
+          model: svg ? mode : 0,
+          buttons: choices
+            .map((e, j) =>
+              e.getAttribute("aria-pressed") === "true" ||
+              e.classList.contains("on")
+                ? j
+                : -1,
+            )
+            .filter((j) => j >= 0),
+          fields: Object.fromEntries(
+            controls().map((e, j) => [
+              key(e, j),
+              e.type === "checkbox" ? e.checked : e.value,
+            ]),
+          ),
+          rate: id("vRate").value,
+          readings: id("vMeter").checked,
+        };
+      }
+      function restore() {
+        let setup;
+        try {
+          setup = JSON.parse(params.get("setup") || "null");
+        } catch {
+          return;
+        }
+        if (!setup || !setup.fields || !Array.isArray(setup.buttons)) return;
+        if (svg && courseModes.includes(setup.model)) init(setup.model);
+        for (const [j, button] of choices.entries())
+          if (
+            setup.buttons.includes(j) &&
+            visible(button) &&
+            button.getAttribute("aria-pressed") !== "true" &&
+            !button.classList.contains("on")
+          )
+            button.click();
+        for (const [j, e] of controls().entries()) {
+          if (
+            !visible(e) &&
+            !svg &&
+            !e.closest(".vplot,.vdetail") &&
+            e.type !== "checkbox"
+          )
+            continue;
+          if (
+            e.type === "range" &&
+            e.id &&
+            id(e.id.replace(/Range$|_r$/, ""))?.type === "number"
+          )
+            continue;
+          apply(e, setup.fields[key(e, j)]);
+        }
+        apply(id("vRate"), setup.rate);
+        apply(id("vMeter"), setup.readings);
+      }
+      const dialog = document.createElement("dialog");
+      dialog.className = "vmodal";
+      dialog.innerHTML =
+        '<h2>Share this setup</h2><p>Opens this display, syllabus and experiment settings. Elapsed time, saved readings and traces are not included.</p><input readonly id="shareURL" aria-label="Setup link"><div class="vtools"><button id="vCopy">Copy link</button><button id="vClose">Close</button></div>';
+      document.body.append(dialog);
+      dialog.onkeydown = (e) => e.stopPropagation();
+      id("share").onclick = () => {
+        const url = new URL(location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set(
+          "mode",
+          document.body.classList.contains("analysing") ? "analyse" : "explore",
+        );
+        url.searchParams.set("level", id("level").value);
+        url.searchParams.set("setup", JSON.stringify(settings()));
+        id("shareURL").value = url.href;
+        id("vCopy").textContent = "Copy link";
+        dialog.showModal();
+        id("shareURL").select();
+      };
+      id("vClose").onclick = () => dialog.close();
+      id("vCopy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(id("shareURL").value);
+          id("vCopy").textContent = "Copied";
+        } catch {
+          id("shareURL").select();
+          id("vCopy").textContent = "Use Ctrl/Cmd + C";
+        }
+      };
+      const screenLabel = () => {
+        id("full").textContent =
+          document.fullscreenElement ||
+          document.body.classList.contains("present")
+            ? "Exit full screen"
+            : "Full screen";
+        window.dispatchEvent(new Event("resize"));
+      };
+      id("full").onclick = async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.body.classList.contains("present"))
+          document.body.classList.remove("present");
+        else {
+          try {
+            await document.documentElement.requestFullscreen();
+          } catch {
+            document.body.classList.add("present");
+          }
+        }
+        screenLabel();
+      };
+      document.addEventListener("fullscreenchange", screenLabel);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.body.classList.remove("present");
+          screenLabel();
+        }
+      });
+      let count = 0;
+      id("vClear").onclick = () => {
+        id("vData").replaceChildren();
+        count = 0;
+      };
+      id("vKeep").onclick = () => {
+        const out = id("vData"),
+          row = document.createElement("div");
+        row.className = "vrow";
+        const label = document.createElement("strong");
+        label.textContent =
+          "Reading " +
+          ++count +
+          " · " +
+          (svg
+            ? modes[mode][0]
+            : id("preset")?.selectedOptions[0]?.textContent || title);
+        row.append(label);
+        let parts = all(
+          "#results>div,.readout-card,#readout tr,#tableBox tr",
+        ).filter(visible);
+        if (!parts.length) parts = all("#readout,#status,#law").filter(visible);
+        const add = (value) => {
+          const span = document.createElement("span");
+          span.textContent = value.replace(/\s+/g, " ").trim();
+          row.append(span);
+        };
+        if (svg)
+          inputs.forEach((e, j) =>
+            add(
+              modes[mode][1][j][0] +
+                ": " +
+                (e.selectedOptions?.[0]?.textContent ||
+                  e.value + " " + (modes[mode][1][j][5] || "")),
+            ),
+          );
+        parts.forEach((e) => add(e.innerText));
+        out.prepend(row);
+        if (out.childElementCount > 6) out.lastChild.remove();
+      };
+      document.addEventListener("click", () => queueMicrotask(updateTools));
+      display(params.get("mode") === "analyse");
+      restore();
+      updateTools();
+      window.dispatchEvent(new Event("resize"));
+    })();
+  </script>
+</html>

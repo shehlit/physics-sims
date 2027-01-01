@@ -1,0 +1,3317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moments and equilibrium v3 | Physics Sims</title>
+    <meta
+      name="description"
+      content="Interactive simulation of moments: a beam on a pivot with hanging masses, an angled force, centre of gravity and a couple."
+    />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #0f172a;
+      }
+      .panel {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        padding: 8px;
+        margin-bottom: 8px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+      }
+      .howto {
+        margin: 0 0 6px;
+        font-size: 0.84rem;
+        color: #334155;
+      }
+      .howto kbd {
+        background: #e2e8f0;
+        border-radius: 4px;
+        padding: 0 5px;
+        font: inherit;
+        font-weight: 700;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: flex-start;
+      }
+      .controls.row1 {
+        flex-wrap: nowrap;
+      }
+      .controls.row1 .scen-group {
+        flex: 1 1 auto;
+      }
+      .controls.row1 .scen-group select {
+        width: 100%;
+      }
+      .controls.row1 .button-group {
+        flex: 0 0 auto;
+      }
+      .controls.row1 .buttons button {
+        white-space: nowrap;
+        min-width: 104px;
+      }
+      .controls + .controls {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid #f1e3d8;
+        flex-wrap: nowrap;
+        gap: 6px 12px;
+      }
+      .controls + .controls input[type="number"] {
+        width: 60px;
+        padding: 6px 4px;
+      }
+      .controls + .controls .inline {
+        flex-wrap: nowrap;
+        gap: 4px;
+      }
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .controls label {
+        line-height: 1.2;
+      }
+      .controls label sub {
+        line-height: 0;
+      }
+      .controls input[type="number"],
+      .controls select,
+      .controls button {
+        height: 34px;
+      }
+      label {
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      input,
+      select,
+      button {
+        font-size: 0.95rem;
+        padding: 6px 8px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+      }
+      input[type="number"] {
+        width: 84px;
+      }
+      .pair {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .pair input[type="range"] {
+        width: 90px;
+        min-width: 60px;
+        padding: 0;
+        height: 34px;
+        border: none;
+      }
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+        margin-top: 2px;
+      }
+      .checks label,
+      .dirnote {
+        font-size: 0.78rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+      }
+      .dirnote {
+        color: #475569;
+        font-weight: 400;
+        cursor: default;
+      }
+      .inline {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .inline label {
+        font-weight: 600;
+      }
+      .masses {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        gap: 4px 6px;
+      }
+      .mass-card {
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 2px 6px 3px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .mass-card.sel {
+        border-color: #b85400;
+        background: #fff8f2;
+      }
+      .mass-card.off {
+        opacity: 0.6;
+      }
+      .mass-card .row {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .mass-card input[type="number"] {
+        width: 52px;
+        height: 28px;
+        padding: 2px 4px;
+      }
+      .mass-card .nm {
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .mass-card .sw {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        vertical-align: -1px;
+      }
+      .buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      button {
+        cursor: pointer;
+        background: #b85400;
+        color: white;
+        border: none;
+        min-width: 0;
+        flex: 1;
+        padding: 6px 12px;
+      }
+      button:hover {
+        background: #944400;
+      }
+      button.secondary {
+        background: #475569;
+      }
+      button.secondary:hover {
+        background: #334155;
+      }
+      button.danger {
+        background: #dc2626;
+      }
+      button.danger:hover {
+        background: #b91c1c;
+      }
+      button:disabled,
+      button:disabled:hover {
+        background: #94a3b8;
+        cursor: default;
+      }
+      .readout {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .readout-card {
+        background: #fdf0e6;
+        border-radius: 8px;
+        padding: 6px 6px;
+        text-align: center;
+      }
+      .readout-card .title {
+        font-size: 0.78rem;
+        color: #475569;
+        margin-bottom: 2px;
+      }
+      .readout-card .value {
+        font-size: 1rem;
+        font-weight: bold;
+      }
+      .readout-card .sub {
+        font-size: 0.72rem;
+        color: #475569;
+        min-height: 0.9rem;
+      }
+      .sim-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 8px;
+        align-items: start;
+      }
+      .note {
+        margin-top: 4px;
+        font-size: 0.8rem;
+        color: #334155;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border-radius: 10px;
+        background: white;
+      }
+      #scene {
+        height: 366px;
+        border: 1px solid #f0d3bd;
+        touch-action: pan-y;
+        background: linear-gradient(to bottom, #f8fbff 0%, #eef6ff 100%);
+      }
+      .work {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.84rem;
+        min-height: 366px;
+      }
+      .work h2 {
+        font-size: 0.92rem;
+        margin: 0 0 4px;
+      }
+      .work h3 {
+        font-size: 0.84rem;
+        margin: 8px 0 2px;
+      }
+      .work h3.cw {
+        color: #b91c1c;
+      }
+      .work h3.acw {
+        color: #1d4ed8;
+      }
+      .work table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .work td {
+        padding: 2px 2px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: top;
+      }
+      .work td.m {
+        text-align: right;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .work .sum td {
+        border-top: 1px solid #cbd5e1;
+        border-bottom: none;
+        font-weight: 700;
+      }
+      .work .none {
+        color: #64748b;
+        font-style: italic;
+      }
+      .work .res {
+        margin-top: 8px;
+        padding: 6px 8px;
+        border-radius: 6px;
+        background: #fdf0e6;
+        font-weight: 700;
+      }
+      .work .vert {
+        margin-top: 6px;
+        color: #334155;
+      }
+      :focus-visible {
+        outline: 3px solid #b85400;
+        outline-offset: 2px;
+      }
+      canvas:focus-visible {
+        outline-offset: -3px;
+      }
+      input,
+      select {
+        color: #111827;
+        background: #fff;
+      }
+      input:disabled,
+      select:disabled {
+        opacity: 0.55;
+      }
+      @media (max-width: 900px) {
+        .readout {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .sim-grid {
+          grid-template-columns: 1fr;
+        }
+        .work {
+          min-height: 0;
+        }
+      }
+      @media (max-width: 700px) {
+        h1 {
+          font-size: 1rem;
+        }
+        #scene {
+          height: 320px;
+        }
+        .readout {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (pointer: coarse) {
+        input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+          font-size: 16px;
+        }
+        button {
+          min-height: 36px;
+        }
+        input[type="checkbox"],
+        input[type="radio"] {
+          width: 20px;
+          height: 20px;
+        }
+        .controls input[type="number"],
+        .controls select,
+        .controls button {
+          height: 36px;
+        }
+      }
+      /* topic accent */
+      .topbar {
+        border-bottom: 3px solid #b85400;
+        padding-bottom: 4px;
+      }
+      .topbar h1,
+      h1 {
+        color: #b85400 !important;
+      }
+      input[type="range"],
+      input[type="checkbox"],
+      input[type="radio"] {
+        accent-color: #b85400;
+      }
+      /* home link and small-screen fit */
+      .home-link {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #334155;
+        text-decoration: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        padding: 4px 8px;
+        white-space: nowrap;
+        background: #fff;
+      }
+      .home-link:hover {
+        background: #f1f5f9;
+      }
+      @media (max-width: 700px) {
+        .sim-grid {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .sim-grid > *,
+        .sim-grid > * > *,
+        .controls > * {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .overlay,
+        .seg,
+        .checks,
+        .inline,
+        .buttons,
+        .topbar {
+          flex-wrap: wrap !important;
+        }
+        .howto {
+          white-space: normal;
+        }
+        .overlay {
+          position: static !important;
+          transform: none !important;
+          max-width: 100%;
+          margin: 4px 0;
+        }
+        .overlay button {
+          flex: 0 0 auto;
+        }
+        .row2.overlay {
+          position: static;
+          max-width: 100%;
+        }
+        .bottom,
+        .side {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .bottom > *,
+        .side > * {
+          min-width: 0;
+          grid-column: auto;
+        }
+        .seg {
+          max-width: 100%;
+        }
+        :has(> table) {
+          overflow-x: auto;
+          max-width: 100%;
+        }
+        .readout-card,
+        .masses,
+        .mass-card {
+          min-width: 0;
+        }
+      }
+      @media (max-width: 420px) {
+        .controls {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .controls > * {
+          grid-column: auto !important;
+        }
+        .controls .control-group {
+          flex: 1 1 100%;
+        }
+        .controls,
+        .controls .checks {
+          flex-wrap: wrap;
+        }
+        .controls .checks {
+          flex: 1 1 100%;
+          min-width: 0;
+          grid-column: 1 / -1;
+        }
+        .control-group:has(> .checks) {
+          flex: 1 1 100%;
+          min-width: 130px;
+          grid-column: 1 / -1 !important;
+        }
+        .readout {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        input[type="number"],
+        select {
+          max-width: 100%;
+        }
+      }
+      @media (max-width: 700px) {
+        .controls,
+        .controls.row1,
+        .controls + .controls {
+          flex-wrap: wrap !important;
+        }
+        .controls .control-group {
+          flex: 1 1 100% !important;
+          min-width: 0;
+        }
+        .controls .control-group .inline {
+          flex-wrap: wrap !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <a class="home-link" href="../index.html">&larr; All sims</a>
+        <h1>Moments and Equilibrium</h1>
+      </div>
+      <p class="howto">
+        Pick a scenario, drag masses, pivot or angled force along the beam
+        (snaps to 0.1 m), then release the beam with <kbd>Release beam</kbd> or
+        <kbd>Space</kbd>. Click a mass to select it; arrow keys move it.
+        <kbd>R</kbd> resets.
+      </p>
+
+      <section class="panel sim-panel" aria-label="Moments simulation">
+        <div class="controls row1" id="simControls">
+          <div class="control-group scen-group">
+            <label for="preset">Scenario</label>
+            <select id="preset"></select>
+          </div>
+          <div class="control-group">
+            <label for="beamType">Beam</label>
+            <select id="beamType">
+              <option value="none">Massless</option>
+              <option value="uniform">Uniform</option>
+              <option value="nonuniform">Non-uniform</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="beamM">Beam mass (kg)</label>
+            <input
+              id="beamM"
+              type="number"
+              step="0.1"
+              min="0"
+              max="20"
+              value="0"
+            />
+          </div>
+          <div class="control-group">
+            <label for="cgX">Centre of gravity (m)</label>
+            <input
+              id="cgX"
+              type="number"
+              step="0.1"
+              min="0"
+              max="2"
+              value="1.0"
+            />
+          </div>
+          <div class="control-group">
+            <label for="piv">Pivot position (m)</label>
+            <div class="pair">
+              <input
+                id="pivRange"
+                type="range"
+                min="0"
+                max="2"
+                step="0.1"
+                value="1"
+                aria-label="Pivot position slider, in metres from the left end"
+              /><input
+                id="piv"
+                type="number"
+                step="0.1"
+                min="0"
+                max="2"
+                value="1.0"
+              />
+            </div>
+          </div>
+          <div class="control-group button-group">
+            <label>Beam</label>
+            <div class="buttons">
+              <button id="holdBtn" type="button" aria-pressed="true">
+                Release beam
+              </button>
+              <button id="resetBtn" class="danger" type="button">Reset</button>
+            </div>
+            <div class="dirnote"><i>g</i> = 9.81 m/s²</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <label>Hanging masses (kg, position in m)</label>
+            <div class="masses" id="massCards"></div>
+          </div>
+          <div class="control-group">
+            <label><input type="checkbox" id="afOn" /> Angled force</label>
+            <div class="inline" id="afCtl">
+              <label for="afF"><i>F</i> (N)</label
+              ><input
+                id="afF"
+                type="number"
+                step="0.5"
+                min="0"
+                max="100"
+                value="10"
+              />
+              <label for="afTh">θ (°)</label
+              ><input
+                id="afTh"
+                type="number"
+                step="1"
+                min="0"
+                max="180"
+                value="90"
+              />
+              <label for="afX">at (m)</label
+              ><input
+                id="afX"
+                type="number"
+                step="0.1"
+                min="0"
+                max="2"
+                value="1.8"
+              />
+            </div>
+            <div class="dirnote">
+              θ is the angle between the force and the beam
+            </div>
+          </div>
+          <div class="control-group">
+            <label
+              ><input type="checkbox" id="cpOn" /> Couple (two equal, opposite
+              forces)</label
+            >
+            <div class="inline" id="cpCtl">
+              <label for="cpF"><i>F</i> (N)</label
+              ><input
+                id="cpF"
+                type="number"
+                step="0.5"
+                min="0"
+                max="100"
+                value="10"
+              />
+              <label for="cpS">separation (m)</label
+              ><input
+                id="cpS"
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="2"
+                value="0.6"
+              />
+            </div>
+            <div class="dirnote">
+              Down at the left force, up at the right force; centred on the
+              pivot
+            </div>
+          </div>
+          <div class="control-group">
+            <label>&nbsp;</label>
+            <div class="checks">
+              <label
+                ><input type="checkbox" id="showWN" checked /> Weight and<br />reaction
+                arrows</label
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="readout" id="readout" aria-live="off"></div>
+
+        <div class="sim-grid">
+          <div class="scene-wrap">
+            <canvas
+              id="scene"
+              tabindex="0"
+              role="application"
+              aria-label="Beam on a pivot"
+            ></canvas>
+            <div class="note" id="status"></div>
+          </div>
+          <div class="work" id="work" aria-live="off"></div>
+        </div>
+      </section>
+    </div>
+
+    <style>
+      #courseBar {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 5px 16px;
+        margin: 6px auto 10px;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        color: #334155;
+        max-width: 1120px;
+      }
+      #courseBar label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        margin: 0;
+      }
+      #courseBar select {
+        width: auto;
+        min-width: 0;
+        padding: 5px 8px;
+        border: 1px solid #aebed2;
+        background: white;
+        color: #153966;
+        border-radius: 6px;
+        font: inherit;
+      }
+      #courseBar details {
+        flex: 1 1 320px;
+        min-width: 0;
+      }
+      #courseBar summary {
+        cursor: pointer;
+        color: #184d78;
+      }
+      #courseBar details div {
+        padding: 4px 0;
+      }
+      @media (max-width: 600px) {
+        #courseBar {
+          font-size: 13px;
+        }
+      }
+      html[data-course="C"]
+        :is(
+          .control-group:has(#afOn),
+          .control-group:has(#cpOn),
+          .readout-card:nth-child(4),
+          .readout-card:nth-child(5)
+        ),
+      html[data-course="E"]
+        :is(
+          .control-group:has(#afOn),
+          .control-group:has(#cpOn),
+          .readout-card:nth-child(4),
+          .readout-card:nth-child(5)
+        ) {
+        display: none !important;
+      }
+      html[data-course="C"]
+        :is(.control-group:has(#beamType), .mass-card:nth-child(n + 3)) {
+        display: none !important;
+      }
+    </style>
+    <style>
+      html body {
+        background: #f3f7fb;
+        color: #162f50;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        max-width: 1300px;
+        padding: 0 16px 24px;
+      }
+      body .container {
+        max-width: 1240px;
+        margin: auto;
+        padding: 0;
+      }
+      body .topbar,
+      body header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: none;
+        border: 0 !important;
+        margin: 0;
+        padding: 0;
+      }
+      body :is(header, .topbar) h1 {
+        display: none;
+      }
+      .vhead,
+      .vlinks,
+      .vactions,
+      .vgroup,
+      .vbench,
+      .vbar,
+      .vtools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .vlinks {
+        padding-top: 12px;
+        font-size: 13px;
+      }
+      .vlinks a {
+        color: #345e8e;
+        text-decoration: none;
+      }
+      .vlinks a:hover {
+        text-decoration: underline;
+      }
+      .vlinks span {
+        color: #8799ae;
+      }
+      .vlab :is(.vhead, .vbar, .vbench, .vmodal) button {
+        flex: none;
+        white-space: nowrap;
+      }
+      .vlab .vlinks a {
+        background: none;
+        border: 0;
+        padding: 0;
+        font-weight: 500;
+      }
+      .vlab #courseBar {
+        max-width: none;
+      }
+      .vlab:not(.analysing) #formula {
+        display: none !important;
+      }
+      .vlab:not(.analysing) .vvisual + #view {
+        display: none;
+      }
+      .vlab.analysing .vvisual {
+        display: none;
+      }
+      .vvisual svg {
+        display: block;
+        max-width: 100%;
+        width: 100%;
+        height: auto;
+        max-height: 440px;
+      }
+      .vlab:not(.analysing) #pageSim .animation-wrap {
+        max-width: none;
+      }
+      .vhead {
+        padding: 9px 0 13px;
+        border-bottom: 1px solid #d3dfed;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      body .vhead h1 {
+        display: block !important;
+        color: #142e50 !important;
+        font: 700 clamp(20px, 2vw, 27px) / 1.23 system-ui;
+        letter-spacing: -0.65px;
+        margin: 0;
+        padding: 0;
+      }
+      .vhead small {
+        display: inline-block;
+        font: 700 10px system-ui;
+        color: #1b559e;
+        letter-spacing: 1px;
+        vertical-align: middle;
+        border: 1px solid #bfcee4;
+        border-radius: 5px;
+        padding: 3px 6px;
+        margin-left: 6px;
+      }
+      .vgroup {
+        border-radius: 10px;
+        background: #e2eaf4;
+        padding: 4px;
+        gap: 2px;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) :is(button, select) {
+        appearance: auto;
+        cursor: pointer;
+        border: 1px solid #bed0e4;
+        border-radius: 7px;
+        font: 600 14px system-ui;
+        background: white;
+        color: #152e4f;
+        min-height: 35px;
+        margin: 0;
+        padding: 6px 13px;
+        width: auto;
+        box-shadow: none;
+      }
+      body .vgroup button {
+        border: 0;
+        padding: 7px 22px;
+        background: transparent;
+        color: #45617e;
+      }
+      body .vgroup button[aria-pressed="true"],
+      body .vbar button:first-of-type {
+        background: #1d59ad;
+        color: #fff;
+      }
+      body :is(.vhead, .vbench, .vbar, .vtools, .vmodal) button:hover {
+        box-shadow: inset 0 0 0 2px #699bdb;
+      }
+      .vbar,
+      .vbench {
+        justify-content: space-between;
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      .vbench {
+        background: #e8f0fa;
+        border-radius: 9px;
+        padding: 9px 14px;
+        color: #234974;
+      }
+      .vbench p,
+      .vbar p {
+        flex: 1 1 390px;
+        margin: 0;
+        font-size: 14px;
+        color: inherit;
+      }
+      .vbench label,
+      .vtools label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 13px;
+        color: #264b72;
+      }
+      .vbench input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+      .vlab button,
+      .vlab select {
+        min-height: 32px;
+      }
+      .vlab button:focus-visible,
+      .vlab a:focus-visible {
+        outline: 3px solid #4484d4;
+        outline-offset: 2px;
+      }
+      .vlab :is(.panel, aside, main > section, .vrecords) {
+        border: 1px solid #d4e0ed;
+        border-radius: 13px;
+        background: #fff;
+        padding: 14px;
+        box-shadow: 0 1px 3px #183c6406;
+      }
+      .vlab .controls {
+        background: #f5f8fc;
+        padding: 10px;
+        border-radius: 9px;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .vlab .readout-card,
+      .vlab #results > div {
+        border-radius: 8px;
+        background: #edf4ff;
+        border-color: #d4e0ed;
+      }
+      .vlab .readout-card .title {
+        color: #3e5a79;
+      }
+      .vlab :is(.graph-box, .scene-wrap, .stage, canvas) {
+        border-color: #d9e4f2;
+      }
+      .vlab :is(.howto, #howto) {
+        font-size: 13px;
+        color: #455f7c;
+      }
+      .vlab .graph-title {
+        color: #254b78;
+      }
+      .vlab .vrecords {
+        margin: 12px 0;
+        padding: 12px 16px;
+      }
+      .vrecords h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .vrecords .vrow {
+        border-top: 1px solid #d9e4f2;
+        padding: 10px 0;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .vrow strong {
+        color: #2059a9;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .vrecords .vrow span {
+        display: inline-block;
+        margin: 2px 14px 2px 0;
+      }
+      .vmodal {
+        padding: 24px;
+        border: 1px solid #cad9eb;
+        border-radius: 14px;
+        max-width: min(460px, 88vw);
+        color: #152e4f;
+      }
+      .vmodal::backdrop {
+        background: #152e4f65;
+      }
+      .vmodal input {
+        width: 100%;
+        padding: 10px;
+        margin: 0 0 16px;
+        border: 1px solid #b0c4db;
+        border-radius: 6px;
+        font: 14px system-ui;
+      }
+      .vmodal h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .vlab #courseBar {
+        align-items: center;
+      }
+      .vlab #courseBar summary {
+        font-size: 13px;
+      }
+      .vlab .vhidden,
+      .vlab [hidden].vtools,
+      .vlab [hidden].vrecords {
+        display: none !important;
+      }
+      .vlab:not(.analysing)
+        :is(
+          #results,
+          #law,
+          #note,
+          #work,
+          #sideInfo,
+          #tableBox,
+          #walkSum,
+          .graphtoggle,
+          #tG,
+          #optHist,
+          #optLog,
+          #optBand,
+          .vrecords,
+          .vdetail,
+          #energy,
+          .grid2,
+          .vextra
+        ) {
+        display: none !important;
+      }
+      .vlab:not(.analysing):not(.meterOn) .readout {
+        display: none !important;
+      }
+      .vlab:not(.analysing) :is(.sim-grid, .ms-grid, #simGrid) {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .vlab:not(.analysing) .vplot {
+        position: fixed !important;
+        left: -2400px !important;
+        top: 0 !important;
+        width: 540px !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .vlab:not(.analysing) :is(.scene-wrap, .stage, .animation-wrap) {
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .sim-grid > div:first-child {
+        width: 100%;
+        max-width: 940px;
+        margin: auto;
+      }
+      .vlab:not(.analysing) .vfocus {
+        display: none;
+      }
+      .vlab.analysing .vbrief,
+      .vlab.analysing .vcheck {
+        display: none;
+      }
+      .vlab.vsvg > p:first-of-type {
+        display: none;
+      }
+      .vlab.vsvg main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 305px;
+        gap: 14px;
+        align-items: start;
+        margin: 12px 0;
+      }
+      .vlab.vsvg aside {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .vlab.vsvg main > section {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+      }
+      .vlab.vsvg #view svg {
+        max-height: 480px;
+      }
+      .vlab.vsvg nav {
+        margin: 10px 0;
+      }
+      .vlab.vsvg #fields label {
+        display: block;
+        padding: 10px 0;
+      }
+      .vlab.vsvg .actions {
+        flex-wrap: wrap;
+      }
+      .vlab.vsvg output {
+        color: #184f9b;
+        font-variant-numeric: tabular-nums;
+      }
+      .vlab.vsvg #law {
+        font-weight: 600;
+        color: #1e5087;
+      }
+      .vlab.vsvg .vchoices {
+        border-bottom: 1px solid #d9e4f2;
+        padding-bottom: 10px;
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .vchoices select {
+        width: 100%;
+        font: 14px system-ui;
+        padding: 7px;
+        border: 1px solid #bfcee2;
+        border-radius: 6px;
+        background: white;
+        color: #17385b;
+      }
+      .vlab.present {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: auto;
+        max-width: none;
+      }
+      @media (max-width: 900px) {
+        .vlab.vsvg main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .vlab.vsvg aside {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .vlab.vsvg #fields {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 18px;
+        }
+        .vhead {
+          gap: 8px;
+        }
+        .vactions {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 620px) {
+        html body {
+          padding: 0 9px 20px;
+        }
+        .vlab :is(.panel, aside, main > section) {
+          padding: 8px;
+        }
+        .vlab .controls {
+          padding: 6px;
+          gap: 7px;
+        }
+        .vhead {
+          gap: 7px;
+          padding-bottom: 8px;
+        }
+        .vhead h1 {
+          width: 100%;
+        }
+        body .vhead button,
+        body .vbench :is(button, select) {
+          font-size: 12px;
+          padding: 5px 8px;
+        }
+        .vbench {
+          padding: 8px 10px;
+          gap: 6px;
+        }
+        .vbench p {
+          font-size: 13px;
+        }
+        .vlinks {
+          padding-top: 8px;
+        }
+        .vlab.vsvg #fields {
+          display: block;
+        }
+        .vlab.vsvg #fields label {
+          padding: 6px 0;
+        }
+        .vlab .readout-card {
+          overflow-wrap: anywhere;
+        }
+        .vlab .howto,
+        .vlab #howto {
+          font-size: 12px;
+        }
+      }
+    </style>
+    <script>
+      // Use one pending callback per animation, including on rapid pause/resume.
+      const labClock = (() => {
+        const pending = new Map();
+        let elapsed = 0,
+          previous = null,
+          rate = 1;
+        function queue(fn) {
+          if (pending.has(fn)) return pending.get(fn);
+          const id = requestAnimationFrame((now) => {
+            pending.delete(fn);
+            if (previous !== null)
+              elapsed += Math.max(0, Math.min(100, now - previous)) * rate;
+            previous = now;
+            fn(elapsed);
+          });
+          pending.set(fn, id);
+          return id;
+        }
+        function step(fn) {
+          for (let i = 0; i < 2; i++) {
+            cancelAnimationFrame(pending.get(fn));
+            pending.delete(fn);
+            if (i) elapsed += 1000 / 60;
+            fn(elapsed);
+          }
+          previous = null;
+        }
+        return {
+          queue,
+          step,
+          time: () => elapsed,
+          setRate: (value) => (rate = value),
+        };
+      })();
+    </script>
+    <script>
+      const courseCode = (function setup(views, note) {
+        const bar = document.createElement("div");
+        bar.id = "courseBar";
+        bar.innerHTML =
+          '<label>Syllabus <select id="level" autocomplete="off"><option value="full">Full exploration</option></select></label><details><summary>Learning objective and model</summary><div></div></details>';
+        const select = bar.querySelector("select"),
+          details = bar.querySelector("details");
+        for (const [id, v] of Object.entries(views))
+          select.add(new Option(v.name, id));
+        const url = new URL(location.href),
+          id = url.searchParams.get("level");
+        const view = Object.hasOwn(views, id) ? views[id] : null;
+        if (view) {
+          select.value = id;
+          if (view.title) document.querySelector("h1").textContent = view.title;
+          details.querySelector("summary").textContent =
+            view.ref + " · " + view.goal;
+        } else
+          details.querySelector("summary").textContent = "Model assumptions";
+        details.querySelector("div").textContent = note;
+        document.querySelector("header,.topbar").after(bar);
+        bar.onkeydown = (e) => e.stopPropagation();
+        select.onchange = () => {
+          if (select.value === "full") url.searchParams.delete("level");
+          else url.searchParams.set("level", select.value);
+          url.searchParams.set(
+            "mode",
+            document.body.classList.contains("analysing")
+              ? "analyse"
+              : "explore",
+          );
+          url.searchParams.delete("setup");
+          location.assign(url);
+        };
+        window.addEventListener(
+          "pageshow",
+          () => (select.value = view ? id : "full"),
+        );
+        return view?.code || "F";
+      })(
+        {
+          igcse_core: {
+            code: "C",
+            name: "0625 Core",
+            ref: "1.5.2",
+            goal: "Balance one load on each side of a pivot by changing the distance or mass.",
+          },
+          igcse_extended: {
+            code: "E",
+            name: "0625 Extended",
+            ref: "1.5.2",
+            goal: "Test equilibrium with several forces and include the weight of the beam.",
+          },
+          cie_as: {
+            code: "S",
+            name: "9702 AS",
+            ref: "4.1,4.2",
+            goal: "Calculate moments of inclined forces and distinguish a couple from a single force.",
+          },
+          ib_hl: {
+            code: "H",
+            name: "IB HL",
+            ref: "A.4",
+            goal: "Analyse torque and the conditions for rotational equilibrium.",
+          },
+        },
+        "The beam is rigid. Moments are measured about the pivot using perpendicular distances.",
+      );
+      const coreCourse = courseCode === "C",
+        school = coreCourse || courseCode === "E";
+      document.documentElement.dataset.course = courseCode;
+    </script>
+    <script>
+      const G = 9.81,
+        L = 2.0,
+        DT = 0.001,
+        MAX_TILT = (15 * Math.PI) / 180;
+      const $ = (id) => document.getElementById(id);
+      const scene = $("scene");
+      // numbers: a true minus sign; 3 s.f. for results, fixed decimals for inputs
+      const fmt = (x, d = 2) => {
+        const s = (Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d);
+        return s.replace("-", "−");
+      };
+      const sig = (x, n = 3) => {
+        if (!Number.isFinite(x)) return "–";
+        if (Math.abs(x) < 1e-12) return "0";
+        const e = Math.floor(Math.log10(Math.abs(x))),
+          d = Math.max(0, n - 1 - e);
+        return fmt(x, Math.min(d, 6));
+      };
+      const num = (el, def) => {
+        const v = parseFloat(el.value);
+        return Number.isFinite(v) ? v : def;
+      };
+      const snap = (x) => Math.round(Math.max(0, Math.min(L, x)) * 10) / 10;
+      const rad = (d) => (d * Math.PI) / 180;
+
+      /* ---------------- state ---------------- */
+      const MCOL = ["#2563eb", "#16a34a", "#9333ea", "#db2777"];
+      const S = {
+        beam: "none",
+        beamM: 0,
+        cg: 1.0,
+        piv: 1.0,
+        masses: [
+          { on: false, m: 2, x: 0.4 },
+          { on: false, m: 2, x: 1.6 },
+          { on: false, m: 2, x: 0.2 },
+          { on: false, m: 2, x: 1.8 },
+        ],
+        af: { on: false, F: 10, th: 90, x: 1.8 },
+        cp: { on: false, F: 10, s: 0.6 },
+        held: true,
+        phi: 0,
+        om: 0,
+        sel: 0,
+        stopped: false,
+      };
+      const beamMass = () => (S.beam === "none" ? 0 : S.beamM);
+      const cgPos = () => (S.beam === "nonuniform" ? S.cg : L / 2);
+
+      /* ---------------- physics ---------------- */
+      // Each force: vertical or angled, fixed in direction in space (weights stay vertical, the angled pull keeps its angle to the horizontal).
+      // Returns list of {label, F (signed, + up), x, ux, uy (unit direction), color, kind}
+      function forceList() {
+        const out = [];
+        S.masses.forEach((m, i) => {
+          if (m.on && m.m > 0)
+            out.push({
+              label: "W" + (i + 1),
+              m: m.m,
+              F: -m.m * G,
+              x: m.x,
+              dir: -1,
+              color: MCOL[i],
+              kind: "mass",
+              i,
+            });
+        });
+        if (beamMass() > 0)
+          out.push({
+            label: "W",
+            m: beamMass(),
+            F: -beamMass() * G,
+            x: cgPos(),
+            dir: -1,
+            color: "#ea580c",
+            kind: "beam",
+          });
+        if (S.af.on && S.af.F > 0)
+          out.push({
+            label: "F",
+            F: S.af.F,
+            x: S.af.x,
+            th: rad(S.af.th),
+            color: "#0f766e",
+            kind: "af",
+          });
+        if (S.cp.on && S.cp.F > 0) {
+          const x1 = snap(S.piv - S.cp.s / 2),
+            x2 = snap(S.piv + S.cp.s / 2);
+          out.push({
+            label: "F₁",
+            F: -S.cp.F,
+            x: x1,
+            dir: -1,
+            color: "#7c3aed",
+            kind: "cp",
+          });
+          out.push({
+            label: "F₂",
+            F: S.cp.F,
+            x: x2,
+            dir: 1,
+            color: "#7c3aed",
+            kind: "cp",
+          });
+        }
+        return out;
+      }
+      // moment about the pivot at tilt phi (clockwise positive), with working values
+      function momentOf(f, phi) {
+        const s = f.x - S.piv; // along the beam, + to the right
+        if (f.kind === "af") {
+          // force direction (cos th, sin th) in beam coordinates when horizontal; fixed in space, so relative to the beam it is th - phi
+          const rel = f.th,
+            d = s * Math.cos(phi); // force keeps its angle to the beam
+          const Fperp = f.F * Math.sin(rel); // component perpendicular to the beam
+          const M = -s * Fperp; // upward component to the right: anticlockwise
+          return { M, s, d, Fperp, rel, dp: Math.abs(s * Math.sin(rel)) };
+        }
+        const d = s * Math.cos(phi); // horizontal (perpendicular) distance from the pivot
+        const M = -f.F * d; // downward force (-F) to the right (+d): clockwise
+        return {
+          M,
+          s,
+          d,
+          Fperp: Math.abs(f.F),
+          rel: Math.PI / 2,
+          dp: Math.abs(d),
+        };
+      }
+      function analysis(phi) {
+        const fs = forceList();
+        let cw = 0,
+          acw = 0,
+          net = 0,
+          Fy = 0,
+          Fx = 0;
+        const items = fs.map((f) => {
+          const m = momentOf(f, phi);
+          if (m.M > 1e-9) cw += m.M;
+          else acw += -m.M;
+          net += m.M;
+          if (f.kind === "af") {
+            Fy += f.F * Math.sin(f.th);
+            Fx += f.F * Math.cos(f.th);
+          } else Fy += f.F;
+          return Object.assign({ f }, m);
+        });
+        return { items, cw, acw, net, Ry: -Fy, Rx: -Fx, Fy };
+      }
+      function inertia() {
+        let I = 0;
+        S.masses.forEach((m) => {
+          if (m.on) I += m.m * (m.x - S.piv) ** 2;
+        });
+        const M = beamMass();
+        if (M > 0) {
+          const non = S.beam === "nonuniform";
+          I +=
+            ((M * L * L) / 12) * (non ? 0.6 : 1) + M * (cgPos() - S.piv) ** 2;
+        }
+        return Math.max(I, 0.02);
+      }
+      const restTol = 1e-4;
+      function step() {
+        const a = analysis(S.phi);
+        const I = inertia();
+        let alpha = a.net / I - 0.6 * S.om;
+        S.om += alpha * DT;
+        S.phi += S.om * DT;
+        if (S.phi > MAX_TILT) {
+          S.phi = MAX_TILT;
+          if (S.om > 0) S.om = 0;
+        }
+        if (S.phi < -MAX_TILT) {
+          S.phi = -MAX_TILT;
+          if (S.om < 0) S.om = 0;
+        }
+      }
+      let raf = null,
+        last = null,
+        acc = 0;
+      function loop(ts) {
+        if (S.held) {
+          raf = null;
+          return;
+        }
+        if (last == null) last = ts;
+        acc += Math.max(0, Math.min((ts - last) / 1000, 0.05));
+        last = ts;
+        let n = 0;
+        while (acc >= DT && n++ < 2000) {
+          step();
+          acc -= DT;
+        }
+        updateAll();
+        raf = labClock.queue(loop);
+      }
+      function setHeld(h) {
+        S.held = h;
+        last = null;
+        acc = 0;
+        if (h) {
+          S.phi = 0;
+          S.om = 0;
+          if (raf) cancelAnimationFrame(raf);
+          raf = null;
+        } else if (!raf) raf = labClock.queue(loop);
+        $("holdBtn").textContent = h ? "Release beam" : "Hold beam";
+        $("holdBtn").setAttribute("aria-pressed", String(h));
+        updateAll();
+      }
+
+      /* ---------------- controls ---------------- */
+      const cardsEl = $("massCards");
+      function buildCards() {
+        cardsEl.innerHTML = S.masses
+          .map(
+            (m, i) =>
+              '<div class="mass-card" id="card' +
+              i +
+              '"><div class="row"><label class="nm"><input type="checkbox" id="on' +
+              i +
+              '" aria-label="Mass ' +
+              (i + 1) +
+              ' on the beam" /> <span class="sw" style="background:' +
+              MCOL[i] +
+              '"></span> m' +
+              "₁₂₃₄"[i] +
+              "</label></div>" +
+              '<div class="row"><input type="number" id="m' +
+              i +
+              '" step="0.1" min="0" max="50" aria-label="Mass ' +
+              (i + 1) +
+              ', in kilograms" /><span class="dirnote">kg</span><input type="number" id="x' +
+              i +
+              '" step="0.1" min="0" max="2" aria-label="Position of mass ' +
+              (i + 1) +
+              ', in metres from the left end" /><span class="dirnote">m</span></div></div>',
+          )
+          .join("");
+        S.masses.forEach((m, i) => {
+          $("on" + i).addEventListener("change", () => {
+            S.masses[i].on = $("on" + i).checked;
+            toCustom();
+            syncControls();
+            resetMotion();
+          });
+          $("m" + i).addEventListener("input", () => {
+            S.masses[i].m = Math.max(0, Math.min(50, num($("m" + i), 0)));
+            toCustom();
+            resetMotion();
+          });
+          $("x" + i).addEventListener("change", () => {
+            S.masses[i].x = snap(num($("x" + i), S.masses[i].x));
+            $("x" + i).value = S.masses[i].x.toFixed(1);
+            toCustom();
+            resetMotion();
+          });
+          $("card" + i).addEventListener("pointerdown", () => {
+            if (S.masses[i].on) {
+              S.sel = i;
+              updateAll();
+            }
+          });
+        });
+      }
+      function syncControls() {
+        $("beamType").value = S.beam;
+        $("beamM").value = S.beamM.toFixed(1);
+        $("cgX").value = S.cg.toFixed(1);
+        $("piv").value = S.piv.toFixed(1);
+        $("pivRange").value = S.piv;
+        $("beamM").disabled = S.beam === "none";
+        $("cgX").disabled = S.beam !== "nonuniform";
+        S.masses.forEach((m, i) => {
+          $("on" + i).checked = m.on;
+          $("m" + i).value = m.m.toFixed(1);
+          $("x" + i).value = m.x.toFixed(1);
+          $("m" + i).disabled = $("x" + i).disabled = !m.on;
+          $("card" + i).classList.toggle("off", !m.on);
+        });
+        $("afOn").checked = S.af.on;
+        $("afF").value = S.af.F;
+        $("afTh").value = S.af.th;
+        $("afX").value = S.af.x.toFixed(1);
+        ["afF", "afTh", "afX"].forEach((id) => ($(id).disabled = !S.af.on));
+        $("cpOn").checked = S.cp.on;
+        $("cpF").value = S.cp.F;
+        $("cpS").value = S.cp.s.toFixed(1);
+        ["cpF", "cpS"].forEach((id) => ($(id).disabled = !S.cp.on));
+      }
+      function resetMotion() {
+        S.phi = 0;
+        S.om = 0;
+        updateAll();
+      }
+
+      /* ---------------- presets ---------------- */
+      const base = () => ({
+        beam: "none",
+        beamM: 0,
+        cg: 1.0,
+        piv: 1.0,
+        masses: [
+          [false, 2, 0.4],
+          [false, 2, 1.6],
+          [false, 2, 0.2],
+          [false, 2, 1.8],
+        ],
+        af: [false, 10, 90, 1.8],
+        cp: [false, 10, 0.6],
+      });
+      const PRESETS = {
+        equal: Object.assign(base(), {
+          name: "Equal masses at equal distances: 2.0 kg at 0.6 m each side",
+          masses: [
+            [true, 2, 0.4],
+            [true, 2, 1.6],
+            [false, 2, 0.2],
+            [false, 2, 1.8],
+          ],
+        }),
+        unequal: Object.assign(base(), {
+          name: "Unequal masses balanced: 2.0 kg at 0.6 m, 3.0 kg at 0.4 m",
+          masses: [
+            [true, 2, 0.4],
+            [true, 3, 1.4],
+            [false, 2, 0.2],
+            [false, 2, 1.8],
+          ],
+        }),
+        beam: Object.assign(base(), {
+          name: "Uniform 1.0 kg beam pivoted at 0.60 m, balanced by 1.0 kg",
+          beam: "uniform",
+          beamM: 1,
+          piv: 0.6,
+          masses: [
+            [true, 1.0, 0.2],
+            [false, 2, 1.6],
+            [false, 2, 0.2],
+            [false, 2, 1.8],
+          ],
+        }),
+        a30: Object.assign(base(), {
+          name: "Angled force at 30° to the beam",
+          piv: 0.2,
+          beam: "uniform",
+          beamM: 0.5,
+          af: [true, 10, 30, 1.8],
+        }),
+        a90: Object.assign(base(), {
+          name: "Angled force at 90° to the beam",
+          piv: 0.2,
+          beam: "uniform",
+          beamM: 0.5,
+          af: [true, 10, 90, 1.8],
+        }),
+        unknown: Object.assign(base(), {
+          name: "Balanced with 4.0 kg at 0.3 m and 2.0 kg at 0.6 m",
+          masses: [
+            [true, 4, 0.7],
+            [true, 2, 1.6],
+            [false, 2, 0.2],
+            [false, 2, 1.8],
+          ],
+        }),
+        nonuni: Object.assign(base(), {
+          name: "Non-uniform 2.0 kg beam (centre of gravity at 0.80 m) balanced on a pivot",
+          beam: "nonuniform",
+          beamM: 2,
+          cg: 0.8,
+          piv: 0.8,
+        }),
+        couple: Object.assign(base(), {
+          name: "Couple: 10 N forces 0.60 m apart, massless beam",
+          cp: [true, 10, 0.6],
+        }),
+        custom: { name: "Custom (your own values)" },
+      };
+      function fillPresets() {
+        Object.entries(PRESETS).forEach(([id, p]) => {
+          const o = document.createElement("option");
+          o.value = id;
+          o.textContent = p.name;
+          $("preset").appendChild(o);
+        });
+        $("preset").value = "equal";
+      }
+      function applyPreset() {
+        const p = PRESETS[$("preset").value];
+        if (!p || $("preset").value === "custom") return;
+        lastPreset = $("preset").value;
+        S.beam = p.beam;
+        S.beamM = p.beamM;
+        S.cg = p.cg;
+        S.piv = p.piv;
+        S.masses.forEach((m, i) => {
+          m.on = p.masses[i][0];
+          m.m = p.masses[i][1];
+          m.x = p.masses[i][2];
+        });
+        S.af = { on: p.af[0], F: p.af[1], th: p.af[2], x: p.af[3] };
+        S.cp = { on: p.cp[0], F: p.cp[1], s: p.cp[2] };
+        const first = S.masses.findIndex((m) => m.on);
+        S.sel = first < 0 ? 0 : first;
+        syncControls();
+      }
+      let lastPreset = "equal";
+      const toCustom = () => {
+        $("preset").value = "custom";
+      };
+
+      /* ---------------- readouts and working ---------------- */
+      const atRest = () =>
+        S.held ||
+        (Math.abs(S.om) < 0.01 &&
+          (S.stopped || Math.abs(analysis(S.phi).net) < 1e-6));
+      function stateText() {
+        const a = analysis(S.phi),
+          bal = Math.abs(a.net) < 1e-6 && Math.abs(S.om) < 1e-6;
+        if (S.held)
+          return bal
+            ? ["Held: balanced", "resultant moment = 0"]
+            : ["Held horizontal", "resultant moment ≠ 0"];
+        if (Math.abs(S.om) < 0.01 && bal && Math.abs(S.phi) < 1e-4)
+          return ["Balanced", "stays horizontal"];
+        if (
+          Math.abs(S.om) < 0.01 &&
+          Math.abs(Math.abs(S.phi) - MAX_TILT) < 1e-4
+        )
+          return [
+            "Tipped to the stop",
+            fmt((Math.abs(S.phi) * 180) / Math.PI, 0) + "°",
+          ];
+        if (Math.abs(S.om) < 0.01)
+          return ["At rest, tilted", fmt((S.phi * 180) / Math.PI, 1) + "°"];
+        return ["Turning", S.om > 0 ? "clockwise" : "anticlockwise"];
+      }
+      function updateReadout() {
+        const a = analysis(S.phi),
+          st = stateText();
+        const eq = S.held || atRest();
+        const cards = [
+          ["rCW", "Total clockwise moment", sig(a.cw) + " N m", ""],
+          ["rACW", "Total anticlockwise moment", sig(a.acw) + " N m", ""],
+          [
+            "rNet",
+            "Resultant moment",
+            sig(a.cw - a.acw) + " N m",
+            Math.abs(a.cw - a.acw) < 1e-6
+              ? "zero"
+              : a.cw > a.acw
+                ? "clockwise"
+                : "anticlockwise",
+          ],
+          [
+            "rRy",
+            "Pivot reaction (vertical)",
+            sig(a.Ry) + " N",
+            a.Ry >= 0 ? "upwards" : "downwards",
+          ],
+          [
+            "rRx",
+            "Pivot reaction (horizontal)",
+            sig(a.Rx) + " N",
+            Math.abs(a.Rx) < 1e-9
+              ? "none"
+              : a.Rx > 0
+                ? "to the right"
+                : "to the left",
+          ],
+          [
+            "rSt",
+            "Beam",
+            st[0],
+            st[1] +
+              (S.held ? "" : ", tilt " + fmt((S.phi * 180) / Math.PI, 1) + "°"),
+          ],
+        ];
+        if (!S.held && !atRest()) {
+          cards[3][2] = "–";
+          cards[3][2 + 1] = "not shown while moving";
+        }
+        $("readout").innerHTML = cards
+          .map(
+            ([id, h, v, sub]) =>
+              '<div class="readout-card" id="' +
+              id +
+              '"><div class="title">' +
+              h +
+              '</div><div class="value">' +
+              v +
+              '</div><div class="sub">' +
+              sub +
+              "</div></div>",
+          )
+          .join("");
+      }
+      function rowFor(it) {
+        const f = it.f;
+        let name, work;
+        const F =
+          f.kind === "mass" || f.kind === "beam"
+            ? f.m.toFixed(f.m < 10 ? 1 : 1) +
+              " kg × 9.81 N/kg = " +
+              sig(Math.abs(f.F)) +
+              " N"
+            : sig(Math.abs(f.F)) + " N";
+        if (f.kind === "af") {
+          name =
+            "Angled force <i>F</i> = " +
+            sig(f.F) +
+            " N at θ = " +
+            fmt(S.af.th, 0) +
+            "°";
+          work =
+            "<i>F</i> × <i>d</i> sinθ = " +
+            sig(f.F) +
+            " N × " +
+            fmt(Math.abs(it.s), 2) +
+            " m × sin " +
+            fmt((Math.abs(it.rel) * 180) / Math.PI, 0) +
+            "° = " +
+            sig(f.F) +
+            " N × " +
+            sig(it.dp) +
+            " m";
+        } else {
+          name =
+            (f.kind === "mass"
+              ? "Weight of m" + "₁₂₃₄"[f.i]
+              : f.kind === "beam"
+                ? "Weight of beam"
+                : "Couple force " + f.label) +
+            ": " +
+            F;
+          work = sig(Math.abs(f.F)) + " N × " + sig(Math.abs(it.d)) + " m";
+        }
+        return (
+          "<tr><td>" +
+          name +
+          '<br><span style="color:#475569">' +
+          work +
+          '</span></td><td class="m">' +
+          sig(Math.abs(it.M)) +
+          " N m</td></tr>"
+        );
+      }
+      function updateWork() {
+        const a = analysis(S.phi);
+        const cw = a.items.filter((it) => it.M > 1e-9),
+          acw = a.items.filter((it) => it.M < -1e-9),
+          zero = a.items.filter((it) => Math.abs(it.M) <= 1e-9);
+        const tab = (arr, sum, word) =>
+          "<table>" +
+          (arr.length
+            ? arr.map(rowFor).join("")
+            : '<tr><td class="none">none</td><td></td></tr>') +
+          '<tr class="sum"><td>Total ' +
+          word +
+          '</td><td class="m">' +
+          sig(sum) +
+          " N m</td></tr></table>";
+        const res = a.cw - a.acw;
+        let h =
+          "<h2>Moments about the pivot" +
+          (S.held ? "" : " (tilt " + fmt((S.phi * 180) / Math.PI, 1) + "°)") +
+          "</h2>";
+        h +=
+          '<h3 class="cw">Clockwise moments</h3>' + tab(cw, a.cw, "clockwise");
+        h +=
+          '<h3 class="acw">Anticlockwise moments</h3>' +
+          tab(acw, a.acw, "anticlockwise");
+        if (zero.length)
+          h +=
+            '<div class="none" style="margin-top:4px">Zero moment: ' +
+            zero
+              .map((it) =>
+                it.f.kind === "af"
+                  ? "angled force"
+                  : it.f.kind === "beam"
+                    ? "weight of beam"
+                    : it.f.kind === "cp"
+                      ? "couple force " + it.f.label
+                      : "weight of m" + "₁₂₃₄"[it.f.i],
+              )
+              .join(", ") +
+            " (line of action through the pivot, or force along the beam).</div>";
+        h +=
+          '<div class="res">Resultant moment = ' +
+          sig(a.cw) +
+          " − " +
+          sig(a.acw) +
+          " = " +
+          sig(res) +
+          " N m" +
+          (Math.abs(res) < 1e-6
+            ? ""
+            : res > 0
+              ? " clockwise"
+              : " anticlockwise") +
+          "</div>";
+        const down = -a.Fy;
+        h +=
+          '<div class="vert">Vertical forces: total downward ' +
+          sig(down > 0 ? down : 0) +
+          " N" +
+          (down < 0 ? " (net upward " + sig(-down) + " N)" : "") +
+          ", pivot reaction " +
+          (S.held || atRest() ? sig(a.Ry) + " N" : "not shown while moving") +
+          ". Resultant force " +
+          (S.held || atRest() ? "= 0" : "≠ 0 while the beam is moving") +
+          (S.held && Math.abs(res) > 1e-6
+            ? ", but the beam is held, so it is not free to turn; the hold supplies the missing moment."
+            : "") +
+          "</div>";
+        $("work").innerHTML = h;
+      }
+      function statusText() {
+        const a = analysis(S.phi),
+          res = a.cw - a.acw,
+          bal = Math.abs(res) < 1e-6;
+        if (S.held)
+          return bal
+            ? "Held horizontal: the clockwise and anticlockwise moments are equal, so the resultant moment is zero. Released, the beam would stay balanced."
+            : "Held horizontal: the resultant moment is " +
+                sig(res) +
+                " N m " +
+                (res > 0 ? "clockwise" : "anticlockwise") +
+                ". Released, the beam would turn " +
+                (res > 0 ? "clockwise" : "anticlockwise") +
+                ".";
+        const st = stateText()[0];
+        if (st === "Balanced")
+          return "Released: balanced. The resultant force and the resultant moment are both zero, and forces still act on the beam.";
+        if (st.startsWith("Tipped"))
+          return (
+            "Released: the beam turned " +
+            (S.phi > 0 ? "clockwise" : "anticlockwise") +
+            " until it reached the stop."
+          );
+        if (st.startsWith("At rest"))
+          return "Released: the beam is at rest tilted, where the resultant moment is zero.";
+        return (
+          "Released: turning " +
+          (S.om > 0 ? "clockwise" : "anticlockwise") +
+          "."
+        );
+      }
+
+      /* ---------------- drawing ---------------- */
+      function setup(cv) {
+        const r = cv.getBoundingClientRect(),
+          dpr = window.devicePixelRatio || 1;
+        const w = Math.round(r.width * dpr),
+          h = Math.round(r.height * dpr);
+        if (!w || !h) return null;
+        if (cv.width !== w || cv.height !== h) {
+          cv.width = w;
+          cv.height = h;
+        }
+        const ctx = cv.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, r.width, r.height);
+        return { ctx, W: r.width, H: r.height };
+      }
+      function richText(ctx, s, x, y, measureOnly) {
+        const base = ctx.font,
+          m = base.match(/([\d.]+)px/),
+          size = m ? +m[1] : 12;
+        const runs = [];
+        let it = false,
+          sub = 0;
+        for (const tok of String(s).split(/(<\/?(?:i|sub|sup)>)/)) {
+          if (tok === "<i>") it = true;
+          else if (tok === "</i>") it = false;
+          else if (tok === "<sub>") sub = 1;
+          else if (tok === "<sup>") sub = -1;
+          else if (tok === "</sub>" || tok === "</sup>") sub = 0;
+          else if (tok) {
+            let f = sub
+              ? base.replace(/[\d.]+px/, (size * 0.75).toFixed(1) + "px")
+              : base;
+            if (it) f = "italic " + f;
+            ctx.font = f;
+            runs.push({ t: tok, f, sub, w: ctx.measureText(tok).width });
+          }
+        }
+        ctx.font = base;
+        const w = runs.reduce((a, r) => a + r.w, 0);
+        if (measureOnly) return w;
+        const align = ctx.textAlign;
+        let cx =
+          align === "center"
+            ? x - w / 2
+            : align === "right" || align === "end"
+              ? x - w
+              : x;
+        ctx.textAlign = "left";
+        for (const r of runs) {
+          ctx.font = r.f;
+          ctx.fillText(
+            r.t,
+            cx,
+            y + (r.sub === 1 ? size * 0.3 : r.sub === -1 ? -size * 0.4 : 0),
+          );
+          cx += r.w;
+        }
+        ctx.textAlign = align;
+        ctx.font = base;
+        return w;
+      }
+      const textW = (ctx, s) => richText(ctx, s, 0, 0, true);
+      function arrow(ctx, x1, y1, x2, y2, color, lw = 3.5, head = 11) {
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 1.5) return;
+        const a = Math.atan2(y2 - y1, x2 - x1),
+          hd = Math.min(head, len * 0.6);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - Math.cos(a) * hd * 0.8, y2 - Math.sin(a) * hd * 0.8);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hd * Math.cos(a - 0.45), y2 - hd * Math.sin(a - 0.45));
+        ctx.lineTo(x2 - hd * Math.cos(a + 0.45), y2 - hd * Math.sin(a + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      }
+      let CW = 800;
+      function label(ctx, html, x, y, color, align = "center", size = 12) {
+        ctx.font = "bold " + size + "px Arial";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = align;
+        const w = textW(ctx, html);
+        const x0 = Math.max(
+          4,
+          Math.min(
+            CW - w - 4,
+            align === "center" ? x - w / 2 : align === "right" ? x - w : x,
+          ),
+        );
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.fillRect(x0 - 3, y - size * 0.75, w + 6, size * 1.5);
+        ctx.fillStyle = color;
+        ctx.textAlign = "left";
+        richText(ctx, html, x0, y);
+        ctx.textBaseline = "alphabetic";
+      }
+      function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+        else ctx.rect(x, y, w, h);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+      const COL = {
+        cw: "#b91c1c",
+        acw: "#1d4ed8",
+        W: "#ea580c",
+        R: "#15803d",
+        af: "#0f766e",
+        cp: "#7c3aed",
+        d: "#334155",
+      };
+
+      let geo = null;
+      function drawScene() {
+        const c = setup(scene);
+        if (!c) return;
+        const { ctx, W, H } = c;
+        CW = W;
+        const left = 56,
+          right = W - (S.af.on ? 120 : 56);
+        const pivY = Math.round(H * 0.47);
+        const ppm = (right - left) / L;
+        const bh = 14;
+        const xp = (left + right) / 2 + (S.piv - L / 2) * ppm,
+          phi = S.phi;
+        // beam coordinates: s metres from the left end, n pixels normal to the beam (positive above the beam)
+        const P = (s, n = 0) => ({
+          x: xp + (s - S.piv) * ppm * Math.cos(phi) - n * Math.sin(phi),
+          y: pivY + (s - S.piv) * ppm * Math.sin(phi) - n * Math.cos(phi),
+        });
+        geo = { left, ppm, pivY, P };
+
+        // floor and pivot stand
+        const floor = H - 26;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, floor, W, H - floor);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, floor);
+        ctx.lineTo(W, floor);
+        ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(xp, pivY + bh / 2 - 1);
+        ctx.lineTo(xp - 34, floor);
+        ctx.lineTo(xp + 34, floor);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // stops
+        [0, L].forEach((s) => {
+          const e = P(s, -bh / 2);
+          const yStop =
+            pivY + Math.abs(s - S.piv) * ppm * Math.sin(MAX_TILT) + bh / 2 + 4;
+          if (Math.abs(s - S.piv) < 0.05) return;
+          ctx.strokeStyle = "#94a3b8";
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(e.x - 16, yStop);
+          ctx.lineTo(e.x + 16, yStop);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        // beam
+        ctx.save();
+        ctx.translate(xp, pivY);
+        ctx.rotate(phi);
+        ctx.fillStyle = S.held ? "#fcd9b6" : "#f6c28b";
+        ctx.strokeStyle = "#9a3412";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-S.piv * ppm, -bh / 2, L * ppm, bh);
+        ctx.strokeRect(-S.piv * ppm, -bh / 2, L * ppm, bh);
+        // 0.1 m marks and labels
+        ctx.fillStyle = "#334155";
+        ctx.font = "11px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let i = 0; i <= 20; i++) {
+          const s = i / 10,
+            x = (s - S.piv) * ppm,
+            big = i % 2 === 0;
+          ctx.strokeStyle = big ? "#7c2d12" : "#c2410c";
+          ctx.lineWidth = big ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x, -bh / 2);
+          ctx.lineTo(x, -bh / 2 + (big ? 7 : 4));
+          ctx.stroke();
+        }
+        ctx.restore();
+        // scale labels below the beam (kept upright)
+        ctx.fillStyle = "#334155";
+        ctx.font = "11px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let i = 0; i <= 20; i += 2) {
+          const p = P(i / 10, -bh / 2 - 4);
+          ctx.fillText((i / 10).toFixed(1), p.x, p.y + 2);
+        }
+        const lp = P(L, -bh / 2 - 4);
+        ctx.fillText("m", lp.x + 20, lp.y + 2);
+
+        // centre of gravity of the beam
+        if (beamMass() > 0) {
+          const g = P(cgPos(), 0),
+            r = 7;
+          ctx.save();
+          ctx.translate(g.x, g.y);
+          ctx.rotate(phi);
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff";
+          ctx.fill();
+          ctx.strokeStyle = "#111827";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = "#111827";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, r, -Math.PI / 2, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, r, Math.PI / 2, Math.PI);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          const gl = P(cgPos(), bh / 2 + 0);
+          label(ctx, "G", g.x + 12, g.y - 12, "#111827", "left", 11);
+        }
+        // pivot marker
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(xp, pivY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        const a = analysis(phi);
+        const forces = a.items;
+        // arrow scale
+        const maxF = Math.max(
+          1,
+          ...forces.map((it) => Math.abs(it.f.F)),
+          Math.abs(a.Ry),
+        );
+        const kF = Math.min(3.2, 70 / maxF);
+        const hooks = [];
+
+        // masses hanging below the beam
+        const massItems = forces.filter((it) => it.f.kind === "mass");
+        massItems.forEach((it) => {
+          const f = it.f,
+            top = P(f.x, -bh / 2),
+            hookLen = 14;
+          const w = 26 + Math.min(26, f.m * 2.2),
+            h = 22 + Math.min(18, f.m * 1.4);
+          const hx = top.x,
+            hy = top.y + hookLen;
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(top.x, top.y);
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+          roundRect(
+            ctx,
+            hx - w / 2,
+            hy,
+            w,
+            h,
+            4,
+            f.color,
+            S.sel === f.i ? "#b85400" : "#1e293b",
+          );
+          if (S.sel === f.i) {
+            ctx.strokeStyle = "#b85400";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(hx - w / 2 - 3, hy - 3, w + 6, h + 6);
+          }
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 12px Arial";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(fmt(f.m, 1) + " kg", hx, hy + h / 2);
+          hooks.push({
+            i: f.i,
+            x: hx - w / 2 - 4,
+            y: hy - hookLen - 4,
+            w: w + 8,
+            h: h + hookLen + 8,
+          });
+          // weight arrow from the centre of the mass, downward
+          if ($("showWN").checked) {
+            const cy = hy + h / 2,
+              len = Math.max(18, f.m * G * kF);
+            arrow(ctx, hx, cy, hx, cy + h / 2 + len, COL.W, 3, 9);
+            label(
+              ctx,
+              "<i>W</i>" + "₁₂₃₄"[f.i] + " = " + sig(f.m * G) + " N",
+              hx,
+              cy + h / 2 + len + 11,
+              COL.W,
+            );
+          }
+          // moment direction arc above the beam
+          drawMomentTag(ctx, P, f.x, it.M, f.color);
+        });
+        geo.hooks = hooks;
+
+        // beam weight
+        const bw = forces.find((it) => it.f.kind === "beam");
+        if (bw && $("showWN").checked) {
+          const g = P(cgPos(), 0),
+            len = Math.max(18, beamMass() * G * kF);
+          arrow(ctx, g.x, g.y, g.x, g.y + len + 22, COL.W, 3, 9);
+          label(
+            ctx,
+            "<i>W</i> = " + sig(beamMass() * G) + " N",
+            g.x + 6,
+            g.y + len + 34,
+            COL.W,
+            "left",
+          );
+        }
+        if (bw) drawMomentTag(ctx, P, cgPos(), bw.M, COL.W);
+
+        // pivot reaction
+        if ($("showWN").checked && (S.held || atRest())) {
+          if (Math.abs(a.Ry) > 1e-9) {
+            const len = Math.max(18, Math.abs(a.Ry) * kF),
+              up = a.Ry > 0;
+            if (up)
+              arrow(ctx, xp, floor - 4, xp, floor - 4 - len, COL.R, 3.5, 10);
+            else arrow(ctx, xp, floor - 4 - len, xp, floor - 4, COL.R, 3.5, 10);
+            label(
+              ctx,
+              "<i>R</i> = " + sig(Math.abs(a.Ry)) + " N " + (up ? "↑" : "↓"),
+              xp + 40,
+              floor - 12,
+              COL.R,
+              "left",
+            );
+          } else label(ctx, "<i>R</i> = 0", xp + 40, floor - 12, COL.R, "left");
+        }
+
+        // angled force
+        const af = forces.find((it) => it.f.kind === "af");
+        if (af) drawAngled(ctx, P, af, kF, ppm);
+        // couple
+        forces
+          .filter((it) => it.f.kind === "cp")
+          .forEach((it) => {
+            const f = it.f,
+              up = f.F > 0,
+              len = Math.max(20, f.F * kF);
+            const cl = Math.max(44, f.F * kF * 1.5);
+            if (up) {
+              const b = P(f.x, bh / 2);
+              arrow(ctx, b.x, b.y - 4, b.x, b.y - 4 - cl, COL.cp, 3.5);
+              label(
+                ctx,
+                "<i>F</i>₂ = " + sig(f.F) + " N ↑",
+                b.x + 8,
+                b.y - cl - 12,
+                COL.cp,
+                "left",
+              );
+            } else {
+              const b = P(f.x, -bh / 2);
+              arrow(ctx, b.x, b.y + 4, b.x, b.y + 4 + cl, COL.cp, 3.5);
+              label(
+                ctx,
+                "<i>F</i>₁ = " + sig(f.F) + " N ↓",
+                b.x + 8,
+                b.y + cl + 16,
+                COL.cp,
+                "left",
+              );
+            }
+            drawMomentTag(ctx, P, f.x, it.M, COL.cp);
+          });
+
+        // held marker
+        ctx.fillStyle = "#334155";
+        ctx.font = "12px Arial";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        richText(
+          ctx,
+          S.held
+            ? "Beam held horizontal"
+            : "Beam free to turn, tilt " + fmt((phi * 180) / Math.PI, 1) + "°",
+          10,
+          18,
+        );
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#475569";
+        richText(ctx, "pivot at " + fmt(S.piv, 2) + " m", W - 10, 18);
+        // legend for moment direction
+        ctx.textAlign = "left";
+        ctx.font = "11px Arial";
+        ctx.fillStyle = COL.cw;
+        ctx.fillText("↻ clockwise moment", 10, H - 8);
+        ctx.fillStyle = COL.acw;
+        ctx.fillText("↺ anticlockwise moment", 140, H - 8);
+      }
+      // small label above the point: the moment and its sense
+      function drawMomentTag(ctx, P, s, M, color) {
+        if (Math.abs(M) < 1e-9) return;
+        const p = P(s, 26);
+        const sense = M > 0 ? "↻" : "↺";
+        label(
+          ctx,
+          sense + " " + sig(Math.abs(M)) + " N m",
+          p.x,
+          p.y,
+          M > 0 ? COL.cw : COL.acw,
+          "center",
+          11,
+        );
+      }
+      function drawAngled(ctx, P, it, kF, ppm) {
+        const f = it.f,
+          th = f.th,
+          A = P(f.x, 0);
+        const CH = scene.getBoundingClientRect().height;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, CW, CH);
+        ctx.clip();
+        // direction in space: th from the horizontal, fixed (drawn in screen coords, y down)
+        const sa = S.phi - th,
+          ux = Math.cos(sa),
+          uy = Math.sin(sa); // angle th to the beam, turning with it
+        const len = Math.max(64, Math.min(96, f.F * kF * 2.2));
+        const tip = { x: A.x + ux * len, y: A.y + uy * len };
+        // line of action, extended back through the beam
+        const ext = 3.2 * ppm;
+        ctx.strokeStyle = "#99c5bf";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(A.x - ux * ext, A.y - uy * ext);
+        ctx.lineTo(A.x + ux * ext, A.y + uy * ext);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // perpendicular from the pivot to the line of action
+        const piv = P(S.piv, 0);
+        const t = (piv.x - A.x) * ux + (piv.y - A.y) * uy;
+        const foot = { x: A.x + ux * t, y: A.y + uy * t };
+        if (it.dp > 1e-6) {
+          const along =
+            Math.abs(
+              (foot.x - piv.x) * Math.sin(S.phi) +
+                (foot.y - piv.y) * Math.cos(S.phi),
+            ) < 3;
+          const off = along ? 11 : 0,
+            ox = -Math.sin(S.phi) * off,
+            oy = -Math.cos(S.phi) * off;
+          ctx.strokeStyle = COL.d;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(piv.x + ox, piv.y + oy);
+          ctx.lineTo(foot.x + ox, foot.y + oy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // right-angle mark at the foot
+          const n = Math.hypot(foot.x - piv.x, foot.y - piv.y);
+          if (n > 12) {
+            const px = (foot.x - piv.x) / n,
+              py = (foot.y - piv.y) / n,
+              q = 8;
+            ctx.strokeStyle = COL.d;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(foot.x - px * q, foot.y - py * q);
+            ctx.lineTo(foot.x - px * q + ux * q, foot.y - py * q + uy * q);
+            ctx.lineTo(foot.x + ux * q, foot.y + uy * q);
+            ctx.stroke();
+          }
+          label(
+            ctx,
+            "<i>d</i><sub>⊥</sub> = " + sig(it.dp) + " m",
+            (piv.x + foot.x) / 2 - 10 + ox,
+            (piv.y + foot.y) / 2 + (along ? -12 : 14) + oy,
+            COL.d,
+            "center",
+            11,
+          );
+        }
+        // spring balance: a box along the force, then the arrow
+        const b0 = len * 0.22,
+          b1 = len * 0.62,
+          bw = 14;
+        ctx.save();
+        ctx.translate(A.x, A.y);
+        ctx.rotate(Math.atan2(uy, ux));
+        ctx.fillStyle = "#ccfbf1";
+        ctx.strokeStyle = COL.af;
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(b0, -bw / 2, b1 - b0, bw);
+        ctx.strokeRect(b0, -bw / 2, b1 - b0, bw);
+        ctx.strokeStyle = COL.af;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+        ctx.restore();
+        arrow(
+          ctx,
+          A.x + ux * (len - 12),
+          A.y + uy * (len - 12),
+          tip.x,
+          tip.y,
+          COL.af,
+          3.5,
+          11,
+        );
+        ctx.fillStyle = COL.af;
+        ctx.beginPath();
+        ctx.arc(A.x, A.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        label(
+          ctx,
+          "<i>F</i> = " + sig(f.F) + " N, θ = " + fmt(S.af.th, 0) + "°",
+          tip.x + ux * 10,
+          tip.y + uy * 10 - 6,
+          COL.af,
+          ux >= 0 ? "left" : "right",
+        );
+        ctx.restore();
+        // angle arc at A between the beam and the force
+        const beamDir = S.phi;
+        ctx.strokeStyle = COL.af;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(A.x, A.y, 22, Math.min(beamDir, sa), Math.max(beamDir, sa));
+        ctx.stroke();
+        drawMomentTag(ctx, P, f.x, it.M, COL.af);
+      }
+
+      function updateAll() {
+        updateReadout();
+        updateWork();
+        $("status").textContent = statusText();
+        drawScene();
+        updateCardsSel();
+        updateAria();
+      }
+      function updateCardsSel() {
+        S.masses.forEach((m, i) =>
+          $("card" + i).classList.toggle("sel", S.sel === i && m.on),
+        );
+      }
+      function updateAria() {
+        const a = analysis(S.phi);
+        scene.setAttribute(
+          "aria-label",
+          "Beam on a pivot at " +
+            fmt(S.piv, 2) +
+            " m. Total clockwise moment " +
+            sig(a.cw) +
+            " N m, total anticlockwise moment " +
+            sig(a.acw) +
+            " N m, resultant moment " +
+            sig(a.cw - a.acw) +
+            " N m. " +
+            statusText() +
+            (S.masses[S.sel].on
+              ? " Selected: mass " +
+                (S.sel + 1) +
+                " at " +
+                fmt(S.masses[S.sel].x, 2) +
+                " m; use the left and right arrow keys to move it."
+              : ""),
+        );
+      }
+
+      /* ---------------- dragging ---------------- */
+      let drag = null;
+      function posFromEvent(e) {
+        const r = scene.getBoundingClientRect();
+        const mx = e.clientX - r.left,
+          my = e.clientY - r.top;
+        // project onto the beam direction
+        const s =
+          S.piv +
+          ((mx - geo.P(S.piv).x) * Math.cos(S.phi) +
+            (my - geo.pivY) * Math.sin(S.phi)) /
+            geo.ppm;
+        return { s, mx, my };
+      }
+      scene.addEventListener("pointerdown", (e) => {
+        if (!geo) return;
+        const { s, mx, my } = posFromEvent(e);
+        const hit = (geo.hooks || []).find(
+          (h) => mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h,
+        );
+        if (hit) {
+          drag = { kind: "mass", i: hit.i };
+          S.sel = hit.i;
+        } else if (
+          S.af.on &&
+          Math.abs(s - S.af.x) < 0.08 &&
+          Math.abs(my - geo.P(S.af.x).y) < 30
+        )
+          drag = { kind: "af" };
+        else if (
+          Math.abs(s - S.piv) < 0.08 &&
+          my > geo.pivY &&
+          my < geo.pivY + 60
+        )
+          drag = { kind: "piv" };
+        else return;
+        scene.setPointerCapture(e.pointerId);
+        scene.focus();
+        e.preventDefault();
+        updateAll();
+      });
+      scene.addEventListener("pointermove", (e) => {
+        if (!geo) return;
+        const { s, mx, my } = posFromEvent(e);
+        if (!drag) {
+          const hit = (geo.hooks || []).some(
+            (h) => mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h,
+          );
+          scene.style.cursor =
+            hit ||
+            (Math.abs(s - S.piv) < 0.08 &&
+              my > geo.pivY &&
+              my < geo.pivY + 60) ||
+            (S.af.on && Math.abs(s - S.af.x) < 0.08)
+              ? "grab"
+              : "default";
+          return;
+        }
+        const v = snap(s);
+        if (drag.kind === "mass") S.masses[drag.i].x = v;
+        else if (drag.kind === "af") S.af.x = v;
+        else S.piv = v;
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+      const endDrag = () => {
+        drag = null;
+      };
+      scene.addEventListener("pointerup", endDrag);
+      scene.addEventListener("pointercancel", endDrag);
+      scene.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const m = S.masses[S.sel];
+        if (!m.on) return;
+        e.preventDefault();
+        m.x = snap(m.x + (e.key === "ArrowRight" ? 0.1 : -0.1));
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+
+      /* ---------------- events ---------------- */
+      $("preset").addEventListener("change", () => {
+        applyPreset();
+        setHeld(true);
+      });
+      $("beamType").addEventListener("change", () => {
+        S.beam = $("beamType").value;
+        if (S.beam !== "none" && S.beamM === 0) S.beamM = 1;
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+      $("beamM").addEventListener("input", () => {
+        S.beamM = Math.max(0, Math.min(20, num($("beamM"), 0)));
+        toCustom();
+        resetMotion();
+      });
+      $("cgX").addEventListener("change", () => {
+        S.cg = snap(num($("cgX"), 1));
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+      const setPiv = (v) => {
+        S.piv = snap(v);
+        toCustom();
+        syncControls();
+        resetMotion();
+      };
+      $("piv").addEventListener("change", () => setPiv(num($("piv"), S.piv)));
+      $("pivRange").addEventListener("input", () =>
+        setPiv(num($("pivRange"), S.piv)),
+      );
+      $("showWN").addEventListener("change", updateAll);
+      $("afOn").addEventListener("change", () => {
+        S.af.on = $("afOn").checked;
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+      $("afF").addEventListener("input", () => {
+        S.af.F = Math.max(0, Math.min(100, num($("afF"), 0)));
+        toCustom();
+        resetMotion();
+      });
+      $("afTh").addEventListener("input", () => {
+        S.af.th = Math.max(0, Math.min(180, num($("afTh"), 90)));
+        toCustom();
+        resetMotion();
+      });
+      $("afX").addEventListener("change", () => {
+        S.af.x = snap(num($("afX"), S.af.x));
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+      $("cpOn").addEventListener("change", () => {
+        S.cp.on = $("cpOn").checked;
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+      $("cpF").addEventListener("input", () => {
+        S.cp.F = Math.max(0, Math.min(100, num($("cpF"), 0)));
+        toCustom();
+        resetMotion();
+      });
+      $("cpS").addEventListener("change", () => {
+        S.cp.s = Math.max(0.1, snap(num($("cpS"), 0.6)));
+        toCustom();
+        syncControls();
+        resetMotion();
+      });
+      $("holdBtn").addEventListener("click", () => setHeld(!S.held));
+      function resetAll() {
+        if ($("preset").value === "custom") $("preset").value = lastPreset;
+        applyPreset();
+        setHeld(true);
+      }
+      $("resetBtn").addEventListener("click", resetAll);
+
+      /* ---------------- keyboard: Space = release / hold, R = reset ---------------- */
+      (function () {
+        const ctl = new Set(["holdBtn", "resetBtn"]);
+        function typing(t) {
+          return (
+            t &&
+            (t.tagName === "SELECT" ||
+              t.tagName === "TEXTAREA" ||
+              (t.tagName === "INPUT" &&
+                t.type !== "checkbox" &&
+                t.type !== "button") ||
+              t.isContentEditable)
+          );
+        }
+        document.addEventListener("keydown", (e) => {
+          if (
+            e.ctrlKey ||
+            e.metaKey ||
+            e.altKey ||
+            e.repeat ||
+            typing(e.target)
+          )
+            return;
+          const onCtl = e.target && ctl.has(e.target.id);
+          if (e.key === " " || e.code === "Space") {
+            if (e.target && e.target.tagName === "BUTTON" && !onCtl) return;
+            if (e.target && e.target.type === "checkbox") return;
+            e.preventDefault();
+            setHeld(!S.held);
+          } else if (e.key === "r" || e.key === "R") {
+            resetAll();
+          }
+        });
+        document.addEventListener("keyup", (e) => {
+          if (
+            (e.key === " " || e.code === "Space") &&
+            e.target &&
+            ctl.has(e.target.id)
+          )
+            e.preventDefault();
+        });
+      })();
+
+      window.addEventListener("resize", () => drawScene());
+      buildCards();
+      fillPresets();
+      applyPreset();
+      setHeld(true);
+      window.__moments = { S, analysis, setHeld, forceList };
+    </script>
+
+    <script>
+      // Embedding (e.g. in a Brightspace page): tell the page around the frame how tall this page is, so a resize
+      // script can fit the frame to it. The message goes to any parent, so it does not matter where this file is hosted.
+      (function () {
+        if (window.parent === window) return;
+        var last = 0;
+        function height() {
+          var c = document.querySelector(".container"),
+            cs = getComputedStyle(document.body);
+          return Math.ceil(
+            c.getBoundingClientRect().bottom +
+              window.scrollY +
+              parseFloat(cs.paddingBottom) +
+              parseFloat(cs.marginBottom) +
+              4,
+          );
+        }
+        function send(force) {
+          var h = height();
+          if (!force && Math.abs(h - last) < 2) return;
+          last = h;
+          window.parent.postMessage(
+            {
+              type: "pim-height",
+              page: location.pathname.split("/").pop(),
+              height: h,
+            },
+            "*",
+          );
+        }
+        new ResizeObserver(function () {
+          send(false);
+        }).observe(document.querySelector(".container"));
+        window.addEventListener("load", function () {
+          send(true);
+        });
+        window.addEventListener("message", function (e) {
+          if (e.data && e.data.type === "pim-height?") send(true);
+        });
+        send(true);
+      })();
+    </script>
+
+    <script>
+      // Phones: a swipe that starts on an empty part of a drawing scrolls the page, while a touch the page grabbed
+      // for a drag (its own setPointerCapture call) keeps the page still.
+      document
+        .querySelectorAll("canvas:not(.graph-canvas)")
+        .forEach(function (c) {
+          var grabbed = false,
+            capture = c.setPointerCapture;
+          c.setPointerCapture = function (id) {
+            grabbed = true;
+            return capture.call(this, id);
+          };
+          ["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(
+            function (t) {
+              c.addEventListener(t, function () {
+                grabbed = false;
+              });
+            },
+          );
+          c.addEventListener(
+            "touchmove",
+            function (e) {
+              if (grabbed && e.cancelable) e.preventDefault();
+            },
+            { passive: false },
+          );
+        });
+    </script>
+    <script>
+      (function adapt() {
+        const el = (id) => document.getElementById(id);
+        const choose = (id, value) => {
+          const input = el(id);
+          input.value = value;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        const omit = (id, values) => {
+          for (const option of [...el(id).options])
+            if (values.split(" ").includes(option.value)) option.remove();
+        };
+        const off = (id) => {
+          if (el(id).checked) el(id).click();
+        };
+        if ("CE".includes(courseCode)) {
+          omit("preset", "a30 a90 couple");
+        }
+        if ("C".includes(courseCode)) {
+          omit("preset", "nonuni beam");
+        }
+        if ("CE".includes(courseCode)) {
+          document.querySelector(".howto").textContent =
+            "Drag the pivot or masses to balance the beam. Press Space to release it and R to reset.";
+        }
+      })();
+    </script>
+  </body>
+  <script>
+    (() => {
+      const config = {
+        i: 11,
+        file: "forces/moments.html",
+        svg: false,
+        path: "forces/moments-v3.html",
+        topic: "Forces & energy",
+        title: "Moments and equilibrium",
+        brief: "Move loads and the pivot to balance a beam.",
+        analysis:
+          "Use the perpendicular distance from the pivot to the line of action. Rotational balance alone does not guarantee translational equilibrium.",
+        gap: "Extend to a body with two unknown support reactions.",
+        batch: 1,
+      };
+      const { i, svg, brief, analysis, title, examples } = config;
+      const one = (s) => document.querySelector(s),
+        all = (s) => Array.from(document.querySelectorAll(s)),
+        id = (s) => document.getElementById(s);
+      const visible = (e) =>
+        !!e?.getClientRects().length &&
+        getComputedStyle(e).visibility !== "hidden";
+      const params = new URLSearchParams(location.search);
+      const old = one("header,.topbar"),
+        name = one("h1");
+      const root = old.parentElement;
+      document.body.classList.add("vlab", svg ? "vsvg" : "vcanvas");
+      old.querySelector("a")?.remove();
+      const heading = document.createElement("div");
+      heading.innerHTML = `<div class="vlinks"><a href="../v3/index.html">← V3 catalogue</a><span>/</span><a href="${config.file.split("/")[1]}">Original version</a></div>
+ <div class="vhead"><h1>${title}<small>V3</small></h1>
+ <div class="vgroup" role="group" aria-label="Display mode"><button id="explore">Explore</button><button id="analyse">Analyse</button></div>
+ <div class="vactions"><button id="share">Share</button><button id="full">Full screen</button></div></div>`;
+      name.remove();
+      old.before(heading);
+      const bench = document.createElement("div");
+      bench.className = "vbench";
+      const schoolView = ["igcse_core", "igcse_extended"].includes(
+        id("level").value,
+      );
+      const goal = one("#courseBar summary").textContent.replace(/^.*? · /, "");
+      const message = schoolView ? goal : analysis;
+      bench.innerHTML = `<p class="vbrief"></p><p class="vfocus"></p><div class="vtools">
+ <label class="vcheck"><input type="checkbox" id="vMeter">Readings</label>
+ <label id="vRateBox">Playback<select id="vRate"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label>
+ <button id="vStep" title="Pause and advance one playback frame">Step</button></div>`;
+      id("courseBar").after(bench);
+      one(".vbrief").textContent = schoolView ? goal : brief;
+      one(".vfocus").textContent = schoolView
+        ? "Compare the readings as you change one setting. " + message
+        : message;
+      if (svg || i === 8) one(".vcheck").classList.add("vhidden");
+      id("vMeter").onchange = () =>
+        document.body.classList.toggle("meterOn", id("vMeter").checked);
+      id("vRate").onchange = () => labClock.setRate(+id("vRate").value);
+      const records = document.createElement("section");
+      records.className = "vrecords";
+      records.innerHTML =
+        '<div class="vbar"><h2>Compare readings</h2><p>Keep up to six snapshots while changing settings.</p><button id="vKeep">Save reading</button><button id="vClear">Clear</button></div><div id="vData" aria-live="polite"></div>';
+      root.append(records);
+      // Keep the original canvas dimensions available to the plotting code while hidden.
+      for (const el of all(
+        ".sim-grid > :not(:first-child),.ms-grid > :last-child,#pageSim #graphs,#bottom",
+      )) {
+        el.classList.add("vplot");
+      }
+      for (const el of all(
+        ".howto,#howto,.ehead,#bars,#status,#sceneNote,#modeNote,#optControls,#readout + .note",
+      ))
+        el.classList.add("vdetail");
+      if (i === 26)
+        for (const el of all("#recBtn,#clearBtn,#optChord,#optTan,#optModel"))
+          (el.closest("label") || el).classList.add("vdetail");
+      if (i === 23 && !id("graphsOn").checked && visible(id("graphsOn")))
+        id("graphsOn").click();
+      function display(on) {
+        document.body.classList.toggle("analysing", on);
+        id("analyse").setAttribute("aria-pressed", String(on));
+        id("explore").setAttribute("aria-pressed", String(!on));
+        for (const el of all(".vplot")) el.inert = !on;
+        window.dispatchEvent(new Event("resize"));
+      }
+      id("explore").onclick = () => display(false);
+      id("analyse").onclick = () => display(true);
+      function updateTools() {
+        const animated = svg
+          ? !id("run").hidden
+          : ![11, 12, 24, 33].includes(i) &&
+            (i !== 13 || visible(id("startBtn")));
+        id("vStep").classList.toggle("vhidden", !animated);
+        id("vRateBox").classList.toggle(
+          "vhidden",
+          !animated || !!one("#speed,#spd,#spdBtns"),
+        );
+      }
+      function stepOnce() {
+        if (svg) {
+          pause();
+          t += 1 / 60;
+          draw();
+          return;
+        }
+        if (i === 15) {
+          running = false;
+          sync();
+          simulate((RATE * speedMul) / 60);
+          draw();
+          readouts();
+          return;
+        }
+        if (i === 28) {
+          if (!S.started) setSwitch("chg");
+          S.paused = true;
+          runFor(S.speed / 60);
+          syncUI();
+          return;
+        }
+        if (i === 23 || i === 26) {
+          const ctl = id(i === 23 ? "iS" : "vs_r");
+          if (i === 26) stopSweep();
+          else if (window.__sim.S.sweeping) id("pauseBtn").click();
+          if (+ctl.value >= +ctl.max) ctl.value = ctl.min;
+          else ctl.stepUp(i === 23 ? 100 : 1);
+          ctl.dispatchEvent(new Event("input", { bubbles: true }));
+          return;
+        }
+        const walking = i === 1 && visible(id("wStart"));
+        if (i === 18 || i === 19) {
+          const lab = window.__sim,
+            s = lab.S;
+          if (s.running) id("pauseBtn").click();
+          const dt = 1 / (16 * (i === 18 ? s.f : lab.calc().f));
+          s.th += Math.PI / 8;
+          s.t += dt;
+          if (i === 18) s.dist += s.v * dt;
+          lab.drawAll();
+          return;
+        }
+        const model = walking ? walk : sim;
+        const fn = walking
+          ? walkLoop
+          : [1, 2, 3, 7, 13].includes(i)
+            ? animationLoop
+            : i === 6
+              ? frame
+              : loop;
+        const pauseControl = id(walking ? "wPause" : "pauseBtn");
+        if (!model.running) {
+          if (model.t > 0 && !model.ended) pauseControl.click();
+          if (!model.running) id(walking ? "wStart" : "startBtn").click();
+        }
+        model.last = model.lastFrameTime = null;
+        labClock.step(fn);
+        if (model.running) pauseControl.click();
+      }
+      id("vStep").onclick = stepOnce;
+      const send = (e, type) =>
+        e.dispatchEvent(new Event(type, { bubbles: true }));
+      function apply(e, val) {
+        if (!e || e.disabled || val === undefined || val === null) return;
+        if (e.type === "checkbox") {
+          if (e.checked !== !!val) e.click();
+          return;
+        }
+        if (e.tagName === "SELECT") {
+          if (
+            ![...e.options].some(
+              (o) =>
+                !o.disabled &&
+                !o.hidden &&
+                o.value === String(val) &&
+                o.value !== "custom",
+            )
+          )
+            return;
+        } else if (
+          !Number.isFinite(+val) ||
+          Math.abs(+val) > 1e8 ||
+          (e.min !== "" && +val < +e.min) ||
+          (e.max !== "" && +val > +e.max)
+        )
+          return;
+        if (e.value === String(val)) return;
+        e.value = String(val);
+        send(e, "input");
+        send(e, "change");
+      }
+      if (svg) {
+        const pick = document.createElement("label");
+        pick.className = "vchoices";
+        pick.innerHTML = 'Preset<select id="vPreset"></select>';
+        id("fields").before(pick);
+        function refresh() {
+          const input = id("vPreset");
+          input.replaceChildren(
+            new Option("Default settings", "base"),
+            new Option(examples[mode][0], "variant"),
+            new Option("Custom settings", "custom"),
+          );
+          input.lastChild.disabled = true;
+          updateTools();
+        }
+        id("vPreset").onchange = () => {
+          const variant = id("vPreset").value === "variant";
+          init(mode);
+          if (variant)
+            inputs.forEach((e, j) => apply(e, examples[mode][j + 1]));
+          id("vPreset").value = variant ? "variant" : "base";
+        };
+        id("fields").addEventListener(
+          "input",
+          () => (id("vPreset").value = "custom"),
+        );
+        window.addEventListener("modelchange", refresh);
+        refresh();
+      }
+      // Save only model controls, never markup, timestamps or playback history.
+      const choices = all(
+        ".topbar button,.seg button,#nStages button,.stage-box button,#typeBox button,#spdBtns button,#gqBtns button,#showBtns button,#holdT,#holdV,#mNuc,#mDice,#mCoin",
+      ).filter((e) => !e.closest(".vhead"));
+      function controls() {
+        return all("input,select").filter(
+          (e) =>
+            !e.closest(".vmodal,.vbench,.vchoices,#courseBar") &&
+            e.type !== "hidden" &&
+            (e.id || e.closest("#fields,#stageBoxes")),
+        );
+      }
+      const key = (e, j) => e.id || "field" + j;
+      function settings() {
+        return {
+          model: svg ? mode : 0,
+          buttons: choices
+            .map((e, j) =>
+              e.getAttribute("aria-pressed") === "true" ||
+              e.classList.contains("on")
+                ? j
+                : -1,
+            )
+            .filter((j) => j >= 0),
+          fields: Object.fromEntries(
+            controls().map((e, j) => [
+              key(e, j),
+              e.type === "checkbox" ? e.checked : e.value,
+            ]),
+          ),
+          rate: id("vRate").value,
+          readings: id("vMeter").checked,
+        };
+      }
+      function restore() {
+        let setup;
+        try {
+          setup = JSON.parse(params.get("setup") || "null");
+        } catch {
+          return;
+        }
+        if (!setup || !setup.fields || !Array.isArray(setup.buttons)) return;
+        if (svg && courseModes.includes(setup.model)) init(setup.model);
+        for (const [j, button] of choices.entries())
+          if (
+            setup.buttons.includes(j) &&
+            visible(button) &&
+            button.getAttribute("aria-pressed") !== "true" &&
+            !button.classList.contains("on")
+          )
+            button.click();
+        for (const [j, e] of controls().entries()) {
+          if (
+            !visible(e) &&
+            !svg &&
+            !e.closest(".vplot,.vdetail") &&
+            e.type !== "checkbox"
+          )
+            continue;
+          if (
+            e.type === "range" &&
+            e.id &&
+            id(e.id.replace(/Range$|_r$/, ""))?.type === "number"
+          )
+            continue;
+          apply(e, setup.fields[key(e, j)]);
+        }
+        apply(id("vRate"), setup.rate);
+        apply(id("vMeter"), setup.readings);
+      }
+      const dialog = document.createElement("dialog");
+      dialog.className = "vmodal";
+      dialog.innerHTML =
+        '<h2>Share this setup</h2><p>Opens this display, syllabus and experiment settings. Elapsed time, saved readings and traces are not included.</p><input readonly id="shareURL" aria-label="Setup link"><div class="vtools"><button id="vCopy">Copy link</button><button id="vClose">Close</button></div>';
+      document.body.append(dialog);
+      dialog.onkeydown = (e) => e.stopPropagation();
+      id("share").onclick = () => {
+        const url = new URL(location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set(
+          "mode",
+          document.body.classList.contains("analysing") ? "analyse" : "explore",
+        );
+        url.searchParams.set("level", id("level").value);
+        url.searchParams.set("setup", JSON.stringify(settings()));
+        id("shareURL").value = url.href;
+        id("vCopy").textContent = "Copy link";
+        dialog.showModal();
+        id("shareURL").select();
+      };
+      id("vClose").onclick = () => dialog.close();
+      id("vCopy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(id("shareURL").value);
+          id("vCopy").textContent = "Copied";
+        } catch {
+          id("shareURL").select();
+          id("vCopy").textContent = "Use Ctrl/Cmd + C";
+        }
+      };
+      const screenLabel = () => {
+        id("full").textContent =
+          document.fullscreenElement ||
+          document.body.classList.contains("present")
+            ? "Exit full screen"
+            : "Full screen";
+        window.dispatchEvent(new Event("resize"));
+      };
+      id("full").onclick = async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.body.classList.contains("present"))
+          document.body.classList.remove("present");
+        else {
+          try {
+            await document.documentElement.requestFullscreen();
+          } catch {
+            document.body.classList.add("present");
+          }
+        }
+        screenLabel();
+      };
+      document.addEventListener("fullscreenchange", screenLabel);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.body.classList.remove("present");
+          screenLabel();
+        }
+      });
+      let count = 0;
+      id("vClear").onclick = () => {
+        id("vData").replaceChildren();
+        count = 0;
+      };
+      id("vKeep").onclick = () => {
+        const out = id("vData"),
+          row = document.createElement("div");
+        row.className = "vrow";
+        const label = document.createElement("strong");
+        label.textContent =
+          "Reading " +
+          ++count +
+          " · " +
+          (svg
+            ? modes[mode][0]
+            : id("preset")?.selectedOptions[0]?.textContent || title);
+        row.append(label);
+        let parts = all(
+          "#results>div,.readout-card,#readout tr,#tableBox tr",
+        ).filter(visible);
+        if (!parts.length) parts = all("#readout,#status,#law").filter(visible);
+        const add = (value) => {
+          const span = document.createElement("span");
+          span.textContent = value.replace(/\s+/g, " ").trim();
+          row.append(span);
+        };
+        if (svg)
+          inputs.forEach((e, j) =>
+            add(
+              modes[mode][1][j][0] +
+                ": " +
+                (e.selectedOptions?.[0]?.textContent ||
+                  e.value + " " + (modes[mode][1][j][5] || "")),
+            ),
+          );
+        parts.forEach((e) => add(e.innerText));
+        out.prepend(row);
+        if (out.childElementCount > 6) out.lastChild.remove();
+      };
+      document.addEventListener("click", () => queueMicrotask(updateTools));
+      display(params.get("mode") === "analyse");
+      restore();
+      updateTools();
+      window.dispatchEvent(new Event("resize"));
+    })();
+  </script>
+</html>
